@@ -1,10 +1,23 @@
-# 02 · Arch Linux sanal makinesi
+# 01 · Arch Linux makinesi (gerçek ya da sanal)
+
+Zaten masaüstü kurulu bir Arch'ın varsa bu dosyayı atla, yalnız sondaki "Tepsi simgesi"
+bölümüne bak ve [02-kurulum.md](02-kurulum.md)'ye geç.
 
 İki durum var:
 
-- **Apple Silicon Mac + VMware Fusion → Arch Linux ARM (aarch64).** Resmî Arch Linux yalnız
-  x86_64'tür; ARM için topluluk projesi **Arch Linux ARM** (ALARM) kullanılır.
-- **Intel/AMD bilgisayar → Arch Linux (x86_64).** Kutluhan'ın arkadaşının makinesi. En sonda.
+- **Intel/AMD bilgisayar → Arch Linux (x86_64).** Asıl hedef. Hemen aşağıda.
+- **Apple Silicon Mac + VMware Fusion → Arch Linux ARM (aarch64).** Resmî Arch yalnız x86_64'tür;
+  ARM için topluluk projesi **Arch Linux ARM** (ALARM) kullanılır. Ek bölümde.
+
+## Intel/AMD (x86_64) Arch
+
+1. <https://archlinux.org/download/> → ISO (`archlinux-*-x86_64.iso`). Sanal makine
+   kullanacaksan (VMware Workstation, VirtualBox): 4 çekirdek, 8 GB bellek, 40 GB disk, UEFI.
+2. ISO'yu aç, `archinstall` yaz. Rehberli kurulumda **Profile → Desktop → KDE Plasma** ya da
+   **GNOME** seç; ses ve ağ için varsayılanları bırak; bir kullanıcı oluşturup `sudo` yetkisi ver.
+3. Yeniden başlat, masaüstüne gir, aşağıdaki "Tepsi simgesi" bölümünü uygula.
+
+# Ek: Arch Linux ARM (Apple Silicon, VMware Fusion)
 
 ## ArchLinuxARM-aarch64-latest.tar.gz hakkında
 
@@ -90,19 +103,23 @@ systemctl enable --now sddm
 İsteğe bağlı, pano ve ekran boyutu için: `pacman -S open-vm-tools gtkmm3 && systemctl enable --now vmtoolsd`
 (ALARM'da paket yoksa geç).
 
-GNOME'da tepsi simgesi için eklentiyi aç (KDE'de gerekmez):
+Sonra aşağıdaki "Tepsi simgesi" bölümünü uygula.
 
-```bash
-gnome-extensions enable appindicatorsupport@rgcjonas.gmail.com
-```
+# Tepsi simgesi (her Arch'ta)
 
-Oturumu kapatıp aç. Masaüstünü doğrula: `echo "$XDG_CURRENT_DESKTOP / $XDG_SESSION_TYPE"`.
+UsageAI Bar bir tepsi uygulamasıdır; simgesi panelin sistem tepsisinde (saatin yanında) durur.
 
-## Intel/AMD (x86_64) Arch
+- **KDE Plasma:** ek bir şey gerekmez. Simge görünmezse tepsideki `^` ok → Yapılandır →
+  Girdiler → UsageAI Bar → "Her zaman göster".
+- **GNOME:** GNOME tek başına tepsi göstermez, eklenti gerekir:
 
-1. <https://archlinux.org/download/> → ISO (`archlinux-*-x86_64.iso`).
-2. VM ya da gerçek makinede ISO'yu aç, `archinstall` yaz. Rehberli kurulumda
-   **Profile → Desktop → GNOME** ya da **KDE Plasma** seç, ses ve ağ için varsayılanları bırak.
-3. Yeniden başlattıktan sonra yukarıdaki "masaüstü" bölümündeki tepsi eklentisi adımı aynıdır.
+  ```bash
+  sudo pacman -S --needed gnome-shell-extension-appindicator
+  gnome-extensions enable appindicatorsupport@rgcjonas.gmail.com
+  ```
 
-Sonraki adım: [03-kurulum.md](03-kurulum.md).
+  Sonra oturumu kapatıp aç.
+
+Masaüstünü doğrula: `echo "$XDG_CURRENT_DESKTOP / $XDG_SESSION_TYPE"`.
+
+Sonraki adım: [02-kurulum.md](02-kurulum.md).

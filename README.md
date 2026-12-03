@@ -269,7 +269,7 @@ app/       macOS: XcodeGen project, App/ (status item, panel window), Packages/U
 linux/     Python + GTK 4 / libadwaita: usageai_bar/{ui,tray}, packaging/ (Dockerfile, .deb, arch/PKGBUILD)
 windows/   Go + Wails v3: tray, core process, settings; frontend/ (HTML, CSS, JS), build/ (manifest, NSIS)
 scripts/   release, core build, Windows build, icon, string catalogs, price catalog, demo logs
-docs/      API.md (NDJSON contract), PLAN.md (Turkish plan), linux/ and windows/ (test guides), media/
+docs/      API.md (NDJSON contract), PLAN.md (Turkish plan), linux/, windows/ and arch/ (test guides), media/
 ```
 
 <div align="center">

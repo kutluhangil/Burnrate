@@ -1,13 +1,13 @@
 # UsageAI Bar Windows test raporu
 
 - Tarih:
-- Test eden: (Gemini / Kutluhan / arkadaş)
+- Test eden: (Gemini CLI / Antigravity / Kutluhan / arkadaş)
 - Makine: (VMware Fusion, Apple Silicon / Intel bilgisayar, VM ya da gerçek)
 - Windows sürümü: (`winver` ya da `(Get-ComputerInfo).OsName, (Get-ComputerInfo).OsVersion`)
 - Mimari: (`$env:PROCESSOR_ARCHITECTURE`)
 - WebView2 sürümü: (01'deki komut)
-- Ekran ölçeği ve görev çubuğu konumu:
-- Kurulum yolu: (kurucu / zip / Mac'te üretilmiş)
+- Ekran ölçeği, görev çubuğu konumu, simge `^` altında mıydı:
+- Kurulum yolu: (kurucu / zip)
 - `usageai-core.exe version`:
 
 ## Sonuçlar
@@ -49,6 +49,8 @@
 | E5 | | |
 | E6 | | |
 | E7 | | |
+| G1 | | |
+| G2 | | |
 
 ## Hatalar
 

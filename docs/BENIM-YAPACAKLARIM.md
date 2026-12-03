@@ -3,24 +3,63 @@
 v0.2.0 yayımlandı. Kod tarafında yapılabilecek her şey yapıldı; aşağıdakiler yalnız senin
 yapabileceğin işler. Sıra önem sırasıdır.
 
-## 1. Sanal makine testleri (Gemini ile)
+## 1. Testler
 
-Her VM'e ilgili klasörü ver, Gemini sırayla uygulasın, sonunda `rapor-sablonu.md`'yi doldursun.
-Raporu bu projede bir Claude oturumuna yapıştır: hataları o düzeltir.
-
-| Nerede | Belge | Ne denenir |
+| Kim, nerede | Belge | Ne denenir |
 |---|---|---|
-| Senin Mac'in, VMware Fusion (ARM) | [`docs/linux/`](linux/README.md) | Ubuntu 26.04 ARM: `usageai-bar_0.2.0_arm64.deb` |
-| Senin Mac'in, VMware Fusion (ARM) | [`docs/linux/02-arch-vm.md`](linux/02-arch-vm.md) | Arch Linux ARM: `PKGBUILD` (aarch64) |
-| Senin Mac'in, VMware Fusion (ARM) | [`docs/windows/`](windows/README.md) | Windows 11 ARM64: `…-windows-arm64-setup.exe` |
-| Arkadaşının Intel bilgisayarı | aynı belgeler, "x86_64 / Intel" bölümleri | Ubuntu amd64 `.deb`, Arch x86_64, Windows x64 kurucu |
+| Sen, VMware Fusion'da Ubuntu (ARM) + Gemini | [`docs/linux/`](linux/README.md) | `usageai-bar_0.2.0_arm64.deb` |
+| Sen, VMware Fusion'da Windows 11 (ARM) + Gemini | [`docs/windows/`](windows/README.md) | `…-windows-arm64-setup.exe`, tepsi (saatin yanı) |
+| Arkadaşın, kendi Arch'ında (x86_64), fork'tan | [`docs/arch/`](arch/README.md) | `PKGBUILD` |
 
-Gemini'ye ilk mesaj olarak şunu yaz (klasörü değiştir):
+Her biri raporu doldurur. Raporu bu projede bir Claude oturumuna yapıştır: hataları o düzeltir.
+Görsel adımlarda (simgeye tıklamak, animasyona bakmak) ajan durup sana sorar; sen bakıp cevap verirsin.
+
+### Ubuntu VM'deki Gemini'ye ilk mesaj
 
 ```text
-docs/windows/README.md dosyasını oku ve oradaki sırayla ilerle. [VM] etiketli komutları bu
-makinede çalıştır, [Mac] etiketlileri bana söyle. Bir madde başarısız olursa not al ve devam et.
-Sonunda rapor-sablonu.md'yi doldur.
+Sen bu Ubuntu sanal makinesinde UsageAI Bar adlı Linux tepsi uygulamasını kurup test edeceksin.
+Önce depoyu indir: sudo apt install -y git && git clone https://github.com/kutluhangil/UsageAI-Bar.git ~/UsageAI-Bar
+Sonra ~/UsageAI-Bar/docs/linux/README.md dosyasını oku ve oradaki sırayla ilerle (01 → 02 → 03 → 04).
+docs/windows ve docs/arch klasörlerine bakma.
+Terminal komutlarını sen çalıştır. [Mac] etiketli adımları ve ekrana bakıp tıklamayı gerektiren
+adımları (tepsi simgesine tıklamak, animasyonu izlemek, ekran görüntüsü) bana tek cümleyle söyle,
+ne gördüğümü sor, cevabımı rapora yaz.
+Kimlik dosyalarını (auth.json, .credentials.json, oauth_creds.json) ve kayıtlardaki konuşma metinlerini
+açma; gerçek hesapla giriş yapma; depoda dosya değiştirme.
+Bir adım tutmazsa 04-sorun-giderme.md'ye bak, olmazsa hatayı not edip devam et.
+Sonunda docs/linux/rapor-sablonu.md'yi doldurup ~/usageai-test/rapor.md olarak kaydet ve bana göster.
+```
+
+### Windows VM'deki Gemini'ye ilk mesaj
+
+```text
+Sen bu Windows 11 sanal makinesinde UsageAI Bar adlı tepsi uygulamasını kurup test edeceksin.
+Uygulamanın penceresi ve görev çubuğu düğmesi yok; görev çubuğunun sağında, saatin solundaki
+bildirim alanında (gerekirse ^ okunun altında) robot simgesi olarak yaşar.
+Önce belgeleri indir (PowerShell):
+cd $env:USERPROFILE\Downloads; Invoke-WebRequest https://github.com/kutluhangil/UsageAI-Bar/archive/refs/heads/main.zip -OutFile src.zip; Expand-Archive .\src.zip -DestinationPath . -Force
+Sonra UsageAI-Bar-main\docs\windows\README.md dosyasını oku ve oradaki sırayla ilerle (01 → 02 → 03 → 04).
+docs\linux ve docs\arch klasörlerine bakma. PowerShell'i yönetici olarak açma.
+PowerShell komutlarını sen çalıştır. [Mac] etiketli adımları ve ekrana bakıp tıklamayı gerektiren
+adımları (tepsi simgesine tıklamak, paneli ve animasyonu izlemek, SmartScreen'i geçmek, ekran
+görüntüsü) bana tek cümleyle söyle, ne gördüğümü sor, cevabımı rapora yaz.
+Kimlik dosyalarını (auth.json, .credentials.json, oauth_creds.json) ve kayıtlardaki konuşma metinlerini
+açma; gerçek hesapla giriş yapma; depoda dosya değiştirme.
+Bir adım tutmazsa 04-sorun-giderme.md'ye bak, olmazsa hatayı not edip devam et.
+Sonunda docs\windows\rapor-sablonu.md'yi doldurup %USERPROFILE%\usageai-test\rapor.md olarak kaydet ve bana göster.
+```
+
+### Arkadaşına göndereceğin mesaj
+
+```text
+Selam! UsageAI Bar'ı Arch'ta denemeni rica ediyorum. https://github.com/kutluhangil/UsageAI-Bar
+reposunu forkla; docs/arch/README.md her şeyi adım adım anlatıyor (fork, makepkg ile kurulum,
+test listesi, rapor). Bitince raporu ana repoda "Arch test raporu 0.2.0" başlıklı bir issue olarak
+aç ya da bana gönder. Bir AI ajanı kullanırsan ona şunu ver:
+"~/UsageAI-Bar/docs/arch/README.md dosyasını oku ve sırayla uygula (01 → 02 → 03 → 04). Komutları
+sen çalıştır, ekrana bakmayı ve tıklamayı gerektiren adımları bana sor. Kimlik dosyalarını ve
+kayıtlardaki konuşma metinlerini açma, gerçek hesapla giriş yapma. Sonunda rapor-sablonu.md'yi
+doldur."
 ```
 
 ## 2. Limitleri kendi makinende bir kez dene

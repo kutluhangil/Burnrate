@@ -1,13 +1,13 @@
-# UsageAI Bar Linux test raporu
+# UsageAI Bar Ubuntu test raporu
 
 - Tarih:
-- Test eden: (Gemini / Kutluhan)
+- Test eden: (Gemini CLI / Antigravity / Kutluhan)
 - Makine: (VMware Fusion, Apple Silicon / Intel bilgisayar)
-- Dağıtım ve sürüm: (`cat /etc/os-release | head -3`)
+- Ubuntu sürümü: (`grep PRETTY /etc/os-release`)
 - Mimari: (`uname -m`)
 - Masaüstü ve oturum: (`echo "$XDG_CURRENT_DESKTOP / $XDG_SESSION_TYPE"`)
-- GTK / libadwaita: (Ubuntu: `apt-cache policy libgtk-4-1 libadwaita-1-0 | grep Installed`; Arch: `pacman -Q gtk4 libadwaita`)
-- Kurulum yolu: (hazır .deb / depodan .deb / PKGBUILD yayımlanmış / PKGBUILD yerel)
+- GTK / libadwaita: (`apt-cache policy libgtk-4-1 libadwaita-1-0 | grep Installed`)
+- Kurulum yolu: (hazır .deb / depodan derlenmiş .deb)
 - `usageai-core version`:
 
 ## Sonuçlar
@@ -44,7 +44,8 @@
 | E3 | | |
 | F1 | | |
 | F2 | | |
-| F3 | | |
+| G1 | | |
+| G2 | | |
 
 ## Hatalar
 

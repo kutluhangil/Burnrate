@@ -3,8 +3,9 @@
 Her maddeyi dene, sonucu [rapor-sablonu.md](rapor-sablonu.md)'ye **geçti / kaldı / atlandı**
 olarak yaz. "Kaldı" ise ne gördüğünü, hata çıktısını ve ekran görüntüsünü ekle.
 
-Hazırlık: uygulama [03-kurulum.md](03-kurulum.md)'deki deneme kayıtlarıyla açık olsun
-(gerçek araç kullanıyorsan onlarla). Ekran görüntüsü: GNOME'da `PrtSc`, KDE'de Spectacle.
+Hazırlık: uygulama [02-kurulum.md](02-kurulum.md)'deki deneme kayıtlarıyla açık olsun
+(gerçek araç kullanıyorsan onlarla). Ekran görüntüsü: `PrtSc` (Kutluhan alır).
+Görsel maddelerde (simge, animasyon, renk) ajan Kutluhan'a ne yapacağını söyler ve gördüğünü sorar.
 Hepsini `~/usageai-test/` klasörüne kaydet.
 
 ## A. Açılış ve tepsi
@@ -12,7 +13,7 @@ Hepsini `~/usageai-test/` klasörüne kaydet.
 | # | Adım | Beklenen |
 |---|---|---|
 | A1 | Uygulamalar menüsünden **UsageAI Bar**'ı aç | Turuncu-siyah pencere açılır; içerik yukarıdan hafifçe kayarak sırayla belirir |
-| A2 | Üst çubuğa bak | Sağda piksel bir robot simgesi ve yanında bugünün tutarı (ör. `$12.40`) |
+| A2 | Üst çubuğun sağına bak (saatin, ses/ağ simgelerinin yanı) | Piksel bir robot simgesi ve yanında bugünün tutarı (ör. `$12.40`) |
 | A3 | Simgeye sol tıkla | Pencere açılır/kapanır |
 | A4 | Simgeye sağ tıkla | Menü: durum satırı, Aç, Tercihler, Çık |
 | A5 | Pencereyi kapat (X) | Uygulama tepside kalır (Tercihler'de "Tepside çalışmaya devam et" açıksa) |
@@ -68,5 +69,11 @@ Bir tarayıcı açıldıysa ya da bir giriş penceresi çıktıysa bu ciddi bir 
 | # | Adım | Beklenen |
 |---|---|---|
 | F1 | GNOME'da AppIndicator eklentisini kapat (`gnome-extensions disable …`) | Tepsi simgesi kaybolur, pencere yine açılabilir; eklentiyi geri aç |
-| F2 | KDE'de (varsa) A2–A4 | Simge sistem tepsisinde, menü çalışır |
-| F3 | X11 oturumunda (varsa) A1–B3 | Aynı davranış |
+| F2 | (İsteğe bağlı) Giriş ekranında dişliden "Ubuntu on Xorg" seçip A1–B3 | Aynı davranış |
+
+## G. Gerçek kayıt (ajan Gemini CLI ya da Antigravity ise)
+
+| # | Adım | Beklenen |
+|---|---|---|
+| G1 | Uygulamayı deneme değişkenleri **olmadan** aç (Çık, sonra Etkinlikler → UsageAI Bar) | Araçlar kartında ajanın kendi oturumu görünür (Gemini CLI ya da Antigravity satırı, sıfırdan büyük token) |
+| G2 | Ajan çalışırken tepsi simgesine bak | Robot yürür; ajanın turu bitince bir kez zıplar |

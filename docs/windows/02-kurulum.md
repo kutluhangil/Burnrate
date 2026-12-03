@@ -1,8 +1,6 @@
 # 02 · Kurulum
 
-Önce sürüm yayımlanmış mı bak: <https://github.com/kutluhangil/UsageAI-Bar/releases>.
-`v0.2.0` (ya da daha yenisi) varsa oradan indir. Yoksa Kutluhan dosyaları Mac'te üretir ve
-VM'e kopyalar (en altta "Mac'te üretme").
+Sürüm sayfası: <https://github.com/kutluhangil/UsageAI-Bar/releases/tag/v0.2.0>.
 
 Hangi dosya:
 
@@ -11,9 +9,23 @@ Hangi dosya:
 $env:PROCESSOR_ARCHITECTURE      # ARM64 → *-windows-arm64-*; AMD64 → *-windows-amd64-*
 ```
 
+İndir ve doğrula:
+
+```powershell
+# [VM]
+$V = "0.2.0"
+$A = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "arm64" } else { "amd64" }
+$base = "https://github.com/kutluhangil/UsageAI-Bar/releases/download/v$V"
+cd $env:USERPROFILE\Downloads
+Invoke-WebRequest "$base/UsageAI-Bar-$V-windows-$A-setup.exe" -OutFile "UsageAI-Bar-$V-windows-$A-setup.exe"
+Invoke-WebRequest "$base/SHA256SUMS" -OutFile SHA256SUMS
+(Get-FileHash "UsageAI-Bar-$V-windows-$A-setup.exe").Hash.ToLower()
+Select-String "windows-$A-setup.exe" SHA256SUMS      # iki karma aynı olmalı
+```
+
 ## A. Kurucu (önerilen)
 
-1. [VM] `UsageAI-Bar-0.2.0-windows-<mimari>-setup.exe`'yi indir, çift tıkla.
+1. [VM] İndirilen `UsageAI-Bar-0.2.0-windows-<mimari>-setup.exe`'ye çift tıkla.
 2. SmartScreen "Windows bilgisayarınızı korudu" derse: **Ek bilgi → Yine de çalıştır**
    (More info → Run anyway). Dosya henüz kod imzalı değil; bu beklenen bir durum.
 3. Dil seç (Türkçe/English) → **Yükle** → **Son** ("UsageAI Bar'ı çalıştır" işaretli kalsın).
@@ -25,7 +37,7 @@ Komutla da olur (sessiz kurulum):
 ```powershell
 # [VM]
 cd $env:USERPROFILE\Downloads
-.\UsageAI-Bar-0.2.0-windows-arm64-setup.exe /S
+.\UsageAI-Bar-$V-windows-$A-setup.exe /S        # $V ve $A yukarıdaki indirme bloğundan
 & "$env:LOCALAPPDATA\Programs\UsageAI Bar\UsageAI Bar.exe"
 ```
 
@@ -34,7 +46,8 @@ cd $env:USERPROFILE\Downloads
 ```powershell
 # [VM]
 cd $env:USERPROFILE\Downloads
-Expand-Archive .\UsageAI-Bar-0.2.0-windows-arm64.zip -DestinationPath C:\UsageAI -Force
+Invoke-WebRequest "$base/UsageAI-Bar-$V-windows-$A.zip" -OutFile "UsageAI-Bar-$V-windows-$A.zip"
+Expand-Archive ".\UsageAI-Bar-$V-windows-$A.zip" -DestinationPath C:\UsageAI -Force
 Unblock-File -Path "C:\UsageAI\UsageAI Bar\*"       # internetten gelen dosya işaretini kaldırır
 & "C:\UsageAI\UsageAI Bar\UsageAI Bar.exe"
 ```
@@ -48,8 +61,9 @@ Unblock-File -Path "C:\UsageAI\UsageAI Bar\*"       # internetten gelen dosya i�
 Get-Process "UsageAI Bar"                                                # uygulama çalışıyor
 ```
 
-Görev çubuğunun sağında (saat yanında) piksel bir robot simgesi belirir. Görünmüyorsa `^`
-okuna tıkla; simgeyi oradan görev çubuğuna sürükleyebilirsin.
+Uygulama açılınca **pencere açılmaz**: görev çubuğunun sağında, saatin solundaki bildirim
+alanında piksel bir robot simgesi belirir (README'deki çizim). Windows 11 onu büyük olasılıkla
+`^` okunun altına gizler: `^`'a tıkla, robotu görev çubuğuna sürükle. Sol tık paneli açar.
 
 ## Gerçek AI aracı yoksa: deneme kayıtları
 
@@ -57,7 +71,7 @@ VM'de Claude Code / Codex yoksa panel boş görünür. Uydurma kayıtlar üret v
 aç. Gerçek kullanıcı klasörüne dokunmaz.
 
 ```powershell
-# [VM] 1) Python ve proje kaynakları
+# [VM] 1) Python ve proje kaynakları (deneme betiği için)
 winget install -e --id Python.Python.3.13 --accept-source-agreements --accept-package-agreements
 # PowerShell'i kapatıp yeniden aç (PATH yenilensin)
 cd $env:USERPROFILE\Downloads
@@ -90,17 +104,5 @@ Remove-Item -Recurse -Force "$env:APPDATA\UsageAI-Bar", "$env:LOCALAPPDATA\Usage
 ```
 
 (Kaldırıcı ayarları ve defteri bilerek bırakır; ikinci satır onları da siler.)
-
-## Mac'te üretme (sürüm yayımlanmadıysa)
-
-```bash
-# [Mac] depo kökünde
-go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0   # bir kez
-brew install makensis                                        # bir kez
-scripts/build-windows.sh 0.2.0                               # dist/windows/ altına 4 dosya
-```
-
-Dosyaları VM'e taşımak için VMware Tools'un sürükle-bırak özelliği ya da paylaşılan klasör
-(**Virtual Machine → Settings → Sharing**) yeter.
 
 Sonraki adım: [03-test-listesi.md](03-test-listesi.md).

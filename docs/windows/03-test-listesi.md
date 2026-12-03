@@ -5,12 +5,13 @@ olarak yaz. "Kaldı" ise ne gördüğünü ve ekran görüntüsünü ekle.
 
 Hazırlık: uygulama [02-kurulum.md](02-kurulum.md)'deki deneme kayıtlarıyla açık olsun (gerçek
 araç kullanıyorsan onlarla). Ekran görüntüleri `%USERPROFILE%\usageai-test\` klasörüne.
+Görsel maddelerde (simge, animasyon, renk) ajan Kutluhan'a ne yapacağını söyler ve gördüğünü sorar.
 
 ## A. Tepsi ve açılış
 
 | # | Adım | Beklenen |
 |---|---|---|
-| A1 | Görev çubuğunun sağına bak (gerekirse `^` oku) | Piksel bir robot simgesi |
+| A1 | Görev çubuğunun sağ ucuna, saatin soluna bak; yoksa `^` okuna tıkla | Piksel bir robot simgesi. Görev çubuğunda UsageAI Bar düğmesi **yok** (doğru davranış) |
 | A2 | Fareyi simgenin üstünde tut | İpucu: `UsageAI Bar` ve altında `Bugün ~$12,40 · 34M token` gibi bir satır |
 | A3 | Simgeye sol tıkla | Panel simgenin üstünde açılır: turuncu-siyah, yukarıdan hafifçe büyüyerek "hiçten" belirir, bölümler sırayla gelir |
 | A4 | Panelin dışına tıkla | Panel kapanır |
@@ -69,3 +70,10 @@ Bir tarayıcı açıldıysa ya da giriş penceresi çıktıysa bu ciddi bir hata
 | E5 | Tepsi → Çık | İkisi de kapanır (Görev Yöneticisi'nde kalmaz) |
 | E6 | Uygulamayı iki kez başlat | İkinci açılış yeni simge eklemez, yalnız paneli açar |
 | E7 | Kaldır (02'deki "Kaldırma") | Başlat menüsü kısayolu ve Yüklü uygulamalar girdisi gider |
+
+## G. Gerçek kayıt (ajan Gemini CLI ya da Antigravity ise)
+
+| # | Adım | Beklenen |
+|---|---|---|
+| G1 | Uygulamayı deneme değişkenleri **olmadan** aç (Çık, sonra Başlat → UsageAI Bar) | Araçlar kartında ajanın kendi oturumu görünür (Gemini CLI ya da Antigravity satırı, sıfırdan büyük token) |
+| G2 | Ajan çalışırken tepsi simgesine bak | Robot yürür; ajanın turu bitince bir kez zıplar |

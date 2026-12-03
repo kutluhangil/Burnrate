@@ -64,4 +64,4 @@ gnome-extensions enable ubuntu-appindicators@ubuntu.com
 
 Sonra oturumu kapatıp aç. KDE'de ek bir şey gerekmez.
 
-Sonraki adım: [03-kurulum.md](03-kurulum.md).
+Sonraki adım: [02-kurulum.md](02-kurulum.md).
