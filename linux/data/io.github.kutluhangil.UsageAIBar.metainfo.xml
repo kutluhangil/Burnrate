@@ -12,8 +12,8 @@
     <p>Everything stays on this computer. Only token counts and timestamps are read, never prompts or replies.</p>
   </description>
   <launchable type="desktop-id">io.github.kutluhangil.UsageAIBar.desktop</launchable>
-  <url type="homepage">https://github.com/kutluhangil/UsageAI-Bar</url>
+  <url type="homepage">https://usageai.kutluhangil.dev</url>
   <developer id="io.github.kutluhangil"><name>Kutluhan Gül</name></developer>
   <content_rating type="oars-1.1"/>
-  <releases><release version="0.2.0" date="2026-12-03"/><release version="0.1.0" date="2026-12-03"/></releases>
+  <releases><release version="0.3.0" date="2026-12-03"/><release version="0.2.0" date="2026-12-03"/><release version="0.1.0" date="2026-12-03"/></releases>
 </component>

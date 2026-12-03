@@ -8,7 +8,7 @@ WORKDIR /src/core
 COPY core/go.mod core/go.sum ./
 RUN go mod download
 COPY core/ ./
-ARG VERSION=0.2.0
+ARG VERSION=0.3.0
 RUN go test ./... \
  && for arch in amd64 arm64; do \
       CGO_ENABLED=0 GOOS=linux GOARCH=$arch go build -trimpath -ldflags "-s -w -X main.version=$VERSION" \
@@ -32,7 +32,7 @@ ENV USAGEAI_CORE=/core-bin/usageai-core-linux-amd64
 RUN cd linux && xvfb-run -a dbus-run-session -- python3 -m pytest -q tests
 
 FROM test AS build
-ARG VERSION=0.2.0
+ARG VERSION=0.3.0
 RUN for arch in amd64 arm64; do \
       linux/packaging/build-deb.sh "$VERSION" "$arch" "/core-bin/usageai-core-linux-$arch" /out; \
     done \

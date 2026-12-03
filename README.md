@@ -2,6 +2,7 @@
 
 <img src="docs/media/hero.svg" width="100%" alt="UsageAI Bar: tokens, API-equivalent cost and active time for Claude Code, Codex, Antigravity and Gemini CLI in the menu bar">
 
+[![Website](https://img.shields.io/badge/site-usageai.kutluhangil.dev-d97757?style=for-the-badge&labelColor=0e0b09)](https://usageai.kutluhangil.dev)
 [![macOS 26](https://img.shields.io/badge/macOS-26-d97757?style=for-the-badge&labelColor=0e0b09&logo=apple&logoColor=white)](https://github.com/kutluhangil/UsageAI-Bar/releases)
 [![Linux](https://img.shields.io/badge/Linux-GTK%204%20tray-7a8cff?style=for-the-badge&labelColor=0e0b09&logo=linux&logoColor=white)](https://github.com/kutluhangil/UsageAI-Bar/releases)
 [![Windows 11](https://img.shields.io/badge/Windows%2011-tray-7a8cff?style=for-the-badge&labelColor=0e0b09&logo=windows11&logoColor=white)](https://github.com/kutluhangil/UsageAI-Bar/releases)
@@ -9,17 +10,18 @@
 [![License](https://img.shields.io/badge/license-MIT-d97757?style=for-the-badge&labelColor=0e0b09)](LICENSE)
 
 *A small menu bar meter for AI coding tools: tokens, what they would cost at API list prices, and the time spent.*<br>
-*It reads the logs already on your disk, so it needs no account and no key, and everything that goes online can be turned off.*
+*It reads the logs already on your disk, so it needs no account and no key, and everything that goes online can be turned off.*<br>
+**[Interactive live tour & downloads → usageai.kutluhangil.dev](https://usageai.kutluhangil.dev/en/)**
 
 <table>
 <tr>
-<td><img src="docs/media/panel.png" width="250" alt="The default panel: the Week tab with ~$25.10, a stacked bar chart, rows for Claude, Gemini CLI and Codex, and a Now row"></td>
-<td><img src="docs/media/settings.png" width="250" alt="Settings, Panel tab: four extra sections and subscription limits, all off by default"></td>
+<td><img src="docs/media/panel.png" width="250" alt="The default panel: the Week tab with ~$25.12, a stacked bar chart, rows for Claude, Antigravity, Codex and Gemini CLI, and a Now row"></td>
+<td><img src="docs/media/settings.png" width="250" alt="Settings, General tab: language, character, price refresh and click-only Check for updates"></td>
 <td><img src="docs/media/panel-extras.png" width="250" alt="The panel with every extra on: tool details, subscription limits, projects and log files"></td>
 </tr>
 <tr>
 <td align="center"><sub>The default panel</sub></td>
-<td align="center"><sub>Extras are switches in Settings</sub></td>
+<td align="center"><sub>Settings &amp; manual update check</sub></td>
 <td align="center"><sub>Every extra on</sub></td>
 </tr>
 </table>
@@ -73,8 +75,9 @@ subscription limits are extras: each is one switch in Settings, and all are off 
 | **Subscription limits** | Optional: the 5-hour and weekly use of Claude, Codex and Antigravity plans, with reset times. Off until you turn it on. |
 | **Motion** | The panel grows out of the menu bar, bars rise from the baseline one after another, numbers count to their value. Reduce Motion turns it off. |
 | **English and Turkish** | Follows the system language, or pick one in Settings. |
+| **Check for updates** | Manual click-only check against GitHub Releases in Settings on macOS, Linux and Windows. Never checks in the background. |
 | **Launch at login** | `SMAppService` on macOS, an XDG autostart entry on Linux, a `Run` key on Windows. |
-| **Idle means idle** | The animation timer exists only while a session works: 0 % CPU otherwise. |
+| **Idle means idle** | The animation timer exists only while a session works: 0 % CPU otherwise (all three platforms). |
 
 <img src="docs/media/divider.svg" width="100%" alt="">
 
@@ -86,7 +89,7 @@ subscription limits are extras: each is one switch in Settings, and all are off 
 | Only token counts, model names, timestamps, folder names and session ids are read. | Prompts and replies are never parsed, stored or shown. |
 | Credentials and `~/.claude/settings.json` are never opened, unless you turn on subscription limits. | Token counts are in the logs; only limits are not. |
 | With limits on, the saved Claude Code and Codex sign-in is read, never refreshed or written, and sent only to `api.anthropic.com` and `chatgpt.com`. Antigravity is asked through its own CLI (`agy /usage`). | The one feature that has to go online stays opt-in and narrow. |
-| The other network requests are the daily models.dev price list and the daily frankfurter.dev rates; both can be turned off. | Usage data never leaves the machine. |
+| The other network requests are the daily models.dev price list, the daily frankfurter.dev rates (both can be turned off), and the click-only GitHub Releases update check. | Usage data never leaves the machine. |
 | An unknown model is counted but not priced, and the total gets a `+`. | A zero would understate the cost. |
 | Each Claude Code record is counted once, by message and request id. | Streamed replies are written more than once. |
 | Codex is counted from per-turn usage; a repeated event with the same running total is skipped. | Codex logs the same `token_count` event several times. |
@@ -153,7 +156,7 @@ about 25 MB of memory for the core while it watches.
 
 ## Install
 
-**macOS 26** (Apple silicon and Intel): download `UsageAI-Bar-0.2.0.dmg` from
+**macOS 26** (Apple silicon and Intel): download `UsageAI-Bar-0.3.0.dmg` from
 [Releases](https://github.com/kutluhangil/UsageAI-Bar/releases) and drag the app to Applications.
 The app is ad-hoc signed, so the first launch needs a right-click → **Open**, or:
 
@@ -164,7 +167,7 @@ xattr -dr com.apple.quarantine "/Applications/UsageAI Bar.app"
 **Linux** (Ubuntu 24.04 or newer, amd64 and arm64): download the `.deb` for your machine and install it.
 
 ```sh
-sudo apt install ./usageai-bar_0.2.0_amd64.deb
+sudo apt install ./usageai-bar_0.3.0_amd64.deb
 ```
 
 **Arch Linux and Arch Linux ARM** (x86_64 and aarch64): download `PKGBUILD` from the release into an
@@ -178,7 +181,7 @@ The tray needs a StatusNotifierItem host: Ubuntu's AppIndicator extension (on by
 or `gnome-shell-extension-appindicator` on other GNOME desktops. Menu bar text shows where the host
 supports labels.
 
-**Windows 11** (x64 and ARM64): run `UsageAI-Bar-0.2.0-windows-<arch>-setup.exe`. It installs for the
+**Windows 11** (x64 and ARM64): run `UsageAI-Bar-0.3.0-windows-<arch>-setup.exe`. It installs for the
 current user only, so it needs no administrator rights; a portable `.zip` is there too. The files are
 not code-signed yet, so SmartScreen asks once: **More info → Run anyway**. The panel uses WebView2,
 which Windows 11 already has.
@@ -219,9 +222,10 @@ Panel bilerek sade: araç ayrıntıları, projeler, 30 günlük dönem, kayıt d
 Ayarlar'da tek tek açılan eklerdir, hepsi kapalı başlar. Tutarlar USD, EUR ya da TRY gösterilir (kurlar
 günlük frankfurter.dev'den ya da elle); günlük/aylık bütçe uyarısı ve CSV/JSON dışa aktarma vardır.
 Kayıtlar salt okunur açılır, istem ve yanıt metinleri okunmaz; fiyat ve kur indirmeleri kapatılabilir,
-limitler yalnız açılınca giriş bilgisini salt okur. Fiyatı bilinmeyen model sıfır sayılmaz, `+` ile
-işaretlenir. Bir yapay zekâ çalışırken Bit adlı piksel robot yürür, tur bitince zıplar. Arayüz Türkçe ve
-İngilizcedir.
+limitler yalnız açılınca giriş bilgisini salt okur, güncelleme denetimi yalnız Ayarlar'da tıklanınca çalışır.
+Fiyatı bilinmeyen model sıfır sayılmaz, `+` ile işaretlenir. Bir yapay zekâ çalışırken Bit adlı piksel robot
+yürür, tur bitince zıplar. Arayüz Türkçe ve İngilizcedir. Canlı önizleme ve indirmeler:
+[usageai.kutluhangil.dev](https://usageai.kutluhangil.dev).
 
 <img src="docs/media/divider.svg" width="100%" alt="">
 
@@ -244,9 +248,9 @@ xcodebuild -project UsageAIBar.xcodeproj -scheme UsageAIBar -configuration Debug
 cd linux && python3 -m unittest discover -s tests
 docker buildx build -f linux/packaging/Dockerfile --target deb --output dist/linux .
 
-# Windows: tests (8) on any machine, then cross-build zip + installer for x64 and ARM64 from the Mac
+# Windows: tests (9) on any machine, then cross-build zip + installer for x64 and ARM64 from the Mac
 cd windows && go vet ./... && go test ./... && GOOS=windows go vet ./...
-scripts/build-windows.sh 0.2.0   # needs wails3 (go install …/wails/v3/cmd/wails3@v3.1.0) and makensis
+scripts/build-windows.sh 0.3.0   # needs wails3 (go install …/wails/v3/cmd/wails3@v3.1.0) and makensis
 
 # Strings: regenerate the macOS catalogs from app/l10n/tr.json
 python3 scripts/l10n.py
@@ -268,7 +272,8 @@ core/      Go: cmd/usageai-core, internal/{sources,pricing,ledger,live,engine,re
 app/       macOS: XcodeGen project, App/ (status item, panel window), Packages/UsageKit (UsageCore, UsageUI)
 linux/     Python + GTK 4 / libadwaita: usageai_bar/{ui,tray}, packaging/ (Dockerfile, .deb, arch/PKGBUILD)
 windows/   Go + Wails v3: tray, core process, settings; frontend/ (HTML, CSS, JS), build/ (manifest, NSIS)
-scripts/   release, core build, Windows build, icon, string catalogs, price catalog, demo logs
+site/      React 19 + TypeScript + Tailwind v4 landing page (TR/EN, SplitGapHero, live tour) + deploy/
+scripts/   release, core build, Windows build, site deploy, icon, string catalogs, price catalog, demo logs
 docs/      API.md (NDJSON contract), PLAN.md (Turkish plan), linux/, windows/ and arch/ (test guides), media/
 ```
 

@@ -1,7 +1,7 @@
 # Maintainer: Kutluhan Gül <kutluhangil at github>
 # Arch Linux and Arch Linux ARM: makepkg -si (x86_64 and aarch64 build the same way).
 pkgname=usageai-bar
-pkgver=0.2.0
+pkgver=0.3.0
 pkgrel=1
 pkgdesc="AI token usage, API-equivalent cost and active time for Claude Code, Codex, Antigravity and Gemini CLI in the tray"
 arch=('x86_64' 'aarch64')
