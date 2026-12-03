@@ -192,7 +192,7 @@ export function InteractiveTour({ copy, lang, initialOS }: Props) {
 
               <div className="relative min-w-0 flex-1 px-3 py-1 pb-2.5" aria-live="polite">
                 <p className="m-0 flex items-baseline gap-2.5 text-[15px] font-semibold leading-snug text-[#151514]">
-                  <span className="truncate">{current.name}</span>
+                  <span className="truncate">{current.name}</span>{" "}
                   <span className="shrink-0 text-[13px] font-medium tabular-nums text-[#74726d]">
                     {chapterIndex + 1} {copy.of} {copy.chapters.length}
                   </span>

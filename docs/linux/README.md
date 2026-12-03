@@ -25,8 +25,8 @@ menü gelir. GNOME bu simgeyi Ubuntu'nun **AppIndicators** eklentisiyle gösteri
 
 - **Uygulama:** Python + GTK 4 + libadwaita. Verileri paketle gelen `usageai-core`
   (`/usr/lib/usageai-bar/usageai-core`) okur. Yalnız yerel kayıtlar okunur.
-- **Paket:** `usageai-bar_0.2.0_arm64.deb` (Apple Silicon'daki VM) ya da `_amd64.deb` (Intel).
-  Sürüm sayfası: <https://github.com/kutluhangil/UsageAI-Bar/releases/tag/v0.2.0>.
+- **Paket:** `usageai-bar_0.3.0_arm64.deb` (Apple Silicon'daki VM) ya da `_amd64.deb` (Intel).
+  Sürüm sayfası: <https://github.com/kutluhangil/UsageAI-Bar/releases/tag/v0.3.0>.
 - **Desteklenen:** Ubuntu 24.04 LTS ve sonrası (26.04 LTS önerilen).
 
 ## İş bölümü

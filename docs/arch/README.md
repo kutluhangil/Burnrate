@@ -40,7 +40,7 @@ yanında) piksel bir robot simgesi olarak durur. Sol tık turuncu-siyah pencerey
 ## Sonucu bildirme
 
 - **Rapor:** [rapor-sablonu.md](rapor-sablonu.md)'yi doldur. Ana depoda bir **issue** aç
-  (<https://github.com/kutluhangil/UsageAI-Bar/issues/new>, başlık: `Arch test raporu 0.2.0`) ve
+  (<https://github.com/kutluhangil/UsageAI-Bar/issues/new>, başlık: `Arch test raporu 0.3.0`) ve
   raporu yapıştır, ekran görüntülerini sürükle. Ya da dosyayı doğrudan Kutluhan'a gönder.
 - **Düzeltme (isteğe bağlı):** fork'unda bir dal aç, düzelt, `cd core && go test ./...` geçsin,
   ana depoya pull request aç. Açıklamaya hangi test maddesini düzelttiğini yaz.

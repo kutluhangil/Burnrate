@@ -1,6 +1,6 @@
 # 02 · Kurulum
 
-Sürüm sayfası: <https://github.com/kutluhangil/UsageAI-Bar/releases/tag/v0.2.0>.
+Sürüm sayfası: <https://github.com/kutluhangil/UsageAI-Bar/releases/tag/v0.3.0>.
 
 Hangi dosya:
 
@@ -13,7 +13,7 @@ $env:PROCESSOR_ARCHITECTURE      # ARM64 → *-windows-arm64-*; AMD64 → *-wind
 
 ```powershell
 # [VM]
-$V = "0.2.0"
+$V = "0.3.0"
 $A = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "arm64" } else { "amd64" }
 $base = "https://github.com/kutluhangil/UsageAI-Bar/releases/download/v$V"
 cd $env:USERPROFILE\Downloads
@@ -25,7 +25,7 @@ Select-String "windows-$A-setup.exe" SHA256SUMS      # iki karma aynı olmalı
 
 ## A. Kurucu (önerilen)
 
-1. [VM] İndirilen `UsageAI-Bar-0.2.0-windows-<mimari>-setup.exe`'ye çift tıkla.
+1. [VM] İndirilen `UsageAI-Bar-0.3.0-windows-<mimari>-setup.exe`'ye çift tıkla.
 2. SmartScreen "Windows bilgisayarınızı korudu" derse: **Ek bilgi → Yine de çalıştır**
    (More info → Run anyway). Dosya henüz kod imzalı değil; bu beklenen bir durum.
 3. Dil seç (Türkçe/English) → **Yükle** → **Son** ("UsageAI Bar'ı çalıştır" işaretli kalsın).
@@ -56,7 +56,7 @@ Unblock-File -Path "C:\UsageAI\UsageAI Bar\*"       # internetten gelen dosya i�
 
 ```powershell
 # [VM]
-& "$env:LOCALAPPDATA\Programs\UsageAI Bar\usageai-core.exe" version     # 0.2.0 (zip ise C:\UsageAI\UsageAI Bar\)
+& "$env:LOCALAPPDATA\Programs\UsageAI Bar\usageai-core.exe" version     # 0.3.0 (zip ise C:\UsageAI\UsageAI Bar\)
 & "$env:LOCALAPPDATA\Programs\UsageAI Bar\usageai-core.exe" summary     # dönem tablosu (kayıt yoksa sıfırlar)
 Get-Process "UsageAI Bar"                                                # uygulama çalışıyor
 ```

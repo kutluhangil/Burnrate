@@ -2,7 +2,7 @@
 
 ## A. Yayımlanmış sürüm (önce bunu dene)
 
-`PKGBUILD`, etiketli `v0.2.0` kaynağını GitHub'dan indirir, sha256 ile doğrular, çekirdeği derler,
+`PKGBUILD`, etiketli `v0.3.0` kaynağını GitHub'dan indirir, sha256 ile doğrular, çekirdeği derler,
 Go testlerini çalıştırır (`check()`) ve paketi kurar.
 
 ```bash
@@ -31,7 +31,7 @@ cd ~/usageai-pkg-dev && makepkg -si --skipchecksums
 ## Doğrula
 
 ```bash
-usageai-core version          # 0.2.0
+usageai-core version          # 0.3.0
 usageai-core summary          # bugün, hafta, ay... tablosu (kayıt yoksa sıfırlar)
 pacman -Qi usageai-bar | head -3
 ```

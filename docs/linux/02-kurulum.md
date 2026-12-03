@@ -4,7 +4,7 @@
 
 ```bash
 # [VM]
-V=0.2.0
+V=0.3.0
 ARCH=$(dpkg --print-architecture)        # Apple Silicon VM'de arm64, Intel'de amd64
 cd ~/Downloads
 curl -fLO https://github.com/kutluhangil/UsageAI-Bar/releases/download/v$V/usageai-bar_${V}_${ARCH}.deb
@@ -19,7 +19,7 @@ sudo apt install -y ./usageai-bar_${V}_${ARCH}.deb
 
 ```bash
 # [VM]
-usageai-core version          # 0.2.0
+usageai-core version          # 0.3.0
 usageai-core summary          # bugün, hafta, ay... tablosu (kayıt yoksa sıfırlar)
 ls /usr/share/applications/io.github.kutluhangil.UsageAIBar.desktop
 ```
@@ -56,8 +56,8 @@ Uygulama tek örnek çalışır: açık bir kopya varsa yeni komut yalnız onu �
 sudo apt install -y git golang-go dpkg-dev python3-gi python3-gi-cairo gir1.2-gtk-4.0 gir1.2-adw-1
 cd ~/UsageAI-Bar && git pull
 (cd core && CGO_ENABLED=0 go build -trimpath -o bin/usageai-core ./cmd/usageai-core)
-linux/packaging/build-deb.sh 0.2.0 "$(dpkg --print-architecture)" core/bin/usageai-core dist
-sudo apt install -y ./dist/usageai-bar_0.2.0_*.deb
+linux/packaging/build-deb.sh 0.3.0 "$(dpkg --print-architecture)" core/bin/usageai-core dist
+sudo apt install -y ./dist/usageai-bar_0.3.0_*.deb
 ```
 
 ## Kaldırma

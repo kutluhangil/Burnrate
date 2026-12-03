@@ -1,13 +1,13 @@
 # Benim yapacaklarım (Kutluhan)
 
-v0.2.0 yayımlandı. Kod tarafında yapılabilecek her şey yapıldı; aşağıdakiler yalnız senin
-yapabileceğin işler. Sıra önem sırasıdır.
+v0.3.0 yayımlandı ve `https://usageai.kutluhangil.dev` yayında. Kod tarafında yapılabilecek her şey
+yapıldı; aşağıdakiler yalnız senin (veya arkadaşının) yapabileceği işler. Sıra önem sırasıdır.
 
 ## 1. Testler
 
 | Kim, nerede | Belge | Ne denenir |
 |---|---|---|
-| Sen, VMware Fusion'da Ubuntu (ARM) + Gemini | [`docs/linux/`](linux/README.md) | `usageai-bar_0.2.0_arm64.deb` |
+| Sen, VMware Fusion'da Ubuntu (ARM) + Gemini | [`docs/linux/`](linux/README.md) | `usageai-bar_0.3.0_arm64.deb` |
 | Sen, VMware Fusion'da Windows 11 (ARM) + Gemini | [`docs/windows/`](windows/README.md) | `…-windows-arm64-setup.exe`, tepsi (saatin yanı) |
 | Arkadaşın, kendi Arch'ında (x86_64), fork'tan | [`docs/arch/`](arch/README.md) | `PKGBUILD` |
 
@@ -54,7 +54,7 @@ Sonunda docs\windows\rapor-sablonu.md'yi doldurup %USERPROFILE%\usageai-test\rap
 ```text
 Selam! UsageAI Bar'ı Arch'ta denemeni rica ediyorum. https://github.com/kutluhangil/UsageAI-Bar
 reposunu forkla; docs/arch/README.md her şeyi adım adım anlatıyor (fork, makepkg ile kurulum,
-test listesi, rapor). Bitince raporu ana repoda "Arch test raporu 0.2.0" başlıklı bir issue olarak
+test listesi, rapor). Bitince raporu ana repoda "Arch test raporu 0.3.0" başlıklı bir issue olarak
 aç ya da bana gönder. Bir AI ajanı kullanırsan ona şunu ver:
 "~/UsageAI-Bar/docs/arch/README.md dosyasını oku ve sırayla uygula (01 → 02 → 03 → 04). Komutları
 sen çalıştır, ekrana bakmayı ve tıklamayı gerektiren adımları bana sor. Kimlik dosyalarını ve

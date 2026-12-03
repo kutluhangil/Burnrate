@@ -45,6 +45,7 @@ Hepsini `~/usageai-test/` klasörüne kaydet.
 | C8 | Sağlayıcılar → Codex'i kapat | Codex satırı pencereden kalkar |
 | C9 | Karakter → Orbit / Çubuklar / Yok | Tepsi simgesi değişir |
 | C10 | Genel → "Girişte başlat" aç | `~/.config/autostart/` içinde bir `.desktop` dosyası oluşur |
+| C11 | Genel → Güncellemeler → **Güncellemeleri denetle** | "En güncel sürümü kullanıyorsun." (veya yeni sürüm varsa İndir düğmesi) görünür |
 
 ## D. Limitler (gizlilik testi, giriş yapmadan)
 

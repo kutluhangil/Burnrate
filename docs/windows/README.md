@@ -41,7 +41,7 @@ simgesi olarak yaşar:
 - **Uygulama:** `windows/` klasöründeki Go + Wails v3 tepsi uygulaması. Panel, Windows'un kendi
   WebView2 bileşeninde çizilir (Windows 11'de hazır gelir). Verileri `usageai-core.exe` okur,
   uygulamanın yanında gelir. Yalnız yerel kayıtlar okunur.
-- **Dosyalar** (<https://github.com/kutluhangil/UsageAI-Bar/releases/tag/v0.2.0>):
+- **Dosyalar** (<https://github.com/kutluhangil/UsageAI-Bar/releases/tag/v0.3.0>):
   - `UsageAI-Bar-<sürüm>-windows-arm64-setup.exe` ve `…-arm64.zip`: ARM (Apple Silicon'daki VM).
   - `UsageAI-Bar-<sürüm>-windows-amd64-setup.exe` ve `…-amd64.zip`: Intel/AMD (Kutluhan'ın arkadaşı).
 - **Kurulum yeri:** yönetici izni istemez, `%LOCALAPPDATA%\Programs\UsageAI Bar`. Ayarlar

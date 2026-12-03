@@ -1,6 +1,6 @@
 # Yapılacaklar (Sonraya Kalanlar)
 
-Bu dosya `v0.2.0` sonrası bilerek ertelenen işleri tutar.
+Bu dosya `v0.3.0` sonrası bilerek ertelenen işleri tutar.
 
 ## 1. Apple Developer ID, Notarization ve WidgetKit (macOS)
 

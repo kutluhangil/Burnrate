@@ -1,5 +1,6 @@
 // Renders offscreen transparent hero cutouts (TR & EN), OG cover, and README 2x screenshots
 // using headless Playwright Chromium — zero desktop GUI automation.
+import { execFileSync } from "node:child_process"
 import fs from "node:fs"
 import http from "node:http"
 import path from "node:path"
@@ -94,9 +95,13 @@ async function renderHeroCutout(browser, baseUrl, lang, outPng, outWebp) {
   await page.screenshot({ path: outPng, omitBackground: true })
   await ctx.close()
 
-  // Convert PNG -> WebP via cwebp if available, otherwise keep PNG data under .png/.webp via sips/sharp?
-  // Let's write PNG directly if cwebp missing; Chromium decodes WebP/PNG — let's check cwebp in shell after.
-  if (outWebp) fs.copyFileSync(outPng, outWebp)
+  if (outWebp) {
+    try {
+      execFileSync("cwebp", ["-quiet", "-q", "90", "-alpha_q", "100", outPng, "-o", outWebp])
+    } catch {
+      fs.copyFileSync(outPng, outWebp)
+    }
+  }
 }
 
 async function renderReadmeShots(browser, baseUrl) {
@@ -177,6 +182,7 @@ async function renderReadmeShots(browser, baseUrl) {
 }
 
 async function renderOG(browser, baseUrl) {
+  const iconB64 = fs.readFileSync(path.join(repoDir, "docs", "design", "icon.png")).toString("base64")
   const ctx = await browser.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 })
   const page = await ctx.newPage()
   await page.setContent(`
@@ -185,7 +191,7 @@ async function renderOG(browser, baseUrl) {
     <body style="margin:0;width:1200px;height:630px;display:flex;align-items:center;justify-content:space-between;padding:0 88px;box-sizing:border-box;background:linear-gradient(155deg,#ebe9e5 0%,#e2ded7 100%);font-family:system-ui,-apple-system,sans-serif;color:#151514;">
       <div style="max-width:600px;">
         <div style="display:flex;align-items:center;gap:14px;margin-bottom:28px;">
-          <img src="${baseUrl}/icon.png" width="68" height="68" />
+          <img src="data:image/png;base64,${iconB64}" width="68" height="68" />
           <span style="font-size:24px;font-weight:600;letter-spacing:-0.02em;">UsageAI Bar</span>
         </div>
         <h1 style="margin:0;font-size:66px;line-height:0.98;letter-spacing:-0.04em;font-weight:600;">
@@ -209,9 +215,13 @@ const baseUrl = `http://127.0.0.1:${port}`
 const browser = await chromium.launch({ headless: true })
 
 try {
-  await renderHeroCutout(browser, baseUrl, "tr", path.join(siteDir, "public", "hero-panel-tr.png"), null)
-  await renderHeroCutout(browser, baseUrl, "en", path.join(siteDir, "public", "hero-panel-en.png"), null)
+  const trPng = path.join(siteDir, "public", "hero-panel-tr.png")
+  const enPng = path.join(siteDir, "public", "hero-panel-en.png")
+  await renderHeroCutout(browser, baseUrl, "tr", trPng, path.join(siteDir, "public", "hero-panel-tr.webp"))
+  await renderHeroCutout(browser, baseUrl, "en", enPng, path.join(siteDir, "public", "hero-panel-en.webp"))
   await renderOG(browser, baseUrl)
+  fs.rmSync(trPng, { force: true })
+  fs.rmSync(enPng, { force: true })
   await renderReadmeShots(browser, baseUrl)
   console.log("assets rendered successfully")
 } finally {

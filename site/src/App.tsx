@@ -47,7 +47,7 @@ export function App({ lang }: { lang: Lang }) {
         ctaHref="#download"
         secondaryCta={{ label: copy.hero.secondaryCta, href: "#tour" }}
         meta={copy.hero.meta}
-        product={lang === "tr" ? "/hero-panel-tr.png" : "/hero-panel-en.png"}
+        product={lang === "tr" ? "/hero-panel-tr.webp" : "/hero-panel-en.webp"}
         productAlt={copy.hero.productAlt}
         sky={["#3f8ec4", "#84c0e2", "#e2ecef"]}
         field="#ebe9e5"

@@ -47,7 +47,8 @@ Görsel maddelerde (simge, animasyon, renk) ajan Kutluhan'a ne yapacağını sö
 | C9 | Genel → Karakter → Orbit / Çubuklar / Sabit | Tepsi simgesi değişir |
 | C10 | Genel → İpucunda görünen → Bu haftaki tutar | Tepsi ipucu haftalık tutarı gösterir |
 | C11 | Genel → "Girişte başlat" aç | `reg query HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v "UsageAI Bar"` bir satır döndürür; oturumu kapatıp açınca simge kendiliğinden gelir |
-| C12 | Ekran görüntüsü: `c-ayarlar-genel.png`, `c-ayarlar-para.png` | |
+| C12 | Genel → Güncellemeler → **Güncellemeleri denetle** | "En güncel sürümü kullanıyorsun." (veya yeni sürüm varsa İndir düğmesi) görünür |
+| C13 | Ekran görüntüsü: `c-ayarlar-genel.png`, `c-ayarlar-para.png` | |
 
 ## D. Limitler (gizlilik testi, giriş yapmadan)
 

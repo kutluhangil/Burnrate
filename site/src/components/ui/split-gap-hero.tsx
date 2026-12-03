@@ -116,7 +116,7 @@ export default function SplitGapHero({
   ctaHref = "#download",
   secondaryCta,
   meta,
-  product = "/hero-panel-en.png",
+  product = "/hero-panel-en.webp",
   productAlt = "UsageAI Bar panel",
   sky = ["#3f8ec4", "#84c0e2", "#e2ecef"],
   field = "#ebe9e5",
