@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UsageAI Bar Live Tour</title>
+  <link rel="stylesheet" href="app.css" />
+  <link rel="stylesheet" href="tour.css" />
+</head>
+<body data-os="macos">
+  <div class="desktop" id="desktop">
+    <!-- Subtle blurred workspace backdrop behind the menu bar panel -->
+    <div class="wallpaper" aria-hidden="true">
+      <div class="editor-ghost">
+        <div class="editor-bar">
+          <i></i><i></i><i></i>
+          <span>UsageAI-Bar — internal/engine/watch.go</span>
+        </div>
+        <pre><code>func (e *Engine) Watch(ctx context.Context, out io.Writer) error {
+  // Read local logs read-only; emit NDJSON snapshots &amp; live activity
+  for {
+    select {
+    case &lt;-ctx.Done():
+      return e.Save()
+    case &lt;-t.C:
+      changed, _ := w.poll(now)
+      if sessions, ok := w.tracker.Changed(now); ok {
+        w.emit(model.Activity{Type: "activity", Sessions: sessions})
+      }
+    }
+  }
+}</code></pre>
+      </div>
+
+      <div class="stage-actions">
+        <button type="button" class="stage-chip" id="btn-sim-work"></button>
+        <button type="button" class="stage-chip" id="btn-sim-hop"></button>
+      </div>
+    </div>
+
+    <!-- macOS top menu bar -->
+    <header class="os-bar os-bar--mac" aria-hidden="true">
+      <div class="os-left">
+        <span class="apple-mark"></span>
+        <b>UsageAI Bar</b>
+        <span>File</span>
+        <span>Edit</span>
+        <span>View</span>
+        <span>Window</span>
+      </div>
+      <div class="os-right">
+        <button type="button" class="tray-pill active" id="mac-tray-btn">
+          <canvas id="bit-mac" width="32" height="32"></canvas>
+          <span class="tray-text num" id="mac-tray-text">$6.79</span>
+        </button>
+        <span class="clock" id="mac-clock">Thu 22:14</span>
+      </div>
+    </header>
+
+    <!-- Linux GNOME top bar -->
+    <header class="os-bar os-bar--linux" aria-hidden="true">
+      <div class="os-left">
+        <span class="gnome-dot"></span>
+        <span id="linux-activities">Activities</span>
+      </div>
+      <div class="os-center clock" id="linux-clock">Dec 3 22:14</div>
+      <div class="os-right">
+        <button type="button" class="tray-pill active" id="linux-tray-btn">
+          <canvas id="bit-linux" width="32" height="32"></canvas>
+          <span class="tray-text num" id="linux-tray-text">$6.79</span>
+        </button>
+        <span class="gnome-sys">● ◐ ▾</span>
+      </div>
+    </header>
+
+    <!-- App container: anchored under macOS menu bar, above Windows tray, or centered GTK4 window on Linux -->
+    <div class="app-shell" id="app-shell">
+      <div class="gtk-header" aria-hidden="true">
+        <span class="gtk-title">UsageAI Bar</span>
+        <span class="gtk-close">×</span>
+      </div>
+      <main class="root opening" id="root">
+        <section class="view" id="panel"></section>
+        <section class="view right" id="settings" hidden></section>
+      </main>
+      <div class="popover" id="menu" role="menu" hidden></div>
+    </div>
+
+    <!-- Windows 11 bottom taskbar -->
+    <footer class="os-bar os-bar--win" aria-hidden="true">
+      <div class="win-center">
+        <span class="win-icon win-start">⊞</span>
+        <span class="win-icon"><img src="../favicon.png" alt="" width="20" height="20" /></span>
+      </div>
+      <div class="win-tray">
+        <span class="win-chev">⌃</span>
+        <button type="button" class="tray-pill active" id="win-tray-btn">
+          <canvas id="bit-win" width="32" height="32"></canvas>
+        </button>
+        <div class="win-clock">
+          <span id="win-time">22:14</span>
+          <span id="win-date">03.12.2026</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="tour-bridge.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
