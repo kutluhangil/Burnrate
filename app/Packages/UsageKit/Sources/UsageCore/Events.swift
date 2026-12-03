@@ -44,12 +44,35 @@ public struct CoreProblem: Decodable, Sendable, Equatable {
     }
 }
 
+/// Subscription limits from a `quota` event (only with quotas turned on).
+public struct QuotaReport: Decodable, Sendable, Equatable {
+    public let fetchedAt: Date
+    public let providers: [Provider]
+
+    public struct Provider: Decodable, Sendable, Equatable {
+        public let id: String
+        /// ok, missing, expired, limited or error.
+        public let state: String
+        public let error: String?
+        public let plan: String?
+        public let windows: [Window]
+    }
+
+    public struct Window: Decodable, Sendable, Equatable {
+        public let id: String
+        public let label: String
+        public let usedPercent: Double
+        public let resetsAt: Date?
+    }
+}
+
 /// Everything `usageai-core watch` writes, one JSON object per line.
 public enum CoreEvent: Sendable, Equatable {
     case snapshot(Snapshot)
     case activity([LiveSession])
     case done(TurnDone)
     case problem(CoreProblem)
+    case quota(QuotaReport)
 
     private struct Envelope: Decodable { let type: String }
     private struct ActivityBody: Decodable { let sessions: [LiveSession] }
@@ -66,6 +89,8 @@ public enum CoreEvent: Sendable, Equatable {
             return (try? decoder.decode(ActivityBody.self, from: line)).map { .activity($0.sessions) }
         case "done":
             return (try? decoder.decode(TurnDone.self, from: line)).map { .done($0) }
+        case "quota":
+            return (try? decoder.decode(QuotaReport.self, from: line)).map { .quota($0) }
         case "error":
             return (try? decoder.decode(CoreProblem.self, from: line)).map { .problem($0) }
         default:

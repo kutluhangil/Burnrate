@@ -67,6 +67,9 @@ public struct PanelView: View {
                              last30: prefs.showProviderDetails && shownPeriod != Snapshot.last30 ? snapshot.periods[Snapshot.last30] : nil,
                              expandable: prefs.showProviderDetails)
                     .reveal(3, shown: shown)
+                if prefs.showQuotas, let quota = store.quota {
+                    QuotaTile(report: quota).reveal(4, shown: shown)
+                }
                 if prefs.showProjects && !p.projects.isEmpty {
                     ProjectsTile(projects: p.projects).reveal(4, shown: shown)
                 }

@@ -79,6 +79,16 @@
         }
       }
     },
+    "5-hour session": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 saatlik oturum"
+          }
+        }
+      }
+    },
     "A notification when you get close to a limit and when you reach it, once a day or month. Leave empty for none.": {
       "localizations": {
         "tr": {
@@ -185,6 +195,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Karakter"
+          }
+        }
+      }
+    },
+    "Claude and GPT, 5 hours": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude ve GPT, 5 saat"
+          }
+        }
+      }
+    },
+    "Claude and GPT, week": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude ve GPT, hafta"
           }
         }
       }
@@ -349,6 +379,26 @@
         }
       }
     },
+    "Gemini, 5 hours": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini, 5 saat"
+          }
+        }
+      }
+    },
+    "Gemini, week": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini, hafta"
+          }
+        }
+      }
+    },
     "General": {
       "localizations": {
         "tr": {
@@ -415,6 +465,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sınır %@"
+          }
+        }
+      }
+    },
+    "Limits": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limitler"
+          }
+        }
+      }
+    },
+    "Limits are not in the logs, so this is the one part that goes online. It reads the sign-in Claude Code (Keychain) and Codex (auth.json) saved, without changing or keeping it, and sends it only to their own usage endpoints, api.anthropic.com and chatgpt.com. Antigravity is asked through its CLI (agy /usage). macOS may ask once to allow reading the Claude item.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limitler kayıtlarda yok; internete çıkan tek bölüm bu. Claude Code'un (Anahtar Zinciri) ve Codex'in (auth.json) kaydettiği oturumu değiştirmeden ve saklamadan okur, yalnız kendi kullanım uç noktalarına (api.anthropic.com, chatgpt.com) gönderir. Antigravity'ye kendi CLI'si üzerinden sorulur (agy /usage). macOS Claude öğesini okumak için bir kez izin isteyebilir."
           }
         }
       }
@@ -809,6 +879,16 @@
         }
       }
     },
+    "Session, week and month windows, every 15 minutes.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oturum, hafta ve ay pencereleri, 15 dakikada bir."
+          }
+        }
+      }
+    },
     "Sessions": {
       "localizations": {
         "tr": {
@@ -845,6 +925,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Maliyetleri göster"
+          }
+        }
+      }
+    },
+    "Show subscription limits": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abonelik limitlerini göster"
           }
         }
       }
@@ -1049,12 +1139,52 @@
         }
       }
     },
+    "Week, Opus": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hafta, Opus"
+          }
+        }
+      }
+    },
+    "Week, Sonnet": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hafta, Sonnet"
+          }
+        }
+      }
+    },
     "Year": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Yıl"
+          }
+        }
+      }
+    },
+    "asked to wait; trying again later": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "beklemesi istendi; sonra yeniden denenecek"
+          }
+        }
+      }
+    },
+    "could not be read": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "okunamadı"
           }
         }
       }
@@ -1085,6 +1215,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "fiyat yok"
+          }
+        }
+      }
+    },
+    "resets %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sıfırlanma %@"
+          }
+        }
+      }
+    },
+    "resets in %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sonra sıfırlanır"
+          }
+        }
+      }
+    },
+    "resetting": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sıfırlanıyor"
+          }
+        }
+      }
+    },
+    "sign-in expired; using the tool renews it": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "oturum süresi doldu; aracı kullanınca yenilenir"
           }
         }
       }

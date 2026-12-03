@@ -12,6 +12,7 @@ import (
 	"github.com/kutluhangil/UsageAI-Bar/core/internal/ledger"
 	"github.com/kutluhangil/UsageAI-Bar/core/internal/model"
 	"github.com/kutluhangil/UsageAI-Bar/core/internal/pricing"
+	"github.com/kutluhangil/UsageAI-Bar/core/internal/quota"
 	"github.com/kutluhangil/UsageAI-Bar/core/internal/report"
 	"github.com/kutluhangil/UsageAI-Bar/core/internal/scan"
 	"github.com/kutluhangil/UsageAI-Bar/core/internal/sources"
@@ -28,6 +29,8 @@ type Options struct {
 	Now        func() time.Time // clock, for tests
 	Sources    []sources.Source // readers, in display order
 	Progress   scan.Progress    // full-scan progress, may be nil
+	// QuotaFetchers read subscription limits during Watch; nil leaves quotas off.
+	QuotaFetchers []quota.Fetcher
 }
 
 type Engine struct {

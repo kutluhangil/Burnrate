@@ -10,6 +10,7 @@ import (
 
 	"github.com/kutluhangil/UsageAI-Bar/core/internal/live"
 	"github.com/kutluhangil/UsageAI-Bar/core/internal/model"
+	"github.com/kutluhangil/UsageAI-Bar/core/internal/quota"
 	"github.com/kutluhangil/UsageAI-Bar/core/internal/sources"
 )
 
@@ -70,6 +71,11 @@ func (e *Engine) Watch(ctx context.Context, out io.Writer) error {
 		return err
 	}
 
+	quotas := make(chan quota.Report)
+	if len(e.opt.QuotaFetchers) > 0 {
+		go e.pollQuotas(ctx, quotas)
+	}
+
 	now := e.opt.Now()
 	lastRelist, lastSnap, lastSave, lastPrices := now, now, now, now
 	snapDirty := false
@@ -79,6 +85,11 @@ func (e *Engine) Watch(ctx context.Context, out io.Writer) error {
 		select {
 		case <-ctx.Done():
 			return e.Save()
+		case r := <-quotas:
+			if err := w.emit(r); err != nil {
+				return err
+			}
+			continue
 		case <-t.C:
 		}
 		now = e.opt.Now()

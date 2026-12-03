@@ -54,6 +54,8 @@ public final class Preferences {
     public var showProjects: Bool { didSet { defaults.set(showProjects, forKey: "showProjects") } }
     public var showLast30: Bool { didSet { defaults.set(showLast30, forKey: "showLast30") } }
     public var showCoverage: Bool { didSet { defaults.set(showCoverage, forKey: "showCoverage") } }
+    /// Subscription limits: reads the tools' stored sign-in and calls their usage endpoints.
+    public var showQuotas: Bool { didSet { defaults.set(showQuotas, forKey: "showQuotas") } }
     /// ⌥⌘U opens the panel from anywhere.
     public var panelHotkey: Bool { didSet { defaults.set(panelHotkey, forKey: "panelHotkey") } }
     public var language: AppLanguage {
@@ -88,6 +90,7 @@ public final class Preferences {
         showLast30 = defaults.bool(forKey: "showLast30")
         showCoverage = defaults.bool(forKey: "showCoverage")
         panelHotkey = defaults.bool(forKey: "panelHotkey")
+        showQuotas = defaults.bool(forKey: "showQuotas")
     }
 
     /// Periods offered in the panel's picker.
@@ -107,6 +110,7 @@ public final class Preferences {
         var flags: [String] = []
         if !refreshPrices { flags.append("--offline") }
         if currency == "USD" || !fetchRates { flags.append("--no-fx") }
+        if showQuotas { flags.append("--quotas") }
         if !disabledProviders.isEmpty { flags += ["--disable", disabledProviders.sorted().joined(separator: ",")] }
         return flags
     }

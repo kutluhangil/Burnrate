@@ -13,9 +13,11 @@ import (
 	"os/signal"
 	"strings"
 	"syscall"
+	"time"
 
 	"github.com/kutluhangil/UsageAI-Bar/core/internal/engine"
 	"github.com/kutluhangil/UsageAI-Bar/core/internal/paths"
+	"github.com/kutluhangil/UsageAI-Bar/core/internal/quota"
 	"github.com/kutluhangil/UsageAI-Bar/core/internal/report"
 	"github.com/kutluhangil/UsageAI-Bar/core/internal/sources"
 	"github.com/kutluhangil/UsageAI-Bar/core/internal/sources/antigravity"
@@ -33,11 +35,14 @@ commands:
   json      print one snapshot as JSON and exit
   summary   print a table of today, week, month, year and all
   watch     stream snapshot, activity, done and error events as NDJSON
+  quota     print the subscription limits once (see --quotas) and exit
   version   print the version
 
 flags:
   --offline          no network: no price list, no exchange rates
   --no-fx            do not download exchange rates (cached rates are still used)
+  --quotas           watch: also report subscription limits every 15 minutes (reads the
+                     sign-in Claude Code and Codex stored, read-only; runs "agy -p /usage")
   --rescan           forget the ledger and read every log again
   --disable a,b      skip providers (claude, codex, antigravity, gemini)
   --days N           summary only: add a row for the last N days
@@ -59,6 +64,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	fs.Usage = func() { fmt.Fprint(stderr, usage) }
 	offline := fs.Bool("offline", false, "")
 	noFX := fs.Bool("no-fx", false, "")
+	quotas := fs.Bool("quotas", false, "")
 	rescan := fs.Bool("rescan", false, "")
 	disable := fs.String("disable", "", "")
 	days := fs.Int("days", 0, "")
@@ -66,6 +72,12 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	switch cmd {
 	case "version":
 		fmt.Fprintln(stdout, version)
+		return 0
+	case "quota":
+		r := quota.Fetch(context.Background(), quota.Default(), time.Now())
+		enc := json.NewEncoder(stdout)
+		enc.SetIndent("", "  ")
+		_ = enc.Encode(r)
 		return 0
 	case "json", "summary", "watch":
 		if err := fs.Parse(args[1:]); err != nil {
@@ -84,6 +96,9 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		Rescan:     *rescan,
 		Disabled:   splitList(*disable),
 		Sources:    []sources.Source{claude.Default(), codex.Default(), antigravity.Default(), gemini.Default()},
+	}
+	if *quotas && cmd == "watch" {
+		opt.QuotaFetchers = quota.Default()
 	}
 	if cmd == "summary" {
 		opt.Progress = func(done, total int) {

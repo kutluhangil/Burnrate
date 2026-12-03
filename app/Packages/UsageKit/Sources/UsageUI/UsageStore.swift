@@ -9,6 +9,7 @@ public final class UsageStore {
     public private(set) var sessions: [LiveSession] = []
     public private(set) var lastUpdate: Date?
     public private(set) var problems: [String: String] = [:]
+    public private(set) var quota: QuotaReport?
     /// Increments on every finished turn, so the menu bar can play its hop.
     public private(set) var doneCount = 0
     public private(set) var lastDone: TurnDone?
@@ -32,6 +33,8 @@ public final class UsageStore {
             onDone?(d)
         case .problem(let p):
             problems[p.source] = p.message
+        case .quota(let q):
+            quota = q
         }
     }
 

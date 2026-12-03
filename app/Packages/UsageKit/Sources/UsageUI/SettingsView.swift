@@ -277,6 +277,9 @@ private struct PanelTab: View {
     @Bindable var prefs: Preferences
     let shown: Bool
 
+    // swiftlint:disable:next line_length
+    private static let quotaNote = L("Limits are not in the logs, so this is the one part that goes online. It reads the sign-in Claude Code (Keychain) and Codex (auth.json) saved, without changing or keeping it, and sends it only to their own usage endpoints, api.anthropic.com and chatgpt.com. Antigravity is asked through its CLI (agy /usage). macOS may ask once to allow reading the Claude item.")
+
     var body: some View {
         SettingsCard(icon: "rectangle.stack.fill", title: L("Extra sections"),
                      footer: L("All off by default, to keep the panel simple. Everything comes from the logs on this Mac.")) {
@@ -286,10 +289,14 @@ private struct PanelTab: View {
             toggle(L("Log coverage"), L("How many log files each tool has here."), $prefs.showCoverage, last: true)
         }
         .reveal(1, shown: shown)
+        SettingsCard(icon: "gauge.with.dots.needle.67percent", title: L("Limits"), footer: Self.quotaNote) {
+            toggle(L("Show subscription limits"), L("Session, week and month windows, every 15 minutes."), $prefs.showQuotas, last: true)
+        }
+        .reveal(2, shown: shown)
         SettingsCard(icon: "keyboard", title: L("Shortcut")) {
             toggle(L("Open the panel with ⌥⌘U"), nil, $prefs.panelHotkey, last: true)
         }
-        .reveal(2, shown: shown)
+        .reveal(3, shown: shown)
     }
 
     private func toggle(_ label: String, _ detail: String?, _ value: Binding<Bool>, last: Bool = false) -> some View {

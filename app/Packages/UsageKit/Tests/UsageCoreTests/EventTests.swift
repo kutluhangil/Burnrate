@@ -116,3 +116,21 @@ struct CurrencyTests {
         #expect(CurrencyDisplay.resolve(code: "USD", manual: 3, fx: fx) == .usd)
     }
 }
+
+struct QuotaEventTests {
+    @Test func decodesQuota() throws {
+        let line = """
+            {"type":"quota","fetched_at":"2026-12-03T15:00:00Z","providers":[\
+            {"id":"claude","state":"ok","plan":"max","windows":[\
+            {"id":"session","label":"5-hour session","used_percent":12.5,"resets_at":"2026-12-03T21:10:00.104853Z"},\
+            {"id":"weekly","label":"Week, all models","used_percent":86.9,"resets_at":null}]},\
+            {"id":"codex","state":"missing","windows":[]}]}
+            """
+        guard case .quota(let q)? = CoreEvent.decode(Data(line.utf8)) else {
+            Issue.record("not decoded")
+            return
+        }
+        #expect(q.providers.count == 2 && q.providers[0].windows[0].usedPercent == 12.5)
+        #expect(q.providers[0].windows[0].resetsAt != nil && q.providers[0].windows[1].resetsAt == nil)
+    }
+}

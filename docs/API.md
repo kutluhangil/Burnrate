@@ -70,9 +70,10 @@ machine), `error` (could not read), `disabled` (turned off in settings).
 
 ## Running
 
-`usageai-core watch --exit-on-eof [--offline] [--no-fx] [--disable codex,gemini]`
+`usageai-core watch --exit-on-eof [--offline] [--no-fx] [--quotas] [--disable codex,gemini]`
 
 `--offline` turns off every download (price list and exchange rates); `--no-fx` only the rates.
+`--quotas` adds `quota` events; without it nothing below the `quota` heading happens.
 
 The apps start the core as a child process with a pipe on standard input; `--exit-on-eof` makes it
 save the ledger and exit when the app goes away. Events are written one JSON object per line:
@@ -117,5 +118,32 @@ Non-fatal problem worth showing in settings.
 ```json
 { "type": "error", "source": "antigravity", "message": "2 databases could not be read" }
 ```
+
+## `quota`
+
+Subscription limits, only with `--quotas` (the apps pass it when the user turns limits on). Sent a
+few seconds after start, then every 15 minutes; hourly while a service answers 429. A provider that
+could not be read keeps its last windows in the event, with its `state` saying why.
+
+```json
+{ "type": "quota", "fetched_at": "2026-12-03T15:00:00Z", "providers": [
+  { "id": "claude", "state": "ok", "plan": "pro", "windows": [
+    { "id": "session", "label": "5-hour session", "used_percent": 12.5, "resets_at": "2026-12-03T21:10:00Z" },
+    { "id": "weekly", "label": "Week, all models", "used_percent": 86.9, "resets_at": "2026-12-08T09:00:00Z" } ] },
+  { "id": "codex", "state": "ok", "plan": "go", "windows": [
+    { "id": "monthly", "label": "Month", "used_percent": 0, "resets_at": "2027-01-02T16:23:15Z" } ] },
+  { "id": "antigravity", "state": "missing", "windows": [] } ] }
+```
+
+- `state`: `ok`, `missing` (not signed in here, or no CLI), `expired` (the stored sign-in has
+  expired; it is never renewed here), `limited` (429), `error`.
+- Window ids the apps translate: `session`, `weekly`, `weekly_opus`, `weekly_sonnet`, `monthly`,
+  `gemini-5h`, `gemini-weekly`, `3p-5h`, `3p-weekly`; any other shows `label`. `resets_at` may be null.
+- Where it comes from, read-only: Claude Code's sign-in (macOS Keychain item
+  `Claude Code-credentials`, else `.credentials.json` in the Claude config folder) sent only to
+  `api.anthropic.com/api/oauth/usage`; Codex's `auth.json` sent only to
+  `chatgpt.com/backend-api/wham/usage`; Antigravity through `agy -p /usage --output-format json`,
+  run only when a Google sign-in is saved in `~/.gemini` and never again after it fails once.
+- `usageai-core quota` prints one report and exits.
 
 The shared fixture is `core/testdata/snapshot-v1.json`; the Go, Swift and Python tests all decode it.
