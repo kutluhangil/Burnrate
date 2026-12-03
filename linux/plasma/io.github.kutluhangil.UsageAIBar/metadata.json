@@ -1,0 +1,25 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Kutluhan Gül"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Token usage, API-equivalent cost and active time for Claude Code, Codex, Antigravity and Gemini CLI",
+        "Description[tr]": "Claude Code, Codex, Antigravity ve Gemini CLI için token kullanımı, API karşılığı tutar ve aktif süre",
+        "EnabledByDefault": true,
+        "Icon": "io.github.kutluhangil.UsageAIBar",
+        "Id": "io.github.kutluhangil.UsageAIBar",
+        "License": "MIT",
+        "Name": "UsageAI Bar",
+        "Version": "0.1.0",
+        "Website": "https://github.com/kutluhangil/UsageAI-Bar"
+    },
+    "X-Plasma-API": "declarativeappletscript",
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-MainScript": "ui/main.qml",
+    "X-Plasma-NotificationArea": "true",
+    "X-Plasma-NotificationAreaCategory": "ApplicationStatus"
+}
