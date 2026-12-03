@@ -16,6 +16,7 @@ settings:
     CODE_SIGN_IDENTITY: "-"
     CODE_SIGN_STYLE: Manual
     DEVELOPMENT_TEAM: ""
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
 packages:
   UsageKit: { path: Packages/UsageKit }
 targets:
@@ -28,6 +29,10 @@ targets:
         product: UsageCore
       - package: UsageKit
         product: UsageUI
+    postBuildScripts:
+      - name: Build usageai-core
+        script: "\"$SRCROOT/../scripts/build-core.sh\""
+        basedOnDependencyAnalysis: false
     info:
       path: App/Info.plist
       properties:

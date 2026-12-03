@@ -1,0 +1,46 @@
+import Foundation
+import Observation
+import UsageCore
+
+/// The latest state from the core, observed by the menu bar and the panel.
+@MainActor @Observable
+public final class UsageStore {
+    public private(set) var snapshot: Snapshot?
+    public private(set) var sessions: [LiveSession] = []
+    public private(set) var lastUpdate: Date?
+    public private(set) var problems: [String: String] = [:]
+    /// Increments on every finished turn, so the menu bar can play its hop.
+    public private(set) var doneCount = 0
+    public private(set) var lastDone: TurnDone?
+
+    /// Called for every finished turn (sound, hop).
+    public var onDone: (@MainActor (TurnDone) -> Void)?
+
+    public init() {}
+
+    public func handle(_ event: CoreEvent) {
+        switch event {
+        case .snapshot(let s):
+            snapshot = s
+            lastUpdate = .now
+            if s.scan.state == "ready" { problems["core"] = nil }
+        case .activity(let s):
+            sessions = s
+        case .done(let d):
+            doneCount += 1
+            lastDone = d
+            onDone?(d)
+        case .problem(let p):
+            problems[p.source] = p.message
+        }
+    }
+
+    public var working: [LiveSession] { sessions.filter(\.isWorking) }
+    public var isWorking: Bool { !working.isEmpty }
+    public var isScanning: Bool { snapshot?.scan.state == "scanning" }
+
+    /// The provider whose log grew most recently, for the character's colour.
+    public var leadProvider: String? { working.max { $0.lastEventAt < $1.lastEventAt }?.provider }
+
+    public func period(_ id: String) -> Snapshot.Period? { snapshot?.periods[id] }
+}

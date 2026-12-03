@@ -1,0 +1,178 @@
+import AppKit
+import Observation
+import UsageCore
+import UsageUI
+
+/// Owns the menu bar item: the character, the optional text, the panel (left click)
+/// and a small menu (right click). The animation timer exists only while an AI is
+/// working or the finished-turn hop plays, so an idle app uses no CPU here.
+@MainActor
+final class StatusItemController: NSObject {
+    private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+    private let store: UsageStore
+    private let prefs: Preferences
+    private let actions: PanelActions
+    private let panel: PanelWindow
+    private var outsideClickMonitor: Any?
+    private var timer: Timer?
+    private var phase = 0.0
+    private var hopStarted: Date?
+    private var lastProvider = "claude"
+
+    private static let hopLength: TimeInterval = 0.6
+
+    init(store: UsageStore, prefs: Preferences, actions: PanelActions) {
+        self.store = store
+        self.prefs = prefs
+        self.actions = actions
+        panel = PanelWindow { PanelView(store: store, prefs: prefs, actions: actions) }
+        super.init()
+
+        item.autosaveName = "UsageAIBarStatusItem"
+        if let button = item.button {
+            button.imagePosition = .imageOnly
+            button.target = self
+            button.action = #selector(clicked)
+            button.sendAction(on: [.leftMouseUp, .rightMouseUp])
+            button.setAccessibilityLabel("UsageAI Bar")
+        }
+        panel.onClose = { [weak self] in self?.panelDidClose() }
+        observe()
+    }
+
+    // MARK: Rendering
+
+    private func observe() {
+        withObservationTracking {
+            render()
+            updateTimer()
+        } onChange: { [weak self] in
+            Task { @MainActor in self?.observe() }
+        }
+    }
+
+    private var hopProgress: Double {
+        guard let start = hopStarted else { return 0 }
+        let t = Date().timeIntervalSince(start) / Self.hopLength
+        return t < 1 ? t : 0
+    }
+
+    private var menuText: String? {
+        switch prefs.menuText {
+        case .none: nil
+        case .todayCost: store.period("today").map { Format.money($0.cost) }
+        case .weekCost: store.period("week").map { Format.money($0.cost) }
+        case .todayTokens: store.period("today").map { Format.tokens($0.tokens.total) }
+        }
+    }
+
+    private func render() {
+        guard let button = item.button else { return }
+        if let lead = store.leadProvider { lastProvider = lead }
+        let accent = prefs.characterColor == .provider ? Theme.providerNSColor(lastProvider) : NSColor.labelColor
+        let state = SpriteState(phase: phase, hop: hopProgress, working: store.isWorking, accent: accent)
+        button.image = MenuBarRenderer.image(kind: prefs.character, state: state, text: menuText)
+        button.toolTip = tooltip
+    }
+
+    private var tooltip: String {
+        var parts = ["UsageAI Bar"]
+        if let today = store.period("today") {
+            parts.append(String(localized: "Today ~\(Format.money(today.cost))"))
+        }
+        if let s = store.working.first {
+            parts.append("\(Theme.providerName(s.provider)) · \(s.project)")
+        }
+        return parts.joined(separator: " · ")
+    }
+
+    private var animates: Bool {
+        prefs.character != .none && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+            && (store.isWorking || hopStarted != nil)
+    }
+
+    private func updateTimer() {
+        guard animates else {
+            timer?.invalidate()
+            timer = nil
+            return
+        }
+        guard timer == nil else { return }
+        let interval = 1.0 / 12.0
+        let t = Timer(timeInterval: interval, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.advance(by: interval) }
+        }
+        t.tolerance = interval / 3
+        RunLoop.main.add(t, forMode: .common)
+        timer = t
+    }
+
+    /// One walk cycle takes 0.8 s, quicker with several sessions working at once.
+    private func advance(by dt: TimeInterval) {
+        let loop = 0.8 / sqrt(Double(min(max(store.working.count, 1), 3)))
+        phase = (phase + dt / loop).truncatingRemainder(dividingBy: 1)
+        if let start = hopStarted, Date().timeIntervalSince(start) >= Self.hopLength {
+            hopStarted = nil
+            updateTimer()
+        }
+        render()
+    }
+
+    func hop() {
+        guard prefs.character != .none, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return }
+        hopStarted = Date()
+        updateTimer()
+    }
+
+    // MARK: Clicks
+
+    @objc private func clicked() {
+        let right = NSApp.currentEvent?.type == .rightMouseUp
+            || NSApp.currentEvent?.modifierFlags.contains(.control) == true
+        if right { showMenu() } else { togglePanel() }
+    }
+
+    func togglePanel() {
+        if panel.isVisible { closePanel() } else { openPanel() }
+    }
+
+    func openPanel() {
+        guard let button = item.button, let window = button.window else { return }
+        let anchor = window.convertToScreen(button.convert(button.bounds, to: nil))
+        panel.show(below: anchor)
+        button.highlight(true)
+        outsideClickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
+            MainActor.assumeIsolated { self?.closePanel() }
+        }
+    }
+
+    func closePanel() {
+        guard panel.isVisible else { return }
+        panel.orderOut(nil)
+        panelDidClose()
+    }
+
+    private func panelDidClose() {
+        item.button?.highlight(false)
+        if let m = outsideClickMonitor {
+            NSEvent.removeMonitor(m)
+            outsideClickMonitor = nil
+        }
+    }
+
+    private func showMenu() {
+        closePanel()
+        guard let button = item.button else { return }
+        let menu = NSMenu()
+        menu.addItem(withTitle: String(localized: "Open Panel"), action: #selector(menuOpenPanel), keyEquivalent: "").target = self
+        menu.addItem(.separator())
+        menu.addItem(withTitle: String(localized: "Settings…"), action: #selector(menuSettings), keyEquivalent: ",").target = self
+        menu.addItem(withTitle: String(localized: "Quit UsageAI Bar"), action: #selector(NSApplication.terminate(_:)),
+                     keyEquivalent: "q")
+        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.height + 4), in: button)
+    }
+
+    @objc private func menuOpenPanel() { openPanel() }
+
+    @objc private func menuSettings() { actions.openSettings() }
+}

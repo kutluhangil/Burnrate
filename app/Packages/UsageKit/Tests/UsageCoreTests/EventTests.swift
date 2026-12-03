@@ -1,0 +1,101 @@
+import Foundation
+import Testing
+@testable import UsageCore
+
+struct EventTests {
+    @Test func decodesEveryEventType() throws {
+        let fixture = try Data(contentsOf: SnapshotTests.fixture)
+        let compact = try JSONSerialization.data(withJSONObject: JSONSerialization.jsonObject(with: fixture))
+        guard case .snapshot(let s)? = CoreEvent.decode(compact) else { Issue.record("snapshot"); return }
+        #expect(s.periods["today"]?.cost == 42.5)
+
+        // Go writes nanosecond fractions.
+        let activity = Data("""
+            {"type":"activity","sessions":[{"provider":"claude","project":"Demo","state":"working",\
+            "started_at":"2026-12-03T10:04:12.123456789+03:00","last_event_at":"2026-12-03T10:15:02+03:00"}]}
+            """.utf8)
+        guard case .activity(let sessions)? = CoreEvent.decode(activity) else { Issue.record("activity"); return }
+        #expect(sessions.count == 1 && sessions[0].isWorking && sessions[0].project == "Demo")
+
+        let done = Data(#"{"type":"done","provider":"codex","project":"X","duration_s":690}"#.utf8)
+        #expect(CoreEvent.decode(done) == .done(TurnDone(provider: "codex", project: "X", durationS: 690)))
+
+        let problem = Data(#"{"type":"error","source":"antigravity","message":"boom"}"#.utf8)
+        #expect(CoreEvent.decode(problem) == .problem(CoreProblem(source: "antigravity", message: "boom")))
+
+        #expect(CoreEvent.decode(Data(#"{"type":"future"}"#.utf8)) == nil)
+        #expect(CoreEvent.decode(Data("not json".utf8)) == nil)
+    }
+
+    @Test func emptyActivityMeansNothingRuns() {
+        guard case .activity(let s)? = CoreEvent.decode(Data(#"{"type":"activity","sessions":[]}"#.utf8)) else {
+            Issue.record("activity"); return
+        }
+        #expect(s.isEmpty)
+    }
+}
+
+struct ChartTests {
+    var calendar: Calendar = {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "Europe/Istanbul")!
+        return c
+    }()
+
+    func date(_ s: String) -> Date {
+        let f = DateFormatter()
+        f.calendar = calendar
+        f.timeZone = calendar.timeZone
+        f.dateFormat = "yyyy-MM-dd HH:mm"
+        return f.date(from: s)!
+    }
+
+    func day(_ d: String, _ cost: Double) -> Snapshot.Day {
+        Snapshot.Day(date: d, providers: ["claude": .init(cost: cost, tokens: 10, activeS: 60)])
+    }
+
+    @Test func weekStartsMondayAndFillsGaps() {
+        // 2026-12-03 is a Thursday.
+        let bars = ChartSeries.bars(for: "week", daily: [day("2026-12-01", 5)], now: date("2026-12-03 12:00"), calendar: calendar)
+        #expect(bars.map(\.id) == ["2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03"])
+        #expect(bars[1].cost == 5 && bars[0].cost == 0)
+    }
+
+    @Test func todayShowsTwoWeeksAndMonthStartsOnFirst() {
+        let now = date("2026-12-03 12:00")
+        #expect(ChartSeries.bars(for: "today", daily: [], now: now, calendar: calendar).count == 14)
+        #expect(ChartSeries.bars(for: "month", daily: [], now: now, calendar: calendar).count == 3)
+    }
+
+    @Test func yearAndAllAreMonthly() {
+        let daily = [day("2025-11-20", 1), day("2026-02-02", 2), day("2026-02-10", 3)]
+        let now = date("2026-12-03 12:00")
+        let year = ChartSeries.bars(for: "year", daily: daily, now: now, calendar: calendar)
+        #expect(year.count == 12 && year[1].cost == 5)
+        let all = ChartSeries.bars(for: "all", daily: daily, now: now, calendar: calendar)
+        #expect(all.first?.id == "2025-11" && all.count == 14)
+    }
+
+    @Test func subscriptionIsProratedByDays() {
+        let now = date("2026-12-03 12:00")
+        let fee = SubscriptionValue.fee(monthly: 30.44, period: "month", start: "2026-12-01", now: now, calendar: calendar)
+        #expect(abs(fee - 3) < 0.0001)
+        #expect(SubscriptionValue.multiple(apiCost: 30, paid: fee).map { abs($0 - 10) < 0.001 } == true)
+        #expect(SubscriptionValue.multiple(apiCost: 30, paid: 0) == nil)
+    }
+}
+
+struct FormatTests {
+    let en = Locale(identifier: "en_US")
+
+    @Test func formats() {
+        #expect(Format.money(1523.04, locale: en) == "$1,523")
+        #expect(Format.money(12.4, locale: en) == "$12.40")
+        #expect(Format.tokens(3_900_000_000, locale: en) == "3.9B")
+        #expect(Format.tokens(245_000_000, locale: en) == "245M")
+        #expect(Format.tokens(950, locale: en) == "950")
+        #expect(Format.duration(220_800) == "61h 20m")
+        #expect(Format.duration(720) == "12m")
+        #expect(Format.multiple(6.94, locale: en) == "6.9×")
+    }
+}

@@ -13,7 +13,8 @@ let package = Package(
         // Snapshot models (docs/API.md) and formatting. No UI.
         .target(name: "UsageCore"),
         // Menu bar sprite, panel and settings.
-        .target(name: "UsageUI", dependencies: ["UsageCore"]),
+        .target(name: "UsageUI", dependencies: ["UsageCore"], resources: [.process("Resources")]),
         .testTarget(name: "UsageCoreTests", dependencies: ["UsageCore"]),
+        .testTarget(name: "UsageUITests", dependencies: ["UsageUI"]),
     ]
 )

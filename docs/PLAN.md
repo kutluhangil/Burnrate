@@ -6,9 +6,9 @@
 > küçük bir piksel karakter yürür.
 >
 > Tasarım dili: Pulse (koyu buzlu cam panel, kutucuklar, `monospacedDigit`, prosedürel sprite).
-> Durum: **Faz 3 bitti** (2026-12-03): `watch` NDJSON akışı, canlı oturumlar, `done` olayı.
+> Durum: **Faz 4 bitti** (2026-12-03): macOS menü çubuğu uygulaması, "Bit" karakteri ve panel.
 > Gerçek log'larda (1.598 dosya) `watch`: 25 MB RSS, aktif oturum yazarken CPU ~%0,45.
-> Sırada Faz 4–5 (macOS uygulaması).
+> Sırada Faz 5 (ayarlar, TR/EN, ikon, DMG).
 
 ---
 
@@ -313,6 +313,13 @@ Her faz sonunda: testler yeşil, kısa doğrulama raporu. Commit/push yalnız Ku
 - `NSStatusItem` + prosedürel sprite (Pulse `MenuBarSprites` kalıbı; zamanlayıcı yalnız etkinken).
 - Panel: dönem seçici, büyük sayı, grafik, sağlayıcı satırları, "Şu an" satırı, alt şerit.
 - Apple tasarım dili (`apple-design` skill), Liquid Glass.
+- **Sonuç (2026-12-03):** `scripts/build-core.sh` Xcode derleme adımı olarak Go çekirdeğini
+  `Contents/MacOS/usageai-core`'a derleyip imzalar; `CoreClient` onu `watch --exit-on-eof` ile
+  başlatır (uygulama kapanınca stdin EOF ile o da kapanır, çökerse 2→60 sn artan gecikmeyle yeniden
+  başlar). "Bit" 12×12 piksel robot (yürür, anteni yanıp söner, tur bitince zıplar; ayrıca Orbit ve
+  Bars), zamanlayıcı yalnız çalışırken ve zıplarken 12 fps. Panel gerçek verilerle doğrulandı
+  (bugün, 14 günlük yığılı grafik, sağlayıcı payı, "Şu an" satırı, fiyatsız model notu). Ayarlar
+  penceresinin iskeleti de bu fazda yazıldı. UsageKit 13 test, swiftlint temiz.
 
 ### Faz 5: macOS, ayarlar + cila
 - Ayarlar penceresi, abonelik değer satırı, tamamlanma sesi, girişte başlat (`SMAppService`).

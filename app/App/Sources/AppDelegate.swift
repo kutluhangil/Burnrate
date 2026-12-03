@@ -1,0 +1,93 @@
+import AppKit
+import Observation
+import SwiftUI
+import UsageCore
+import UsageUI
+
+@main
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    private let prefs = Preferences()
+    private let store = UsageStore()
+    private var core: CoreClient?
+    private var statusItem: StatusItemController?
+    private var settingsWindow: NSWindow?
+    private var runningFlags: [String] = []
+
+    static func main() {
+        let app = NSApplication.shared
+        let delegate = AppDelegate()
+        app.delegate = delegate
+        app.setActivationPolicy(.accessory)
+        app.run()
+    }
+
+    func applicationDidFinishLaunching(_: Notification) {
+        let actions = PanelActions(openSettings: { [weak self] in self?.openSettings() },
+                                   quit: { NSApp.terminate(nil) })
+        let item = StatusItemController(store: store, prefs: prefs, actions: actions)
+        statusItem = item
+        store.onDone = { [weak self] done in self?.turnFinished(done) }
+
+        guard let binary = Bundle.main.url(forAuxiliaryExecutable: "usageai-core") else {
+            store.handle(.problem(CoreProblem(source: "core", message: "usageai-core is missing from the app bundle")))
+            return
+        }
+        let client = CoreClient(executable: binary) { [weak self] event in self?.store.handle(event) }
+        core = client
+        followFlags()
+
+        if CommandLine.arguments.contains("--show-panel") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { item.openPanel() }
+        } else if CommandLine.arguments.contains("--show-settings") {
+            openSettings()
+        }
+    }
+
+    func applicationWillTerminate(_: Notification) {
+        core?.stop()
+    }
+
+    /// Restarts the core whenever a setting that changes its flags changes.
+    private func followFlags() {
+        withObservationTracking {
+            let flags = prefs.coreFlags
+            if flags != runningFlags || runningFlags.isEmpty && flags.isEmpty {
+                runningFlags = flags
+                core?.start(flags: flags)
+            }
+        } onChange: { [weak self] in
+            Task { @MainActor in self?.followFlags() }
+        }
+    }
+
+    private func rescan() {
+        core?.start(flags: prefs.coreFlags + ["--rescan"])
+    }
+
+    private func turnFinished(_ done: TurnDone) {
+        statusItem?.hop()
+        let play = switch prefs.sound {
+        case .off: false
+        case .everyTurn: true
+        case .longTurns: done.durationS >= 120
+        }
+        if play { NSSound(named: "Glass")?.play() }
+    }
+
+    private func openSettings() {
+        statusItem?.closePanel()
+        if settingsWindow == nil {
+            let host = NSHostingController(rootView: SettingsView(prefs: prefs, store: store) { [weak self] in self?.rescan() })
+            host.sizingOptions = .preferredContentSize
+            let window = NSWindow(contentViewController: host)
+            window.title = String(localized: "UsageAI Bar Settings")
+            window.styleMask = [.titled, .closable]
+            window.isReleasedWhenClosed = false
+            window.center()
+            settingsWindow = window
+        }
+        NSApp.activate()
+        settingsWindow?.makeKeyAndOrderFront(nil)
+    }
+}
