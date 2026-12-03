@@ -79,6 +79,33 @@ class WindowTest(unittest.TestCase):
             win.toggles[pid].set_active(True)
             self.assertTrue(win.cost.get_label().startswith("~$"))
         self.assertTrue(win.body.get_visible())
+        self.assertFalse(win.extras.get_visible())  # extra sections are off by default
+
+    def test_extras_currency_and_preferences(self):
+        from usageai_bar.config import Preferences
+        from usageai_bar.model import Snapshot, parse_event
+        from usageai_bar.ui.app import State
+        from usageai_bar.ui.preferences import PreferencesDialog
+        from usageai_bar.ui.window import UsageWindow
+        Adw.init()
+        prefs = Preferences(currency="TRY", show_provider_details=True, show_projects=True, show_last30=True,
+                            show_coverage=True, show_quotas=True, daily_budget=50)
+        state = State(prefs)
+        state.snapshot = Snapshot.from_json(json.loads(FIXTURE.read_text()))
+        state.quota = parse_event('{"type":"quota","fetched_at":"2026-12-03T15:00:00Z","providers":[{"id":"claude",'
+                                  '"state":"ok","plan":"pro","windows":[{"id":"weekly","label":"Week",'
+                                  '"used_percent":91,"resets_at":"2026-12-08T09:00:00Z"}]}]}')
+        app = Adw.Application(application_id="io.github.kutluhangil.UsageAIBar.Test2")
+        app.prefs = prefs
+        win = UsageWindow(app, state)
+        self.assertIn("last30", win.toggles)
+        self.assertTrue(win.cost.get_label().startswith("~₺"))
+        self.assertTrue(win.extras.get_visible())
+        self.assertIsNotNone(win.coverage.get_first_child())
+        win.toggles["last30"].set_active(True)
+        self.assertEqual(win.period, "last30")
+        dialog = PreferencesDialog(prefs, state.snapshot.sources, state.snapshot.fx, lambda: None, lambda: None)
+        self.assertEqual(len(dialog.pages), 5)
 
 
 if __name__ == "__main__":

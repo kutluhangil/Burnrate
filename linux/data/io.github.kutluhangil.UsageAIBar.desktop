@@ -11,4 +11,5 @@ Terminal=false
 Categories=Development;Utility;GTK;
 Keywords=ai;tokens;cost;claude;codex;gemini;usage;
 StartupNotify=true
+X-GNOME-UsesNotifications=true
 SingleMainWindow=true

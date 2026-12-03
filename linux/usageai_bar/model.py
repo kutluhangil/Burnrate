@@ -7,11 +7,12 @@ core/testdata/snapshot-v1.json.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 
 VERSION = 1
 PERIOD_IDS = ("today", "week", "month", "year", "all")
+LAST30 = "last30"  # rolling 30 days; shown only when turned on
 
 
 @dataclass(frozen=True)
@@ -46,6 +47,19 @@ class ProviderTotal:
 
 
 @dataclass(frozen=True)
+class ProjectTotal:
+    name: str
+    cost: float
+    unpriced_tokens: int
+    tokens: int
+    providers: tuple[str, ...]
+
+    @classmethod
+    def from_json(cls, d: dict) -> ProjectTotal:
+        return cls(d["name"], d["cost"], d["unpriced_tokens"], d["tokens"], tuple(d.get("providers") or ()))
+
+
+@dataclass(frozen=True)
 class Period:
     start: str | None
     cost: float
@@ -54,12 +68,14 @@ class Period:
     active_s: int
     sessions: int
     by_provider: tuple[ProviderTotal, ...]
+    projects: tuple[ProjectTotal, ...] = ()
 
     @classmethod
     def from_json(cls, d: dict) -> Period:
         return cls(d["start"], d["cost"], d["unpriced_tokens"], Tokens.from_json(d["tokens"]),
                    d["active_s"], d["sessions"],
-                   tuple(ProviderTotal.from_json(p) for p in d["by_provider"]))
+                   tuple(ProviderTotal.from_json(p) for p in d["by_provider"]),
+                   tuple(ProjectTotal.from_json(p) for p in d.get("by_project") or ()))
 
 
 @dataclass(frozen=True)
@@ -81,6 +97,13 @@ class Day:
 
 
 @dataclass(frozen=True)
+class Rates:
+    """USD exchange rates from the European Central Bank, as the core downloaded them."""
+    date: str
+    rates: dict[str, float]
+
+
+@dataclass(frozen=True)
 class Snapshot:
     v: int
     generated_at: datetime
@@ -91,6 +114,9 @@ class Snapshot:
     daily: tuple[Day, ...]
     unpriced_models: tuple[str, ...]
     sources: dict[str, str]
+    files: dict[str, int] = field(default_factory=dict)
+    skipped: dict[str, int] = field(default_factory=dict)
+    fx: Rates | None = None
 
     @classmethod
     def from_json(cls, d: dict) -> Snapshot:
@@ -106,6 +132,9 @@ class Snapshot:
             daily=tuple(Day.from_json(x) for x in d["daily"]),
             unpriced_models=tuple(d["coverage"]["unpriced_models"]),
             sources=dict(d["coverage"]["sources"]),
+            files=dict(d["coverage"].get("files") or {}),
+            skipped=dict(d["coverage"].get("skipped") or {}),
+            fx=Rates(d["fx"]["date"], dict(d["fx"]["rates"])) if d.get("fx") else None,
         )
 
 
@@ -135,7 +164,45 @@ class Problem:
     message: str
 
 
-Event = Snapshot | list[LiveSession] | TurnDone | Problem
+@dataclass(frozen=True)
+class QuotaWindow:
+    id: str
+    label: str
+    used_percent: float
+    resets_at: datetime | None
+
+
+@dataclass(frozen=True)
+class QuotaProvider:
+    id: str
+    state: str  # ok, missing, expired, limited, error
+    error: str | None
+    plan: str | None
+    windows: tuple[QuotaWindow, ...]
+
+    @property
+    def shown(self) -> tuple[QuotaWindow, ...]:
+        """Windows worth showing: used at all, or with a reset time."""
+        return tuple(w for w in self.windows if w.used_percent > 0 or w.resets_at)
+
+
+@dataclass(frozen=True)
+class QuotaReport:
+    fetched_at: datetime
+    providers: tuple[QuotaProvider, ...]
+
+    @classmethod
+    def from_json(cls, d: dict) -> QuotaReport:
+        def when(v):
+            return datetime.fromisoformat(v) if v else None
+        return cls(datetime.fromisoformat(d["fetched_at"]), tuple(
+            QuotaProvider(p["id"], p["state"], p.get("error"), p.get("plan"), tuple(
+                QuotaWindow(w["id"], w["label"], float(w["used_percent"]), when(w.get("resets_at")))
+                for w in p.get("windows") or ()))
+            for p in d["providers"]))
+
+
+Event = Snapshot | list[LiveSession] | TurnDone | Problem | QuotaReport
 
 
 def parse_event(line: str | bytes) -> Event | None:
@@ -153,6 +220,8 @@ def parse_event(line: str | bytes) -> Event | None:
             return TurnDone(d["provider"], d["project"], int(d["duration_s"]))
         if kind == "error":
             return Problem(d["source"], d["message"])
+        if kind == "quota":
+            return QuotaReport.from_json(d)
     except (ValueError, KeyError, TypeError, AttributeError):
         return None
     return None

@@ -1,0 +1,46 @@
+# Maintainer: Kutluhan Gül <kutluhangil at github>
+# Arch Linux and Arch Linux ARM: makepkg -si (x86_64 and aarch64 build the same way).
+pkgname=usageai-bar
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="AI token usage, API-equivalent cost and active time for Claude Code, Codex, Antigravity and Gemini CLI in the tray"
+arch=('x86_64' 'aarch64')
+url="https://github.com/kutluhangil/UsageAI-Bar"
+license=('MIT')
+depends=('python' 'python-gobject' 'python-cairo' 'gtk4' 'libadwaita')
+makedepends=('go')
+options=('!debug')  # the core is built stripped
+optdepends=('gnome-shell-extension-appindicator: tray icon on GNOME'
+            'libcanberra: sound when a turn ends')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')  # replaced with the release archive's sum when v$pkgver is tagged
+
+_id=io.github.kutluhangil.UsageAIBar
+
+build() {
+  cd "UsageAI-Bar-$pkgver/core"
+  export CGO_ENABLED=0 GOFLAGS="-trimpath -mod=readonly -modcacherw"
+  go build -ldflags "-s -w -X main.version=$pkgver" -o usageai-core ./cmd/usageai-core
+}
+
+check() {
+  cd "UsageAI-Bar-$pkgver/core"
+  go test ./...
+}
+
+package() {
+  cd "UsageAI-Bar-$pkgver"
+  install -d "$pkgdir/usr/lib/$pkgname"
+  cp -R linux/usageai_bar "$pkgdir/usr/lib/$pkgname/"
+  find "$pkgdir/usr/lib/$pkgname" -name __pycache__ -prune -exec rm -rf {} +
+  sed -i "s/^__version__ = .*/__version__ = \"$pkgver\"/" "$pkgdir/usr/lib/$pkgname/usageai_bar/__init__.py"
+  install -Dm755 core/usageai-core "$pkgdir/usr/lib/$pkgname/usageai-core"
+  install -Dm755 linux/bin/usageai-bar "$pkgdir/usr/bin/usageai-bar"
+  ln -s "../lib/$pkgname/usageai-core" "$pkgdir/usr/bin/usageai-core"
+  install -Dm644 "linux/data/$_id.desktop" "$pkgdir/usr/share/applications/$_id.desktop"
+  install -Dm644 "linux/data/$_id.metainfo.xml" "$pkgdir/usr/share/metainfo/$_id.metainfo.xml"
+  for s in 48 64 128 256 512; do
+    install -Dm644 "linux/data/icons/$s.png" "$pkgdir/usr/share/icons/hicolor/${s}x${s}/apps/$_id.png"
+  done
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

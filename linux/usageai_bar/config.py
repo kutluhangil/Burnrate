@@ -7,9 +7,13 @@ import os
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 
+from . import fmt
+from .model import LAST30, PERIOD_IDS, Rates
+
 MENU_TEXTS = ("none", "today_cost", "week_cost", "today_tokens")
 CHARACTERS = ("bit", "orbit", "bars", "none")
 SOUNDS = ("off", "every_turn", "long_turns")
+CURRENCIES = ("USD", "EUR", "TRY")
 
 
 def config_dir() -> Path:
@@ -28,6 +32,18 @@ class Preferences:
     subscriptions: dict[str, float] = field(default_factory=dict)
     language: str = "system"
     run_in_background: bool = True
+    # Money: costs are worked out in USD and shown in `currency`.
+    currency: str = "USD"
+    fetch_rates: bool = True
+    manual_rates: dict[str, float] = field(default_factory=dict)
+    daily_budget: float = 0.0    # USD, 0 = none
+    monthly_budget: float = 0.0
+    # Extra sections, all off by default: the window stays simple unless asked.
+    show_provider_details: bool = False
+    show_projects: bool = False
+    show_last30: bool = False
+    show_coverage: bool = False
+    show_quotas: bool = False
 
     @classmethod
     def load(cls, path: Path | None = None) -> Preferences:
@@ -44,6 +60,8 @@ class Preferences:
             prefs.character = "bit"
         if prefs.sound not in SOUNDS:
             prefs.sound = "long_turns"
+        if prefs.currency not in CURRENCIES:
+            prefs.currency = "USD"
         return prefs
 
     def save(self, path: Path | None = None) -> None:
@@ -57,7 +75,25 @@ class Preferences:
         flags = [] if self.refresh_prices else ["--offline"]
         if self.disabled:
             flags += ["--disable", ",".join(sorted(self.disabled))]
+        if self.currency == "USD" or not self.fetch_rates:
+            flags.append("--no-fx")
+        if self.show_quotas:
+            flags.append("--quotas")
         return flags
+
+    @property
+    def periods(self) -> list[str]:
+        ids = list(PERIOD_IDS)
+        if self.show_last30:
+            ids.insert(3, LAST30)
+        return ids
+
+    def display(self, fx: Rates | None) -> fmt.Currency:
+        """The chosen currency with its rate: typed in by hand, else downloaded, else USD."""
+        if self.currency == "USD":
+            return fmt.USD
+        rate = self.manual_rates.get(self.currency) or (fx.rates.get(self.currency) if fx else None)
+        return fmt.Currency(self.currency, rate) if rate and rate > 0 else fmt.USD
 
     @property
     def monthly_subscription(self) -> float:

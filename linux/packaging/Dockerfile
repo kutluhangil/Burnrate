@@ -1,6 +1,8 @@
-# UsageAI Bar for Linux: build the core, test and package in Ubuntu 24.04 (the target desktop).
+# UsageAI Bar for Linux: build the core, test and package in Ubuntu (24.04 by default; the
+# tests also run on 26.04 with --build-arg UBUNTU=26.04 --target test).
 #   docker buildx build -f linux/packaging/Dockerfile --target deb --output dist/linux .
 # The containers open no ports; they only run tests and build files.
+ARG UBUNTU=24.04
 FROM golang:1.27-bookworm AS core
 WORKDIR /src/core
 COPY core/go.mod core/go.sum ./
@@ -13,7 +15,7 @@ RUN go test ./... \
         -o /out/usageai-core-linux-$arch ./cmd/usageai-core; \
     done
 
-FROM ubuntu:24.04 AS base
+FROM ubuntu:${UBUNTU} AS base
 ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8
 RUN apt-get update && apt-get install -y --no-install-recommends \
       python3 python3-gi python3-gi-cairo python3-pytest \

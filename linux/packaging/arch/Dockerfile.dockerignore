@@ -1,0 +1,6 @@
+**/__pycache__
+.git
+dist
+app
+docs/media
+core/bin

@@ -42,6 +42,7 @@ class ChartTest(unittest.TestCase):
     def test_today_and_month(self):
         self.assertEqual(len(fmt.bars("today", [], self.today)), 14)
         self.assertEqual(len(fmt.bars("month", [], self.today)), 3)
+        self.assertEqual(len(fmt.bars("last30", [], self.today)), 30)
 
     def test_year_and_all_are_monthly(self):
         daily = [day("2025-11-20", 1), day("2026-02-02", 2), day("2026-02-10", 3)]
@@ -61,14 +62,51 @@ class PreferencesTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "settings.json"
             p = Preferences.load(path)
-            self.assertEqual((p.character, p.menu_text, p.core_flags()), ("bit", "today_cost", []))
+            self.assertEqual((p.character, p.menu_text, p.core_flags()), ("bit", "today_cost", ["--no-fx"]))
             p.refresh_prices = False
             p.disabled = ["gemini", "codex"]
             p.subscriptions = {"claude": 200, "codex": 20}
             p.save(path)
             q = Preferences.load(path)
-            self.assertEqual(q.core_flags(), ["--offline", "--disable", "codex,gemini"])
+            self.assertEqual(q.core_flags(), ["--offline", "--disable", "codex,gemini", "--no-fx"])
             self.assertEqual(q.monthly_subscription, 220)
+            q.currency, q.show_quotas, q.show_last30 = "TRY", True, True
+            self.assertEqual(q.core_flags()[-1:], ["--quotas"])
+            self.assertNotIn("--no-fx", q.core_flags())
+            self.assertEqual(q.periods, ["today", "week", "month", "last30", "year", "all"])
+
+    def test_currency(self):
+        from usageai_bar.model import Rates
+        p = Preferences(currency="TRY")
+        fx = Rates("2026-12-03", {"EUR": 0.92, "TRY": 50.0})
+        self.assertEqual(p.display(None), fmt.USD)  # no rate yet: stays in dollars
+        self.assertEqual(fmt.money(12.4, ",", p.display(fx)), "₺620,00")
+        p.manual_rates = {"TRY": 40.0}
+        self.assertEqual(fmt.money(100, ".", p.display(fx)), "₺4,000")
+        p.currency = "EUR"
+        self.assertEqual(fmt.money(10, ".", p.display(fx)), "€9.20")
+
+    def test_budget_alerts_once_per_level(self):
+        from usageai_bar.budget import BudgetWatcher
+        from usageai_bar.model import Snapshot
+        snap = json.loads((PKG.parents[1] / "core" / "testdata" / "snapshot-v1.json").read_text())
+        s = Snapshot.from_json(snap)
+        with tempfile.TemporaryDirectory() as tmp:
+            w = BudgetWatcher(Path(tmp) / "b.json")
+            today = s.periods["today"].cost
+            self.assertEqual([x[1] for x in w.check(s, today / 0.9, 0)], [80])
+            self.assertEqual(w.check(s, today / 0.9, 0), [])
+            self.assertEqual([x[1] for x in w.check(s, today, 0)], [100])
+            self.assertEqual(BudgetWatcher(Path(tmp) / "b.json").check(s, today, 0), [])
+        self.assertEqual((fmt.budget_level(5, 0), fmt.budget_level(7, 10), fmt.budget_level(10, 10)), (0, 0, 100))
+
+    def test_export_csv(self):
+        from usageai_bar.export import daily_csv
+        from usageai_bar.model import Snapshot
+        s = Snapshot.from_json(json.loads((PKG.parents[1] / "core" / "testdata" / "snapshot-v1.json").read_text()))
+        lines = daily_csv(s).splitlines()
+        self.assertEqual(lines[0], "date,tool,cost_usd,tokens,active_minutes")
+        self.assertTrue(lines[1].startswith(s.daily[0].date))
 
     def test_bad_file_and_values(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -89,7 +127,12 @@ class TranslationTest(unittest.TestCase):
             for m in re.finditer(r'_\(\s*((?:"[^"]*"\s*)+)\)', text):
                 keys.add("".join(re.findall(r'"([^"]*)"', m.group(1))))
             keys.update(re.findall(r"_\('([^']*)'\)", text))
-        keys.update(["Today", "Week", "Month", "Year", "All"])
+        # Names looked up from these tables at run time.
+        for table in ("PERIOD_NAMES", "WINDOW_NAMES"):
+            for f in PKG.rglob("*.py"):
+                m = re.search(table + r" = \{(.*?)\}", f.read_text(encoding="utf-8"), re.S)
+                if m:
+                    keys.update(re.findall(r':\s*"([^"]*)"', m.group(1)))
         self.assertEqual(sorted(keys - set(tr)), [])
         self.assertEqual(sorted(set(tr) - keys), [])
         for k, v in tr.items():

@@ -17,16 +17,34 @@ COLORS = {                                   # same as the macOS app
 }
 
 
+SYMBOLS = {"USD": "$", "EUR": "€", "TRY": "₺"}
+
+
+@dataclass(frozen=True)
+class Currency:
+    """How to show a USD amount: in `code`, at `rate` per US dollar."""
+    code: str = "USD"
+    rate: float = 1.0
+
+    @property
+    def symbol(self) -> str:
+        return SYMBOLS.get(self.code, self.code + " ")
+
+
+USD = Currency()
+
+
 def provider_name(pid: str) -> str:
     return NAMES.get(pid, pid.capitalize())
 
 
-def money(v: float, decimal: str = ".") -> str:
-    """$1,523 from $1,000 up, $12.40 below. Turkish swaps the separators."""
+def money(usd: float, decimal: str = ".", cur: Currency = USD) -> str:
+    """$1,523 from 1,000 up, $12.40 below, converted to `cur`. Turkish swaps the separators."""
+    v = usd * cur.rate
     text = f"{v:,.0f}" if abs(v) >= 1000 else f"{v:,.2f}"
     if decimal == ",":
         text = text.replace(",", "\0").replace(".", ",").replace("\0", ".")
-    return "$" + text
+    return cur.symbol + text
 
 
 def tokens(n: int, decimal: str = ".") -> str:
@@ -56,7 +74,7 @@ class Bar:
 
 
 def bars(period: str, daily: tuple[Day, ...] | list[Day], today: date) -> list[Bar]:
-    """Daily bars for today (last 14 days), week (from Monday) and month; monthly for year and all."""
+    """Daily bars for today (last 14 days), week (from Monday), month and 30 days; monthly for year and all."""
     by_date = {d.date: d for d in daily}
     if period in ("year", "all"):
         months: dict[str, Bar] = {}
@@ -78,6 +96,8 @@ def bars(period: str, daily: tuple[Day, ...] | list[Day], today: date) -> list[B
         return out
     if period == "month":
         start = today.replace(day=1)
+    elif period == "last30":
+        start = today - timedelta(days=29)
     elif period == "week":
         start = today - timedelta(days=today.weekday())
     else:
@@ -90,6 +110,17 @@ def bars(period: str, daily: tuple[Day, ...] | list[Day], today: date) -> list[B
                        {p: e.tokens for p, e in entry.providers.items()} if entry else {}))
         d += timedelta(days=1)
     return out
+
+
+def budget_level(used: float, limit: float) -> int:
+    """0 below 80 %, 80 from 80 %, 100 once the limit is reached; 0 when there is no limit."""
+    if limit <= 0:
+        return 0
+    return 100 if used >= limit else 80 if used >= 0.8 * limit else 0
+
+
+def reset_in(seconds: float, hour: str = "h", minute: str = "m") -> str:
+    return duration(int(max(seconds, 60)), hour, minute)
 
 
 def subscription_fee(monthly: float, start: str | None, today: date) -> float:

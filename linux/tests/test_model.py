@@ -22,6 +22,9 @@ class SnapshotTest(unittest.TestCase):
         self.assertIsNone(s.periods["all"].start)
         self.assertEqual(s.daily[0].providers["claude"].cost, 107.98)
         self.assertEqual(s.sources["gemini"], "missing")
+        self.assertEqual(today.projects[0].providers, ("claude", "codex"))
+        self.assertEqual((s.files["claude"], s.skipped["antigravity"]), (120, 2))
+        self.assertEqual(s.fx.rates["TRY"], 50.883)
 
     def test_rejects_unknown_version(self):
         data = json.loads(FIXTURE.read_text())
@@ -48,6 +51,13 @@ class EventTest(unittest.TestCase):
         self.assertEqual(parse_event('{"type":"error","source":"antigravity","message":"boom"}'),
                          Problem("antigravity", "boom"))
         self.assertEqual(parse_event('{"type":"activity","sessions":[]}'), [])
+        q = parse_event('{"type":"quota","fetched_at":"2026-12-03T15:00:00.123456789Z","providers":['
+                        '{"id":"claude","state":"ok","plan":"pro","windows":[{"id":"session","label":"5-hour session",'
+                        '"used_percent":12.5,"resets_at":"2026-12-03T21:10:00.104853Z"},{"id":"3p-5h","label":"x",'
+                        '"used_percent":0,"resets_at":null}]},{"id":"codex","state":"missing","windows":[]}]}')
+        self.assertEqual(q.providers[0].windows[0].used_percent, 12.5)
+        self.assertEqual(len(q.providers[0].shown), 1)
+        self.assertEqual(q.providers[1].state, "missing")
         self.assertIsNone(parse_event('{"type":"future"}'))
         self.assertIsNone(parse_event("not json"))
         self.assertIsNone(parse_event('{"type":"done"}'))

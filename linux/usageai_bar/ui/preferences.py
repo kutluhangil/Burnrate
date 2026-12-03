@@ -1,15 +1,15 @@
-"""Preferences: General, Providers, Character and Plans, the same as the macOS settings."""
+"""Preferences: General, Panel, Money, Providers and Character, the same as the macOS settings."""
 
 from __future__ import annotations
 
 from collections.abc import Callable
 
-from gi.repository import Adw, Gtk
+from gi.repository import Adw, GLib, Gtk
 
 from .. import autostart, fmt
-from ..config import CHARACTERS, MENU_TEXTS, SOUNDS, Preferences
+from ..config import CHARACTERS, CURRENCIES, MENU_TEXTS, SOUNDS, Preferences
 from ..i18n import _
-from ..model import PERIOD_IDS
+from ..model import PERIOD_IDS, Rates
 from .window import PERIOD_NAMES
 
 
@@ -28,16 +28,30 @@ def switch(title: str, active: bool, on_change: Callable[[bool], None], subtitle
 
 
 class PreferencesDialog(Adw.PreferencesDialog):
-    def __init__(self, prefs: Preferences, sources: dict[str, str], on_change: Callable[[], None],
-                 on_rescan: Callable[[], None]):
+    def __init__(self, prefs: Preferences, sources: dict[str, str], fx: Rates | None,
+                 on_change: Callable[[], None], on_rescan: Callable[[], None]):
         super().__init__(title=_("Preferences"))
         self.prefs = prefs
+        self.fx = fx
         self.on_change = on_change
         self.on_rescan = on_rescan
-        self.add(self._general())
-        self.add(self._providers(sources))
-        self.add(self._character())
-        self.add(self._plans())
+        self.sources = sources
+        self.pages: list[Adw.PreferencesPage] = []
+        self._build()
+
+    def _build(self, show: str | None = None) -> None:
+        for page in self.pages:
+            self.remove(page)
+        self.pages = [self._general(), self._panel(), self._money(), self._providers(self.sources), self._character()]
+        for page in self.pages:
+            self.add(page)
+        if show:
+            self.set_visible_page_name(show)
+
+    def _set_currency(self, code: str) -> None:
+        """Amounts are shown in the currency, so the Money page is rebuilt at the new rate."""
+        self._set("currency", code)
+        GLib.idle_add(lambda: (self._build("money"), False)[1])
 
     def _set(self, name: str, value) -> None:
         setattr(self.prefs, name, value)
@@ -118,24 +132,99 @@ class PreferencesDialog(Adw.PreferencesDialog):
         page.add(group)
         return page
 
-    def _plans(self) -> Adw.PreferencesPage:
-        page = Adw.PreferencesPage(title=_("Plans"), icon_name="emblem-documents-symbolic")
-        group = Adw.PreferencesGroup(description=_("Monthly fees you pay. The window compares them with the API value "
-                                                   "of your usage."))
-        for pid, name in (("claude", "Claude"), ("codex", "ChatGPT"), ("antigravity", "Google AI")):
-            row = Adw.SpinRow.new_with_range(0, 2000, 1)
-            row.set_title(name)
-            row.set_subtitle(_("USD per month"))
-            row.set_value(self.prefs.subscriptions.get(pid, 0))
-
-            def changed(r, _p, pid=pid):
-                subs = dict(self.prefs.subscriptions)
-                if r.get_value() > 0:
-                    subs[pid] = r.get_value()
-                else:
-                    subs.pop(pid, None)
-                self._set("subscriptions", subs)
-            row.connect("notify::value", changed)
-            group.add(row)
-        page.add(group)
+    def _panel(self) -> Adw.PreferencesPage:
+        page = Adw.PreferencesPage(title=_("Panel"), icon_name="view-grid-symbolic")
+        extras = Adw.PreferencesGroup(title=_("Extra sections"),
+                                      description=_("Off by default, so the window stays simple."))
+        for name, title, subtitle in (
+            ("show_provider_details", _("Tool details"), _("Click a tool for tokens by kind, sessions and 30 days.")),
+            ("show_projects", _("Projects"), _("The period's most expensive project folders.")),
+            ("show_last30", _("30-day period"), _("Adds 30d to the period picker.")),
+            ("show_coverage", _("Log coverage"), _("How many log files each tool has here.")),
+        ):
+            extras.add(switch(title, getattr(self.prefs, name), lambda v, n=name: self._set(n, v), subtitle))
+        page.add(extras)
+        limits = Adw.PreferencesGroup(title=_("Limits"), description=_(
+            "Limits are not in the logs, so this is the one part that goes online. It reads the sign-in "
+            "Claude Code (.credentials.json) and Codex (auth.json) saved, without changing or keeping it, and "
+            "sends it only to their own usage endpoints, api.anthropic.com and chatgpt.com. Antigravity is asked "
+            "through its CLI (agy /usage), only when its Google sign-in is saved."))
+        limits.add(switch(_("Show subscription limits"), self.prefs.show_quotas,
+                          lambda v: self._set("show_quotas", v),
+                          _("Session, week and month windows, every 15 minutes.")))
+        page.add(limits)
         return page
+
+    def _money(self) -> Adw.PreferencesPage:
+        page = Adw.PreferencesPage(title=_("Money"), icon_name="emblem-documents-symbolic", name="money")
+        currency = Adw.PreferencesGroup(title=_("Currency"), description=_(
+            "Rates are the European Central Bank's, via frankfurter.dev, fetched once a day. "
+            "Costs are still worked out in US dollars."))
+        currency.add(combo(_("Show costs in"), [(c, c) for c in CURRENCIES], self.prefs.currency,
+                           self._set_currency))
+        currency.add(switch(_("Download rates daily"), self.prefs.fetch_rates, lambda v: self._set("fetch_rates", v)))
+        rate = Adw.SpinRow.new_with_range(0, 100000, 0.01)
+        rate.set_digits(4)
+        rate.set_title(_("Rate"))
+        rate.set_subtitle(self._rate_status())
+        rate.set_value(self.prefs.manual_rates.get(self.prefs.currency, 0))
+
+        def rate_changed(r, _p):
+            rates = dict(self.prefs.manual_rates)
+            if r.get_value() > 0:
+                rates[self.prefs.currency] = r.get_value()
+            else:
+                rates.pop(self.prefs.currency, None)
+            self._set("manual_rates", rates)
+            r.set_subtitle(self._rate_status())
+        rate.connect("notify::value", rate_changed)
+        currency.add(rate)
+        page.add(currency)
+
+        budget = Adw.PreferencesGroup(title=_("Budget"), description=_(
+            "A notification when you get close to a limit and when you reach it, once a day or month. "
+            "Leave empty for none."))
+        budget.add(self._amount(_("Daily limit"), "daily_budget"))
+        budget.add(self._amount(_("Monthly limit"), "monthly_budget"))
+        page.add(budget)
+
+        plans = Adw.PreferencesGroup(title=_("Plans"), description=_(
+            "Monthly fees you pay. The window compares them with the API value of your usage."))
+        for pid, name in (("claude", "Claude"), ("codex", "ChatGPT"), ("antigravity", "Google AI")):
+            plans.add(self._amount(name, "subscriptions", pid))
+        page.add(plans)
+        return page
+
+    def _rate_status(self) -> str:
+        code = self.prefs.currency
+        if code == "USD":
+            return _("Costs are in US dollars.")
+        if self.prefs.manual_rates.get(code):
+            return _("Typed in by hand")
+        if self.fx and code in self.fx.rates:
+            return _("1 USD = {rate} {code} · {date}").format(rate=f"{self.fx.rates[code]:.2f}", code=code,
+                                                               date=self.fx.date)
+        return _("No rate yet: costs stay in USD")
+
+    def _amount(self, title: str, name: str, key: str | None = None) -> Adw.SpinRow:
+        """A USD amount edited in the chosen currency."""
+        cur = self.prefs.display(self.fx)
+        row = Adw.SpinRow.new_with_range(0, 1_000_000, 1)
+        row.set_title(title)
+        row.set_subtitle(_("{code} per month").format(code=cur.code) if key else cur.code)
+        usd = getattr(self.prefs, name).get(key, 0) if key else getattr(self.prefs, name)
+        row.set_value(round(usd * cur.rate, 2))
+
+        def changed(r, _p):
+            value = max(0.0, r.get_value() / cur.rate)
+            if key is None:
+                self._set(name, value)
+                return
+            subs = dict(self.prefs.subscriptions)
+            if value > 0:
+                subs[key] = value
+            else:
+                subs.pop(key, None)
+            self._set(name, subs)
+        row.connect("notify::value", changed)
+        return row

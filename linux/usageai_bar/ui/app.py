@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import locale
 import shutil
 import sys
 from datetime import datetime
@@ -9,18 +10,18 @@ from datetime import datetime
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 
 from .. import APP_ID, __version__, fmt
+from ..budget import BudgetWatcher
 from ..config import Preferences
 from ..core import CoreProcess, find_core
+from ..export import daily_csv
 from ..i18n import _, decimal, set_language
-from ..model import LiveSession, Problem, Snapshot, TurnDone
+from ..model import LiveSession, Problem, QuotaReport, Snapshot, TurnDone
 from ..tray import sprites
 from ..tray.sni import MenuItem, TrayIcon, separator
+from . import theme
 from .preferences import PreferencesDialog
 from .window import UsageWindow
 
-CSS = """
-.usage-tile { padding: 12px; }
-"""
 TRAY_FPS = 8
 HOP_S = 0.6
 
@@ -31,6 +32,7 @@ class State:
         self.snapshot: Snapshot | None = None
         self.sessions: list[LiveSession] = []
         self.problems: dict[str, str] = {}
+        self.quota: QuotaReport | None = None
         self.last_update: datetime | None = None
 
     @property
@@ -48,6 +50,8 @@ class UsageApp(Adw.Application):
         self.window: UsageWindow | None = None
         self.tray: TrayIcon | None = None
         self.core: CoreProcess | None = None
+        self.core_binary: str | None = None
+        self.budget = BudgetWatcher()
         self._flags: list[str] | None = None
         self._phase = 0.0
         self._hop_started: float | None = None
@@ -61,12 +65,12 @@ class UsageApp(Adw.Application):
 
     def do_startup(self):
         Adw.Application.do_startup(self)
-        provider = Gtk.CssProvider()
-        provider.load_from_string(CSS)
-        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), provider,
-                                                  Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        theme.install(Gdk.Display.get_default())
         for name, handler, accels in (
             ("preferences", lambda *_a: self.show_preferences(), ["<Control>comma"]),
+            ("refresh", lambda *_a: self.refresh(), ["<Control>r"]),
+            ("export-csv", lambda *_a: self.export("csv"), []),
+            ("export-json", lambda *_a: self.export("json"), []),
             ("about", lambda *_a: self.show_about(), []),
             ("show", lambda *_a: self.show_window(), []),
             ("quit", lambda *_a: self.quit_app(), ["<Control>q"]),
@@ -80,7 +84,7 @@ class UsageApp(Adw.Application):
         self.tray = TrayIcon("UsageAI Bar", self.toggle_window)
         self.tray.on_available = lambda _ok: self._render_tray()
         self.tray.start()
-        binary = find_core()
+        binary = self.core_binary = find_core()
         if binary is None:
             self.state.problems["core"] = _("usageai-core was not found.")
         else:
@@ -117,6 +121,7 @@ class UsageApp(Adw.Application):
             self.state.last_update = datetime.now()
             if event.scan_state == "ready":
                 self.state.problems.pop("core", None)
+                self._check_budget(event)
         elif isinstance(event, list):
             self.state.sessions = event
             if self.state.working:
@@ -125,6 +130,8 @@ class UsageApp(Adw.Application):
             self._turn_finished(event)
         elif isinstance(event, Problem):
             self.state.problems[event.source] = event.message
+        elif isinstance(event, QuotaReport):
+            self.state.quota = event
         if self.window:
             self.window.refresh()
         self._render_tray()
@@ -136,6 +143,47 @@ class UsageApp(Adw.Application):
         play = self.prefs.sound == "every_turn" or (self.prefs.sound == "long_turns" and done.duration_s >= 120)
         if play and shutil.which("canberra-gtk-play"):
             Gio.Subprocess.new(["canberra-gtk-play", "--id=complete"], Gio.SubprocessFlags.STDERR_SILENCE)
+
+    def _check_budget(self, s: Snapshot):
+        for pid, level, used, limit in self.budget.check(s, self.prefs.daily_budget, self.prefs.monthly_budget):
+            money = fmt.money(used, decimal(), self.prefs.display(s.fx))
+            cap = fmt.money(limit, decimal(), self.prefs.display(s.fx))
+            if level >= 100:
+                title = _("Today's budget reached") if pid == "today" else _("This month's budget reached")
+            else:
+                title = _("Close to today's budget") if pid == "today" else _("Close to this month's budget")
+            note = Gio.Notification.new(title)
+            note.set_body(_("{used} of {limit}, API equivalent").format(used=money, limit=cap))
+            self.send_notification(f"budget-{pid}", note)
+
+    def refresh(self):
+        """Rereads the logs and refreshes prices now."""
+        if self.core:
+            self._flags = None
+            self.apply_flags()
+
+    def export(self, kind: str):
+        s = self.state.snapshot
+        if s is None:
+            return
+        dialog = Gtk.FileDialog(title=_("Export usage"), initial_name=f"usageai-{datetime.now():%Y-%m-%d}.{kind}")
+        dialog.save(self.window, None, self._export_to, kind)
+
+    def _export_to(self, dialog, result, kind):
+        try:
+            target = dialog.save_finish(result)
+        except GLib.Error:
+            return  # cancelled
+        if kind == "csv":
+            data = daily_csv(self.state.snapshot).encode()
+        elif self.core_binary:
+            proc = Gio.Subprocess.new([self.core_binary, "json", "--offline"],
+                                      Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE)
+            _ok, out, _err = proc.communicate(None, None)
+            data = out.get_data() if out else b""
+        else:
+            return
+        target.replace_contents(data, None, False, Gio.FileCreateFlags.REPLACE_DESTINATION, None)
 
     # Tray ------------------------------------------------------------------
 
@@ -153,9 +201,10 @@ class UsageApp(Adw.Application):
         if not s:
             return ""
         today, week = s.periods.get("today"), s.periods.get("week")
+        cur = self.prefs.display(s.fx)
         return {
-            "today_cost": today and fmt.money(today.cost, decimal()),
-            "week_cost": week and fmt.money(week.cost, decimal()),
+            "today_cost": today and fmt.money(today.cost, decimal(), cur),
+            "week_cost": week and fmt.money(week.cost, decimal(), cur),
             "today_tokens": today and fmt.tokens(today.tokens.total, decimal()),
         }.get(self.prefs.menu_text) or ""
 
@@ -179,7 +228,8 @@ class UsageApp(Adw.Application):
         self.tray.set_label(self._menu_text())
         s = self.state.snapshot
         today = s.periods.get("today") if s else None
-        body = _("Today ~{cost}").format(cost=fmt.money(today.cost, decimal())) if today else ""
+        cur = self.prefs.display(s.fx) if s else fmt.USD
+        body = _("Today ~{cost}").format(cost=fmt.money(today.cost, decimal(), cur)) if today else ""
         if self.state.working:
             w = self.state.working[0]
             body += f"\n{fmt.provider_name(w.provider)} · {w.project}"
@@ -225,8 +275,10 @@ class UsageApp(Adw.Application):
         if self.window is None:
             self.window = UsageWindow(self, self.state)
             self.window.connect("close-request", self._on_close)
-        self.window.refresh()
+        opening = not self.window.get_visible()
         self.window.present()
+        if opening:
+            self.window.opened()  # after present: animations on an unmapped widget skip to the end
         self._hold(False)
 
     def toggle_window(self):
@@ -259,7 +311,9 @@ class UsageApp(Adw.Application):
     def show_preferences(self):
         self.show_window()
         sources = self.state.snapshot.sources if self.state.snapshot else {}
-        PreferencesDialog(self.prefs, sources, self._prefs_changed, lambda: self.apply_flags(["--rescan"])).present(self.window)
+        fx = self.state.snapshot.fx if self.state.snapshot else None
+        PreferencesDialog(self.prefs, sources, fx, self._prefs_changed,
+                          lambda: self.apply_flags(["--rescan"])).present(self.window)
 
     def _prefs_changed(self):
         self.apply_flags()
@@ -281,6 +335,10 @@ class UsageApp(Adw.Application):
 
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv if argv is None else argv
+    try:
+        locale.setlocale(locale.LC_ALL, "")  # day and month names in the desktop's language
+    except locale.Error:
+        pass
     background = "--background" in argv
     app = UsageApp(background=background)
     return app.run([a for a in argv if a != "--background"])

@@ -1,113 +1,74 @@
-"""Main window: the same content as the macOS panel."""
+"""Main window: the same content as the macOS panel, on the same ember backdrop."""
 
 from __future__ import annotations
 
 from datetime import date, datetime
 
-from gi.repository import Adw, Gtk
+from gi.repository import Adw, Gio, Gtk
 
 from .. import fmt
 from ..i18n import _, decimal
-from ..model import PERIOD_IDS, LiveSession, Snapshot
+from ..model import LAST30, Period, Snapshot
+from . import tiles
 from .chart import UsageChart
+from .theme import chip, reveal
+from .tiles import dot, duration, label, tokens
 
-PERIOD_NAMES = {"today": "Today", "week": "Week", "month": "Month", "year": "Year", "all": "All"}
-
-
-def money(v: float) -> str:
-    return fmt.money(v, decimal())
-
-
-def tokens(n: int) -> str:
-    return fmt.tokens(n, decimal())
-
-
-def duration(s: int) -> str:
-    return fmt.duration(s, _("h"), _("m"))
-
-
-def dot(color: tuple[float, float, float], size: int = 8) -> Gtk.DrawingArea:
-    area = Gtk.DrawingArea(content_width=size, content_height=size, valign=Gtk.Align.CENTER)
-
-    def draw(_a, cr, w, h):
-        cr.set_source_rgb(*color)
-        cr.arc(w / 2, h / 2, min(w, h) / 2, 0, 6.2832)
-        cr.fill()
-
-    area.set_draw_func(draw)
-    return area
-
-
-def share_bar(color: tuple[float, float, float], share: float) -> Gtk.DrawingArea:
-    area = Gtk.DrawingArea(content_height=3, hexpand=True)
-
-    def draw(_a, cr, w, h):
-        cr.set_source_rgba(1, 1, 1, 0.12)
-        cr.rectangle(0, 0, w, h)
-        cr.fill()
-        cr.set_source_rgb(*color)
-        cr.rectangle(0, 0, max(3, w * share), h)
-        cr.fill()
-
-    area.set_draw_func(draw)
-    return area
-
-
-def label(text: str = "", *classes: str, xalign: float = 0, **kw) -> Gtk.Label:
-    lbl = Gtk.Label(label=text, xalign=xalign, **kw)
-    for c in classes:
-        lbl.add_css_class(c)
-    return lbl
+PERIOD_NAMES = {"today": "Today", "week": "Week", "month": "Month", LAST30: "30d", "year": "Year", "all": "All"}
 
 
 class UsageWindow(Adw.ApplicationWindow):
     def __init__(self, app, state):
-        super().__init__(application=app, title="UsageAI Bar", default_width=380, default_height=640)
+        super().__init__(application=app, title="UsageAI Bar", default_width=380, default_height=660,
+                         css_classes=["ember"])
         self.state = state
-        self.period = app.prefs.default_period if app.prefs.default_period in PERIOD_IDS else "today"
+        self.period = app.prefs.default_period
+        self._chart_key: tuple | None = None
+        self._animate = True  # bars fill on opening and on a new period, not on every refresh
 
-        menu = Gtk.PopoverMenu.new_from_model(self._menu_model())
         header = Adw.HeaderBar()
-        header.pack_end(Gtk.MenuButton(icon_name="open-menu-symbolic", popover=menu, tooltip_text=_("Menu")))
+        header.pack_end(Gtk.MenuButton(icon_name="open-menu-symbolic", menu_model=self._menu_model(),
+                                       tooltip_text=_("Menu")))
 
+        self.picker = Gtk.Box(css_classes=["period-picker"], homogeneous=True)
         self.toggles: dict[str, Gtk.ToggleButton] = {}
-        picker = Gtk.Box(css_classes=["linked"], halign=Gtk.Align.FILL, homogeneous=True)
-        first = None
-        for pid in PERIOD_IDS:
-            b = Gtk.ToggleButton(label=_(PERIOD_NAMES[pid]), active=pid == self.period)
-            if first:
-                b.set_group(first)
-            first = first or b
-            b.connect("toggled", self._period_toggled, pid)
-            picker.append(b)
-            self.toggles[pid] = b
 
-        self.cost = label("", "title-1", "numeric")
-        self.caption = label("", "dim-label", "numeric", wrap=True)
+        self.cost = label("", "big-number", "numeric")
+        self.chips = Gtk.Box(spacing=5)
         self.hover = label("", "caption", "dim-label", "numeric")
         self.chart = UsageChart(self._hovered)
-        chart_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, css_classes=["card", "usage-tile"])
+        chart_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, css_classes=["usage-tile"])
         chart_box.append(self.chart)
         chart_box.append(self.hover)
 
-        self.providers = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, css_classes=["card", "usage-tile"])
-        self.value = label("", "numeric")
+        self.tools = tiles.Tools()
+        self.extras = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        self.value = label("", "numeric", "usage-tile")
         self.live = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        self.note = label("", "caption", "dim-label", wrap=True)
+        self.coverage = Gtk.Box()
         self.updated = label("", "caption", "dim-label")
         self.status = Adw.StatusPage(icon_name="content-loading-symbolic", title=_("Reading your logs…"), vexpand=True)
 
-        self.body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        estimate = chip(_("API equivalent"))
+        estimate.set_tooltip_text(_("Estimated from list prices, not a bill."))
+        estimate.set_valign(Gtk.Align.CENTER)
+        estimate.set_hexpand(True)
+        estimate.set_halign(Gtk.Align.END)
         cost_row = Gtk.Box(spacing=8)
         cost_row.append(self.cost)
-        cost_row.append(label(_("API equivalent"), "caption", "dim-label", hexpand=True, xalign=1,
-                              tooltip_text=_("Estimated from list prices, not a bill.")))
-        for w in (cost_row, self.caption, chart_box, self.providers, self.value):
+        cost_row.append(estimate)
+        summary = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=7)
+        summary.append(cost_row)
+        summary.append(self.chips)
+
+        self.body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        self.sections = [summary, chart_box, self.tools.card, self.extras, self.value]
+        for w in self.sections:
             self.body.append(w)
 
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=12, margin_bottom=12,
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=6, margin_bottom=12,
                           margin_start=14, margin_end=14)
-        for w in (picker, self.body, self.status, self.live, self.note, self.updated):
+        for w in (self.picker, self.body, self.status, self.live, self.coverage, self.updated):
             content.append(w)
         scroller = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, child=content, vexpand=True)
         view = Adw.ToolbarView(content=scroller)
@@ -115,25 +76,59 @@ class UsageWindow(Adw.ApplicationWindow):
         self.set_content(view)
         self.refresh()
 
-    def _menu_model(self):
-        from gi.repository import Gio
+    def _menu_model(self) -> Gio.Menu:
         m = Gio.Menu()
-        m.append(_("Preferences"), "app.preferences")
-        m.append(_("About UsageAI Bar"), "app.about")
-        m.append(_("Quit"), "app.quit")
+        actions = Gio.Menu()
+        actions.append(_("Refresh"), "app.refresh")
+        actions.append(_("Export CSV…"), "app.export-csv")
+        actions.append(_("Export JSON…"), "app.export-json")
+        m.append_section(None, actions)
+        app = Gio.Menu()
+        app.append(_("Preferences"), "app.preferences")
+        app.append(_("About UsageAI Bar"), "app.about")
+        app.append(_("Quit"), "app.quit")
+        m.append_section(None, app)
         return m
 
+    def opened(self) -> None:
+        """Called each time the window is shown: the opening animation and growing bars."""
+        self._chart_key = None
+        self._animate = True
+        self.refresh()
+        reveal([self.picker, *self.sections, self.live])
+
+    # Period picker -------------------------------------------------------------
+
+    def _sync_picker(self, ids: list[str]) -> None:
+        if list(self.toggles) == ids:
+            return
+        while child := self.picker.get_first_child():
+            self.picker.remove(child)
+        self.toggles = {}
+        first = None
+        for pid in ids:
+            b = Gtk.ToggleButton(label=_(PERIOD_NAMES[pid]), active=pid == self.period)
+            if first:
+                b.set_group(first)
+            first = first or b
+            b.connect("toggled", self._period_toggled, pid)
+            self.picker.append(b)
+            self.toggles[pid] = b
+
     def _period_toggled(self, button, pid):
-        if button.get_active():
+        if button.get_active() and pid != self.period:
             self.period = pid
+            self._animate = True
             self.refresh()
+
+    # Chart readout -------------------------------------------------------------
 
     def _hovered(self, bar: fmt.Bar | None):
         if bar is None:
             self._axis()
             return
         when = bar.day.strftime("%B %Y") if len(bar.key) == 7 else bar.day.strftime("%a %d %b")
-        self.hover.set_label(f"{when}   ~{money(bar.cost)} · {tokens(sum(bar.tokens.values()))}")
+        self.hover.set_label(f"{when}   ~{self.money(bar.cost)} · {tokens(sum(bar.tokens.values()))}")
 
     def _axis(self):
         bars = self.chart.bars
@@ -143,7 +138,18 @@ class UsageWindow(Adw.ApplicationWindow):
         f = "%b %y" if len(bars[0].key) == 7 else "%d %b"
         self.hover.set_label(f"{bars[0].day.strftime(f)}  —  {bars[-1].day.strftime(f)}")
 
+    # Content -------------------------------------------------------------------
+
+    def money(self, usd: float) -> str:
+        s = self.state.snapshot
+        return fmt.money(usd, decimal(), self.state.prefs.display(s.fx if s else None))
+
     def refresh(self):
+        prefs = self.state.prefs
+        ids = prefs.periods
+        if self.period not in ids:
+            self.period = "today"
+        self._sync_picker(ids)
         s: Snapshot | None = self.state.snapshot
         period = s.periods.get(self.period) if s else None
         self.body.set_visible(period is not None)
@@ -156,64 +162,69 @@ class UsageWindow(Adw.ApplicationWindow):
             self._live()
             return
 
-        self.cost.set_label("~" + money(period.cost))
-        parts = [f"{tokens(period.tokens.total)} {_('tokens')}", duration(period.active_s),
-                 (_("{n} session") if period.sessions == 1 else _("{n} sessions")).format(n=period.sessions)]
-        if s.scan_state == "scanning":
-            parts.append(_("Scanning {p}%").format(p=int(s.scan_progress * 100)))
-        self.caption.set_label("  ·  ".join(parts))
-        self.chart.set_bars(fmt.bars(self.period, s.daily, date.today()))
+        self.cost.set_label("~" + self.money(period.cost))
+        self._chips(s, period)
+        bars = fmt.bars(self.period, s.daily, date.today())
+        key = (self.period, bars[0].key if bars else None)
+        self.chart.set_bars(bars, grow=key != self._chart_key)
+        self._chart_key = key
         self._axis()
-        self._providers(s, period)
+        last30 = s.periods.get(LAST30) if prefs.show_provider_details and self.period != LAST30 else None
+        self.tools.update(s, period, self.money, prefs.show_provider_details, last30, prefs.disabled, self._animate)
+        self._extras(period)
+        self._animate = False
 
-        fee = fmt.subscription_fee(self.state.prefs.monthly_subscription, period.start, date.today())
+        fee = fmt.subscription_fee(prefs.monthly_subscription, period.start, date.today())
         self.value.set_visible(fee > 0)
         if fee > 0:
             m = period.cost / fee
             mult = (f"{m:.0f}" if m >= 10 else f"{m:.1f}").replace(".", decimal())
-            self.value.set_label(_("Plans {fee} → {m}× value").format(fee=money(fee), m=mult))
-        self.note.set_visible(bool(s.unpriced_models))
-        self.note.set_label(_("No price yet for {models}; counted as tokens only.")
-                            .format(models=", ".join(s.unpriced_models)))
+            self.value.set_label(_("Plans {fee} → {m}× value").format(fee=self.money(fee), m=mult))
+        while child := self.coverage.get_first_child():
+            self.coverage.remove(child)
+        line = tiles.coverage(s) if prefs.show_coverage else None
+        if line:
+            self.coverage.append(line)
         self._live()
 
-    def _providers(self, s: Snapshot, period):
-        while child := self.providers.get_first_child():
-            self.providers.remove(child)
-        for p in period.by_provider:
-            color = fmt.COLORS.get(p.id, (0.6, 0.6, 0.6))
-            row = Gtk.Box(spacing=8)
-            row.append(dot(color))
-            row.append(label(fmt.provider_name(p.id), "heading", hexpand=True))
-            if p.cost == 0 and p.unpriced_tokens > 0:
-                cost = _("no price")
-            else:
-                cost = "~" + money(p.cost) + ("+" if p.unpriced_tokens > 0 else "")
-            row.append(label(cost, "numeric", xalign=1))
-            row.append(label(tokens(p.tokens.total), "numeric", "dim-label", xalign=1, width_chars=6))
-            row.append(label(duration(p.active_s), "numeric", "dim-label", xalign=1, width_chars=8))
-            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
-            if p.top_model:
-                box.set_tooltip_text(_("Top model: {m}").format(m=p.top_model))
-            box.append(row)
-            box.append(share_bar(color, p.share))
-            self.providers.append(box)
-        if not period.by_provider:
-            self.providers.append(label(_("No usage in this period."), "dim-label"))
-        missing = [fmt.provider_name(pid) for pid in fmt.PROVIDERS
-                   if pid not in self.state.prefs.disabled and s.sources.get(pid) not in (None, "ok")
-                   and not any(p.id == pid for p in period.by_provider)]
-        if missing:
-            self.providers.append(label(_("Not found: {names}").format(names=", ".join(missing)), "caption", "dim-label"))
+    def _chips(self, s: Snapshot, period: Period):
+        while child := self.chips.get_first_child():
+            self.chips.remove(child)
+        self.chips.append(chip(f"{tokens(period.tokens.total)} {_('tokens')}"))
+        self.chips.append(chip(duration(period.active_s)))
+        self.chips.append(chip((_("{n} session") if period.sessions == 1 else _("{n} sessions"))
+                               .format(n=period.sessions)))
+        budget = {"today": self.state.prefs.daily_budget, "month": self.state.prefs.monthly_budget}.get(self.period, 0)
+        if budget > 0:
+            level = fmt.budget_level(period.cost, budget)
+            c = chip(_("{p}% of budget").format(p=round(period.cost / budget * 100)),
+                     *({100: ["over"], 80: ["warn"]}.get(level, [])))
+            c.set_tooltip_text(_("Limit {amount}").format(amount=self.money(budget)))
+            self.chips.append(c)
+        if s.scan_state == "scanning":
+            self.chips.append(label(_("Scanning {p}%").format(p=int(s.scan_progress * 100)), "caption",
+                                    hexpand=True, xalign=1))
+
+    def _extras(self, period: Period):
+        while child := self.extras.get_first_child():
+            self.extras.remove(child)
+        prefs = self.state.prefs
+        if prefs.show_quotas and self.state.quota:
+            self.extras.append(tiles.quotas(self.state.quota, datetime.now().astimezone(), self._animate))
+        if prefs.show_projects:
+            card = tiles.projects(period, self.money)
+            if card:
+                self.extras.append(card)
+        self.extras.set_visible(self.extras.get_first_child() is not None)
 
     def _live(self):
         while child := self.live.get_first_child():
             self.live.remove(child)
         now = datetime.now().astimezone()
-        working: list[LiveSession] = [x for x in self.state.sessions if x.working]
+        working = self.state.working
         for x in working[:3]:
             row = Gtk.Box(spacing=6)
-            row.append(dot(fmt.COLORS.get(x.provider, (0.6, 0.6, 0.6)), 6))
+            row.append(dot(fmt.COLORS.get(x.provider, tiles.GREY), 6))
             row.append(label(_("Now"), "dim-label"))
             row.append(label(fmt.provider_name(x.provider), "heading"))
             row.append(label("· " + x.project, hexpand=True, ellipsize=3))
