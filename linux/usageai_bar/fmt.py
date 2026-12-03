@@ -1,0 +1,100 @@
+"""Number formats and chart series, matching UsageCore/Format.swift and Chart.swift."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import date, timedelta
+
+from .model import Day
+
+PROVIDERS = ("claude", "codex", "antigravity", "gemini")
+NAMES = {"claude": "Claude", "codex": "Codex", "antigravity": "Antigravity", "gemini": "Gemini CLI"}
+COLORS = {                                   # same as the macOS app
+    "claude": (0.851, 0.467, 0.341),         # #D97757
+    "codex": (0.478, 0.549, 1.0),            # #7A8CFF
+    "antigravity": (0.373, 0.749, 0.478),    # #5FBF7A
+    "gemini": (0.42, 0.66, 1.0),
+}
+
+
+def provider_name(pid: str) -> str:
+    return NAMES.get(pid, pid.capitalize())
+
+
+def money(v: float, decimal: str = ".") -> str:
+    """$1,523 from $1,000 up, $12.40 below. Turkish swaps the separators."""
+    text = f"{v:,.0f}" if abs(v) >= 1000 else f"{v:,.2f}"
+    if decimal == ",":
+        text = text.replace(",", "\0").replace(".", ",").replace("\0", ".")
+    return "$" + text
+
+
+def tokens(n: int, decimal: str = ".") -> str:
+    for size, suffix in ((1e9, "B"), (1e6, "M"), (1e3, "K")):
+        if n >= size:
+            scaled = n / size
+            text = f"{scaled:.0f}" if scaled >= 100 else f"{scaled:.1f}".rstrip("0").rstrip(".")
+            return text.replace(".", decimal) + suffix
+    return str(n)
+
+
+def duration(seconds: int, hour: str = "h", minute: str = "m") -> str:
+    h, m = seconds // 3600, seconds % 3600 // 60
+    return f"{m}{minute}" if h == 0 else f"{h}{hour} {m}{minute}"
+
+
+@dataclass
+class Bar:
+    key: str                    # "2026-12-03" or "2026-12"
+    day: date
+    costs: dict[str, float] = field(default_factory=dict)
+    tokens: dict[str, int] = field(default_factory=dict)
+
+    @property
+    def cost(self) -> float:
+        return sum(self.costs.values())
+
+
+def bars(period: str, daily: tuple[Day, ...] | list[Day], today: date) -> list[Bar]:
+    """Daily bars for today (last 14 days), week (from Monday) and month; monthly for year and all."""
+    by_date = {d.date: d for d in daily}
+    if period in ("year", "all"):
+        months: dict[str, Bar] = {}
+        for d in daily:
+            day = date.fromisoformat(d.date)
+            if period == "year" and day.year != today.year:
+                continue
+            key = f"{day.year:04d}-{day.month:02d}"
+            bar = months.setdefault(key, Bar(key, day.replace(day=1)))
+            for p, e in d.providers.items():
+                bar.costs[p] = bar.costs.get(p, 0) + e.cost
+                bar.tokens[p] = bar.tokens.get(p, 0) + e.tokens
+        first = date(today.year, 1, 1) if period == "year" else min((b.day for b in months.values()), default=today)
+        out, m = [], first.replace(day=1)
+        while m <= today:
+            key = f"{m.year:04d}-{m.month:02d}"
+            out.append(months.get(key, Bar(key, m)))
+            m = (m.replace(day=28) + timedelta(days=4)).replace(day=1)
+        return out
+    if period == "month":
+        start = today.replace(day=1)
+    elif period == "week":
+        start = today - timedelta(days=today.weekday())
+    else:
+        start = today - timedelta(days=13)
+    out, d = [], start
+    while d <= today:
+        entry = by_date.get(d.isoformat())
+        out.append(Bar(d.isoformat(), d,
+                       {p: e.cost for p, e in entry.providers.items()} if entry else {},
+                       {p: e.tokens for p, e in entry.providers.items()} if entry else {}))
+        d += timedelta(days=1)
+    return out
+
+
+def subscription_fee(monthly: float, start: str | None, today: date) -> float:
+    """The monthly fee scaled to the days elapsed in the period (30.44 days per month)."""
+    if monthly <= 0:
+        return 0.0
+    first = date.fromisoformat(start) if start else today
+    return monthly * ((today - first).days + 1) / 30.44

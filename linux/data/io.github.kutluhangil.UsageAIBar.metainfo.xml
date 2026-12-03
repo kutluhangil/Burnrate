@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.kutluhangil.UsageAIBar</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>UsageAI Bar</name>
+  <summary>AI token usage, cost and time in the top bar</summary>
+  <description>
+    <p>UsageAI Bar reads the local logs of Claude Code, Codex, Antigravity and Gemini CLI and shows
+    tokens, API-equivalent cost and active time for today, this week, month, year and all time.
+    A small pixel robot in the tray walks while an AI is working.</p>
+    <p>Everything stays on this computer. Only token counts and timestamps are read, never prompts or replies.</p>
+  </description>
+  <launchable type="desktop-id">io.github.kutluhangil.UsageAIBar.desktop</launchable>
+  <url type="homepage">https://github.com/kutluhangil/UsageAI-Bar</url>
+  <developer id="io.github.kutluhangil"><name>Kutluhan Gül</name></developer>
+  <content_rating type="oars-1.1"/>
+  <releases><release version="0.1.0" date="2026-12-03"/></releases>
+</component>

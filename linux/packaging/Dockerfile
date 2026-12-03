@@ -1,0 +1,40 @@
+# UsageAI Bar for Linux: build the core, test and package in Ubuntu 24.04 (the target desktop).
+#   docker buildx build -f linux/packaging/Dockerfile --target deb --output dist/linux .
+# The containers open no ports; they only run tests and build files.
+FROM golang:1.27-bookworm AS core
+WORKDIR /src/core
+COPY core/go.mod core/go.sum ./
+RUN go mod download
+COPY core/ ./
+ARG VERSION=0.1.0
+RUN go test ./... \
+ && for arch in amd64 arm64; do \
+      CGO_ENABLED=0 GOOS=linux GOARCH=$arch go build -trimpath -ldflags "-s -w -X main.version=$VERSION" \
+        -o /out/usageai-core-linux-$arch ./cmd/usageai-core; \
+    done
+
+FROM ubuntu:24.04 AS base
+ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      python3 python3-gi python3-gi-cairo python3-pytest \
+      gir1.2-gtk-4.0 gir1.2-adw-1 adwaita-icon-theme librsvg2-common \
+      xvfb xauth dbus-x11 dpkg-dev \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /src
+
+FROM base AS test
+COPY linux/ linux/
+COPY core/testdata/ core/testdata/
+COPY --from=core /out/ /core-bin/
+ENV USAGEAI_CORE=/core-bin/usageai-core-linux-amd64
+RUN cd linux && xvfb-run -a dbus-run-session -- python3 -m pytest -q tests
+
+FROM test AS build
+ARG VERSION=0.1.0
+RUN for arch in amd64 arm64; do \
+      linux/packaging/build-deb.sh "$VERSION" "$arch" "/core-bin/usageai-core-linux-$arch" /out; \
+    done \
+ && cp /core-bin/usageai-core-linux-* /out/
+
+FROM scratch AS deb
+COPY --from=build /out/ /

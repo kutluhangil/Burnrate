@@ -32,3 +32,22 @@ class SnapshotTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EventTest(unittest.TestCase):
+    def test_every_event_type(self):
+        from usageai_bar.model import LiveSession, Problem, TurnDone, parse_event
+        s = parse_event(json.dumps(json.loads(FIXTURE.read_text())))
+        self.assertIsInstance(s, Snapshot)
+        sessions = parse_event('{"type":"activity","sessions":[{"provider":"claude","project":"Demo","state":"working",'
+                               '"started_at":"2026-12-03T10:04:12.123456789+03:00","last_event_at":"2026-12-03T10:15:02+03:00"}]}')
+        self.assertIsInstance(sessions[0], LiveSession)
+        self.assertTrue(sessions[0].working)
+        self.assertEqual(parse_event('{"type":"done","provider":"codex","project":"X","duration_s":690}'),
+                         TurnDone("codex", "X", 690))
+        self.assertEqual(parse_event('{"type":"error","source":"antigravity","message":"boom"}'),
+                         Problem("antigravity", "boom"))
+        self.assertEqual(parse_event('{"type":"activity","sessions":[]}'), [])
+        self.assertIsNone(parse_event('{"type":"future"}'))
+        self.assertIsNone(parse_event("not json"))
+        self.assertIsNone(parse_event('{"type":"done"}'))

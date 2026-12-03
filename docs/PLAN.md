@@ -6,9 +6,9 @@
 > küçük bir piksel karakter yürür.
 >
 > Tasarım dili: Pulse (koyu buzlu cam panel, kutucuklar, `monospacedDigit`, prosedürel sprite).
-> Durum: **Faz 5 bitti** (2026-12-03): macOS uygulaması tamam (ayarlar, TR/EN, ikon, evrensel DMG).
+> Durum: **Faz 6 bitti** (2026-12-03): macOS uygulaması ve Linux uygulaması (`.deb`, amd64 + arm64) tamam.
 > Gerçek log'larda (1.598 dosya) `watch`: 25 MB RSS, aktif oturum yazarken CPU ~%0,45.
-> Sırada Faz 6 (Linux uygulaması).
+> Sırada Faz 7 (README, GitHub, v0.1.0 sürümü).
 
 ---
 
@@ -338,6 +338,14 @@ Her faz sonunda: testler yeşil, kısa doğrulama raporu. Commit/push yalnız Ku
   `IconPixmap` güncellemesiyle (yalnız etkinken ~8 fps).
 - Girişte başlat (`~/.config/autostart`), `tr.json` + test.
 - `.deb` sunucunun Docker'ında derlenir (Pulse komutu), VMware Ubuntu'da göz testi.
+- **Sonuç (2026-12-03):** `linux/usageai_bar`: `core.py` (`Gio.Subprocess` + stdin borusu, artan
+  gecikmeyle yeniden başlatma), `tray/sni.py` (Pulse'tan) + `tray/sprites.py` (Bit/Yörünge/Çubuklar
+  cairo portu, 22/44 px, yalnız çalışırken 8 fps), `ui/window.py` (panelin aynısı, hover'lı yığılı
+  grafik), `ui/preferences.py` (dört sayfa), `config.py` (XDG JSON), `autostart.py`, `tr.json`.
+  `linux/packaging/Dockerfile`: Go çekirdeği amd64 + arm64 derlenir, Ubuntu 24.04'te Xvfb altında
+  15 test koşar, `usageai-bar_<sürüm>_{amd64,arm64}.deb` çıkar (çekirdek `/usr/lib/usageai-bar/`).
+  Sunucuda (`docker --context macmini`) derlendi, uygulama Xvfb'de hatasız açıldı. Gerçek Ubuntu
+  masaüstünde tepsi göz testi sırada.
 
 ### Faz 7: README + yayın
 - `readme-tema` (animasyonlu hero SVG, İngilizce + TR özet), GitHub About/topic'ler.

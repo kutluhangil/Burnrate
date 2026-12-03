@@ -6,6 +6,7 @@ core/testdata/snapshot-v1.json.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -106,3 +107,52 @@ class Snapshot:
             unpriced_models=tuple(d["coverage"]["unpriced_models"]),
             sources=dict(d["coverage"]["sources"]),
         )
+
+
+@dataclass(frozen=True)
+class LiveSession:
+    provider: str
+    project: str
+    state: str
+    started_at: datetime
+    last_event_at: datetime
+
+    @property
+    def working(self) -> bool:
+        return self.state == "working"
+
+
+@dataclass(frozen=True)
+class TurnDone:
+    provider: str
+    project: str
+    duration_s: int
+
+
+@dataclass(frozen=True)
+class Problem:
+    source: str
+    message: str
+
+
+Event = Snapshot | list[LiveSession] | TurnDone | Problem
+
+
+def parse_event(line: str | bytes) -> Event | None:
+    """Decodes one line of `usageai-core watch`; unknown types and bad lines give None."""
+    try:
+        d = json.loads(line)
+        kind = d.get("type")
+        if kind == "snapshot":
+            return Snapshot.from_json(d)
+        if kind == "activity":
+            return [LiveSession(s["provider"], s["project"], s["state"],
+                                datetime.fromisoformat(s["started_at"]), datetime.fromisoformat(s["last_event_at"]))
+                    for s in d["sessions"]]
+        if kind == "done":
+            return TurnDone(d["provider"], d["project"], int(d["duration_s"]))
+        if kind == "error":
+            return Problem(d["source"], d["message"])
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return None
+    return None

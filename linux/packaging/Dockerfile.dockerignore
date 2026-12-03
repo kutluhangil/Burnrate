@@ -1,0 +1,4 @@
+**
+!core/
+!linux/
+linux/**/__pycache__
