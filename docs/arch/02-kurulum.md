@@ -44,8 +44,9 @@ Tepside robot simgesi belirmeli.
 ```bash
 python3 ~/UsageAI-Bar/scripts/demo-logs.py ~/usageai-demo
 # Açık uygulamayı kapat (tepsi simgesi → sağ tık → Çık), sonra:
-HOME=~/usageai-demo CLAUDE_CONFIG_DIR=~/usageai-demo/.claude CODEX_HOME=~/usageai-demo/.codex \
-  XDG_CONFIG_HOME=~/usageai-demo/.config XDG_DATA_HOME=~/usageai-demo/.local/share \
+DEMO="$HOME/usageai-demo"
+HOME="$DEMO" CLAUDE_CONFIG_DIR="$DEMO/.claude" CODEX_HOME="$DEMO/.codex" \
+  XDG_CONFIG_HOME="$DEMO/.config" XDG_DATA_HOME="$DEMO/.local/share" \
   setsid -f usageai-bar >/dev/null 2>&1
 ```
 

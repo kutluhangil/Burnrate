@@ -79,7 +79,7 @@ Invoke-WebRequest https://github.com/kutluhangil/UsageAI-Bar/archive/refs/heads/
 Expand-Archive .\src.zip -DestinationPath . -Force
 
 # 2) Deneme kayıtları
-py .\UsageAI-Bar-main\scripts\demo-logs.py C:\usageai-demo
+python .\UsageAI-Bar-main\scripts\demo-logs.py C:\usageai-demo
 
 # 3) Açık uygulamayı kapat (tepsi simgesi → sağ tık → Çık), sonra deneme verisiyle aç
 $env:USERPROFILE       = "C:\usageai-demo"
