@@ -56,7 +56,7 @@ public enum MenuBarSprites {
         let jump = CGFloat(sin(hop * .pi)) * 4
         let origin = NSPoint(x: r.midX - w / 2, y: r.minY + jump + bob * 0.5)
         let rows = head + (stepFrame ? legsB : legsA)
-        let blinkOff = working && Int(phase * 8) % 4 == 3
+        let blinkOff = working && Int(phase * 4) == 3
 
         for (rowIndex, row) in rows.enumerated() {
             for (col, ch) in row.enumerated() where ch != "." {

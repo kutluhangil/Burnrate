@@ -158,7 +158,7 @@ class UsageWindow(Adw.ApplicationWindow):
 
         self.cost.set_label("~" + money(period.cost))
         parts = [f"{tokens(period.tokens.total)} {_('tokens')}", duration(period.active_s),
-                 _("{n} sessions").format(n=period.sessions)]
+                 (_("{n} session") if period.sessions == 1 else _("{n} sessions")).format(n=period.sessions)]
         if s.scan_state == "scanning":
             parts.append(_("Scanning {p}%").format(p=int(s.scan_progress * 100)))
         self.caption.set_label("  ·  ".join(parts))

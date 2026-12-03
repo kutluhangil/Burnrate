@@ -18,6 +18,8 @@ final class StatusItemController: NSObject {
     private var phase = 0.0
     private var hopStarted: Date?
     private var lastProvider = "claude"
+    private var text: String?
+    private var lastFrame = ""
 
     private static let hopLength: TimeInterval = 0.6
 
@@ -44,6 +46,8 @@ final class StatusItemController: NSObject {
 
     private func observe() {
         withObservationTracking {
+            text = menuText
+            item.button?.toolTip = tooltip
             render()
             updateTimer()
         } onChange: { [weak self] in
@@ -66,13 +70,21 @@ final class StatusItemController: NSObject {
         }
     }
 
+    /// Redraws only when the frame differs from the one shown. Every image change makes AppKit
+    /// re-snapshot the menu bar item, so Bit's phase is snapped to its four poses per walk cycle;
+    /// Orbit and Bars move continuously.
     private func render() {
         guard let button = item.button else { return }
         if let lead = store.leadProvider { lastProvider = lead }
+        let kind = prefs.character
+        let pose = kind == .bit ? (phase * 4).rounded(.down) / 4 : phase
+        let working = store.isWorking
+        let frame = "\(kind.rawValue) \(prefs.characterColor.rawValue) \(lastProvider) \(pose) \(hopProgress) \(working) \(text ?? "")"
+        guard frame != lastFrame else { return }
+        lastFrame = frame
         let accent = prefs.characterColor == .provider ? Theme.providerNSColor(lastProvider) : NSColor.labelColor
-        let state = SpriteState(phase: phase, hop: hopProgress, working: store.isWorking, accent: accent)
-        button.image = MenuBarRenderer.image(kind: prefs.character, state: state, text: menuText)
-        button.toolTip = tooltip
+        let state = SpriteState(phase: pose, hop: hopProgress, working: working, accent: accent)
+        button.image = MenuBarRenderer.image(kind: kind, state: state, text: text)
     }
 
     private var tooltip: String {

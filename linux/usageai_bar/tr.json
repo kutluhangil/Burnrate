@@ -48,6 +48,7 @@
   "Estimated from list prices, not a bill.": "Liste fiyatından tahmin, fatura değil.",
   "About UsageAI Bar": "UsageAI Bar Hakkında",
   "tokens": "token",
+  "{n} session": "{n} oturum",
   "{n} sessions": "{n} oturum",
   "Scanning {p}%": "Taranıyor %{p}",
   "Plans {fee} → {m}× value": "Abonelik {fee} → {m}× değer",

@@ -55,6 +55,7 @@ class UsageApp(Adw.Application):
         self._lead = "claude"
         self._held = False
         self._menu_sig = None
+        self._icon_sig = None
 
     # Start-up --------------------------------------------------------------
 
@@ -165,11 +166,16 @@ class UsageApp(Adw.Application):
         accent = fmt.COLORS.get(self._lead, sprites.INK) if self.prefs.color_by_provider else sprites.INK
         kind = self.prefs.character if self.prefs.character != "none" else "bit"
         hop = self._hop()
-        pixmaps = []
-        for size in (22, 44):
-            surface = sprites.render(kind, self._phase, hop, working, accent, size)
-            pixmaps.append((size, size, sprites.argb_bytes(surface)))
-        self.tray.set_icon(pixmaps)
+        # Bit has four poses per walk cycle; an unchanged pose is not sent over D-Bus again.
+        pose = int(self._phase * 4) / 4 if kind == "bit" else self._phase
+        sig = (kind, accent, pose, hop, working)
+        if sig != self._icon_sig:
+            self._icon_sig = sig
+            pixmaps = []
+            for size in (22, 44):
+                surface = sprites.render(kind, pose, hop, working, accent, size)
+                pixmaps.append((size, size, sprites.argb_bytes(surface)))
+            self.tray.set_icon(pixmaps)
         self.tray.set_label(self._menu_text())
         s = self.state.snapshot
         today = s.periods.get("today") if s else None

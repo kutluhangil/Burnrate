@@ -65,7 +65,7 @@ def _bit(cr, phase, hop, working, accent):
     jump = math.sin(hop * math.pi) * 4
     ox, oy = 9 - px * 6, jump + bob * 0.5
     rows = HEAD + (LEGS_B if step else LEGS_A)
-    blink_off = working and int(phase * 8) % 4 == 3
+    blink_off = working and int(phase * 4) == 3
     for r, row in enumerate(rows):
         for c, ch in enumerate(row):
             if ch == ".":

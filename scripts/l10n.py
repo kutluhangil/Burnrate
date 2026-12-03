@@ -19,6 +19,19 @@ TARGETS = [
 ]
 # Interpolations that are integers (%lld); everything else is a string (%@).
 INTEGERS = {"period.sessions", "Int(progress * 100)"}
+# English singular forms for keys that count something; the key itself is the plural.
+EN_SINGULAR = {"%lld sessions": "%lld session"}
+
+
+def unit(value):
+    return {"stringUnit": {"state": "translated", "value": value}}
+
+
+def entry(key, tr):
+    loc = {"tr": unit(tr.get(key, key))}
+    if key in EN_SINGULAR:
+        loc["en"] = {"variations": {"plural": {"one": unit(EN_SINGULAR[key]), "other": unit(key)}}}
+    return {"localizations": loc}
 
 
 def calls(text, opener):
@@ -78,7 +91,7 @@ def main():
         used.update(keys)
         missing += [k for k in keys if k not in tr]
         catalog = {"sourceLanguage": "en", "version": "1.0", "strings": {
-            k: {"localizations": {"tr": {"stringUnit": {"state": "translated", "value": tr.get(k, k)}}}} for k in keys}}
+            k: entry(k, tr) for k in keys}}
         text = json.dumps(catalog, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
         path = os.path.normpath(os.path.join(src, rel))
         current = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
