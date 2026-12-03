@@ -144,3 +144,14 @@ func TestTurnTimeFromStep(t *testing.T) {
 		t.Fatalf("events = %d, want 2 steps + 1 turn", len(res.Events))
 	}
 }
+
+func TestFileURI(t *testing.T) {
+	for in, want := range map[string]string{
+		"/Users/a b/conv.db":   "file:///Users/a%20b/conv.db?mode=ro",
+		"C:/Users/a b/conv.db": "file:///C:/Users/a%20b/conv.db?mode=ro",
+	} {
+		if got := fileURI(in, "mode=ro"); got != want {
+			t.Errorf("fileURI(%q) = %q, want %q", in, got, want)
+		}
+	}
+}

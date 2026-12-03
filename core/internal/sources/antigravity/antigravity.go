@@ -147,9 +147,19 @@ func readStore(path string) ([]row, map[string]stamp, error) {
 	return rows, steps, err
 }
 
+// fileURI builds the SQLite URI for a path. Windows paths become file:///C:/dir/x.db: SQLite
+// reads anything after file:// as an authority, and backslashes are not separators in a URI.
+func fileURI(path, params string) string {
+	p := filepath.ToSlash(path)
+	if len(p) >= 2 && p[1] == ':' {
+		p = "/" + p
+	}
+	u := url.URL{Scheme: "file", Path: p, RawQuery: params}
+	return u.String()
+}
+
 func query(path, params string) ([]row, map[string]stamp, error) {
-	u := url.URL{Scheme: "file", Path: path, RawQuery: params}
-	db, err := sql.Open("sqlite", u.String())
+	db, err := sql.Open("sqlite", fileURI(path, params))
 	if err != nil {
 		return nil, nil, err
 	}
