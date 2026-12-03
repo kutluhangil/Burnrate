@@ -7,7 +7,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents3
 
-PlasmaComponents3.ScrollView {
+Flickable {
     id: settingsRoot
 
     required property var app
@@ -18,8 +18,14 @@ PlasmaComponents3.ScrollView {
     readonly property var providers: app.viewState.provider_meta || []
     readonly property var subs: prefs.subscriptions || ({})
 
-    PlasmaComponents3.ScrollBar.horizontal.policy: PlasmaComponents3.ScrollBar.AlwaysOff
-    contentWidth: availableWidth
+    clip: true
+    contentWidth: width
+    contentHeight: settingsCol.implicitHeight
+    boundsBehavior: Flickable.StopAtBounds
+
+    PlasmaComponents3.ScrollBar.vertical: PlasmaComponents3.ScrollBar {
+        id: settingsVBar
+    }
 
     function idxOf(keys, val) {
         const i = keys.indexOf(val)
@@ -52,7 +58,8 @@ PlasmaComponents3.ScrollView {
     }
 
     ColumnLayout {
-        width: settingsRoot.availableWidth
+        id: settingsCol
+        width: settingsRoot.width - (settingsVBar.visible ? settingsVBar.width : 0)
         spacing: Kirigami.Units.largeSpacing
 
         ColumnLayout {

@@ -77,21 +77,31 @@ PlasmaExtras.Representation {
     }
 
     contentItem: Item {
+        implicitWidth: Kirigami.Units.gridUnit * 22
+        implicitHeight: Kirigami.Units.gridUnit * 28
+
         SettingsView {
             anchors.fill: parent
             visible: fullRoot.app.showingSettings
             app: fullRoot.app
         }
 
-        PlasmaComponents3.ScrollView {
+        Flickable {
             id: mainScroll
             anchors.fill: parent
             visible: !fullRoot.app.showingSettings
-            PlasmaComponents3.ScrollBar.horizontal.policy: PlasmaComponents3.ScrollBar.AlwaysOff
-            contentWidth: availableWidth
+            clip: true
+            contentWidth: width
+            contentHeight: mainCol.implicitHeight
+            boundsBehavior: Flickable.StopAtBounds
+
+            PlasmaComponents3.ScrollBar.vertical: PlasmaComponents3.ScrollBar {
+                id: mainVBar
+            }
 
             ColumnLayout {
-                width: mainScroll.availableWidth
+                id: mainCol
+                width: mainScroll.width - (mainVBar.visible ? mainVBar.width : 0)
                 spacing: Kirigami.Units.largeSpacing
 
                 ColumnLayout {
