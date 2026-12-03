@@ -3,10 +3,7 @@
  * drives the idle-aware panel sprite animation, and hosts compact/full views.
  */
 import QtQuick
-import QtQuick.Layouts
 
-import org.kde.kirigami as Kirigami
-import org.kde.plasma.components as PlasmaComponents3
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasma5support as Plasma5Support
 import org.kde.plasma.plasmoid
@@ -17,8 +14,10 @@ PlasmoidItem {
     property var viewState: ({})
     property int currentSeq: 0
     property int lastHopSeq: -1
-    property string waitSource: ""
     property bool waitingReply: false
+    property string selectedPeriod: "today"
+    property bool periodInitialized: false
+    property bool showingSettings: false
 
     property real animPhase: 0.0
     property real hopProgress: 0.0
@@ -33,6 +32,17 @@ PlasmoidItem {
     Plasmoid.status: working ? PlasmaCore.Types.ActiveStatus : PlasmaCore.Types.PassiveStatus
     Plasmoid.icon: "io.github.kutluhangil.UsageAIBar"
 
+    Plasmoid.contextualActions: [
+        PlasmaCore.Action {
+            text: root.tr("Preferences")
+            icon.name: "settings-configure-symbolic"
+            onTriggered: {
+                root.showingSettings = true
+                root.expanded = true
+            }
+        }
+    ]
+
     function tr(key) {
         return strings[key] || key
     }
@@ -44,9 +54,7 @@ PlasmoidItem {
     function scheduleWait() {
         if (waitingReply) return
         waitingReply = true
-        const src = bridgeCmd("wait " + currentSeq)
-        waitSource = src
-        waitEngine.connectSource(src)
+        waitEngine.connectSource(bridgeCmd("wait " + currentSeq))
     }
 
     function sendPref(key, value) {
@@ -65,6 +73,10 @@ PlasmoidItem {
             if ((parsed.seq || 0) < currentSeq) return
             viewState = parsed
             currentSeq = parsed.seq || 0
+            if (!periodInitialized && parsed.prefs && parsed.prefs.default_period) {
+                selectedPeriod = parsed.prefs.default_period
+                periodInitialized = true
+            }
             if (lastHopSeq < 0) {
                 lastHopSeq = parsed.hop_seq || 0
             } else if ((parsed.hop_seq || 0) > lastHopSeq) {
@@ -76,6 +88,12 @@ PlasmoidItem {
             }
         } catch (e) {
             // Ignore partial or malformed lines; next wait retries.
+        }
+    }
+
+    onExpandedChanged: {
+        if (!expanded) {
+            showingSettings = false
         }
     }
 
@@ -139,13 +157,7 @@ PlasmoidItem {
         root: root
     }
 
-    fullRepresentation: Item {
-        Layout.preferredWidth: Kirigami.Units.gridUnit * 21
-        Layout.preferredHeight: Kirigami.Units.gridUnit * 28
-
-        PlasmaComponents3.Label {
-            anchors.centerIn: parent
-            text: root.viewState.ready ? (root.viewState.periods.today.cost_text || "") : root.tr("Reading your logs…")
-        }
+    fullRepresentation: FullView {
+        root: root
     }
 }
