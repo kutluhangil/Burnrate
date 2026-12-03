@@ -32,6 +32,9 @@ type Ledger struct {
 	Seen    map[uint64]struct{}    // record keys already counted
 	Days    map[string]*Day        // by local date, YYYY-MM-DD
 	Sources map[string]SourceState // last scan outcome per provider
+	// ProjectsFilled is set once every record is also filed by project. Ledgers written before
+	// projects were kept lack it; scan.FillProjects reads the logs again once to catch up.
+	ProjectsFilled bool
 
 	loc *time.Location
 }
@@ -50,6 +53,7 @@ type ProviderDay struct {
 	Models   map[string]*Tokens // by ModelKey(model, bucket)
 	Minutes  Minutes
 	Sessions map[string]struct{}
+	Projects map[string]map[string]*Tokens // project folder name → ModelKey → usage
 }
 
 // Tokens is the usage of one model in one prompt-size bucket on one day.
@@ -73,7 +77,9 @@ func New(loc *time.Location) *Ledger {
 		Seen:    map[uint64]struct{}{},
 		Days:    map[string]*Day{},
 		Sources: map[string]SourceState{},
-		loc:     loc,
+
+		ProjectsFilled: true,
+		loc:            loc,
 	}
 }
 
@@ -137,18 +143,10 @@ func (l *Ledger) Apply(provider, path string, res sources.Result) {
 		}
 		pd := l.providerDay(provider, l.date(r.At))
 		key := ModelKey(r.Model, pricing.Bucket(r.Prompt))
-		t := pd.Models[key]
-		if t == nil {
-			t = &Tokens{}
-			pd.Models[key] = t
+		count(pd.Models, key, r.Usage)
+		if l.ProjectsFilled {
+			pd.addProject(project, key, r.Usage)
 		}
-		t.Input += r.Usage.Input
-		t.Output += r.Usage.Output
-		t.CacheRead += r.Usage.CacheRead
-		t.CacheWrite5m += r.Usage.CacheWrite5m
-		t.CacheWrite1h += r.Usage.CacheWrite1h
-		t.Reasoning += r.Usage.Reasoning
-		t.Requests++
 	}
 
 	last := res.Cursor.LastEvent
@@ -167,6 +165,59 @@ func (l *Ledger) Apply(provider, path string, res sources.Result) {
 	}
 	res.Cursor.LastEvent = last
 	l.Files[path] = File{Provider: provider, Cursor: res.Cursor, Project: project}
+}
+
+// FillProjects files the records of one full read of path by project only, for ledgers kept
+// before projects were. Only records already in the totals count (the file may have grown since
+// the last scan); seen drops records already filed during this catch-up.
+func (l *Ledger) FillProjects(provider, path string, res sources.Result, seen map[uint64]struct{}) {
+	file := l.Files[path]
+	project := res.Project
+	if project == "" {
+		project = file.Project
+	}
+	if project == "" {
+		return
+	}
+	for _, r := range res.Records {
+		if r.Key != 0 {
+			if _, counted := l.Seen[r.Key]; !counted {
+				continue
+			}
+			if _, dup := seen[r.Key]; dup {
+				continue
+			}
+			seen[r.Key] = struct{}{}
+		} else if r.At.After(file.Cursor.LastEvent) {
+			continue
+		}
+		l.providerDay(provider, l.date(r.At)).addProject(project, ModelKey(r.Model, pricing.Bucket(r.Prompt)), r.Usage)
+	}
+}
+
+func (pd *ProviderDay) addProject(project, key string, u pricing.Usage) {
+	if project == "" {
+		return
+	}
+	if pd.Projects == nil {
+		pd.Projects = map[string]map[string]*Tokens{}
+	}
+	models := pd.Projects[project]
+	if models == nil {
+		models = map[string]*Tokens{}
+		pd.Projects[project] = models
+	}
+	count(models, key, u)
+}
+
+// count adds one request's usage under key.
+func count(models map[string]*Tokens, key string, u pricing.Usage) {
+	t := models[key]
+	if t == nil {
+		t = &Tokens{}
+		models[key] = t
+	}
+	t.add(&Tokens{Usage: u, Requests: 1})
 }
 
 // Forget drops cursors of files that no longer exist. Their daily totals stay.
@@ -225,20 +276,29 @@ func (l *Ledger) RenameModels(provider string, rename func(string) string) bool 
 		if pd == nil {
 			continue
 		}
-		for key, t := range pd.Models {
-			m, bucket := SplitModelKey(key)
-			to := ModelKey(rename(m), bucket)
-			if to == key {
-				continue
-			}
-			delete(pd.Models, key)
-			if dst := pd.Models[to]; dst != nil {
-				dst.add(t)
-			} else {
-				pd.Models[to] = t
-			}
-			changed = true
+		changed = renameKeys(pd.Models, rename) || changed
+		for _, models := range pd.Projects {
+			changed = renameKeys(models, rename) || changed
 		}
+	}
+	return changed
+}
+
+func renameKeys(models map[string]*Tokens, rename func(string) string) bool {
+	changed := false
+	for key, t := range models {
+		m, bucket := SplitModelKey(key)
+		to := ModelKey(rename(m), bucket)
+		if to == key {
+			continue
+		}
+		delete(models, key)
+		if dst := models[to]; dst != nil {
+			dst.add(t)
+		} else {
+			models[to] = t
+		}
+		changed = true
 	}
 	return changed
 }

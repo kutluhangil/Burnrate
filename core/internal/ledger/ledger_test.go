@@ -140,3 +140,32 @@ func TestRenameModelsMerges(t *testing.T) {
 		t.Fatal("second pass and other providers must not change")
 	}
 }
+
+func TestProjectsFiledAndCaughtUp(t *testing.T) {
+	at := time.Date(2026, 12, 3, 10, 0, 0, 0, time.UTC)
+	rec := func(key uint64, in int64) sources.Record {
+		return sources.Record{Key: key, At: at, Model: "m", Usage: pricing.Usage{Input: in}}
+	}
+	fresh := New(time.UTC)
+	fresh.Apply("claude", "/a.jsonl", sources.Result{Project: "Alpha", Records: []sources.Record{rec(1, 10)}})
+	if got := fresh.Days["2026-12-03"].Providers["claude"].Projects["Alpha"][ModelKey("m", 0)]; got == nil || got.Input != 10 {
+		t.Fatalf("fresh ledger must file by project: %+v", got)
+	}
+
+	// A ledger from before projects: totals exist, projects do not. The file has since grown
+	// by record 3, which the next scan will count; the catch-up must leave it alone.
+	old := New(time.UTC)
+	old.ProjectsFilled = false
+	old.Apply("claude", "/a.jsonl", sources.Result{Project: "Alpha", Records: []sources.Record{rec(1, 10), rec(2, 5)}})
+	pd := old.Days["2026-12-03"].Providers["claude"]
+	if pd.Projects != nil {
+		t.Fatal("no project filing before the catch-up")
+	}
+	full := sources.Result{Records: []sources.Record{rec(1, 10), rec(2, 5), rec(3, 99)}}
+	seen := map[uint64]struct{}{}
+	old.FillProjects("claude", "/a.jsonl", full, seen)
+	old.FillProjects("claude", "/copy.jsonl", full, seen) // resumed session copying history
+	if got := pd.Projects["Alpha"][ModelKey("m", 0)]; got == nil || got.Input != 15 || got.Requests != 2 {
+		t.Fatalf("catch-up wrong: %+v", got)
+	}
+}

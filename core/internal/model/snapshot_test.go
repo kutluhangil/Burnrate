@@ -50,7 +50,7 @@ func TestEmptySnapshotRoundTrips(t *testing.T) {
 	if err := json.Unmarshal(raw, &back); err != nil {
 		t.Fatal(err)
 	}
-	if len(back.Periods) != len(PeriodIDs) {
+	if len(back.Periods) != len(PeriodIDs)+1 { // plus Last30
 		t.Fatalf("got %d periods", len(back.Periods))
 	}
 	if !bytes.Contains(raw, []byte(`"by_provider":[]`)) || !bytes.Contains(raw, []byte(`"daily":[]`)) {

@@ -24,6 +24,7 @@ public struct SettingsView: View {
                     switch tab {
                     case .general: GeneralTab(prefs: prefs, rescan: rescan, shown: shown)
                     case .money: MoneyTab(prefs: prefs, fx: store.snapshot?.fx, shown: shown)
+                    case .panel: PanelTab(prefs: prefs, shown: shown)
                     case .providers: ProvidersTab(prefs: prefs, store: store, shown: shown)
                     case .character: CharacterTab(prefs: prefs, shown: shown)
                     }
@@ -37,7 +38,7 @@ public struct SettingsView: View {
         .padding(.horizontal, 18)
         .padding(.top, 2)
         .padding(.bottom, 16)
-        .frame(width: 480, height: 500)
+        .frame(width: 540, height: 520)
         .foregroundStyle(Theme.ink)
         .tint(Theme.accent)
         .background {
@@ -55,12 +56,13 @@ public struct SettingsView: View {
 }
 
 enum SettingsTab: String, CaseIterable, Identifiable {
-    case general, money, providers, character
+    case general, panel, money, providers, character
     var id: String { rawValue }
 
     var title: String {
         switch self {
         case .general: L("General")
+        case .panel: L("Panel")
         case .money: L("Money")
         case .providers: L("Providers")
         case .character: L("Character")
@@ -70,6 +72,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     var icon: String {
         switch self {
         case .general: "gearshape.fill"
+        case .panel: "rectangle.stack.fill"
         case .money: "creditcard.fill"
         case .providers: "square.stack.3d.up.fill"
         case .character: "figure.walk"
@@ -264,6 +267,34 @@ private struct GeneralTab: View {
             Button(L("Cancel"), role: .cancel) {}
         } message: {
             Text(L("The ledger is rebuilt from the logs on disk. Days whose logs were deleted are lost."))
+        }
+    }
+}
+
+// MARK: Panel
+
+private struct PanelTab: View {
+    @Bindable var prefs: Preferences
+    let shown: Bool
+
+    var body: some View {
+        SettingsCard(icon: "rectangle.stack.fill", title: L("Extra sections"),
+                     footer: L("All off by default, to keep the panel simple. Everything comes from the logs on this Mac.")) {
+            toggle(L("Tool details"), L("Click a tool to see its tokens, sessions, top model and 30 days."), $prefs.showProviderDetails)
+            toggle(L("Projects"), L("The most expensive project folders of the period."), $prefs.showProjects)
+            toggle(L("Last 30 days"), L("Adds a rolling 30-day period to the picker."), $prefs.showLast30)
+            toggle(L("Log coverage"), L("How many log files each tool has here."), $prefs.showCoverage, last: true)
+        }
+        .reveal(1, shown: shown)
+        SettingsCard(icon: "keyboard", title: L("Shortcut")) {
+            toggle(L("Open the panel with ⌥⌘U"), nil, $prefs.panelHotkey, last: true)
+        }
+        .reveal(2, shown: shown)
+    }
+
+    private func toggle(_ label: String, _ detail: String?, _ value: Binding<Bool>, last: Bool = false) -> some View {
+        SettingsRow(label: label, detail: detail, last: last) {
+            Toggle(label, isOn: value).toggleStyle(.switch).controlSize(.small)
         }
     }
 }

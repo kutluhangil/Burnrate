@@ -63,30 +63,8 @@ func Run(l *ledger.Ledger, srcs []sources.Source, progress Progress) int {
 		return 0
 	}
 
-	work := make(chan job)
-	results := make(chan outcome)
-	var wg sync.WaitGroup
-	for range min(runtime.NumCPU(), len(jobs)) {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			for j := range work {
-				res, err := j.src.Read(j.path, j.from)
-				results <- outcome{job: j, res: res, err: err}
-			}
-		}()
-	}
-	go func() {
-		for _, j := range jobs {
-			work <- j
-		}
-		close(work)
-		wg.Wait()
-		close(results)
-	}()
-
 	done := 0
-	for o := range results {
+	for o := range read(jobs) {
 		done++
 		id := o.src.ID()
 		st := l.Sources[id]
@@ -106,6 +84,60 @@ func Run(l *ledger.Ledger, srcs []sources.Source, progress Progress) int {
 		}
 	}
 	return len(jobs)
+}
+
+// FillProjects reads every known file of the given sources from the start once and files its
+// records by project, for a ledger kept before projects were. Totals are not touched.
+func FillProjects(l *ledger.Ledger, srcs []sources.Source) {
+	var jobs []job
+	for _, src := range srcs {
+		paths, err := src.Files()
+		if err != nil {
+			continue
+		}
+		for _, p := range paths {
+			if _, known := l.Files[p]; known {
+				jobs = append(jobs, job{src: src, path: p})
+			}
+		}
+	}
+	seen := map[uint64]struct{}{}
+	for o := range read(jobs) {
+		if o.err == nil || len(o.res.Records) > 0 {
+			l.FillProjects(o.src.ID(), o.path, o.res, seen)
+		}
+	}
+	l.ProjectsFilled = true
+}
+
+// read parses the jobs in parallel and delivers the results one at a time.
+func read(jobs []job) <-chan outcome {
+	results := make(chan outcome)
+	if len(jobs) == 0 {
+		close(results)
+		return results
+	}
+	work := make(chan job)
+	var wg sync.WaitGroup
+	for range min(runtime.NumCPU(), len(jobs)) {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for j := range work {
+				res, err := j.src.Read(j.path, j.from)
+				results <- outcome{job: j, res: res, err: err}
+			}
+		}()
+	}
+	go func() {
+		for _, j := range jobs {
+			work <- j
+		}
+		close(work)
+		wg.Wait()
+		close(results)
+	}()
+	return results
 }
 
 func stat(src sources.Source, path string) (int64, time.Time, error) {

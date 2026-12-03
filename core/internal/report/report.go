@@ -23,6 +23,8 @@ func Starts(now time.Time) map[string]string {
 		"month": time.Date(y, m, 1, 0, 0, 0, 0, now.Location()).Format(time.DateOnly),
 		"year":  time.Date(y, 1, 1, 0, 0, 0, 0, now.Location()).Format(time.DateOnly),
 		"all":   "",
+
+		model.Last30: today.AddDate(0, 0, -29).Format(time.DateOnly),
 	}
 }
 
@@ -48,6 +50,7 @@ func Range(l *ledger.Ledger, cat *pricing.Catalog, start, end string) model.Peri
 		sessions  map[string]struct{}
 	}
 	providers := map[string]*acc{}
+	projects := map[string]*projectAcc{}
 	allSessions := map[string]struct{}{}
 	var activeAll int64
 
@@ -75,6 +78,14 @@ func Range(l *ledger.Ledger, cat *pricing.Catalog, start, end string) model.Peri
 					a.UnpricedTokens += total(t.Usage)
 				}
 			}
+			for name, models := range pd.Projects {
+				pa := projects[name]
+				if pa == nil {
+					pa = &projectAcc{ProjectTotal: model.ProjectTotal{Name: name}, providers: map[string]bool{}}
+					projects[name] = pa
+				}
+				pa.add(id, models, cat)
+			}
 			a.ActiveS += int64(pd.Minutes.Count()) * 60
 			dayMinutes = dayMinutes.Or(pd.Minutes)
 			for sid := range pd.Sessions {
@@ -85,7 +96,8 @@ func Range(l *ledger.Ledger, cat *pricing.Catalog, start, end string) model.Peri
 		activeAll += int64(dayMinutes.Count()) * 60
 	}
 
-	p := model.Period{ByProvider: []model.ProviderTotal{}, ActiveS: activeAll, Sessions: len(allSessions)}
+	p := model.Period{ByProvider: []model.ProviderTotal{}, ByProject: topProjects(projects, 8),
+		ActiveS: activeAll, Sessions: len(allSessions)}
 	if start != "" {
 		p.Start = &start
 	}
@@ -119,6 +131,52 @@ func Range(l *ledger.Ledger, cat *pricing.Catalog, start, end string) model.Peri
 	return p
 }
 
+type projectAcc struct {
+	model.ProjectTotal
+	providers map[string]bool
+}
+
+func (pa *projectAcc) add(provider string, models map[string]*ledger.Tokens, cat *pricing.Catalog) {
+	pa.providers[provider] = true
+	for key, t := range models {
+		name, bucket := ledger.SplitModelKey(key)
+		pa.Tokens += total(t.Usage)
+		if usd, ok := cat.Cost(name, bucket, t.Usage); ok {
+			pa.Cost += usd
+		} else {
+			pa.UnpricedTokens += total(t.Usage)
+		}
+	}
+}
+
+// topProjects returns the n projects with the highest cost, then the most tokens.
+func topProjects(projects map[string]*projectAcc, n int) []model.ProjectTotal {
+	out := make([]model.ProjectTotal, 0, len(projects))
+	for _, pa := range projects {
+		pt := pa.ProjectTotal
+		pt.Providers = make([]string, 0, len(pa.providers))
+		for id := range pa.providers {
+			pt.Providers = append(pt.Providers, id)
+		}
+		sort.Strings(pt.Providers)
+		out = append(out, pt)
+	}
+	sort.Slice(out, func(i, j int) bool {
+		a, b := out[i], out[j]
+		if a.Cost != b.Cost {
+			return a.Cost > b.Cost
+		}
+		if a.Tokens != b.Tokens {
+			return a.Tokens > b.Tokens
+		}
+		return a.Name < b.Name
+	})
+	if len(out) > n {
+		out = out[:n]
+	}
+	return out
+}
+
 func daily(l *ledger.Ledger, cat *pricing.Catalog) []model.Day {
 	days := []model.Day{}
 	for _, date := range l.SortedDates() {
@@ -141,7 +199,7 @@ func daily(l *ledger.Ledger, cat *pricing.Catalog) []model.Day {
 }
 
 func coverage(l *ledger.Ledger, cat *pricing.Catalog) model.Coverage {
-	c := model.Coverage{UnpricedModels: []string{}, Sources: map[string]string{}}
+	c := model.EmptySnapshot(time.Time{}).Coverage
 	seen := map[string]bool{}
 	for _, d := range l.Days {
 		for _, pd := range d.Providers {
@@ -158,6 +216,8 @@ func coverage(l *ledger.Ledger, cat *pricing.Catalog) model.Coverage {
 	sort.Strings(c.UnpricedModels)
 	for id, st := range l.Sources {
 		c.Sources[id] = st.State
+		c.Files[id] = st.Files
+		c.Skipped[id] = st.Skipped
 	}
 	return c
 }

@@ -12,6 +12,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var core: CoreClient?
     private var statusItem: StatusItemController?
     private var budget: BudgetWatcher?
+    private var hotKey: HotKey?
+    private var coreURL: URL?
     private var settingsWindow: NSWindow?
     private var runningFlags: [String] = []
 
@@ -25,7 +27,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_: Notification) {
         let actions = PanelActions(openSettings: { [weak self] in self?.openSettings() },
-                                   quit: { NSApp.terminate(nil) })
+                                   quit: { NSApp.terminate(nil) },
+                                   refresh: { [weak self] in self?.refresh() },
+                                   export: { [weak self] format in self?.export(format) })
         let item = StatusItemController(store: store, prefs: prefs, actions: actions)
         statusItem = item
         budget = BudgetWatcher(store: store, prefs: prefs)
@@ -35,6 +39,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             store.handle(.problem(CoreProblem(source: "core", message: "usageai-core is missing from the app bundle")))
             return
         }
+        coreURL = binary
+        followHotKey()
         let client = CoreClient(executable: binary) { [weak self] event in self?.store.handle(event) }
         core = client
         followFlags()
@@ -61,6 +67,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         } onChange: { [weak self] in
             Task { @MainActor in self?.followFlags() }
         }
+    }
+
+    /// Registers ⌥⌘U while the setting is on.
+    private func followHotKey() {
+        withObservationTracking {
+            if prefs.panelHotkey, hotKey == nil {
+                hotKey = HotKey { [weak self] in self?.statusItem?.togglePanel() }
+            } else if !prefs.panelHotkey, let key = hotKey {
+                key.unregister()
+                hotKey = nil
+            }
+        } onChange: { [weak self] in
+            Task { @MainActor in self?.followHotKey() }
+        }
+    }
+
+    /// Restarts the core: it rereads what changed and reloads prices and rates.
+    private func refresh() {
+        core?.start(flags: prefs.coreFlags)
+    }
+
+    private func export(_ format: String) {
+        statusItem?.closePanel()
+        Exporter.save(format: format, snapshot: store.snapshot, core: coreURL)
     }
 
     private func rescan() {

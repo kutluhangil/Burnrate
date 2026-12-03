@@ -29,6 +29,9 @@ public enum ChartSeries {
             let back = (calendar.component(.weekday, from: today) + 5) % 7 // Monday = 0
             let start = calendar.date(byAdding: .day, value: -back, to: today) ?? today
             return days(daily, from: start, to: today, calendar: calendar)
+        case "last30":
+            let start = calendar.date(byAdding: .day, value: -29, to: today) ?? today
+            return days(daily, from: start, to: today, calendar: calendar)
         default:
             let start = calendar.date(byAdding: .day, value: -13, to: today) ?? today
             return days(daily, from: start, to: today, calendar: calendar)

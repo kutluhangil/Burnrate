@@ -5,10 +5,17 @@ import UsageCore
 public struct PanelActions {
     public var openSettings: () -> Void
     public var quit: () -> Void
+    /// Rereads the logs and refreshes prices now.
+    public var refresh: () -> Void
+    /// Saves the usage history as "csv" or "json".
+    public var export: (String) -> Void
 
-    public init(openSettings: @escaping () -> Void, quit: @escaping () -> Void) {
+    public init(openSettings: @escaping () -> Void, quit: @escaping () -> Void,
+                refresh: @escaping () -> Void = {}, export: @escaping (String) -> Void = { _ in }) {
         self.openSettings = openSettings
         self.quit = quit
+        self.refresh = refresh
+        self.export = export
     }
 }
 
@@ -50,16 +57,22 @@ public struct PanelView: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: Theme.gap) {
-            PeriodPicker(selection: $period).reveal(0, shown: shown)
-            if let snapshot = store.snapshot, let p = snapshot.periods[period] {
+            PeriodPicker(selection: $period, ids: prefs.periods).reveal(0, shown: shown)
+            if let snapshot = store.snapshot, let p = snapshot.periods[shownPeriod] {
                 Summary(period: p, budget: budget, scanning: store.isScanning, progress: snapshot.scan.progress)
                     .reveal(1, shown: shown)
-                UsageChart(bars: ChartSeries.bars(for: period, daily: snapshot.daily), period: period, shown: shown)
+                UsageChart(bars: ChartSeries.bars(for: shownPeriod, daily: snapshot.daily), period: shownPeriod, shown: shown)
                     .reveal(2, shown: shown)
-                ProviderList(period: p, unpriced: snapshot.coverage.unpricedModels).reveal(3, shown: shown)
+                ProviderList(period: p, unpriced: snapshot.coverage.unpricedModels,
+                             last30: prefs.showProviderDetails && shownPeriod != Snapshot.last30 ? snapshot.periods[Snapshot.last30] : nil,
+                             expandable: prefs.showProviderDetails)
+                    .reveal(3, shown: shown)
+                if prefs.showProjects && !p.projects.isEmpty {
+                    ProjectsTile(projects: p.projects).reveal(4, shown: shown)
+                }
                 if prefs.monthlySubscription > 0 {
                     ValueRow(apiCost: p.cost, paid: SubscriptionValue.fee(monthly: prefs.monthlySubscription,
-                                                                          period: period, start: p.start))
+                                                                          period: shownPeriod, start: p.start))
                         .reveal(4, shown: shown)
                 }
             } else {
@@ -68,10 +81,16 @@ public struct PanelView: View {
             if !store.working.isEmpty {
                 LiveRow(sessions: store.working).transition(.opacity.combined(with: .move(edge: .top)))
             }
-            Footer(store: store, actions: actions).reveal(5, shown: shown)
+            if prefs.showCoverage, let coverage = store.snapshot?.coverage {
+                CoverageLine(coverage: coverage).reveal(5, shown: shown)
+            }
+            Footer(store: store, actions: actions, copyImage: copyImage).reveal(5, shown: shown)
         }
         .animation(.smooth(duration: 0.3), value: store.working.isEmpty)
         .environment(\.currency, prefs.display(fx: store.snapshot?.fx))
+        .background {
+            Button(L("Refresh"), action: actions.refresh).keyboardShortcut("r").opacity(0).allowsHitTesting(false)
+        }
         .padding(Theme.padding)
         .frame(width: Theme.panelWidth)
         .foregroundStyle(Theme.ink)
@@ -80,9 +99,18 @@ public struct PanelView: View {
 }
 
 extension PanelView {
+    /// The selected period, or Today when it was turned off in Settings.
+    private var shownPeriod: String { prefs.periods.contains(period) ? period : "today" }
+
+    private func copyImage() {
+        guard let p = store.snapshot?.periods[shownPeriod] else { return }
+        ShareCard(periodTitle: periodName(shownPeriod), period: p, currency: prefs.display(fx: store.snapshot?.fx))
+            .copyToPasteboard()
+    }
+
     /// The limit that matches the shown period, in USD; 0 when there is none.
     private var budget: Double {
-        switch period {
+        switch shownPeriod {
         case "today": prefs.dailyBudget
         case "month": prefs.monthlyBudget
         default: 0
@@ -94,11 +122,12 @@ extension PanelView {
 
 private struct PeriodPicker: View {
     @Binding var selection: String
+    let ids: [String]
     @Namespace private var ns
 
     var body: some View {
         HStack(spacing: 2) {
-            ForEach(Snapshot.periodIDs, id: \.self) { id in
+            ForEach(ids, id: \.self) { id in
                 Button {
                     withAnimation(.spring(duration: 0.3)) { selection = id }
                 } label: {
@@ -128,6 +157,7 @@ func periodName(_ id: String) -> String {
     case "week": L("Week")
     case "month": L("Month")
     case "year": L("Year")
+    case Snapshot.last30: L("30d")
     default: L("All")
     }
 }
@@ -186,12 +216,23 @@ private struct Summary: View {
 private struct ProviderList: View {
     let period: Snapshot.Period
     let unpriced: [String]
+    let last30: Snapshot.Period?
+    let expandable: Bool
+    @State private var open: Set<String> = []
 
     var body: some View {
         Tile(icon: "square.stack.3d.up.fill", title: L("Tools")) {
             VStack(spacing: 9) {
                 ForEach(period.byProvider, id: \.id) { p in
-                    ProviderRow(total: p)
+                    VStack(alignment: .leading, spacing: 4) {
+                        ProviderRow(total: p, expandable: expandable, open: open.contains(p.id))
+                            .contentShape(Rectangle())
+                            .onTapGesture { if expandable { toggle(p.id) } }
+                        if expandable && open.contains(p.id) {
+                            ProviderDetail(total: p, last30: last30?.byProvider.first { $0.id == p.id })
+                                .transition(.opacity.combined(with: .move(edge: .top)))
+                        }
+                    }
                 }
                 if period.byProvider.isEmpty {
                     Text(L("No usage in this period."))
@@ -209,10 +250,18 @@ private struct ProviderList: View {
             }
         }
     }
+
+    private func toggle(_ id: String) {
+        withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
+            if open.contains(id) { open.remove(id) } else { open.insert(id) }
+        }
+    }
 }
 
 private struct ProviderRow: View {
     let total: Snapshot.ProviderTotal
+    var expandable = false
+    var open = false
     @State private var filled = false
     @Environment(\.currency) private var currency
 
@@ -221,6 +270,12 @@ private struct ProviderRow: View {
             HStack(spacing: 8) {
                 Circle().fill(Theme.providerColor(total.id)).frame(width: 7, height: 7)
                 Text(verbatim: Theme.providerName(total.id)).font(Theme.row)
+                if expandable {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 8, weight: .bold))
+                        .foregroundStyle(Theme.tertiary)
+                        .rotationEffect(.degrees(open ? 90 : 0))
+                }
                 Spacer(minLength: 4)
                 Text(verbatim: costText).font(Theme.rowValue).contentTransition(.numericText())
                 Text(verbatim: Format.tokens(total.tokens.total))
@@ -228,7 +283,8 @@ private struct ProviderRow: View {
                     .frame(width: 46, alignment: .trailing)
                 Text(verbatim: Format.duration(total.activeS, hour: L("h"), minute: L("m")))
                     .font(Theme.rowValue).foregroundStyle(Theme.secondary)
-                    .frame(width: 58, alignment: .trailing)
+                    .lineLimit(1).fixedSize()
+                    .frame(minWidth: 58, alignment: .trailing)
             }
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
@@ -273,100 +329,5 @@ private struct ValueRow: View {
             .padding(10)
             .tileBackground()
         }
-    }
-}
-
-// MARK: Live sessions
-
-private struct LiveRow: View {
-    let sessions: [LiveSession]
-
-    var body: some View {
-        TimelineView(.periodic(from: .now, by: 30)) { context in
-            VStack(alignment: .leading, spacing: 5) {
-                ForEach(sessions.prefix(3)) { s in
-                    HStack(spacing: 6) {
-                        Circle().fill(Theme.providerColor(s.provider)).frame(width: 6, height: 6)
-                        Text(verbatim: Theme.providerName(s.provider)).fontWeight(.semibold)
-                        Text(verbatim: "·").foregroundStyle(Theme.tertiary)
-                        Text(verbatim: s.project).lineLimit(1).truncationMode(.middle)
-                        Spacer(minLength: 4)
-                        Text(verbatim: Format.duration(Int64(max(0, context.date.timeIntervalSince(s.startedAt))),
-                                                       hour: L("h"), minute: L("m")))
-                            .foregroundStyle(Theme.secondary)
-                        Chip(text: L("Live"), color: Theme.live)
-                    }
-                }
-            }
-            .font(Theme.caption)
-            .padding(10)
-            .tileBackground()
-        }
-    }
-}
-
-// MARK: Placeholder and footer
-
-private struct Placeholder: View {
-    let scanning: Bool
-    let problem: String?
-
-    var body: some View {
-        VStack(spacing: 8) {
-            if let problem, !scanning {
-                Image(systemName: "exclamationmark.triangle").font(.title2).foregroundStyle(Theme.secondary)
-                Text(verbatim: problem).font(Theme.caption).foregroundStyle(Theme.secondary)
-                    .multilineTextAlignment(.center)
-            } else {
-                ProgressView().controlSize(.small)
-                Text(L("Reading your logs…")).font(Theme.caption).foregroundStyle(Theme.secondary)
-            }
-        }
-        .frame(maxWidth: .infinity, minHeight: 160)
-    }
-}
-
-private struct Footer: View {
-    let store: UsageStore
-    let actions: PanelActions
-
-    var body: some View {
-        HStack(spacing: 14) {
-            if let last = store.lastUpdate {
-                TimelineView(.periodic(from: .now, by: 15)) { _ in
-                    Label(last.formatted(.relative(presentation: .named)), systemImage: "arrow.clockwise")
-                }
-                .font(Theme.small)
-                .foregroundStyle(Theme.tertiary)
-            }
-            Spacer()
-            FooterButton(icon: "gearshape", label: L("Settings"), action: actions.openSettings)
-            FooterButton(icon: "power", label: L("Quit"), action: actions.quit)
-        }
-        .padding(.horizontal, 4)
-        .padding(.top, 2)
-    }
-}
-
-private struct FooterButton: View {
-    let icon: String
-    let label: String
-    let action: () -> Void
-    @State private var hover = false
-
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: icon)
-                .font(.system(size: 12, weight: .semibold))
-                .frame(width: 26, height: 22)
-                .foregroundStyle(hover ? Theme.ink : Theme.secondary)
-                .background(Theme.chipFill.opacity(hover ? 1 : 0), in: .rect(cornerRadius: 6))
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .help(label)
-        .accessibilityLabel(label)
-        .onHover { hover = $0 }
-        .animation(.easeOut(duration: 0.12), value: hover)
     }
 }

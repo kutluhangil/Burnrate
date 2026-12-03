@@ -20,6 +20,10 @@ struct SnapshotTests {
         #expect(snapshot.periods["all"]?.start == nil)
         #expect(snapshot.daily.first?.providers["claude"]?.cost == 107.98)
         #expect(snapshot.coverage.sources["gemini"] == "missing")
+        #expect(today.projects.first?.name == "UsageAI-Bar" && today.projects.first?.providers == ["claude", "codex"])
+        #expect(snapshot.periods["week"]?.projects.isEmpty == true)
+        #expect(snapshot.coverage.files?["claude"] == 120)
+        #expect(snapshot.fx?.rates["TRY"] == 50.883)
     }
 
     @Test func decodesFractionalSecondDates() throws {

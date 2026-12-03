@@ -110,6 +110,10 @@ func (e *Engine) ScanAll() error {
 	if scan.Run(e.l, e.enabled(), e.opt.Progress) > 0 {
 		e.dirty = true
 	}
+	if !e.l.ProjectsFilled {
+		scan.FillProjects(e.l, e.enabled())
+		e.dirty = true
+	}
 	for _, id := range e.opt.Disabled {
 		e.l.Sources[id] = ledger.SourceState{State: model.SourceDisabled}
 	}

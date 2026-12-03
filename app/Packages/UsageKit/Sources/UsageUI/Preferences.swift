@@ -49,6 +49,13 @@ public final class Preferences {
     /// Spending limits in USD; 0 means none.
     public var dailyBudget: Double { didSet { defaults.set(dailyBudget, forKey: "dailyBudget") } }
     public var monthlyBudget: Double { didSet { defaults.set(monthlyBudget, forKey: "monthlyBudget") } }
+    /// Extra panel sections, all off by default so the panel stays simple.
+    public var showProviderDetails: Bool { didSet { defaults.set(showProviderDetails, forKey: "showProviderDetails") } }
+    public var showProjects: Bool { didSet { defaults.set(showProjects, forKey: "showProjects") } }
+    public var showLast30: Bool { didSet { defaults.set(showLast30, forKey: "showLast30") } }
+    public var showCoverage: Bool { didSet { defaults.set(showCoverage, forKey: "showCoverage") } }
+    /// ⌥⌘U opens the panel from anywhere.
+    public var panelHotkey: Bool { didSet { defaults.set(panelHotkey, forKey: "panelHotkey") } }
     public var language: AppLanguage {
         didSet {
             defaults.set(language.rawValue, forKey: "language")
@@ -76,6 +83,18 @@ public final class Preferences {
         manualRates = defaults.dictionary(forKey: "manualRates") as? [String: Double] ?? [:]
         dailyBudget = defaults.double(forKey: "dailyBudget")
         monthlyBudget = defaults.double(forKey: "monthlyBudget")
+        showProviderDetails = defaults.bool(forKey: "showProviderDetails")
+        showProjects = defaults.bool(forKey: "showProjects")
+        showLast30 = defaults.bool(forKey: "showLast30")
+        showCoverage = defaults.bool(forKey: "showCoverage")
+        panelHotkey = defaults.bool(forKey: "panelHotkey")
+    }
+
+    /// Periods offered in the panel's picker.
+    public var periods: [String] {
+        var ids = Snapshot.periodIDs
+        if showLast30 { ids.insert(Snapshot.last30, at: 3) }
+        return ids
     }
 
     /// How costs are shown, given the rates the core last reported.

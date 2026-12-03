@@ -5,6 +5,8 @@ import Foundation
 public struct Snapshot: Decodable, Sendable, Equatable {
     public static let version = 1
     public static let periodIDs = ["today", "week", "month", "year", "all"]
+    /// The rolling last 30 days, shown in the picker when turned on in Settings.
+    public static let last30 = "last30"
 
     public let v: Int
     public let generatedAt: Date
@@ -39,6 +41,17 @@ public struct Snapshot: Decodable, Sendable, Equatable {
         public let activeS: Int64
         public let sessions: Int
         public let byProvider: [ProviderTotal]
+        let byProject: [ProjectTotal]?
+        /// Top projects by cost; empty from cores that do not report them.
+        public var projects: [ProjectTotal] { byProject ?? [] }
+    }
+
+    public struct ProjectTotal: Decodable, Sendable, Equatable {
+        public let name: String
+        public let cost: Double
+        public let unpricedTokens: Int64
+        public let tokens: Int64
+        public let providers: [String]
     }
 
     public struct Tokens: Decodable, Sendable, Equatable {
@@ -75,6 +88,8 @@ public struct Snapshot: Decodable, Sendable, Equatable {
     public struct Coverage: Decodable, Sendable, Equatable {
         public let unpricedModels: [String]
         public let sources: [String: String]
+        public let files: [String: Int]?
+        public let skipped: [String: Int]?
     }
 
     /// Decoder matching the core's encoding: snake_case keys, RFC 3339 dates with fractions.

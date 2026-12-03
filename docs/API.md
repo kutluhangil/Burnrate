@@ -19,12 +19,15 @@ Sent at start-up (after the first scan), whenever totals change, and at least on
   "currency": "USD",
   "scan": { "state": "ready", "progress": 1.0 },      // "scanning" during the first scan
   "periods": {
-    "today": Period, "week": Period, "month": Period, "year": Period, "all": Period
+    "today": Period, "week": Period, "month": Period, "year": Period, "all": Period,
+    "last30": Period                                   // rolling 30 days, today included
   },
   "daily": [ Day, ... ],                               // oldest first, every day with usage
   "coverage": {
     "unpriced_models": ["some-model"],
-    "sources": { "claude": "ok", "codex": "ok", "antigravity": "partial", "gemini": "missing" }
+    "sources": { "claude": "ok", "codex": "ok", "antigravity": "partial", "gemini": "missing" },
+    "files": { "claude": 835, "codex": 68, "antigravity": 702, "gemini": 0 },     // log files found
+    "skipped": { "claude": 0, "codex": 0, "antigravity": 0, "gemini": 0 }        // unreadable lines
   },
   "fx": { "date": "2026-12-03", "rates": { "EUR": 0.92362, "TRY": 50.883 } }   // optional
 }
@@ -45,6 +48,7 @@ USD; the apps multiply for display only.
 | `active_s` | integer | Active seconds (gaps ≤ 5 min inside a session), overlapping sessions merged |
 | `sessions` | integer | Sessions with usage in the period |
 | `by_provider` | ProviderTotal[] | Sorted by cost, then tokens |
+| `by_project` | ProjectTotal[] | Top 8 project folders by cost, then tokens |
 
 `Tokens`: `input`, `output`, `cache_read`, `cache_write`, `reasoning`, `total` (integers).
 `total = input + output + cache_read + cache_write`. `reasoning` is a subset of `output`.
@@ -52,6 +56,11 @@ USD; the apps multiply for display only.
 `ProviderTotal`: `id` (`claude` · `codex` · `antigravity` · `gemini`), `cost`, `unpriced_tokens`,
 `tokens`, `active_s` (provider's own sessions merged), `sessions`, `share` (0…1 of the period's
 cost, or of tokens when the period cost is 0), `top_model` (string or `null`).
+
+`ProjectTotal`: `name` (folder name of the session's working directory), `cost`,
+`unpriced_tokens`, `tokens` (integer total), `providers` (ids, sorted). Antigravity logs carry no
+working directory, so its usage is not in projects. Ledgers kept before v0.2 are filled in once
+from the logs still on disk.
 
 `Day`: `date` (`YYYY-MM-DD`) and `providers`, a map from provider id to
 `{ "cost": number, "tokens": integer, "active_s": integer }`.

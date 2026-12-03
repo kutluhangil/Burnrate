@@ -12,6 +12,10 @@
       "tokens": { "input": 120000, "output": 340000, "cache_read": 61000000, "cache_write": 2100000, "reasoning": 0, "total": 63560000 },
       "active_s": 7380,
       "sessions": 4,
+      "by_project": [
+        { "name": "UsageAI-Bar", "cost": 30.1, "unpriced_tokens": 0, "tokens": 41000000, "providers": ["claude", "codex"] },
+        { "name": "Pulse", "cost": 12.4, "unpriced_tokens": 0, "tokens": 22560000, "providers": ["claude"] }
+      ],
       "by_provider": [
         {
           "id": "claude",
@@ -131,7 +135,9 @@
   ],
   "coverage": {
     "unpriced_models": ["opus"],
-    "sources": { "claude": "ok", "codex": "ok", "antigravity": "partial", "gemini": "missing" }
+    "sources": { "claude": "ok", "codex": "ok", "antigravity": "partial", "gemini": "missing" },
+    "files": { "claude": 120, "codex": 14, "antigravity": 30, "gemini": 0 },
+    "skipped": { "claude": 0, "codex": 0, "antigravity": 2, "gemini": 0 }
   },
   "fx": { "date": "2026-12-03", "rates": { "EUR": 0.92362, "TRY": 50.883 } }
 }

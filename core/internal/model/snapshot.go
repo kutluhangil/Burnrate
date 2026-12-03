@@ -19,6 +19,10 @@ const (
 // PeriodIDs lists the periods in display order.
 var PeriodIDs = []string{"today", "week", "month", "year", "all"}
 
+// Last30 is the rolling period of the last 30 days, today included. Snapshots carry it besides
+// PeriodIDs; the apps show it only when asked to.
+const Last30 = "last30"
+
 // Source states reported in Coverage.Sources.
 const (
 	SourceOK       = "ok"
@@ -65,6 +69,16 @@ type Period struct {
 	ActiveS        int64           `json:"active_s"`
 	Sessions       int             `json:"sessions"`
 	ByProvider     []ProviderTotal `json:"by_provider"`
+	ByProject      []ProjectTotal  `json:"by_project"` // top projects by cost, then tokens
+}
+
+// ProjectTotal is one project folder's usage across providers.
+type ProjectTotal struct {
+	Name           string   `json:"name"`
+	Cost           float64  `json:"cost"`
+	UnpricedTokens int64    `json:"unpriced_tokens"`
+	Tokens         int64    `json:"tokens"`
+	Providers      []string `json:"providers"` // ids, sorted
 }
 
 // Tokens holds the token buckets. Total is input + output + cache_read + cache_write;
@@ -103,6 +117,8 @@ type DayEntry struct {
 type Coverage struct {
 	UnpricedModels []string          `json:"unpriced_models"`
 	Sources        map[string]string `json:"sources"`
+	Files          map[string]int    `json:"files"`   // log files found per provider
+	Skipped        map[string]int    `json:"skipped"` // lines that could not be read per provider
 }
 
 type Activity struct {
@@ -133,9 +149,9 @@ type Error struct {
 
 // EmptySnapshot returns a valid snapshot with every period present and no usage.
 func EmptySnapshot(now time.Time) Snapshot {
-	periods := make(map[string]Period, len(PeriodIDs))
-	for _, id := range PeriodIDs {
-		periods[id] = Period{ByProvider: []ProviderTotal{}}
+	periods := make(map[string]Period, len(PeriodIDs)+1)
+	for _, id := range append([]string{Last30}, PeriodIDs...) {
+		periods[id] = Period{ByProvider: []ProviderTotal{}, ByProject: []ProjectTotal{}}
 	}
 	return Snapshot{
 		Type:        "snapshot",
@@ -145,6 +161,6 @@ func EmptySnapshot(now time.Time) Snapshot {
 		Scan:        Scan{State: "ready", Progress: 1},
 		Periods:     periods,
 		Daily:       []Day{},
-		Coverage:    Coverage{UnpricedModels: []string{}, Sources: map[string]string{}},
+		Coverage:    Coverage{UnpricedModels: []string{}, Sources: map[string]string{}, Files: map[string]int{}, Skipped: map[string]int{}},
 	}
 }
