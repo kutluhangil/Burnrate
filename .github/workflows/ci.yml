@@ -31,6 +31,27 @@ jobs:
           GOOS=darwin GOARCH=arm64 go build -o /dev/null ./cmd/usageai-core
           GOOS=linux GOARCH=amd64 go build -o /dev/null ./cmd/usageai-core
           GOOS=linux GOARCH=arm64 go build -o /dev/null ./cmd/usageai-core
+          GOOS=windows GOARCH=amd64 go build -o /dev/null ./cmd/usageai-core
+          GOOS=windows GOARCH=arm64 go build -o /dev/null ./cmd/usageai-core
+
+  windows:
+    name: Windows app (Go, Wails)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          cache: false
+      - name: Core tests on Windows
+        working-directory: core
+        run: go test ./...
+      - name: App vet and tests
+        working-directory: windows
+        run: |
+          go vet ./...
+          go test ./...
+          go build -ldflags "-H windowsgui" -o usageai-bar.exe .
 
   app:
     name: App (Swift)

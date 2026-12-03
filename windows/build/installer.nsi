@@ -1,0 +1,81 @@
+; UsageAI Bar per-user installer: no administrator rights, installs to %LOCALAPPDATA%\Programs.
+; Built by scripts/build-windows.sh with -DVERSION=… -DARCH=amd64|arm64 -DSRC=<folder> -DOUT=<file>.
+
+Unicode true
+SetCompressor /SOLID lzma
+RequestExecutionLevel user
+ManifestDPIAware true
+
+!define NAME "UsageAI Bar"
+!define EXE "UsageAI Bar.exe"
+!define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\io.github.kutluhangil.UsageAIBar"
+
+!include "MUI2.nsh"
+!include "LogicLib.nsh"
+
+Name "${NAME}"
+OutFile "${OUT}"
+InstallDir "$LOCALAPPDATA\Programs\${NAME}"
+InstallDirRegKey HKCU "${UNINST_KEY}" "InstallLocation"
+BrandingText "${NAME} ${VERSION}"
+
+!define MUI_ICON "${SRC}\icon.ico"
+!define MUI_UNICON "${SRC}\icon.ico"
+!define MUI_FINISHPAGE_RUN "$INSTDIR\${EXE}"
+!insertmacro MUI_PAGE_WELCOME
+!insertmacro MUI_PAGE_INSTFILES
+!insertmacro MUI_PAGE_FINISH
+!insertmacro MUI_UNPAGE_CONFIRM
+!insertmacro MUI_UNPAGE_INSTFILES
+!insertmacro MUI_LANGUAGE "English"
+!insertmacro MUI_LANGUAGE "Turkish"
+
+VIProductVersion "${VERSION}.0"
+VIAddVersionKey /LANG=${LANG_ENGLISH} "ProductName" "${NAME}"
+VIAddVersionKey /LANG=${LANG_ENGLISH} "FileVersion" "${VERSION}"
+VIAddVersionKey /LANG=${LANG_ENGLISH} "FileDescription" "${NAME} installer"
+VIAddVersionKey /LANG=${LANG_ENGLISH} "LegalCopyright" "kutluhangil"
+
+; A running copy holds its files open: ask it to close (the core saves its ledger on the way out).
+!macro StopRunning
+  nsExec::Exec 'taskkill /IM "${EXE}" /T'
+  Sleep 1500
+  nsExec::Exec 'taskkill /F /IM "${EXE}" /T'
+  nsExec::Exec 'taskkill /F /IM "usageai-core.exe" /T'
+!macroend
+
+Function .onInit
+  !insertmacro MUI_LANGDLL_DISPLAY
+FunctionEnd
+
+Section "Install"
+  !insertmacro StopRunning
+  SetOutPath "$INSTDIR"
+  File "${SRC}\${EXE}"
+  File "${SRC}\usageai-core.exe"
+  File "${SRC}\LICENSE.txt"
+  WriteUninstaller "$INSTDIR\Uninstall.exe"
+  CreateShortcut "$SMPROGRAMS\${NAME}.lnk" "$INSTDIR\${EXE}"
+  WriteRegStr HKCU "${UNINST_KEY}" "DisplayName" "${NAME}"
+  WriteRegStr HKCU "${UNINST_KEY}" "DisplayVersion" "${VERSION}"
+  WriteRegStr HKCU "${UNINST_KEY}" "Publisher" "kutluhangil"
+  WriteRegStr HKCU "${UNINST_KEY}" "DisplayIcon" "$INSTDIR\${EXE}"
+  WriteRegStr HKCU "${UNINST_KEY}" "InstallLocation" "$INSTDIR"
+  WriteRegStr HKCU "${UNINST_KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
+  WriteRegStr HKCU "${UNINST_KEY}" "URLInfoAbout" "https://github.com/kutluhangil/UsageAI-Bar"
+  WriteRegDWORD HKCU "${UNINST_KEY}" "NoModify" 1
+  WriteRegDWORD HKCU "${UNINST_KEY}" "NoRepair" 1
+SectionEnd
+
+; Settings and the ledger stay, so a reinstall keeps the history; the uninstaller says where.
+Section "Uninstall"
+  !insertmacro StopRunning
+  Delete "$INSTDIR\${EXE}"
+  Delete "$INSTDIR\usageai-core.exe"
+  Delete "$INSTDIR\LICENSE.txt"
+  Delete "$INSTDIR\Uninstall.exe"
+  RMDir "$INSTDIR"
+  Delete "$SMPROGRAMS\${NAME}.lnk"
+  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${NAME}"
+  DeleteRegKey HKCU "${UNINST_KEY}"
+SectionEnd

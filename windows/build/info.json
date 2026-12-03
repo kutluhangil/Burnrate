@@ -1,0 +1,17 @@
+{
+	"fixed": {
+		"file_version": "@VERSION@",
+		"product_version": "@VERSION@"
+	},
+	"info": {
+		"0409": {
+			"FileVersion": "@VERSION@",
+			"ProductVersion": "@VERSION@",
+			"CompanyName": "kutluhangil",
+			"FileDescription": "UsageAI Bar",
+			"LegalCopyright": "kutluhangil",
+			"ProductName": "UsageAI Bar",
+			"Comments": "AI coding usage in the tray"
+		}
+	}
+}

@@ -17,6 +17,7 @@ func isolate(t *testing.T) string {
 	t.Helper()
 	home := t.TempDir()
 	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home) // os.UserHomeDir on Windows
 	t.Setenv("USAGEAI_DATA_DIR", filepath.Join(home, "data"))
 	t.Setenv("USAGEAI_CACHE_DIR", filepath.Join(home, "cache"))
 	t.Setenv("CLAUDE_CONFIG_DIR", filepath.Join(home, ".claude"))

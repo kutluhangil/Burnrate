@@ -2,11 +2,12 @@
 
 UsageAI-Bar shows how many tokens Claude Code, Codex and Antigravity used, what that would cost at
 API list prices, and how much active time went into them (today, week, month, year, all). A small
-pixel character walks in the menu bar while any of them is working. It has three parts:
+pixel character walks in the menu bar while any of them is working. It has four parts:
 - `core/`: one Go binary, `usageai-core`, that parses local logs, prices them, keeps the ledger and
   detects live sessions. It is the only place that knows log formats and prices.
 - `app/`: SwiftUI menu bar app for macOS 26. Runs `usageai-core watch` as a child process and draws.
 - `linux/`: GTK 4 / libadwaita app (Python) with a StatusNotifierItem tray. Same child process.
+- `windows/`: Wails v3 tray app (Go + plain HTML/CSS/JS in WebView2). Same child process.
 
 The plan is in `docs/PLAN.md` (Turkish), the NDJSON contract in `docs/API.md`.
 
@@ -22,6 +23,9 @@ The plan is in `docs/PLAN.md` (Turkish), the NDJSON contract in `docs/API.md`.
 - `app/`: XcodeGen (`project.yml`). Swift package `Packages/UsageKit`: `UsageCore` (models,
   formatting) and `UsageUI` (panel, sprites, settings).
 - `linux/usageai_bar/`: `model.py`, later `ui/`, `tray/sni.py` (ported from Pulse), `tr.json`.
+- `windows/`: its own Go module; the only third-party module is `github.com/wailsapp/wails/v3`
+  (pinned). `frontend/` is embedded as is (no npm, no build step); `frontend/tr.json` serves the
+  window and the tray. `build/` holds the manifest, version info and NSIS script.
 - `scripts/`: release, icon and string tooling.
 
 ## Commands
@@ -34,13 +38,18 @@ The plan is in `docs/PLAN.md` (Turkish), the NDJSON contract in `docs/API.md`.
 | Build the app | `cd app && xcodegen generate && xcodebuild -project UsageAIBar.xcodeproj -scheme UsageAIBar -configuration Debug -derivedDataPath build/DerivedData -quiet build` |
 | Linux tests (Mac, no GTK) | `cd linux && python3 -m unittest discover -s tests` |
 | Linux tests + .deb | built on the server's Docker (`docker --context macmini …`), never on Docker Desktop |
+| Windows tests (Mac) | `cd windows && gofmt -l . && go vet ./... && go test ./... && GOOS=windows go vet ./...` |
+| Windows build | `scripts/build-windows.sh <version>` → `dist/windows/` (zip + NSIS installer per arch) |
 
 ## Rules
 - Logs are opened read-only (SQLite `mode=ro`). Read only usage counters, model, timestamps, `cwd`
   and session ids; never prompt or response text. Never touch credentials (`oauth_creds.json`,
   `auth.json`) or `~/.claude/settings.json`.
-- No data leaves the machine. The only network request is the daily `models.dev` price catalog, and
-  it can be turned off.
+- No data leaves the machine. The network requests are the daily `models.dev` price catalog and the
+  daily frankfurter.dev exchange rates (both can be turned off), and, only when the user turns on
+  subscription limits, the read-only quota calls: the saved Claude Code / Codex sign-in sent to
+  api.anthropic.com / chatgpt.com, never refreshed or written, and `agy /usage` only when a Google
+  sign-in is saved.
 - Unknown prices stay unknown: count the tokens, report them as unpriced, never price them as zero.
 - "All" means the available logs plus the ledger, never "lifetime".
 - Change the schema in `core/internal/model`, `UsageCore/Snapshot.swift`, `linux/usageai_bar/model.py`,
