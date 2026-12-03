@@ -25,9 +25,14 @@ Sent at start-up (after the first scan), whenever totals change, and at least on
   "coverage": {
     "unpriced_models": ["some-model"],
     "sources": { "claude": "ok", "codex": "ok", "antigravity": "partial", "gemini": "missing" }
-  }
+  },
+  "fx": { "date": "2026-12-03", "rates": { "EUR": 0.92362, "TRY": 50.883 } }   // optional
 }
 ```
+
+`fx` holds units of each currency per US dollar (ECB reference rates from frankfurter.dev,
+refreshed at most daily, cached). It is absent until rates were downloaded once. Costs stay in
+USD; the apps multiply for display only.
 
 `Period`:
 
@@ -56,7 +61,9 @@ machine), `error` (could not read), `disabled` (turned off in settings).
 
 ## Running
 
-`usageai-core watch --exit-on-eof [--offline] [--disable codex,gemini]`
+`usageai-core watch --exit-on-eof [--offline] [--no-fx] [--disable codex,gemini]`
+
+`--offline` turns off every download (price list and exchange rates); `--no-fx` only the rates.
 
 The apps start the core as a child process with a pipe on standard input; `--exit-on-eof` makes it
 save the ledger and exit when the app goes away. Events are written one JSON object per line:

@@ -99,3 +99,20 @@ struct FormatTests {
         #expect(Format.multiple(6.94, locale: en) == "6.9×")
     }
 }
+
+struct CurrencyTests {
+    let en = Locale(identifier: "en_US")
+    let fx = Snapshot.ExchangeRates(date: "2026-12-03", rates: ["EUR": 0.92362, "TRY": 50.883])
+
+    @Test func convertsWithDownloadedRate() {
+        let tr = CurrencyDisplay.resolve(code: "TRY", manual: nil, fx: fx)
+        #expect(Format.money(7.49, in: tr, locale: en) == "₺381.11")
+        #expect(Format.money(100, in: tr, locale: en) == "₺5,088")
+    }
+
+    @Test func manualRateWinsAndMissingRateStaysUSD() {
+        #expect(CurrencyDisplay.resolve(code: "EUR", manual: 0.9, fx: fx).rate == 0.9)
+        #expect(CurrencyDisplay.resolve(code: "EUR", manual: nil, fx: nil) == .usd)
+        #expect(CurrencyDisplay.resolve(code: "USD", manual: 3, fx: fx) == .usd)
+    }
+}

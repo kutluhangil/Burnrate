@@ -2,17 +2,19 @@ import Foundation
 
 /// Compact number formats shared by the panel and the menu bar.
 public enum Format {
-    /// "$1,523", "$12.40", "$0.09". Whole dollars from $1,000 up.
-    public static func money(_ v: Double, locale: Locale = .current) -> String {
+    /// "$1,523", "$12.40", "€0.08", "₺633". `usd` is converted with the display's rate; whole
+    /// units from 1,000 up.
+    public static func money(_ usd: Double, in display: CurrencyDisplay = .usd, locale: Locale = .current) -> String {
+        let v = usd * display.rate
         let f = NumberFormatter()
         f.locale = locale
         f.numberStyle = .currency
-        f.currencyCode = "USD"
-        f.currencySymbol = "$"
+        f.currencyCode = display.code
+        f.currencySymbol = display.symbol
         let digits = abs(v) >= 1000 ? 0 : 2
         f.minimumFractionDigits = digits
         f.maximumFractionDigits = digits
-        return f.string(from: NSNumber(value: v)) ?? String(format: "$%.2f", v)
+        return f.string(from: NSNumber(value: v)) ?? display.symbol + String(format: "%.2f", v)
     }
 
     /// "950", "12.3K", "245M", "3.9B" (decimal separator follows the locale).

@@ -11,6 +11,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let store = UsageStore()
     private var core: CoreClient?
     private var statusItem: StatusItemController?
+    private var budget: BudgetWatcher?
     private var settingsWindow: NSWindow?
     private var runningFlags: [String] = []
 
@@ -27,6 +28,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                                    quit: { NSApp.terminate(nil) })
         let item = StatusItemController(store: store, prefs: prefs, actions: actions)
         statusItem = item
+        budget = BudgetWatcher(store: store, prefs: prefs)
         store.onDone = { [weak self] done in self?.turnFinished(done) }
 
         guard let binary = Bundle.main.url(forAuxiliaryExecutable: "usageai-core") else {
@@ -82,7 +84,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             host.sizingOptions = .preferredContentSize
             let window = NSWindow(contentViewController: host)
             window.title = String(localized: "UsageAI Bar Settings")
-            window.styleMask = [.titled, .closable]
+            window.styleMask = [.titled, .closable, .fullSizeContentView]
+            window.titlebarAppearsTransparent = true
+            window.titleVisibility = .hidden
+            window.isMovableByWindowBackground = true
+            window.isOpaque = false
+            window.backgroundColor = .clear
             window.isReleasedWhenClosed = false
             window.center()
             settingsWindow = window

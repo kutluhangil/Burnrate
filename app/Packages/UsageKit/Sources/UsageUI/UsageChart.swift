@@ -9,6 +9,7 @@ struct UsageChart: View {
     let shown: Bool
     @State private var grown = false
     @State private var hovered: Int?
+    @Environment(\.currency) private var currency
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let height: CGFloat = 64
@@ -63,7 +64,7 @@ struct UsageChart: View {
                 Text(bar.date, format: monthly ? .dateTime.month(.wide).year()
                                                : .dateTime.weekday(.abbreviated).day().month(.abbreviated))
                 Spacer()
-                Text(verbatim: "~" + Format.money(bar.cost) + " · " + Format.tokens(bar.tokenTotal))
+                Text(verbatim: "~" + Format.money(bar.cost, in: currency) + " · " + Format.tokens(bar.tokenTotal))
             } else if let first = bars.first, let last = bars.last {
                 Text(first.date, format: axisFormat)
                 Spacer()

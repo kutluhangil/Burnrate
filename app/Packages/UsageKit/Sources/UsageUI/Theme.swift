@@ -15,6 +15,8 @@ public enum Theme {
     /// Ember orange for tile icons and highlights.
     static let accent = Color(red: 1.0, green: 0.62, blue: 0.30)
     static let border = Color.white.opacity(0.14)
+    /// Over budget.
+    static let over = Color(red: 1.0, green: 0.42, blue: 0.38)
 
     static let tileFill = Color.white.opacity(0.06)
     static let tileStroke = Color.white.opacity(0.05)

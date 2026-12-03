@@ -61,11 +61,13 @@ final class StatusItemController: NSObject {
         return t < 1 ? t : 0
     }
 
+    private var currency: CurrencyDisplay { prefs.display(fx: store.snapshot?.fx) }
+
     private var menuText: String? {
         switch prefs.menuText {
         case .none: nil
-        case .todayCost: store.period("today").map { Format.money($0.cost) }
-        case .weekCost: store.period("week").map { Format.money($0.cost) }
+        case .todayCost: store.period("today").map { Format.money($0.cost, in: currency) }
+        case .weekCost: store.period("week").map { Format.money($0.cost, in: currency) }
         case .todayTokens: store.period("today").map { Format.tokens($0.tokens.total) }
         }
     }
@@ -90,7 +92,7 @@ final class StatusItemController: NSObject {
     private var tooltip: String {
         var parts = ["UsageAI Bar"]
         if let today = store.period("today") {
-            parts.append(String(localized: "Today ~\(Format.money(today.cost))"))
+            parts.append(String(localized: "Today ~\(Format.money(today.cost, in: currency))"))
         }
         if let s = store.working.first {
             parts.append("\(Theme.providerName(s.provider)) · \(s.project)")

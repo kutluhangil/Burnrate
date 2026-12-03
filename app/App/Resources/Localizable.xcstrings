@@ -1,6 +1,56 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ at API list prices": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API liste fiyatlarıyla %@"
+          }
+        }
+      }
+    },
+    "Close to this month's budget": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu ayki bütçeye yaklaştın"
+          }
+        }
+      }
+    },
+    "Close to today's budget": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugünkü bütçeye yaklaştın"
+          }
+        }
+      }
+    },
+    "Daily budget reached": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Günlük bütçe doldu"
+          }
+        }
+      }
+    },
+    "Monthly budget reached": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aylık bütçe doldu"
+          }
+        }
+      }
+    },
     "Open Panel": {
       "localizations": {
         "tr": {

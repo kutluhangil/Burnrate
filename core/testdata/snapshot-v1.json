@@ -132,5 +132,6 @@
   "coverage": {
     "unpriced_models": ["opus"],
     "sources": { "claude": "ok", "codex": "ok", "antigravity": "partial", "gemini": "missing" }
-  }
+  },
+  "fx": { "date": "2026-12-03", "rates": { "EUR": 0.92362, "TRY": 50.883 } }
 }

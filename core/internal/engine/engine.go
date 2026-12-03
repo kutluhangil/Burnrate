@@ -8,6 +8,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/kutluhangil/UsageAI-Bar/core/internal/fx"
 	"github.com/kutluhangil/UsageAI-Bar/core/internal/ledger"
 	"github.com/kutluhangil/UsageAI-Bar/core/internal/model"
 	"github.com/kutluhangil/UsageAI-Bar/core/internal/pricing"
@@ -20,6 +21,7 @@ type Options struct {
 	LedgerPath string
 	CacheDir   string
 	Online     bool             // refresh prices from models.dev
+	Rates      bool             // refresh exchange rates from frankfurter.dev (needs Online)
 	Rescan     bool             // ignore the stored ledger
 	Disabled   []string         // provider ids turned off in settings
 	Location   *time.Location   // time zone days are filed in
@@ -33,6 +35,7 @@ type Engine struct {
 	mu  sync.Mutex
 	l   *ledger.Ledger
 	cat *pricing.Catalog
+	fx  *fx.Rates
 	// dirty is set when the ledger changed since the last save.
 	dirty bool
 }
@@ -63,6 +66,9 @@ func Open(opt Options) (*Engine, []error) {
 	if err := e.loadPrices(); err != nil {
 		errs = append(errs, err)
 	}
+	if err := e.loadRates(); err != nil {
+		errs = append(errs, err)
+	}
 	return e, errs
 }
 
@@ -72,6 +78,16 @@ func (e *Engine) loadPrices() error {
 	cat, err := pricing.Load(ctx, e.opt.CacheDir, e.opt.Online)
 	e.mu.Lock()
 	e.cat = cat
+	e.mu.Unlock()
+	return err
+}
+
+func (e *Engine) loadRates() error {
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	r, err := fx.Load(ctx, e.opt.CacheDir, e.opt.Online && e.opt.Rates)
+	e.mu.Lock()
+	e.fx = r
 	e.mu.Unlock()
 	return err
 }
@@ -122,7 +138,11 @@ func (e *Engine) saveLocked() error {
 func (e *Engine) Snapshot() model.Snapshot {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	return report.Build(e.l, e.cat, e.opt.Now())
+	s := report.Build(e.l, e.cat, e.opt.Now())
+	if e.fx != nil {
+		s.FX = &model.FX{Date: e.fx.Date, Rates: e.fx.Rates}
+	}
+	return s
 }
 
 // LastDays totals the last n days, today included.

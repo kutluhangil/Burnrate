@@ -100,6 +100,9 @@ func (e *Engine) Watch(ctx context.Context, out io.Writer) error {
 			if err := e.loadPrices(); err != nil {
 				w.report("pricing", err.Error())
 			}
+			if err := e.loadRates(); err != nil {
+				w.report("fx", err.Error())
+			}
 			lastPrices, snapDirty = now, true
 		}
 		if (snapDirty && now.Sub(lastSnap) >= snapshotMin) || now.Sub(lastSnap) >= snapshotEvery {

@@ -1,4 +1,10 @@
 import SwiftUI
+import UsageCore
+
+extension EnvironmentValues {
+    /// The currency the panel shows costs in.
+    @Entry var currency: CurrencyDisplay = .usd
+}
 
 /// Rounded card with an icon, a title and an optional chip, as in Pulse.
 struct Tile<Content: View>: View {

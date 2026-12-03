@@ -18,7 +18,7 @@ TARGETS = [
     ("String(localized: \"", os.path.join(ROOT, "App/Sources"), "../Resources/Localizable.xcstrings"),
 ]
 # Interpolations that are integers (%lld); everything else is a string (%@).
-INTEGERS = {"period.sessions", "Int(progress * 100)"}
+INTEGERS = {"period.sessions", "Int(progress * 100)", "percent"}
 # English singular forms for keys that count something; the key itself is the plural.
 EN_SINGULAR = {"%lld sessions": "%lld session"}
 

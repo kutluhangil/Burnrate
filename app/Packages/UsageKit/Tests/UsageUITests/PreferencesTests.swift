@@ -15,10 +15,14 @@ struct PreferencesTests {
 
     @Test func defaultsAndCoreFlags() {
         let prefs = Preferences(defaults: fresh())
-        #expect(prefs.character == .bit && prefs.menuText == .todayCost && prefs.coreFlags.isEmpty)
+        #expect(prefs.character == .bit && prefs.menuText == .todayCost && prefs.coreFlags == ["--no-fx"])
+        prefs.currency = "TRY"
+        #expect(prefs.coreFlags.isEmpty)
         prefs.refreshPrices = false
         prefs.disabledProviders = ["gemini", "codex"]
         #expect(prefs.coreFlags == ["--offline", "--disable", "codex,gemini"])
+        prefs.manualRates["TRY"] = 40
+        #expect(prefs.display(fx: nil) == CurrencyDisplay(code: "TRY", rate: 40))
     }
 
     @Test func persists() {

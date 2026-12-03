@@ -13,6 +13,18 @@ public struct Snapshot: Decodable, Sendable, Equatable {
     public let periods: [String: Period]
     public let daily: [Day]
     public let coverage: Coverage
+    /// Units of each currency per US dollar; nil until rates were ever downloaded.
+    public let fx: ExchangeRates?
+
+    public struct ExchangeRates: Decodable, Sendable, Equatable {
+        public let date: String
+        public let rates: [String: Double]
+
+        public init(date: String, rates: [String: Double]) {
+            self.date = date
+            self.rates = rates
+        }
+    }
 
     public struct Scan: Decodable, Sendable, Equatable {
         public let state: String

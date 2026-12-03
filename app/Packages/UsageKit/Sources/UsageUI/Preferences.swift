@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import UsageCore
 
 /// Text next to the menu bar character.
 public enum MenuText: String, CaseIterable, Sendable {
@@ -39,6 +40,15 @@ public final class Preferences {
     public var refreshPrices: Bool { didSet { defaults.set(refreshPrices, forKey: "refreshPrices") } }
     /// Monthly subscription fees in USD, by provider id.
     public var subscriptions: [String: Double] { didSet { defaults.set(subscriptions, forKey: "subscriptions") } }
+    /// "USD", "EUR" or "TRY".
+    public var currency: String { didSet { defaults.set(currency, forKey: "currency") } }
+    /// Download ECB rates daily (only while a currency other than USD is chosen).
+    public var fetchRates: Bool { didSet { defaults.set(fetchRates, forKey: "fetchRates") } }
+    /// Rates typed in by hand, units per US dollar, by currency code. They win over downloads.
+    public var manualRates: [String: Double] { didSet { defaults.set(manualRates, forKey: "manualRates") } }
+    /// Spending limits in USD; 0 means none.
+    public var dailyBudget: Double { didSet { defaults.set(dailyBudget, forKey: "dailyBudget") } }
+    public var monthlyBudget: Double { didSet { defaults.set(monthlyBudget, forKey: "monthlyBudget") } }
     public var language: AppLanguage {
         didSet {
             defaults.set(language.rawValue, forKey: "language")
@@ -61,12 +71,23 @@ public final class Preferences {
         refreshPrices = defaults.object(forKey: "refreshPrices") as? Bool ?? true
         subscriptions = defaults.dictionary(forKey: "subscriptions") as? [String: Double] ?? [:]
         language = defaults.string(forKey: "language").flatMap(AppLanguage.init) ?? .system
+        currency = defaults.string(forKey: "currency").flatMap { CurrencyDisplay.codes.contains($0) ? $0 : nil } ?? "USD"
+        fetchRates = defaults.object(forKey: "fetchRates") as? Bool ?? true
+        manualRates = defaults.dictionary(forKey: "manualRates") as? [String: Double] ?? [:]
+        dailyBudget = defaults.double(forKey: "dailyBudget")
+        monthlyBudget = defaults.double(forKey: "monthlyBudget")
+    }
+
+    /// How costs are shown, given the rates the core last reported.
+    public func display(fx: Snapshot.ExchangeRates?) -> CurrencyDisplay {
+        CurrencyDisplay.resolve(code: currency, manual: manualRates[currency], fx: fx)
     }
 
     /// Flags for `usageai-core watch` that follow these settings.
     public var coreFlags: [String] {
         var flags: [String] = []
         if !refreshPrices { flags.append("--offline") }
+        if currency == "USD" || !fetchRates { flags.append("--no-fx") }
         if !disabledProviders.isEmpty { flags += ["--disable", disabledProviders.sorted().joined(separator: ",")] }
         return flags
     }

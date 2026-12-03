@@ -39,6 +39,36 @@
         }
       }
     },
+    "%lld%% of budget": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bütçenin %%%lld"
+          }
+        }
+      }
+    },
+    "1 USD = %@ %@ · %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 USD = %@ %@ · %@"
+          }
+        }
+      }
+    },
+    "A notification when you get close to a limit and when you reach it, once a day or month. Leave empty for none.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sınıra yaklaşınca ve dolunca günde ya da ayda bir bildirim. Boş bırakırsan bildirim yok."
+          }
+        }
+      }
+    },
     "API equivalent": {
       "localizations": {
         "tr": {
@@ -65,6 +95,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Çubuklar"
+          }
+        }
+      }
+    },
+    "Budget": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bütçe"
           }
         }
       }
@@ -99,12 +139,52 @@
         }
       }
     },
+    "Currency": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para birimi"
+          }
+        }
+      }
+    },
     "Daily": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Günlük"
+          }
+        }
+      }
+    },
+    "Daily limit": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Günlük sınır"
+          }
+        }
+      }
+    },
+    "Data": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veri"
+          }
+        }
+      }
+    },
+    "Download rates daily": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurları her gün indir"
           }
         }
       }
@@ -149,6 +229,16 @@
         }
       }
     },
+    "Found, some records skipped": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bulundu, bazı kayıtlar atlandı"
+          }
+        }
+      }
+    },
     "General": {
       "localizations": {
         "tr": {
@@ -179,6 +269,16 @@
         }
       }
     },
+    "Limit %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sınır %@"
+          }
+        }
+      }
+    },
     "Live": {
       "localizations": {
         "tr": {
@@ -189,12 +289,22 @@
         }
       }
     },
-    "Logs are read on this Mac only. The price list is the only download, and it can be turned off.": {
+    "Logs are read on this Mac only. The price list and exchange rates are the only downloads, and both can be turned off.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kayıtlar yalnız bu Mac'te okunur. İnternetten inen tek şey fiyat listesidir ve kapatılabilir."
+            "value": "Kayıtlar yalnız bu Mac'te okunur. Tek indirmeler fiyat listesi ve döviz kurlarıdır; ikisi de kapatılabilir."
+          }
+        }
+      }
+    },
+    "Menu bar and panel": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menü çubuğu ve panel"
           }
         }
       }
@@ -215,6 +325,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Menü çubuğu metni"
+          }
+        }
+      }
+    },
+    "Money": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para"
           }
         }
       }
@@ -249,12 +369,32 @@
         }
       }
     },
+    "Monthly limit": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aylık sınır"
+          }
+        }
+      }
+    },
     "No price yet for %@; counted as tokens only.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ için henüz fiyat yok; yalnız token olarak sayıldı."
+          }
+        }
+      }
+    },
+    "No rate yet: costs stay in USD": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz kur yok: maliyetler USD kalır"
           }
         }
       }
@@ -349,6 +489,16 @@
         }
       }
     },
+    "Play": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çal"
+          }
+        }
+      }
+    },
     "Providers": {
       "localizations": {
         "tr": {
@@ -365,6 +515,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Çık"
+          }
+        }
+      }
+    },
+    "Rate": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kur"
+          }
+        }
+      }
+    },
+    "Rates are the European Central Bank's, via frankfurter.dev, fetched once a day. Costs are still worked out in US dollars.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurlar Avrupa Merkez Bankası'nın; frankfurter.dev üzerinden günde bir kez alınır. Maliyetler yine ABD doları ile hesaplanır."
           }
         }
       }
@@ -425,6 +595,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ayarlar"
+          }
+        }
+      }
+    },
+    "Show costs in": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maliyetleri göster"
           }
         }
       }
@@ -545,6 +725,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "2 dakikadan uzun turlarda"
+          }
+        }
+      }
+    },
+    "Typed in by hand": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elle girildi"
           }
         }
       }

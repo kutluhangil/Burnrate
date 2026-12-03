@@ -43,6 +43,13 @@ type Snapshot struct {
 	Periods     map[string]Period `json:"periods"`
 	Daily       []Day             `json:"daily"`
 	Coverage    Coverage          `json:"coverage"`
+	FX          *FX               `json:"fx,omitempty"` // nil until rates were ever fetched
+}
+
+// FX holds units of each currency per US dollar, for display only.
+type FX struct {
+	Date  string             `json:"date"`
+	Rates map[string]float64 `json:"rates"`
 }
 
 type Scan struct {

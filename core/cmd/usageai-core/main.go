@@ -36,7 +36,8 @@ commands:
   version   print the version
 
 flags:
-  --offline          do not refresh prices from models.dev
+  --offline          no network: no price list, no exchange rates
+  --no-fx            do not download exchange rates (cached rates are still used)
   --rescan           forget the ledger and read every log again
   --disable a,b      skip providers (claude, codex, antigravity, gemini)
   --days N           summary only: add a row for the last N days
@@ -57,6 +58,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	fs.SetOutput(stderr)
 	fs.Usage = func() { fmt.Fprint(stderr, usage) }
 	offline := fs.Bool("offline", false, "")
+	noFX := fs.Bool("no-fx", false, "")
 	rescan := fs.Bool("rescan", false, "")
 	disable := fs.String("disable", "", "")
 	days := fs.Int("days", 0, "")
@@ -78,6 +80,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		LedgerPath: paths.Ledger(),
 		CacheDir:   paths.CacheDir(),
 		Online:     !*offline,
+		Rates:      !*noFX,
 		Rescan:     *rescan,
 		Disabled:   splitList(*disable),
 		Sources:    []sources.Source{claude.Default(), codex.Default(), antigravity.Default(), gemini.Default()},

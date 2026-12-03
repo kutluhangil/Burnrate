@@ -52,7 +52,7 @@ public struct PanelView: View {
         VStack(alignment: .leading, spacing: Theme.gap) {
             PeriodPicker(selection: $period).reveal(0, shown: shown)
             if let snapshot = store.snapshot, let p = snapshot.periods[period] {
-                Summary(period: p, scanning: store.isScanning, progress: snapshot.scan.progress)
+                Summary(period: p, budget: budget, scanning: store.isScanning, progress: snapshot.scan.progress)
                     .reveal(1, shown: shown)
                 UsageChart(bars: ChartSeries.bars(for: period, daily: snapshot.daily), period: period, shown: shown)
                     .reveal(2, shown: shown)
@@ -71,10 +71,22 @@ public struct PanelView: View {
             Footer(store: store, actions: actions).reveal(5, shown: shown)
         }
         .animation(.smooth(duration: 0.3), value: store.working.isEmpty)
+        .environment(\.currency, prefs.display(fx: store.snapshot?.fx))
         .padding(Theme.padding)
         .frame(width: Theme.panelWidth)
         .foregroundStyle(Theme.ink)
         .task { shown = true }
+    }
+}
+
+extension PanelView {
+    /// The limit that matches the shown period, in USD; 0 when there is none.
+    private var budget: Double {
+        switch period {
+        case "today": prefs.dailyBudget
+        case "month": prefs.monthlyBudget
+        default: 0
+        }
     }
 }
 
@@ -124,14 +136,16 @@ func periodName(_ id: String) -> String {
 
 private struct Summary: View {
     let period: Snapshot.Period
+    let budget: Double
     let scanning: Bool
     let progress: Double
     @State private var shownCost = 0.0
+    @Environment(\.currency) private var currency
 
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
             HStack(alignment: .firstTextBaseline) {
-                CountingText(value: shownCost) { "~" + Format.money($0) }
+                CountingText(value: shownCost) { [currency] in "~" + Format.money($0, in: currency) }
                     .font(Theme.bigNumber)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
@@ -143,6 +157,7 @@ private struct Summary: View {
                 Chip(text: L("\(Format.tokens(period.tokens.total)) tokens"))
                 Chip(text: Format.duration(period.activeS, hour: L("h"), minute: L("m")))
                 Chip(text: L("\(period.sessions) sessions"))
+                if budget > 0 { budgetChip }
                 Spacer(minLength: 0)
                 if scanning {
                     Text(L("Scanning \(Int(progress * 100))%")).font(Theme.small).foregroundStyle(Theme.live)
@@ -151,6 +166,14 @@ private struct Summary: View {
         }
         .onAppear { animate(to: period.cost, duration: 0.8) }
         .onChange(of: period.cost) { _, cost in animate(to: cost, duration: 0.5) }
+    }
+
+    private var budgetChip: some View {
+        let used = period.cost / budget
+        let percent = Int((used * 100).rounded())
+        let color: Color? = used >= 1 ? Theme.over : used >= 0.8 ? Theme.accent : nil
+        return Chip(text: L("\(percent)% of budget"), color: color)
+            .help(L("Limit \(Format.money(budget, in: currency))"))
     }
 
     private func animate(to cost: Double, duration: Double) {
@@ -191,6 +214,7 @@ private struct ProviderList: View {
 private struct ProviderRow: View {
     let total: Snapshot.ProviderTotal
     @State private var filled = false
+    @Environment(\.currency) private var currency
 
     var body: some View {
         VStack(spacing: 5) {
@@ -225,7 +249,7 @@ private struct ProviderRow: View {
 
     private var costText: String {
         if total.cost == 0 && total.unpricedTokens > 0 { return L("no price") }
-        let base = "~" + Format.money(total.cost)
+        let base = "~" + Format.money(total.cost, in: currency)
         return total.unpricedTokens > 0 ? base + "+" : base
     }
 }
@@ -235,13 +259,14 @@ private struct ProviderRow: View {
 private struct ValueRow: View {
     let apiCost: Double
     let paid: Double
+    @Environment(\.currency) private var currency
 
     var body: some View {
         if let m = SubscriptionValue.multiple(apiCost: apiCost, paid: paid) {
             HStack(spacing: 6) {
                 Image(systemName: "creditcard.fill").font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(Theme.accent)
-                Text(L("Plans \(Format.money(paid)) → \(Format.multiple(m)) value"))
+                Text(L("Plans \(Format.money(paid, in: currency)) → \(Format.multiple(m)) value"))
                 Spacer()
             }
             .font(Theme.caption)

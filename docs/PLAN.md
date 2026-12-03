@@ -400,3 +400,8 @@ Kutluhan'ın kararları:
 | 12 | Linux eşitleme (GTK: tema, animasyon, para birimi, ek bölümler) + Arch PKGBUILD + `docs/linux/` belgeleri. |
 | 13 | Windows: çekirdeğe Windows yolları, Wails v3 tepsi uygulaması, kurulum paketi + `docs/windows/` belgeleri. |
 | 14 | README, ekran görüntüleri, `v0.2.0` sürümü. |
+
+### v0.2 sonuçları
+
+- **Faz 8 (bitti):** Kor turuncusu → siyah panel, Pulse kartları (simge + başlık + çip), panel menü çubuğundan yaylı iner, bölümler sırayla belirir, sütunlar tabandan sırayla yükselir (dönem değişince yeniden), toplam sayarak gelir, Reduce Motion'da yalnız solma. Tooltip panel açıkken kapalı. `gemini-pro-orchestrator-g1-pro` = Orchestrator (Argon) → `gemini-4-argon`; çekirdek açılışta deftere takma adları uygular, eski günler de yeniden fiyatlanır.
+- **Faz 9 (bitti):** `core/internal/fx` (frankfurter.dev, günde bir, önbellek, `--no-fx`; yalnız USD dışı seçiliyken indirir), anlık görüntüde isteğe bağlı `fx`. Ayarlar baştan: aynı tema, kayan sekme hapı (Genel · Para · Sağlayıcılar · Karakter), kartlar ve sırayla beliriş. Para sekmesi: USD/EUR/TRY, elle kur, günlük/aylık bütçe (%80 ve %100'de bildirim, panelde "bütçenin %N" çipi), abonelik ücretleri seçili para biriminde. "Panel" sekmesi Faz 10'a kaldı (açılacak bölümler orada doğuyor).
