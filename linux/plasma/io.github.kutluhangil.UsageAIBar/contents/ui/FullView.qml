@@ -25,8 +25,7 @@ PlasmaExtras.Representation {
     collapseMarginsHint: true
 
     header: PlasmaExtras.PlasmoidHeading {
-        RowLayout {
-            anchors.fill: parent
+        contentItem: RowLayout {
             spacing: Kirigami.Units.smallSpacing
 
             PlasmaComponents3.ToolButton {
