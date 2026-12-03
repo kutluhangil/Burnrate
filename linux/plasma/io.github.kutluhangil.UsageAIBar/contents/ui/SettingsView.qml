@@ -2,6 +2,7 @@
  * Inline preferences view inside the Plasma popover, backed by settings.json via the bridge.
  */
 import QtQuick
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 
 import org.kde.kirigami as Kirigami
@@ -83,7 +84,7 @@ Flickable {
                     text: settingsRoot.app.tr("Top bar text")
                     Layout.fillWidth: true
                 }
-                PlasmaComponents3.ComboBox {
+                QQC2.ComboBox {
                     Layout.preferredWidth: Kirigami.Units.gridUnit * 9
                     readonly property var keys: ["none", "today_cost", "week_cost", "today_tokens"]
                     model: [
@@ -100,7 +101,7 @@ Flickable {
                     text: settingsRoot.app.tr("Window opens on")
                     Layout.fillWidth: true
                 }
-                PlasmaComponents3.ComboBox {
+                QQC2.ComboBox {
                     Layout.preferredWidth: Kirigami.Units.gridUnit * 9
                     readonly property var keys: ["today", "week", "month", "year", "all"]
                     model: [
@@ -118,7 +119,7 @@ Flickable {
                     text: settingsRoot.app.tr("Language")
                     Layout.fillWidth: true
                 }
-                PlasmaComponents3.ComboBox {
+                QQC2.ComboBox {
                     Layout.preferredWidth: Kirigami.Units.gridUnit * 9
                     readonly property var keys: ["system", "en", "tr"]
                     model: [settingsRoot.app.tr("System"), "English", "Türkçe"]
@@ -244,7 +245,7 @@ Flickable {
                     text: settingsRoot.app.tr("Character")
                     Layout.fillWidth: true
                 }
-                PlasmaComponents3.ComboBox {
+                QQC2.ComboBox {
                     Layout.preferredWidth: Kirigami.Units.gridUnit * 9
                     readonly property var keys: ["bit", "orbit", "bars", "none"]
                     model: ["Bit", settingsRoot.app.tr("Orbit"), settingsRoot.app.tr("Bars"), settingsRoot.app.tr("None")]
@@ -256,7 +257,7 @@ Flickable {
                     text: settingsRoot.app.tr("Sound when a turn ends")
                     Layout.fillWidth: true
                 }
-                PlasmaComponents3.ComboBox {
+                QQC2.ComboBox {
                     Layout.preferredWidth: Kirigami.Units.gridUnit * 9
                     readonly property var keys: ["off", "every_turn", "long_turns"]
                     model: [
