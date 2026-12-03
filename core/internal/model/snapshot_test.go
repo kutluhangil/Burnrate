@@ -1,0 +1,59 @@
+package model
+
+import (
+	"bytes"
+	"encoding/json"
+	"os"
+	"testing"
+	"time"
+)
+
+func TestFixtureDecodesStrictly(t *testing.T) {
+	raw, err := os.ReadFile("../../testdata/snapshot-v1.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.DisallowUnknownFields()
+	var s Snapshot
+	if err := dec.Decode(&s); err != nil {
+		t.Fatalf("fixture does not match the schema: %v", err)
+	}
+	if s.V != Version || s.Type != "snapshot" {
+		t.Fatalf("got type %q v%d", s.Type, s.V)
+	}
+	for _, id := range PeriodIDs {
+		if _, ok := s.Periods[id]; !ok {
+			t.Errorf("period %q missing", id)
+		}
+	}
+	today := s.Periods["today"]
+	tk := today.Tokens
+	if tk.Total != tk.Input+tk.Output+tk.CacheRead+tk.CacheWrite {
+		t.Errorf("today total %d does not equal the sum of its buckets", tk.Total)
+	}
+	if s.Periods["all"].Start != nil {
+		t.Error(`"all" must have a null start`)
+	}
+	if got := today.ByProvider[0].TopModel; got == nil || *got != "claude-opus-5-5" {
+		t.Errorf("top model = %v", got)
+	}
+}
+
+func TestEmptySnapshotRoundTrips(t *testing.T) {
+	s := EmptySnapshot(time.Date(2026, 12, 3, 10, 0, 0, 0, time.UTC))
+	raw, err := json.Marshal(s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var back Snapshot
+	if err := json.Unmarshal(raw, &back); err != nil {
+		t.Fatal(err)
+	}
+	if len(back.Periods) != len(PeriodIDs) {
+		t.Fatalf("got %d periods", len(back.Periods))
+	}
+	if !bytes.Contains(raw, []byte(`"by_provider":[]`)) || !bytes.Contains(raw, []byte(`"daily":[]`)) {
+		t.Fatalf("empty lists must encode as [] not null: %s", raw)
+	}
+}

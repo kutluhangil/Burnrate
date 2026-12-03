@@ -1,0 +1,136 @@
+{
+  "type": "snapshot",
+  "v": 1,
+  "generated_at": "2026-12-03T10:15:00+03:00",
+  "currency": "USD",
+  "scan": { "state": "ready", "progress": 1 },
+  "periods": {
+    "today": {
+      "start": "2026-12-03",
+      "cost": 42.5,
+      "unpriced_tokens": 0,
+      "tokens": { "input": 120000, "output": 340000, "cache_read": 61000000, "cache_write": 2100000, "reasoning": 0, "total": 63560000 },
+      "active_s": 7380,
+      "sessions": 4,
+      "by_provider": [
+        {
+          "id": "claude",
+          "cost": 42.41,
+          "unpriced_tokens": 0,
+          "tokens": { "input": 100000, "output": 300000, "cache_read": 60000000, "cache_write": 2000000, "reasoning": 0, "total": 62400000 },
+          "active_s": 6600,
+          "sessions": 3,
+          "share": 0.998,
+          "top_model": "claude-opus-5-5"
+        },
+        {
+          "id": "codex",
+          "cost": 0.09,
+          "unpriced_tokens": 0,
+          "tokens": { "input": 20000, "output": 40000, "cache_read": 1000000, "cache_write": 100000, "reasoning": 12000, "total": 1160000 },
+          "active_s": 780,
+          "sessions": 1,
+          "share": 0.002,
+          "top_model": "gpt-6-luna"
+        }
+      ]
+    },
+    "week": {
+      "start": "2026-11-30",
+      "cost": 191.87,
+      "unpriced_tokens": 0,
+      "tokens": { "input": 900000, "output": 2100000, "cache_read": 440000000, "cache_write": 16000000, "reasoning": 0, "total": 459000000 },
+      "active_s": 52200,
+      "sessions": 21,
+      "by_provider": [
+        {
+          "id": "claude",
+          "cost": 191.87,
+          "unpriced_tokens": 0,
+          "tokens": { "input": 900000, "output": 2100000, "cache_read": 440000000, "cache_write": 16000000, "reasoning": 0, "total": 459000000 },
+          "active_s": 52200,
+          "sessions": 21,
+          "share": 1,
+          "top_model": "claude-opus-5-5"
+        }
+      ]
+    },
+    "month": {
+      "start": "2026-12-01",
+      "cost": 191.87,
+      "unpriced_tokens": 0,
+      "tokens": { "input": 900000, "output": 2100000, "cache_read": 440000000, "cache_write": 16000000, "reasoning": 0, "total": 459000000 },
+      "active_s": 52200,
+      "sessions": 21,
+      "by_provider": [
+        {
+          "id": "claude",
+          "cost": 191.87,
+          "unpriced_tokens": 0,
+          "tokens": { "input": 900000, "output": 2100000, "cache_read": 440000000, "cache_write": 16000000, "reasoning": 0, "total": 459000000 },
+          "active_s": 52200,
+          "sessions": 21,
+          "share": 1,
+          "top_model": "claude-opus-5-5"
+        }
+      ]
+    },
+    "year": {
+      "start": "2026-01-01",
+      "cost": 2214.33,
+      "unpriced_tokens": 1500000,
+      "tokens": { "input": 6300000, "output": 19000000, "cache_read": 5600000000, "cache_write": 105000000, "reasoning": 13000, "total": 5730300000 },
+      "active_s": 640800,
+      "sessions": 312,
+      "by_provider": [
+        {
+          "id": "claude",
+          "cost": 2214.21,
+          "unpriced_tokens": 1500000,
+          "tokens": { "input": 6200000, "output": 18900000, "cache_read": 5590000000, "cache_write": 104000000, "reasoning": 0, "total": 5719100000 },
+          "active_s": 630000,
+          "sessions": 290,
+          "share": 0.99995,
+          "top_model": "claude-opus-5-5"
+        },
+        {
+          "id": "codex",
+          "cost": 0.11,
+          "unpriced_tokens": 0,
+          "tokens": { "input": 100000, "output": 100000, "cache_read": 10000000, "cache_write": 1000000, "reasoning": 13000, "total": 11200000 },
+          "active_s": 7200,
+          "sessions": 18,
+          "share": 0.00005,
+          "top_model": "gpt-6-luna"
+        },
+        {
+          "id": "antigravity",
+          "cost": 0,
+          "unpriced_tokens": 0,
+          "tokens": { "input": 0, "output": 0, "cache_read": 0, "cache_write": 0, "reasoning": 0, "total": 0 },
+          "active_s": 3600,
+          "sessions": 4,
+          "share": 0,
+          "top_model": null
+        }
+      ]
+    },
+    "all": {
+      "start": null,
+      "cost": 2214.33,
+      "unpriced_tokens": 1500000,
+      "tokens": { "input": 6300000, "output": 19000000, "cache_read": 5600000000, "cache_write": 105000000, "reasoning": 13000, "total": 5730300000 },
+      "active_s": 640800,
+      "sessions": 312,
+      "by_provider": []
+    }
+  },
+  "daily": [
+    { "date": "2026-12-02", "providers": { "claude": { "cost": 107.98, "tokens": 245000000, "active_s": 20100 }, "codex": { "cost": 0.02, "tokens": 400000, "active_s": 600 } } },
+    { "date": "2026-12-03", "providers": { "claude": { "cost": 42.41, "tokens": 62400000, "active_s": 6600 } } }
+  ],
+  "coverage": {
+    "unpriced_models": ["opus"],
+    "sources": { "claude": "ok", "codex": "ok", "antigravity": "partial", "gemini": "missing" }
+  }
+}

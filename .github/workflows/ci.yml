@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    name: Core (Go)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: core
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: core/go.mod
+          cache: false
+      - run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: go run honnef.co/go/tools/cmd/staticcheck@latest ./...
+      - run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+      - name: Cross-compile
+        run: |
+          GOOS=darwin GOARCH=arm64 go build -o /dev/null ./cmd/usageai-core
+          GOOS=linux GOARCH=amd64 go build -o /dev/null ./cmd/usageai-core
+          GOOS=linux GOARCH=arm64 go build -o /dev/null ./cmd/usageai-core
+
+  app:
+    name: App (Swift)
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+      - run: brew install xcodegen swiftlint
+      - name: Lint
+        working-directory: app
+        run: swiftlint lint --strict
+      - name: Test UsageKit
+        working-directory: app/Packages/UsageKit
+        run: swift test
+      - name: Build app
+        working-directory: app
+        run: |
+          xcodegen generate
+          xcodebuild -project UsageAIBar.xcodeproj -scheme UsageAIBar -configuration Release -derivedDataPath build/DerivedData -quiet build
+
+  linux:
+    name: Linux app (Python)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-pytest
+      - run: cd linux && python3 -m pytest -q tests

@@ -1,0 +1,20 @@
+included:
+  - App
+  - Packages/UsageKit/Sources
+  - Packages/UsageKit/Tests
+excluded:
+  - build
+  - Packages/UsageKit/.build
+disabled_rules:
+  - trailing_comma              # trailing commas keep diffs small
+identifier_name:
+  min_length: 1                 # JSON fields mirror the core schema (v)
+  max_length: 50
+  excluded: [L]                 # L("…") is the package-local localization helper
+line_length:
+  warning: 140
+  error: 200
+  ignores_comments: true
+  ignores_interpolated_strings: true
+cyclomatic_complexity:
+  ignores_case_statements: true

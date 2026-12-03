@@ -1,0 +1,45 @@
+name: UsageAIBar
+options:
+  bundleIdPrefix: io.github.kutluhangil
+  deploymentTarget: { macOS: "26.0" }
+  createIntermediateGroups: true
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: 0.1.0
+    CURRENT_PROJECT_VERSION: 1
+    ENABLE_HARDENED_RUNTIME: YES
+    DEAD_CODE_STRIPPING: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: ""
+packages:
+  UsageKit: { path: Packages/UsageKit }
+targets:
+  UsageAIBar:
+    type: application
+    platform: macOS
+    sources: [App/Sources]
+    dependencies:
+      - package: UsageKit
+        product: UsageCore
+      - package: UsageKit
+        product: UsageUI
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: UsageAI Bar
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSUIElement: true
+        LSApplicationCategoryType: public.app-category.developer-tools
+        NSHumanReadableCopyright: "© 2026 Kutluhan Gül · MIT"
+        CFBundleLocalizations: [en, tr]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.kutluhangil.UsageAIBar
+        PRODUCT_NAME: UsageAI Bar
+        INFOPLIST_KEY_LSUIElement: YES

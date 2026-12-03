@@ -1,0 +1,143 @@
+// Package model is the NDJSON contract between usageai-core and the apps (docs/API.md).
+// Change it together with UsageCore/Snapshot.swift, linux/usageai_bar/model.py,
+// docs/API.md and testdata/snapshot-v1.json.
+package model
+
+import "time"
+
+// Version is the schema version carried in every snapshot. Bump it on breaking changes.
+const Version = 1
+
+// Provider ids.
+const (
+	Claude      = "claude"
+	Codex       = "codex"
+	Antigravity = "antigravity"
+	Gemini      = "gemini"
+)
+
+// PeriodIDs lists the periods in display order.
+var PeriodIDs = []string{"today", "week", "month", "year", "all"}
+
+// Source states reported in Coverage.Sources.
+const (
+	SourceOK       = "ok"
+	SourcePartial  = "partial"
+	SourceMissing  = "missing"
+	SourceError    = "error"
+	SourceDisabled = "disabled"
+)
+
+// Session states reported in activity events.
+const (
+	StateWorking = "working"
+	StateIdle    = "idle"
+)
+
+type Snapshot struct {
+	Type        string            `json:"type"`
+	V           int               `json:"v"`
+	GeneratedAt time.Time         `json:"generated_at"`
+	Currency    string            `json:"currency"`
+	Scan        Scan              `json:"scan"`
+	Periods     map[string]Period `json:"periods"`
+	Daily       []Day             `json:"daily"`
+	Coverage    Coverage          `json:"coverage"`
+}
+
+type Scan struct {
+	State    string  `json:"state"` // "scanning" or "ready"
+	Progress float64 `json:"progress"`
+}
+
+type Period struct {
+	Start          *string         `json:"start"` // YYYY-MM-DD, nil for "all"
+	Cost           float64         `json:"cost"`
+	UnpricedTokens int64           `json:"unpriced_tokens"`
+	Tokens         Tokens          `json:"tokens"`
+	ActiveS        int64           `json:"active_s"`
+	Sessions       int             `json:"sessions"`
+	ByProvider     []ProviderTotal `json:"by_provider"`
+}
+
+// Tokens holds the token buckets. Total is input + output + cache_read + cache_write;
+// Reasoning is a subset of Output.
+type Tokens struct {
+	Input      int64 `json:"input"`
+	Output     int64 `json:"output"`
+	CacheRead  int64 `json:"cache_read"`
+	CacheWrite int64 `json:"cache_write"`
+	Reasoning  int64 `json:"reasoning"`
+	Total      int64 `json:"total"`
+}
+
+type ProviderTotal struct {
+	ID             string  `json:"id"`
+	Cost           float64 `json:"cost"`
+	UnpricedTokens int64   `json:"unpriced_tokens"`
+	Tokens         Tokens  `json:"tokens"`
+	ActiveS        int64   `json:"active_s"`
+	Sessions       int     `json:"sessions"`
+	Share          float64 `json:"share"`
+	TopModel       *string `json:"top_model"`
+}
+
+type Day struct {
+	Date      string              `json:"date"`
+	Providers map[string]DayEntry `json:"providers"`
+}
+
+type DayEntry struct {
+	Cost    float64 `json:"cost"`
+	Tokens  int64   `json:"tokens"`
+	ActiveS int64   `json:"active_s"`
+}
+
+type Coverage struct {
+	UnpricedModels []string          `json:"unpriced_models"`
+	Sources        map[string]string `json:"sources"`
+}
+
+type Activity struct {
+	Type     string    `json:"type"`
+	Sessions []Session `json:"sessions"`
+}
+
+type Session struct {
+	Provider    string    `json:"provider"`
+	Project     string    `json:"project"`
+	State       string    `json:"state"`
+	StartedAt   time.Time `json:"started_at"`
+	LastEventAt time.Time `json:"last_event_at"`
+}
+
+type Done struct {
+	Type      string `json:"type"`
+	Provider  string `json:"provider"`
+	Project   string `json:"project"`
+	DurationS int64  `json:"duration_s"`
+}
+
+type Error struct {
+	Type    string `json:"type"`
+	Source  string `json:"source"`
+	Message string `json:"message"`
+}
+
+// EmptySnapshot returns a valid snapshot with every period present and no usage.
+func EmptySnapshot(now time.Time) Snapshot {
+	periods := make(map[string]Period, len(PeriodIDs))
+	for _, id := range PeriodIDs {
+		periods[id] = Period{ByProvider: []ProviderTotal{}}
+	}
+	return Snapshot{
+		Type:        "snapshot",
+		V:           Version,
+		GeneratedAt: now,
+		Currency:    "USD",
+		Scan:        Scan{State: "ready", Progress: 1},
+		Periods:     periods,
+		Daily:       []Day{},
+		Coverage:    Coverage{UnpricedModels: []string{}, Sources: map[string]string{}},
+	}
+}

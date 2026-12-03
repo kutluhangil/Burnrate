@@ -1,0 +1,338 @@
+# UsageAI-Bar: Ana Plan
+
+> Menü çubuğunda (macOS) ve üst panel/tepside (Linux) duran, Claude Code, Codex ve Antigravity'de
+> **ne kadar token harcadığını, API'yle ödesen kaç dolar tutacağını ve ne kadar vakit geçirdiğini**
+> Bugün / Hafta / Ay / Yıl / Tümü olarak gösteren minimal uygulama. AI çalışırken menü çubuğunda
+> küçük bir piksel karakter yürür.
+>
+> Tasarım dili: Pulse (koyu buzlu cam panel, kutucuklar, `monospacedDigit`, prosedürel sprite).
+> Durum: **Faz 2 bitti** (2026-12-03): Claude, Codex, Antigravity ve Gemini CLI okunuyor.
+> Claude, CodexBar'la aynı 30 günde %0,27 farklı; 1.598 dosya / ~3 GB tam tarama 4,6 sn,
+> artımlı tarama 0,03 sn. Sırada Faz 3 (canlı etkinlik + `watch`). Henüz commit/push yok.
+
+---
+
+## 0. Kısa özet
+
+| | |
+|---|---|
+| Ne gösterir | API karşılığı $ · token · aktif süre · oturum sayısı; sağlayıcı payları; küçük günlük grafik |
+| Nereden okur | Yalnız yerel dosyalar: `~/.claude/projects`, `~/.codex/sessions`, `~/.gemini/antigravity*/conversations` |
+| Ağ | Yok. Tek istisna: günde bir `models.dev` fiyat kataloğu (Ayarlar'dan kapatılabilir, gömülü yedek var) |
+| Animasyon | Kendi piksel karakterimiz; herhangi bir AI çalışırken yürür, bitince zıplar (isteğe bağlı ses) |
+| Platform | macOS 26 (SwiftUI) + Linux (GTK 4 / libadwaita, SNI tepsi) |
+| Çekirdek | Tek Go ikilisi `usageai-core`: ayrıştırma, fiyat, birikim, canlı etkinlik. İki uygulama da onu kullanır |
+
+---
+
+## 1. Araştırma özeti (kararların dayanağı)
+
+### 1.1 CodexBar (`/Volumes/ProjectClaude/CodexBar`, MIT, v0.85)
+- `Usage & Spend` verisini **yerel log'lardan** hesaplıyor (`Vendored/CostUsage/`, ~24 bin satır Swift).
+- Claude: `~/.claude/projects/**/*.jsonl`, satırda `"usage"` varsa `message.usage` içinden
+  `input_tokens`, `output_tokens`, `cache_creation_input_tokens`, `cache_read_input_tokens`
+  (+ `cache_creation.ephemeral_1h_input_tokens`, 1 saatlik önbellek 2× fiyat).
+  Tekilleştirme anahtarı: `message.id + requestId` (devam ettirilen oturumlar aynı mesajı kopyalıyor).
+  `stop_reason: null` + çıktı 0 olan yarım kayıtlar sayılmıyor.
+- Codex: `$CODEX_HOME/sessions` + `archived_sessions`, `payload.type == "token_count"` olayları
+  (`total_token_usage` kümülatif, `last_token_usage` adım), model `turn_context`'ten.
+  **Bu makinede eski oturumlar `.jsonl.zst` (zstd) olarak sıkıştırılmış** (67 zst + 1 açık jsonl).
+- Fiyat: gömülü tablo + `https://models.dev/api.json` (USD / 1M token). `claude-opus-5-5` gömülü
+  tabloda yok, models.dev'den geliyor → biz de aynı yolu izleyeceğiz.
+- CodexBar "ömür boyu" demiyor, "mevcut yerel log'lar" diyor (log silinebilir). Biz de
+  **Tümü = mevcut log'lar** diyeceğiz, ve ileride silinen günleri korumak için kendi birikim
+  dosyamızı tutacağız (bkz. 4.3).
+- Neden CodexBar yetmiyor: 40+ sağlayıcı, kota, OAuth, çerez, oturum müfettişi… Kutluhan'ın
+  istediği yalnız **Overview kartı**.
+
+### 1.2 Antigravity yerel verisi
+- `~/.gemini/antigravity/conversations/*.db` (189 dosya), ayrıca `antigravity-cli`, `antigravity-ide`.
+- SQLite; token bilgisi `gen_metadata(idx, data BLOB)` tablosunda **protobuf**.
+- ccusage (`ccusage antigravity daily`) ve CodexBar (`AntigravityProtoReader.swift`) bunu okuyor:
+  girdi / önbellek okuma / önbellek yazma / çıktı / düşünme ayrı; modelsiz devam satırı bir önceki
+  modeli alıyor; tekilleştirme response/message ID ile. Alan numaralarını bu iki MIT kaynaktan alacağız.
+- Gemini CLI (`~/.gemini/tmp`) bu makinede neredeyse boş (8 KB); destek ucuz, eklenir ama gizli başlar.
+
+### 1.3 claude-status-bar (yengeçli uygulama, m1ckc3s, MIT, v0.4.5)
+- Claude Code **hook**'larını `~/.claude/settings.json`'a ekliyor, uygulama hook çıktısını yokluyor;
+  oturum başlayınca açılıp hepsi bitince kapanıyor. Yalnız Claude.
+- Piksel yengeç Anthropic'in "Clawd" maskotu → **kopyalamıyoruz**, kendi karakterimizi çiziyoruz.
+- Bizim farkımız: hook kurmadan, üç aracın log dosyalarının canlı yazılmasından etkinliği
+  çıkarıyoruz (bkz. 4.4). Hook isteğe bağlı "hassas mod" olarak sonraya kalabilir.
+
+### 1.4 Diğerleri (fikir için tarandı)
+ccusage (en olgun CLI, Antigravity dahil 20 kaynak), tokscale, splitrail, codeburn, token-monitor
+(Electron), ai-usagebar (waybar), Claudit, PromptJuice. Hiçbiri "Pulse sadeliğinde, macOS + Linux
+yerli uygulama, harcama + süre + animasyon" üçlüsünü birlikte vermiyor.
+
+### 1.5 Bu makinede ölçülen
+| Kaynak | Boyut | Dosya | Modeller |
+|---|---|---|---|
+| Claude | 1,7 GB | 835 jsonl / 32 proje | opus-5-5 (52k), sonnet-5-5 (10k), fable-5-2, haiku-5-5 |
+| Codex | 153 MB | 67 zst + 1 jsonl | gpt-6-luna |
+| Antigravity | — | 189 db | (ayrıştırınca görülecek) |
+
+1,7 GB her açılışta baştan taranamaz → **artımlı imleç + önbellek şart** (4.3).
+
+---
+
+## 2. Mimari
+
+```
+┌──────────────── usageai-core (Go, tek ikili) ─────────────────┐
+│ sources/claude     ~/.claude/projects/**/*.jsonl               │
+│ sources/codex      ~/.codex/sessions/**/*.jsonl(.zst)          │
+│ sources/antigravity ~/.gemini/antigravity*/conversations/*.db  │
+│ pricing            gömülü katalog + models.dev (günde 1)       │
+│ ledger             gün × sağlayıcı × model birikimi + imleçler │
+│ activity           1 sn'lik sıcak dosya yoklaması → oturumlar  │
+│                                                                │
+│ Komutlar:                                                      │
+│   usageai-core watch     → stdout'a NDJSON (snapshot/activity) │
+│   usageai-core summary   → terminalde renkli özet tablo        │
+│   usageai-core json      → tek seferlik snapshot (test, betik) │
+└───────────────┬───────────────────────────────┬───────────────┘
+                │ alt süreç, NDJSON             │ alt süreç, NDJSON
+┌───────────────▼──────────────┐  ┌─────────────▼────────────────┐
+│ UsageAI-Bar.app (macOS 26)   │  │ usageai-bar (Linux)           │
+│ SwiftUI + AppKit NSStatusItem│  │ Python · GTK 4 / libadwaita   │
+│ animasyonlu sprite + panel   │  │ SNI tepsi (Pulse'tan sni.py)  │
+└──────────────────────────────┘  └──────────────────────────────┘
+```
+
+**Neden bu yol:**
+- **Tek ayrıştırıcı.** Claude/Codex/Antigravity biçimleri ve fiyat hesabı bir kez yazılır, bir kez
+  test edilir. Swift ve Python'da iki kopya olsa sayılar platformlar arasında kayardı.
+- **Go**: Pulse ajanıyla aynı dil, tek statik ikili, macOS arm64 + Linux amd64/arm64 çapraz derleme.
+  Bağımlılık yalnız ikisi: `github.com/klauspost/compress/zstd` (Codex `.zst`) ve
+  `modernc.org/sqlite` (saf Go, CGO yok; Antigravity). Protobuf elle çözülür (kütüphane yok).
+- **Uygulamalar ince**: yalnız çizer. `watch` alt süreci çökerse uygulama üstel geri çekilmeyle
+  yeniden başlatır.
+- **Sunucu yok, port yok, internet yok.** Pulse'taki ajan/tünel yapısına gerek yok; her şey makinede.
+
+### 2.1 NDJSON sözleşmesi (`docs/API.md`'de tam şema)
+```jsonc
+{"type":"snapshot","v":1,"generated_at":"…","currency":"USD",
+ "periods":{"today":{…},"week":{…},"month":{…},"year":{…},"all":{…}},
+ "daily":[{"date":"2026-12-02","claude":{"cost":107.98,"tokens":245000000,"active_s":20100},…}],
+ "coverage":{"unpriced_models":["…"],"sources":{"claude":"ok","codex":"ok","antigravity":"partial"}}}
+{"type":"activity","sessions":[{"provider":"claude","project":"Neural-Vault","state":"working",
+  "started_at":"…","last_event_at":"…"}]}
+{"type":"done","provider":"claude","project":"Neural-Vault"}   // tur bitti → zıpla / ses
+```
+Dönem nesnesi: `cost`, `tokens{input,output,cache_read,cache_write,reasoning,total}`,
+`active_s`, `sessions`, `by_provider[{id,cost,tokens,active_s,share,top_model}]`.
+Şema değişirse `core/internal/model`, `app/…/Snapshot.swift`, `linux/usageai_bar/model.py`,
+`docs/API.md` birlikte değişir; kırıcı değişiklikte `v` artar (Pulse kuralı).
+
+---
+
+## 3. Ekranda ne görünecek
+
+### 3.1 Menü çubuğu
+`[karakter] $12,40` → karakter + isteğe bağlı kısa metin (Ayarlar: yok / bugünkü $ / bu hafta $ /
+bugünkü token). Karakter **boştayken duruyor** (zamanlayıcı yok, CPU ~0), bir AI yazmaya başlayınca
+yürüyor. Aynı anda birden çok oturum varsa hızlanıyor; rengi en son yazan sağlayıcının rengi.
+Tur bitince küçük bir zıplama + (açıksa) kısa ses.
+
+### 3.2 Panel (tıklayınca, ~340 pt, Pulse'un koyu camı)
+```
+╭────────────────────────────────────────╮
+│  Bugün  Hafta  [ Ay ]  Yıl  Tümü        │
+│                                          │
+│  ~$1.523                API karşılığı    │
+│  3,9 Mr token · 61 sa 20 dk · 214 oturum │
+│  ▁▂▅▃▁▆█▃▂▅▇▂▁▃▅█▆▂▁▂▅▃▇█▅▃▂▁▃▅          │
+│                                          │
+│  ● Claude        $1.498  3,8 Mr  58 sa   │
+│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 98%  │
+│  ● Codex           $0,09  5,5 Mn   2 sa  │
+│  ● Antigravity    $24,90   12 Mn   1 sa  │
+│                                          │
+│  Abonelik $220/ay → 6,9× değer aldın     │
+│  ▸ Şu an: Claude · Neural-Vault · 11 dk  │
+│ ──────────────────────────────────────── │
+│  ⟳ 12 sn önce              Ayarlar   Çık │
+╰────────────────────────────────────────╯
+```
+- Grafik: Hafta/Ay → günlük çubuk, Yıl → aylık, Tümü → aylık; çubuk sağlayıcı renkleriyle yığılı.
+  Çubuğa gelince o günün tutarı.
+- "Abonelik → değer" satırı yalnız Ayarlar'a abonelik ücreti girilmişse görünür (aylık ücretin
+  dönem uzunluğuna orantısı ile API karşılığı kıyası).
+- "Şu an" satırı yalnız çalışan oturum varken.
+- Sayılar `~` ile: "liste fiyatından tahmin, fatura değil" (dipnot ipucu).
+- Renkler: Claude kil `#D97757`, Codex mavi-mor `#7A8CFF`, Antigravity yeşil `#5FBF7A`;
+  zemin Pulse'un koyu camı (mavi yerine nötr-sıcak kömür tonlu).
+
+### 3.3 Terminal
+`usageai-core summary` (veya Linux'ta `usageai summary`): aynı beş dönemin renkli tablosu.
+Uygulama açmadan terminalden bakmak için.
+
+### 3.4 Ayarlar (tek pencere, iki sekme)
+- **Genel**: menü çubuğu metni, varsayılan dönem, haftanın ilk günü (Pzt), girişte başlat,
+  sağlayıcıları aç/kapa, models.dev güncellemesi aç/kapa, dil (TR/EN, sisteme uyar).
+- **Karakter**: animasyon (Bit · Orbit · Nabız · Yok), renk (sağlayıcıya göre / sabit), tamamlanma
+  sesi (kapalı / her tur / yalnız uzun turlar > 2 dk), canlı önizleme (Pulse'taki `SpritePreview`).
+- **Abonelik**: Claude, ChatGPT, Google AI planının aylık ücreti ($) → değer satırı için.
+
+---
+
+## 4. Çekirdek ayrıntıları
+
+### 4.1 Hesap kuralları
+- **Maliyet** = Σ (input × p_in + output × p_out + cache_read × p_cr + cache_write_5m × p_cw +
+  cache_write_1h × p_cw1h), model başına liste fiyatı. Uzun bağlam eşikli modellerde eşik fiyatı.
+- **Token toplamı** = input + output + cache_read + cache_write (CodexBar ve ccusage ile aynı tanım).
+- **Aktif süre** = aynı oturumdaki ardışık olaylar arası boşlukların ≤ 5 dk olanlarının toplamı
+  (boşluk > 5 dk ise mola sayılır). Paralel oturumlar sağlayıcı içinde ayrı sayılır, "toplam"da
+  çakışan aralıklar birleştirilir (duvar saati).
+- **Dönemler** yerel saat diliminde: Bugün, Hafta (Pazartesi başlar), Ay (ayın 1'i), Yıl (1 Ocak), Tümü.
+- Fiyatı bilinmeyen model → token sayılır, maliyet `null`, `coverage.unpriced_models`'e yazılır
+  (sıfır diye gösterilmez).
+- `<synthetic>` model ve yarım kayıtlar atlanır.
+
+### 4.2 Fiyat
+- `core/internal/pricing/catalog.json`: derleme anında `models.dev`'den alınan, yalnız Anthropic /
+  OpenAI / Google modellerini içeren alt küme (gömülü).
+- Çalışırken günde bir `models.dev/api.json` → `~/Library/Caches/UsageAI-Bar/pricing.json`
+  (Linux `~/.cache/usageai-bar/`). Ağ yoksa gömülü katalog. Kapatılabilir.
+- Model adı normalleştirme: tarih soneki (`-20251001`), nokta/tire (`fable-5.2` ↔ `fable-5-2`),
+  takma ad (`opus`, `sonnet` → o günkü varsayılan değil, "bilinmiyor" sayılır; uydurma yok).
+- Gömülü fiyatlar uygulama sırasında `claude-api` skill'i ve models.dev ile doğrulanır.
+
+### 4.3 Birikim ve önbellek (`ledger`)
+- Konum: `~/Library/Application Support/UsageAI-Bar/ledger.gob` (Linux `~/.local/share/usageai-bar/`).
+  **Karar (Faz 1):** SQLite yerine tek gob dosyası, atomik yazım (geçici dosya + rename). Veri küçük
+  (~400 KB), sorgu yok, bağımlılık gereksiz; bozulursa ya da sürüm değişirse yeniden taranır.
+- İçerik: dosya imleçleri (boyut, mtime, offset, son olay), `Seen` (64 bit kayıt anahtarı),
+  gün → sağlayıcı → `model#kova` token toplamları, aktif dakika bit haritası (1.440 bit/gün),
+  oturum kimlikleri. **Fiyat saklanmaz**: maliyet rapor anında güncel katalogla hesaplanır; istek
+  başına bağlam büyüklüğü kovası (100K/200K/272K) saklandığı için uzun bağlam fiyatı sonradan da doğru.
+- Aktif süre: dakika bitleri; sağlayıcı içi oturumlar ve "toplam"da sağlayıcılar OR ile birleşir.
+- İlk tarama arka planda, ilerleme yüzdesi panelde; sonra yalnız büyüyen dosyaların yeni satırları
+  okunur. `.zst` dosyaları değişmez → bir kez okunur. Antigravity `.db` → `mtime` değişince o dosya
+  yeniden okunur, `seen` sayesinde çift sayılmaz.
+- **Log silinse de geçmiş kalır**: `daily` satırları silinmez (CodexBar'ın yapmadığı "kalıcı defter").
+  Ayarlar'da "Defteri sıfırla ve yeniden tara" düğmesi.
+- Hedef: ilk tarama 1,7 GB için < 60 sn, sonraki yenileme < 200 ms, boşta bellek < 40 MB.
+
+### 4.4 Canlı etkinlik (`activity`)
+- Sıcak küme: son 1 saatte değişmiş log dosyaları (30 sn'de bir dizin taraması ile güncellenir).
+- Her 1 sn sıcak kümenin yalnız `size/mtime`'ı yoklanır (stat; dosya okuması yok).
+- Dosya son 8 sn içinde büyüdüyse oturum **çalışıyor**. Yeni satırlar okunur:
+  - Claude: son asistan mesajı `stop_reason == "end_turn"` ve ardından kullanıcı satırı yoksa → **bitti** (`done` olayı).
+  - Codex: `task_complete` / `turn.completed` olayı → **bitti**.
+  - Antigravity: `.db`/`-wal` 8 sn sessiz kalırsa → bitti (biçim olayı yok).
+- Proje adı: Claude `cwd` alanı, Codex `turn_context.cwd`, Antigravity "Antigravity".
+- Yeni token'lar bu sırada `ledger`'a da yazılır → panel sayıları da canlı artar.
+
+---
+
+## 5. Klasör yapısı
+
+```
+UsageAI-Bar/
+├─ CLAUDE.md                 repo kuralları (Pulse kalıbı)
+├─ README.md                 readme-tema (hero SVG + TR özet)
+├─ LICENSE                   MIT
+├─ core/                     Go 1.26+
+│  ├─ cmd/usageai-core/      main: watch | summary | json
+│  ├─ internal/model/        snapshot şeması
+│  ├─ internal/sources/      claude/ codex/ antigravity/ gemini/
+│  ├─ internal/pricing/      catalog.json, models.dev, normalleştirme
+│  ├─ internal/ledger/       SQLite birikim + imleçler
+│  ├─ internal/activity/     sıcak dosya yoklayıcı
+│  ├─ internal/report/       dönem/aktif süre hesabı, terminal tablosu
+│  └─ testdata/              anonimleştirilmiş gerçek örnek satırlar
+├─ app/                      macOS (XcodeGen project.yml)
+│  └─ Packages/UsageKit/     UsageCore (model, biçim) · UsageUI (panel, sprite, ayarlar)
+├─ linux/                    Python GTK 4 / libadwaita
+│  ├─ usageai_bar/           ui/, tray/sni.py (Pulse'tan), model.py, tr.json
+│  └─ packaging/             Dockerfile → .deb (sunucuda derlenir)
+├─ scripts/                  release-macos.sh, make-icon.swift, l10n.py, update-pricing.sh
+└─ docs/                     PLAN.md, API.md, design/
+```
+
+---
+
+## 6. Güvenlik ve gizlilik
+- Log'lar **salt okunur** açılır (SQLite `mode=ro`, `immutable` yok, WAL'a dokunulmaz).
+- Prompt/yanıt içeriği okunmaz, saklanmaz: yalnız `usage`, model, zaman, `cwd`, oturum kimliği.
+- Hiçbir veri makineden çıkmaz. Tek ağ isteği `models.dev` (kapatılabilir).
+- Claude `settings.json`'a dokunulmaz (hook yok). Kimlik dosyalarına (`oauth_creds.json`, `auth.json`) dokunulmaz.
+
+---
+
+## 7. Fazlar
+
+Her faz sonunda: testler yeşil, kısa doğrulama raporu. Commit/push yalnız Kutluhan "commit at / push et" deyince.
+
+### Faz 0: İskelet (yarım gün)
+- `git init`, klasör yapısı, `CLAUDE.md`, MIT `LICENSE`, `.gitignore`, `docs/API.md` taslağı.
+- GitHub'da `kutluhangil/UsageAI-Bar` reposu (görünürlük: Kutluhan'ın kararı).
+- CI: Go test + vet, Swift test, Linux pytest (sunucuda Docker).
+
+### Faz 1: Çekirdek, Claude
+- Claude ayrıştırıcı + tekilleştirme + yarım kayıt filtresi; fiyat kataloğu + normalleştirme.
+- `ledger` (imleç, `seen`, `daily`), dönem hesabı, aktif süre.
+- `usageai-core summary` ve `json`.
+- **Doğrulama:** son 30 gün Claude toplamı CodexBar'ın gösterdiğiyle (~$1.523, 3,9 Mr token)
+  ±%2 içinde; fark varsa nedeni yazılır.
+
+### Faz 2: Çekirdek, Codex + Antigravity (+ Gemini CLI)
+- Codex: `.jsonl` + `.jsonl.zst`, `token_count` delta, `turn_context` modeli, arşiv klasörü.
+- Antigravity: `gen_metadata` protobuf çözücü (alan numaraları CodexBar/ccusage'dan), model eşleme.
+- Gemini CLI (`~/.gemini/tmp/*/chats`), varsayılan gizli.
+- **Doğrulama:** Codex 30 gün ≈ CodexBar ($0,09 / 5,5 Mn); Antigravity tokenları `ccusage antigravity`
+  ile kıyas (yalnız yerelde `npx`, veri gönderilmez).
+- **Sonuç (2026-12-03):**
+  - Codex: `token_count` olayları; aynı birikimli toplamla tekrar edenler atlanır. Oturum başında
+    yalnız `total_tokens` dolu, girdi/çıktı 0 olan kayıtlar bağlam tahminidir, sayılmaz (faturalı
+    istek değil). Anahtar oturum + birikimli toplam, böylece `.jsonl` → `.jsonl.zst` sıkıştırması
+    çift saymaz. `turn_context` yoksa model `codex-unknown` (fiyatsız, tahmin edilmez).
+  - Antigravity: yeni sürümde turun zamanı `gen_metadata`'da değil, `steps.metadata.1`'de;
+    `gen_metadata` kökündeki 4. alan (adım UUID'si) `steps.metadata.12` ile birleşir (%100 eşleşme).
+    Çıktı = output + reasoning (Gemini düşünmeyi çıktı olarak faturalar). WAL'lı canlı veritabanı
+    için boyut/zaman `.db` + `-wal` toplamı (`sources.Stater`). Model eşleme `models.go`'da,
+    kaynaklarıyla: efor ekleri, `-tiered`, `gemini-3.8-flash-n`, `gemini-flash-worker-agy`.
+    `gemini-pro-orchestrator-g1-pro` bilinmiyor, fiyatsız bırakıldı.
+  - Gemini CLI: biçim gemini-cli `chatRecordingTypes.ts`'ten; bu makinede kayıt yok (`missing`).
+  - Bu makinede: Claude 5,7 Mr / $2.239, Antigravity 1,4 Mr / $449, Codex 8,8 Mn / $0,16.
+
+### Faz 3: Canlı etkinlik + `watch`
+- Sıcak dosya yoklayıcı, çalışıyor/bitti durumları, `done` olayı, NDJSON akışı.
+- Performans testi: boşta CPU < %0,3, sıcak 3 oturumla < %1.
+
+### Faz 4: macOS uygulaması, menü çubuğu + panel
+- XcodeGen projesi, `usageai-core`'u paket içine gömme, alt süreç yönetimi.
+- `NSStatusItem` + prosedürel sprite (Pulse `MenuBarSprites` kalıbı; zamanlayıcı yalnız etkinken).
+- Panel: dönem seçici, büyük sayı, grafik, sağlayıcı satırları, "Şu an" satırı, alt şerit.
+- Apple tasarım dili (`apple-design` skill), Liquid Glass.
+
+### Faz 5: macOS, ayarlar + cila
+- Ayarlar penceresi, abonelik değer satırı, tamamlanma sesi, girişte başlat (`SMAppService`).
+- TR/EN `Localizable.xcstrings` (`L("…")` + `l10n.py`, Pulse kalıbı).
+- Uygulama ikonu (`make-icon.swift`), `release-macos.sh --install` → `/Applications`, DMG.
+
+### Faz 6: Linux uygulaması
+- GTK 4 / libadwaita pencere (panelin aynısı), Pulse'un `sni.py` tepsisi; animasyon
+  `IconPixmap` güncellemesiyle (yalnız etkinken ~8 fps).
+- Girişte başlat (`~/.config/autostart`), `tr.json` + test.
+- `.deb` sunucunun Docker'ında derlenir (Pulse komutu), VMware Ubuntu'da göz testi.
+
+### Faz 7: README + yayın
+- `readme-tema` (animasyonlu hero SVG, İngilizce + TR özet), GitHub About/topic'ler.
+- `v0.1.0` etiketi: DMG + `.deb` release.
+
+---
+
+## 8. Kararlar (öneri, onayla değişebilir)
+1. **Karakter**: "Bit", kendi çizdiğimiz 12×12 piksel küçük robot (anteni yanıp söner, yürür,
+   bitince zıplar). Clawd ve marka logoları kullanılmaz; sağlayıcılar yalnız renk noktasıyla.
+2. **Ad**: depo `UsageAI-Bar`, uygulama "UsageAI Bar", bundle `io.github.kutluhangil.UsageAIBar`.
+3. **Lisans**: MIT (CodexBar ve ccusage MIT; onlardan biçim bilgisi alıyoruz, kod kopyası yok).
+4. **Para birimi**: USD (fiyatlar USD). TRY sonraki sürüme.
+5. **Hook yok** v0.1'de; dosya izleme üç aracı da kapsıyor.
+
+## 9. Verilen kararlar
+- GitHub reposu **public** (2026-12-03).

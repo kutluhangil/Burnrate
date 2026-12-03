@@ -1,0 +1,145 @@
+package antigravity
+
+import (
+	"database/sql"
+	"encoding/binary"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/kutluhangil/UsageAI-Bar/core/internal/pricing"
+	"github.com/kutluhangil/UsageAI-Bar/core/internal/sources"
+)
+
+func tag(no, wire uint64) []byte { return binary.AppendUvarint(nil, no<<3|wire) }
+
+func varint(no, v uint64) []byte { return binary.AppendUvarint(tag(no, 0), v) }
+
+func bytesField(no uint64, b []byte) []byte {
+	return append(binary.AppendUvarint(tag(no, 2), uint64(len(b))), b...)
+}
+
+func cat(parts ...[]byte) []byte {
+	var out []byte
+	for _, p := range parts {
+		out = append(out, p...)
+	}
+	return out
+}
+
+func gen(model, resp string, in, cache, reason, out uint64, at time.Time) []byte {
+	usage := cat(varint(1, 1298), varint(2, in), varint(5, cache), varint(9, reason), varint(10, out))
+	if resp != "" {
+		usage = append(usage, bytesField(11, []byte(resp))...)
+	}
+	stamp := bytesField(4, cat(varint(1, uint64(at.Unix())), varint(2, uint64(at.Nanosecond()))))
+	chat := cat(bytesField(4, usage), bytesField(9, stamp))
+	if model != "" {
+		chat = append(chat, bytesField(19, []byte(model))...)
+	}
+	return cat(bytesField(1, chat), bytesField(4, []byte("step-uuid")))
+}
+
+func makeDB(t *testing.T, dir string, blobs ...[]byte) string {
+	t.Helper()
+	path := filepath.Join(dir, "conv-1.db")
+	db, err := sql.Open("sqlite", path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	if _, err := db.Exec("CREATE TABLE gen_metadata (idx integer PRIMARY KEY, data blob, size integer NOT NULL DEFAULT 0)"); err != nil {
+		t.Fatal(err)
+	}
+	for i, b := range blobs {
+		if _, err := db.Exec("INSERT INTO gen_metadata (idx, data) VALUES (?, ?)", i, b); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return path
+}
+
+func TestReadStore(t *testing.T) {
+	dir := t.TempDir()
+	t0 := time.Date(2026, 12, 2, 10, 0, 0, 0, time.UTC)
+	path := makeDB(t, dir,
+		gen("gemini-3.8-flash-n", "r1", 1000, 4000, 200, 300, t0),
+		gen("", "r2", 10, 0, 0, 5, t0.Add(time.Minute)), // inherits the previous model
+		gen("", "", 0, 0, 0, 0, t0.Add(2*time.Minute)),  // no tokens: activity only
+		[]byte{0xff, 0xff}, // malformed
+	)
+	s := New(dir, filepath.Join(dir, "missing"))
+	files, err := s.Files()
+	if err != nil || len(files) != 1 {
+		t.Fatalf("files = %v %v", files, err)
+	}
+	res, err := s.Read(path, sources.Cursor{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Records) != 2 || len(res.Events) != 3 || res.Skipped != 1 {
+		t.Fatalf("records %d events %d skipped %d", len(res.Records), len(res.Events), res.Skipped)
+	}
+	first := res.Records[0]
+	want := pricing.Usage{Input: 1000, Output: 500, CacheRead: 4000, Reasoning: 200}
+	if first.Usage != want || first.Model != "gemini-3.8-flash" || first.Prompt != 5000 || !first.At.Equal(t0) {
+		t.Errorf("first = %+v", first)
+	}
+	if res.Records[1].Model != "gemini-3.8-flash" || res.Records[1].Key == first.Key {
+		t.Errorf("second = %+v", res.Records[1])
+	}
+	again, _ := s.Read(path, res.Cursor)
+	if again.Records[0].Key != first.Key {
+		t.Error("keys must be stable across reads")
+	}
+}
+
+func TestPriceModel(t *testing.T) {
+	for raw, want := range map[string]string{
+		"gemini-4-hydrogen-tiered-high":  "gemini-4-hydrogen",
+		"gemini-4-neon":                  "gemini-4-neon",
+		"gemini-4-argon-trial":           "gemini-4-argon",
+		"gemini-flash-worker-agy":        "gemini-4-hydrogen",
+		"claude-opus-5-5-medium":         "claude-opus-5-5",
+		"gemini-pro-high":                "gemini-pro-high", // too short to be a variant: left alone
+		"gemini-pro-orchestrator-g1-pro": "gemini-pro-orchestrator-g1-pro",
+	} {
+		if got := PriceModel(raw); got != want {
+			t.Errorf("PriceModel(%q) = %q, want %q", raw, got, want)
+		}
+	}
+}
+
+func TestTurnTimeFromStep(t *testing.T) {
+	dir := t.TempDir()
+	t0 := time.Date(2026, 12, 2, 9, 0, 0, 0, time.UTC)
+	turnNoTime := cat(bytesField(1, bytesField(4, cat(varint(2, 7), varint(10, 3)))), bytesField(4, []byte("step-1")))
+	path := makeDB(t, dir, turnNoTime)
+	db, err := sql.Open("sqlite", path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	step := cat(bytesField(1, cat(varint(1, uint64(t0.Unix())))), bytesField(12, []byte("step-1")))
+	other := cat(bytesField(1, cat(varint(1, uint64(t0.Add(3*time.Minute).Unix())))), bytesField(12, []byte("step-2")))
+	for i, b := range [][]byte{step, other} {
+		if i == 0 {
+			if _, err := db.Exec("CREATE TABLE steps (idx integer PRIMARY KEY, metadata blob)"); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if _, err := db.Exec("INSERT INTO steps (idx, metadata) VALUES (?, ?)", i, b); err != nil {
+			t.Fatal(err)
+		}
+	}
+	db.Close()
+	res, err := New(dir).Read(path, sources.Cursor{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Records) != 1 || !res.Records[0].At.Equal(t0) || res.Records[0].Model != "antigravity-unknown" {
+		t.Fatalf("records = %+v", res.Records)
+	}
+	if len(res.Events) != 3 {
+		t.Fatalf("events = %d, want 2 steps + 1 turn", len(res.Events))
+	}
+}

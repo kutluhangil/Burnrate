@@ -1,0 +1,25 @@
+# macOS
+.DS_Store
+
+# Secrets (never commit)
+*.env
+
+# Go
+core/bin/
+core/coverage.out
+
+# Xcode / SwiftPM
+app/UsageAIBar.xcodeproj/
+app/build/
+app/DerivedData/
+.build/
+.swiftpm/
+xcuserdata/
+*.xcuserstate
+
+# Release artifacts
+dist/
+
+# Python
+linux/**/__pycache__/
+.pytest_cache/

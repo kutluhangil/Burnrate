@@ -1,0 +1,95 @@
+# usageai-core NDJSON contract (v1)
+
+`usageai-core watch` writes one JSON object per line to stdout. The apps run it as a child process,
+read lines, and restart it with exponential backoff if it exits. Every object has a `type`.
+`usageai-core json` prints a single `snapshot` object and exits.
+
+Times are RFC 3339 with offset. Money is USD at API list prices. Days and periods use the local
+time zone; the week starts on Monday.
+
+## `snapshot`
+
+Sent at start-up (after the first scan), whenever totals change, and at least once a minute.
+
+```jsonc
+{
+  "type": "snapshot",
+  "v": 1,
+  "generated_at": "2026-12-03T10:15:00+03:00",
+  "currency": "USD",
+  "scan": { "state": "ready", "progress": 1.0 },      // "scanning" during the first scan
+  "periods": {
+    "today": Period, "week": Period, "month": Period, "year": Period, "all": Period
+  },
+  "daily": [ Day, ... ],                               // oldest first, every day with usage
+  "coverage": {
+    "unpriced_models": ["some-model"],
+    "sources": { "claude": "ok", "codex": "ok", "antigravity": "partial", "gemini": "missing" }
+  }
+}
+```
+
+`Period`:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `start` | string (date) | First day of the period, `null` for `all` |
+| `cost` | number | Estimated cost of priced usage |
+| `unpriced_tokens` | integer | Tokens of models without a known price (not in `cost`) |
+| `tokens` | Tokens | Token buckets |
+| `active_s` | integer | Active seconds (gaps ≤ 5 min inside a session), overlapping sessions merged |
+| `sessions` | integer | Sessions with usage in the period |
+| `by_provider` | ProviderTotal[] | Sorted by cost, then tokens |
+
+`Tokens`: `input`, `output`, `cache_read`, `cache_write`, `reasoning`, `total` (integers).
+`total = input + output + cache_read + cache_write`. `reasoning` is a subset of `output`.
+
+`ProviderTotal`: `id` (`claude` · `codex` · `antigravity` · `gemini`), `cost`, `unpriced_tokens`,
+`tokens`, `active_s` (provider's own sessions merged), `sessions`, `share` (0…1 of the period's
+cost, or of tokens when the period cost is 0), `top_model` (string or `null`).
+
+`Day`: `date` (`YYYY-MM-DD`) and `providers`, a map from provider id to
+`{ "cost": number, "tokens": integer, "active_s": integer }`.
+
+Source states: `ok` (read), `partial` (read with skipped records), `missing` (no data on this
+machine), `error` (could not read), `disabled` (turned off in settings).
+
+## `activity`
+
+Sent whenever the set of live sessions or their state changes.
+
+```json
+{
+  "type": "activity",
+  "sessions": [
+    {
+      "provider": "claude",
+      "project": "Neural-Vault",
+      "state": "working",
+      "started_at": "2026-12-03T10:04:12+03:00",
+      "last_event_at": "2026-12-03T10:15:02+03:00"
+    }
+  ]
+}
+```
+
+`state`: `working` (log grew in the last 8 s) or `idle` (open session, waiting for the user).
+An empty list means nothing is running.
+
+## `done`
+
+A turn finished. The apps play the completion hop and, if enabled, a sound.
+
+```json
+{ "type": "done", "provider": "claude", "project": "Neural-Vault", "duration_s": 690 }
+```
+
+## `error`
+
+Non-fatal problem worth showing in settings.
+
+```json
+{ "type": "error", "source": "antigravity", "message": "2 databases could not be read" }
+```
+
+The shared fixture is `core/testdata/snapshot-v1.json`; the Go, Swift and Python tests all decode it.
