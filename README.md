@@ -1,14 +1,231 @@
-# UsageAI Bar
+<div align="center">
 
-A minimal menu bar app for macOS and Linux that shows how many tokens Claude Code, Codex and
-Antigravity used, what that would cost at API list prices, and how much time went into them:
-today, this week, this month, this year and all available history. A small pixel character walks
-in the menu bar while any of them is working.
+<img src="docs/media/hero.svg" width="100%" alt="UsageAI Bar: tokens, API-equivalent cost and active time for Claude Code, Codex, Antigravity and Gemini CLI in the menu bar">
 
-Everything is read from local log files. Nothing leaves your machine.
+[![macOS 26](https://img.shields.io/badge/macOS-26-d97757?style=for-the-badge&labelColor=0e0b09&logo=apple&logoColor=white)](https://github.com/kutluhangil/UsageAI-Bar/releases)
+[![Linux](https://img.shields.io/badge/Linux-GTK%204%20tray-7a8cff?style=for-the-badge&labelColor=0e0b09&logo=linux&logoColor=white)](https://github.com/kutluhangil/UsageAI-Bar/releases)
+[![Go core](https://img.shields.io/badge/core-Go-5fbf7a?style=for-the-badge&labelColor=0e0b09&logo=go&logoColor=white)](core)
+[![License](https://img.shields.io/badge/license-MIT-d97757?style=for-the-badge&labelColor=0e0b09)](LICENSE)
 
-> Work in progress. See [`docs/PLAN.md`](docs/PLAN.md) (Turkish) and [`docs/API.md`](docs/API.md).
+*A small menu bar meter for AI coding tools: tokens, what they would cost at API list prices, and the time spent.*<br>
+*It reads the logs already on your disk, so it needs no account, no key and no network.*
 
-## License
+<img src="docs/media/panel.png" width="340" alt="The UsageAI Bar panel: the Week tab with ~$15.31, a stacked bar chart and rows for Claude, Gemini CLI and Codex">
 
-MIT
+</div>
+
+<img src="docs/media/divider.svg" width="100%" alt="">
+
+## What would my AI coding cost at API prices?
+
+Subscriptions hide the meter. Claude Code, Codex, Antigravity and Gemini CLI each write session logs
+with exact token counts, but nothing adds them up. UsageAI Bar does: it reads those logs, prices every
+request at the model's public API rate (input, output, cache reads and cache writes, with long-context
+tiers), and shows the total for today, this week, this month, this year and all the history it has.
+
+The panel also shows active time (minutes with activity; pauses of up to five minutes inside a session
+count), the number of sessions, and a stacked chart of the last two weeks or months. If you enter what
+you pay per month, it shows how many times your plan paid for itself.
+
+While any of the tools is working, Bit, a 12×12 pixel robot, walks in the menu bar. When a turn ends
+it hops, and it can play a sound.
+
+> Unknown prices stay unknown. A model that is not in the price list is counted in tokens and marked
+> with a `+`; it is never priced as zero.
+
+<img src="docs/media/divider.svg" width="100%" alt="">
+
+## Features
+
+| | |
+|---|---|
+| **Four tools** | Claude Code, Codex, Google Antigravity and Gemini CLI, each found automatically and switchable off. |
+| **Five periods** | Today, Week (from Monday), Month, Year and All. The panel opens on the one you choose. |
+| **API-equivalent cost** | Input, output, cache reads, 5-minute and 1-hour cache writes, and long-context tiers, per model. |
+| **Fresh prices** | A built-in catalog of 92 models, refreshed once a day from [models.dev](https://models.dev). The refresh can be turned off. |
+| **Active time** | Minutes with log activity; a pause of up to five minutes inside a session still counts. |
+| **History that survives** | A ledger keeps daily totals, so the numbers stay when old logs are pruned. |
+| **Live sessions** | A "Now" row lists what is working, with the tool, project folder and elapsed time. |
+| **Bit** | Walks while an AI works, blinks its antenna, hops when a turn ends. Orbit and Bars are the alternatives. |
+| **Menu bar text** | Nothing, today's cost, this week's cost or today's tokens beside the character. |
+| **Turn sound** | Off, every turn, or only turns longer than two minutes. |
+| **Plans** | Enter monthly fees for Claude, ChatGPT and Google AI; the panel shows the API value as a multiple. |
+| **English and Turkish** | Follows the system language, or pick one in Settings. |
+| **Launch at login** | `SMAppService` on macOS, an XDG autostart entry on Linux. |
+| **Idle means idle** | The animation timer exists only while a session works: 0 % CPU otherwise. |
+
+<img src="docs/media/divider.svg" width="100%" alt="">
+
+## Honest numbers, by rule
+
+| Rule | Why |
+|---|---|
+| Logs are opened read-only (SQLite `mode=ro`). | A meter must never change what it measures. |
+| Only token counts, model names, timestamps, folder names and session ids are read. | Prompts and replies are never parsed, stored or shown. |
+| Credentials (`auth.json`, `oauth_creds.json`) and `~/.claude/settings.json` are never opened. | Nothing here needs them. |
+| The only network request is the daily models.dev price list. | Usage data never leaves the machine. |
+| An unknown model is counted but not priced, and the total gets a `+`. | A zero would understate the cost. |
+| Each Claude Code record is counted once, by message and request id. | Streamed replies are written more than once. |
+| Codex is counted from per-turn usage; a repeated event with the same running total is skipped. | Codex logs the same `token_count` event several times. |
+| Antigravity model aliases are mapped to the public model they bill as. | Effort and routing suffixes are not public ids. |
+| Costs are computed when shown, not stored. | A price update corrects history too. |
+| "All" means the logs you still have plus the ledger. | It is not a lifetime figure. |
+| It is labelled "API equivalent", with a `~`. | It is an estimate at list prices, not a bill. |
+
+<img src="docs/media/divider.svg" width="100%" alt="">
+
+## How it works
+
+One Go binary, `usageai-core`, knows every log format and every price. Both apps run it as a child
+process (`watch --exit-on-eof`) and draw what it streams. When the app quits, the pipe closes and the
+core exits.
+
+```mermaid
+flowchart LR
+    A["~/.claude/projects<br/>*.jsonl"] --> C
+    B["$CODEX_HOME/sessions<br/>*.jsonl · *.jsonl.zst"] --> C
+    G["~/.gemini/antigravity*/conversations<br/>*.db"] --> C
+    H["~/.gemini/tmp/*/chats<br/>session-*.jsonl"] --> C
+    P["models.dev price list<br/>daily, optional"] --> C
+    C["usageai-core watch"] <--> L[("ledger.gob<br/>daily totals, cursors")]
+    C -- "NDJSON: snapshot · activity · done · error" --> M["macOS app<br/>SwiftUI menu bar"]
+    C -- "NDJSON" --> X["Linux app<br/>GTK 4 + tray"]
+```
+
+| Step | What happens |
+|---|---|
+| Scan | On start, every log is read from its saved cursor; only new bytes are parsed. A first run reads all history once. |
+| Watch | Growing files are checked every second, new files every 10 s, untouched files every minute. |
+| Live | A log that grew in the last 8 s is *working*; open but quiet for 10 min is *idle*; a finished reply ends a *turn*. |
+| Snapshot | Totals per period, tool and model are sent at most every 5 s while logs grow, and every minute anyway so "today" rolls over. |
+
+The event format is documented in [`docs/API.md`](docs/API.md) (contract v1).
+
+### Where the numbers come from
+
+| Tool | Log | Read |
+|---|---|---|
+| Claude Code | `~/.claude/projects/**/*.jsonl` (or every folder in `CLAUDE_CONFIG_DIR`) | `usage` of each assistant message, `stop_reason`, `cwd` |
+| Codex | `$CODEX_HOME/sessions` and `archived_sessions`, plain or zstd | `last_token_usage` of each `token_count` event, model from `turn_context` |
+| Antigravity | `~/.gemini/antigravity{,-cli,-ide}/conversations/*.db` | step usage from SQLite rows (protobuf), turn times from the steps table |
+| Gemini CLI | `~/.gemini/tmp/<project>/chats/session-*.jsonl` (and older `.json`) | `tokens` of each `gemini` message |
+
+<img src="docs/media/divider.svg" width="100%" alt="">
+
+## Bit
+
+| State | What Bit does |
+|---|---|
+| Nothing running | Stands still. No timer runs. |
+| An AI is working | Walks, faster with two or three sessions at once. The chest light and antenna take the tool's colour. |
+| A turn ends | Hops once, and plays a sound if you asked for one. |
+| Reduce Motion is on (macOS) | Stays still and only changes colour. |
+
+The character is drawn in code, so it stays sharp and follows the menu bar's light or dark look.
+Measured on an Apple M6 Mac mini: about 4–5 % CPU for the app while Bit walks, 0 % while idle, and
+about 25 MB of memory for the core while it watches.
+
+<img src="docs/media/divider.svg" width="100%" alt="">
+
+## Install
+
+**macOS 26** (Apple silicon and Intel): download `UsageAI-Bar-0.1.0.dmg` from
+[Releases](https://github.com/kutluhangil/UsageAI-Bar/releases) and drag the app to Applications.
+The app is ad-hoc signed, so the first launch needs a right-click → **Open**, or:
+
+```sh
+xattr -dr com.apple.quarantine "/Applications/UsageAI Bar.app"
+```
+
+**Linux** (Ubuntu 24.04 or newer, amd64 and arm64): download the `.deb` for your machine and install it.
+
+```sh
+sudo apt install ./usageai-bar_0.1.0_amd64.deb
+```
+
+The tray needs a StatusNotifierItem host: Ubuntu's AppIndicator extension (on by default), KDE Plasma,
+or `gnome-shell-extension-appindicator` on other GNOME desktops. Menu bar text shows where the host
+supports labels.
+
+### Command line
+
+The core works on its own too. In the app bundle it is `Contents/MacOS/usageai-core`; the Linux
+package installs it at `/usr/lib/usageai-bar/usageai-core`.
+
+| Command | Does |
+|---|---|
+| `usageai-core summary` | Prints a table of today, week, month, year and all, then each tool's total. |
+| `usageai-core json` | Prints one snapshot as JSON. |
+| `usageai-core watch` | Streams snapshot, activity, done and error events as NDJSON. |
+| `usageai-core version` | Prints the version. |
+
+| Flag | Effect |
+|---|---|
+| `--offline` | Use the cached or built-in price list; no download. |
+| `--rescan` | Forget the ledger and read every log again. |
+| `--disable a,b` | Skip tools (`claude`, `codex`, `antigravity`, `gemini`). |
+| `--days N` | `summary` only: add a row for the last N days. |
+| `--exit-on-eof` | `watch` only: stop when standard input closes. |
+
+<img src="docs/media/divider.svg" width="100%" alt="">
+
+## Türkçe özet
+
+UsageAI Bar, Claude Code, Codex, Antigravity ve Gemini CLI'ın diskteki kayıtlarını okuyup bugün, bu
+hafta, bu ay, bu yıl ve tüm geçmiş için kullanılan token'ı, bunun API liste fiyatıyla tutarını ve
+harcanan aktif süreyi menü çubuğunda gösteren küçük bir uygulama. macOS'ta SwiftUI, Linux'ta GTK 4 ve
+sistem tepsisiyle çalışır; ikisi de aynı Go çekirdeğini (`usageai-core`) kullanır. Kayıtlar salt okunur
+açılır, istem ve yanıt metinleri okunmaz, tek ağ isteği günlük models.dev fiyat listesidir ve
+kapatılabilir. Fiyatı bilinmeyen model sıfır sayılmaz, `+` ile işaretlenir. Bir yapay zekâ çalışırken
+menü çubuğunda Bit adlı piksel robot yürür, tur bitince zıplar. Arayüz Türkçe ve İngilizcedir.
+
+<img src="docs/media/divider.svg" width="100%" alt="">
+
+## Development
+
+```sh
+# Core: format, vet, race tests (33), then a summary of your own logs
+cd core && gofmt -l . && go vet ./... && go test -race ./...
+go run ./cmd/usageai-core summary --days 7
+
+# macOS app: UsageKit tests (13), lint, Xcode project, build
+cd app/Packages/UsageKit && swift test
+cd app && swiftlint lint --strict && xcodegen generate
+xcodebuild -project UsageAIBar.xcodeproj -scheme UsageAIBar -configuration Debug build
+
+# Release: string check, tests, universal Release build, DMG (add --install to replace the app)
+./scripts/release-macos.sh
+
+# Linux: logic tests without GTK on any machine; GTK tests (15 in all) and .deb in Docker (Ubuntu 24.04)
+cd linux && python3 -m unittest discover -s tests
+docker buildx build -f linux/packaging/Dockerfile --target deb --output dist/linux .
+
+# Strings: regenerate the macOS catalogs from app/l10n/tr.json
+python3 scripts/l10n.py
+```
+
+| Variable | Use |
+|---|---|
+| `CLAUDE_CONFIG_DIR` | Claude Code folders to read (comma-separated). |
+| `CODEX_HOME` | Codex folder (default `~/.codex`). |
+| `USAGEAI_DATA_DIR` | Ledger folder (default `~/Library/Application Support/UsageAI-Bar`, or `$XDG_DATA_HOME/usageai-bar`). |
+| `USAGEAI_CACHE_DIR` | Price cache folder. |
+| `USAGEAI_CORE` | Linux app: a core binary to run instead of the packaged one. |
+
+`scripts/demo-logs.py` writes invented logs for screenshots; point the variables above at its folder.
+
+```
+core/      Go: cmd/usageai-core, internal/{sources,pricing,ledger,live,engine,report,model}
+app/       macOS: XcodeGen project, App/ (status item, panel window), Packages/UsageKit (UsageCore, UsageUI)
+linux/     Python + GTK 4 / libadwaita: usageai_bar/{ui,tray}, packaging/ (Dockerfile, .deb)
+scripts/   release, core build, icon, string catalogs, price catalog, demo logs
+docs/      API.md (NDJSON contract), PLAN.md (Turkish plan), media/
+```
+
+<div align="center">
+
+<a href="https://github.com/kutluhangil"><img src="docs/media/signature.svg" width="100%" alt="Built by kutluhangil"></a>
+
+<sub>MIT licensed · prices from <a href="https://models.dev">models.dev</a> · the banner's numbers and the screenshot's demo logs are invented · not affiliated with Anthropic, OpenAI or Google</sub>
+
+</div>

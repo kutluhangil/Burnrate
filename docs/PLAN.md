@@ -6,9 +6,9 @@
 > küçük bir piksel karakter yürür.
 >
 > Tasarım dili: Pulse (koyu buzlu cam panel, kutucuklar, `monospacedDigit`, prosedürel sprite).
-> Durum: **Faz 6 bitti** (2026-12-03): macOS uygulaması ve Linux uygulaması (`.deb`, amd64 + arm64) tamam.
+> Durum: **v0.1.0 yayında, tüm fazlar bitti** (2026-12-03): macOS uygulaması (evrensel DMG), Linux
+> uygulaması (`.deb`, amd64 + arm64), README ve GitHub sürümü tamam.
 > Gerçek log'larda (1.598 dosya) `watch`: 25 MB RSS, aktif oturum yazarken CPU ~%0,45.
-> Sırada Faz 7 (README, GitHub, v0.1.0 sürümü).
 
 ---
 
@@ -350,6 +350,16 @@ Her faz sonunda: testler yeşil, kısa doğrulama raporu. Commit/push yalnız Ku
 ### Faz 7: README + yayın
 - `readme-tema` (animasyonlu hero SVG, İngilizce + TR özet), GitHub About/topic'ler.
 - `v0.1.0` etiketi: DMG + `.deb` release.
+
+**Sonuç (2026-12-03):** README (hero: masaüstünde log → çekirdek → menü çubuğu, Bit yürür, tur
+bitince zıplar ve toplam artar), panel ekran görüntüsü `scripts/demo-logs.py`'nin uydurma
+log'larından (kişisel veri yok). Ekran görüntüsünde bulunan "1 sessions" çoğul hatası düzeltildi
+(xcstrings plural, Linux tekil anahtar). Bit çalışırken uygulama CPU'su %13–16 idi: her karede menü
+metni/tooltip yeniden hesaplanıyor ve aynı kare yeniden çiziliyordu; asıl maliyet AppKit'in her
+görüntü değişiminde menü çubuğu kopyalarını yeniden çizmesi. Metin yalnız veri değişince hesaplanıyor,
+değişmeyen kare atlanıyor, anten yanıp sönmesi adımlarla hizalandı (döngü başına 8 → 4 poz):
+çalışırken %4–5, boştayken %0. Linux'ta aynı poz D-Bus'a tekrar gönderilmiyor.
+`v0.1.0`: DMG + sha256, iki `.deb`, dört çekirdek ikilisi (darwin/linux × arm64/amd64).
 
 ---
 
