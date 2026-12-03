@@ -9,7 +9,7 @@ import org.kde.plasma.plasma5support as Plasma5Support
 import org.kde.plasma.plasmoid
 
 PlasmoidItem {
-    id: root
+    id: plasmoidRoot
 
     property var viewState: ({})
     property int currentSeq: 0
@@ -34,11 +34,11 @@ PlasmoidItem {
 
     Plasmoid.contextualActions: [
         PlasmaCore.Action {
-            text: root.tr("Preferences")
+            text: plasmoidRoot.tr("Preferences")
             icon.name: "settings-configure-symbolic"
             onTriggered: {
-                root.showingSettings = true
-                root.expanded = true
+                plasmoidRoot.showingSettings = true
+                plasmoidRoot.expanded = true
             }
         }
     ]
@@ -92,7 +92,7 @@ PlasmoidItem {
     }
 
     onExpandedChanged: {
-        if (!expanded) {
+        if (!plasmoidRoot.expanded) {
             showingSettings = false
         }
     }
@@ -102,10 +102,10 @@ PlasmoidItem {
         engine: "executable"
         onNewData: (sourceName, data) => {
             waitEngine.disconnectSource(sourceName)
-            root.waitingReply = false
+            plasmoidRoot.waitingReply = false
             if (data["exit code"] === 0 && data["stdout"]) {
-                root.applyState(data["stdout"])
-                root.scheduleWait()
+                plasmoidRoot.applyState(data["stdout"])
+                plasmoidRoot.scheduleWait()
             } else {
                 retryTimer.restart()
             }
@@ -118,7 +118,7 @@ PlasmoidItem {
         onNewData: (sourceName, data) => {
             cmdEngine.disconnectSource(sourceName)
             if (data["exit code"] === 0 && data["stdout"]) {
-                root.applyState(data["stdout"])
+                plasmoidRoot.applyState(data["stdout"])
             }
         }
     }
@@ -127,25 +127,25 @@ PlasmoidItem {
         id: retryTimer
         interval: 3000
         repeat: false
-        onTriggered: root.scheduleWait()
+        onTriggered: plasmoidRoot.scheduleWait()
     }
 
     Timer {
         id: animTimer
         interval: 125
         repeat: true
-        running: root.working || root.hopActive
+        running: plasmoidRoot.working || plasmoidRoot.hopActive
         onTriggered: {
-            const count = Math.min(Math.max(root.liveCount, 1), 3)
+            const count = Math.min(Math.max(plasmoidRoot.liveCount, 1), 3)
             const loopS = 0.8 / Math.sqrt(count)
-            root.animPhase = (root.animPhase + 0.125 / loopS) % 1.0
-            if (root.hopActive) {
-                const t = (Date.now() - root.hopStartedMs) / 600.0
+            plasmoidRoot.animPhase = (plasmoidRoot.animPhase + 0.125 / loopS) % 1.0
+            if (plasmoidRoot.hopActive) {
+                const t = (Date.now() - plasmoidRoot.hopStartedMs) / 600.0
                 if (t >= 1.0) {
-                    root.hopActive = false
-                    root.hopProgress = 0.0
+                    plasmoidRoot.hopActive = false
+                    plasmoidRoot.hopProgress = 0.0
                 } else {
-                    root.hopProgress = t
+                    plasmoidRoot.hopProgress = t
                 }
             }
         }
@@ -154,10 +154,10 @@ PlasmoidItem {
     Component.onCompleted: scheduleWait()
 
     compactRepresentation: CompactView {
-        root: root
+        app: plasmoidRoot
     }
 
     fullRepresentation: FullView {
-        root: root
+        app: plasmoidRoot
     }
 }

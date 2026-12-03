@@ -10,12 +10,12 @@ import org.kde.plasma.components as PlasmaComponents3
 PlasmaComponents3.ScrollView {
     id: settingsRoot
 
-    required property var root
+    required property var app
 
     property bool confirmRescan: false
 
-    readonly property var prefs: root.viewState.prefs || ({})
-    readonly property var providers: root.viewState.provider_meta || []
+    readonly property var prefs: app.viewState.prefs || ({})
+    readonly property var providers: app.viewState.provider_meta || []
     readonly property var subs: prefs.subscriptions || ({})
 
     PlasmaComponents3.ScrollBar.horizontal.policy: PlasmaComponents3.ScrollBar.AlwaysOff
@@ -31,7 +31,7 @@ PlasmaComponents3.ScrollView {
         const idx = cur.indexOf(pid)
         if (enabled && idx >= 0) cur.splice(idx, 1)
         if (!enabled && idx < 0) cur.push(pid)
-        root.sendPref("disabled", cur.sort())
+        app.sendPref("disabled", cur.sort())
     }
 
     function updateSubscription(pid, amount) {
@@ -41,13 +41,13 @@ PlasmaComponents3.ScrollView {
         } else {
             delete next[pid]
         }
-        root.sendPref("subscriptions", next)
+        app.sendPref("subscriptions", next)
     }
 
     function statusLabel(code) {
-        if (code === "ok") return root.tr("Found")
-        if (code === "missing") return root.tr("Not installed")
-        if (code === "disabled") return root.tr("Off")
+        if (code === "ok") return app.tr("Found")
+        if (code === "missing") return app.tr("Not installed")
+        if (code === "disabled") return app.tr("Off")
         return code || ""
     }
 
@@ -63,7 +63,7 @@ PlasmaComponents3.ScrollView {
             // General -------------------------------------------------------
             Kirigami.Heading {
                 level: 4
-                text: root.tr("General")
+                text: settingsRoot.app.tr("General")
             }
 
             GridLayout {
@@ -73,66 +73,69 @@ PlasmaComponents3.ScrollView {
                 rowSpacing: Kirigami.Units.smallSpacing
 
                 PlasmaComponents3.Label {
-                    text: root.tr("Top bar text")
+                    text: settingsRoot.app.tr("Top bar text")
                     Layout.fillWidth: true
                 }
                 PlasmaComponents3.ComboBox {
+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 9
                     readonly property var keys: ["none", "today_cost", "week_cost", "today_tokens"]
                     model: [
-                        root.tr("None"),
-                        root.tr("Today's cost"),
-                        root.tr("This week's cost"),
-                        root.tr("Today's tokens")
+                        settingsRoot.app.tr("None"),
+                        settingsRoot.app.tr("Today's cost"),
+                        settingsRoot.app.tr("This week's cost"),
+                        settingsRoot.app.tr("Today's tokens")
                     ]
                     currentIndex: settingsRoot.idxOf(keys, settingsRoot.prefs.menu_text || "today_cost")
-                    onActivated: idx => root.sendPref("menu_text", keys[idx])
+                    onActivated: idx => settingsRoot.app.sendPref("menu_text", keys[idx])
                 }
 
                 PlasmaComponents3.Label {
-                    text: root.tr("Window opens on")
+                    text: settingsRoot.app.tr("Window opens on")
                     Layout.fillWidth: true
                 }
                 PlasmaComponents3.ComboBox {
+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 9
                     readonly property var keys: ["today", "week", "month", "year", "all"]
                     model: [
-                        root.tr("Today"),
-                        root.tr("Week"),
-                        root.tr("Month"),
-                        root.tr("Year"),
-                        root.tr("All")
+                        settingsRoot.app.tr("Today"),
+                        settingsRoot.app.tr("Week"),
+                        settingsRoot.app.tr("Month"),
+                        settingsRoot.app.tr("Year"),
+                        settingsRoot.app.tr("All")
                     ]
                     currentIndex: settingsRoot.idxOf(keys, settingsRoot.prefs.default_period || "today")
-                    onActivated: idx => root.sendPref("default_period", keys[idx])
+                    onActivated: idx => settingsRoot.app.sendPref("default_period", keys[idx])
                 }
 
                 PlasmaComponents3.Label {
-                    text: root.tr("Language")
+                    text: settingsRoot.app.tr("Language")
                     Layout.fillWidth: true
                 }
                 PlasmaComponents3.ComboBox {
+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 9
                     readonly property var keys: ["system", "en", "tr"]
-                    model: [root.tr("System"), "English", "Türkçe"]
+                    model: [settingsRoot.app.tr("System"), "English", "Türkçe"]
                     currentIndex: settingsRoot.idxOf(keys, settingsRoot.prefs.language || "system")
-                    onActivated: idx => root.sendPref("language", keys[idx])
+                    onActivated: idx => settingsRoot.app.sendPref("language", keys[idx])
                 }
             }
 
             RowLayout {
                 Layout.fillWidth: true
                 PlasmaComponents3.Label {
-                    text: root.tr("Update prices daily from models.dev")
+                    text: settingsRoot.app.tr("Update prices daily from models.dev")
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                 }
                 PlasmaComponents3.Switch {
                     checked: settingsRoot.prefs.refresh_prices !== false
-                    onToggled: root.sendPref("refresh_prices", checked)
+                    onToggled: settingsRoot.app.sendPref("refresh_prices", checked)
                 }
             }
 
             PlasmaComponents3.Label {
                 Layout.fillWidth: true
-                text: root.tr("Logs are read on this computer only. The price list is the only download, and it can be turned off.")
+                text: settingsRoot.app.tr("Logs are read on this computer only. The price list is the only download, and it can be turned off.")
                 font: Kirigami.Theme.smallFont
                 opacity: 0.72
                 wrapMode: Text.WordWrap
@@ -143,26 +146,26 @@ PlasmaComponents3.ScrollView {
                 spacing: Kirigami.Units.smallSpacing
                 PlasmaComponents3.Button {
                     visible: !settingsRoot.confirmRescan
-                    text: root.tr("Rescan all logs…")
+                    text: settingsRoot.app.tr("Rescan all logs…")
                     onClicked: settingsRoot.confirmRescan = true
                 }
                 PlasmaComponents3.Label {
                     visible: settingsRoot.confirmRescan
-                    text: root.tr("Rescan all logs?")
+                    text: settingsRoot.app.tr("Rescan all logs?")
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                 }
                 PlasmaComponents3.Button {
                     visible: settingsRoot.confirmRescan
-                    text: root.tr("Cancel")
+                    text: settingsRoot.app.tr("Cancel")
                     onClicked: settingsRoot.confirmRescan = false
                 }
                 PlasmaComponents3.Button {
                     visible: settingsRoot.confirmRescan
-                    text: root.tr("Rescan")
+                    text: settingsRoot.app.tr("Rescan")
                     onClicked: {
                         settingsRoot.confirmRescan = false
-                        root.triggerRescan()
+                        settingsRoot.app.triggerRescan()
                     }
                 }
             }
@@ -172,11 +175,11 @@ PlasmaComponents3.ScrollView {
             // Providers -----------------------------------------------------
             Kirigami.Heading {
                 level: 4
-                text: root.tr("Providers")
+                text: settingsRoot.app.tr("Providers")
             }
             PlasmaComponents3.Label {
                 Layout.fillWidth: true
-                text: root.tr("Only token counts and timestamps are read, never prompts or replies.")
+                text: settingsRoot.app.tr("Only token counts and timestamps are read, never prompts or replies.")
                 font: Kirigami.Theme.smallFont
                 opacity: 0.72
                 wrapMode: Text.WordWrap
@@ -221,7 +224,7 @@ PlasmaComponents3.ScrollView {
             // Character -----------------------------------------------------
             Kirigami.Heading {
                 level: 4
-                text: root.tr("Character")
+                text: settingsRoot.app.tr("Character")
             }
 
             GridLayout {
@@ -231,42 +234,44 @@ PlasmaComponents3.ScrollView {
                 rowSpacing: Kirigami.Units.smallSpacing
 
                 PlasmaComponents3.Label {
-                    text: root.tr("Character")
+                    text: settingsRoot.app.tr("Character")
                     Layout.fillWidth: true
                 }
                 PlasmaComponents3.ComboBox {
+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 9
                     readonly property var keys: ["bit", "orbit", "bars", "none"]
-                    model: ["Bit", root.tr("Orbit"), root.tr("Bars"), root.tr("None")]
+                    model: ["Bit", settingsRoot.app.tr("Orbit"), settingsRoot.app.tr("Bars"), settingsRoot.app.tr("None")]
                     currentIndex: settingsRoot.idxOf(keys, settingsRoot.prefs.character || "bit")
-                    onActivated: idx => root.sendPref("character", keys[idx])
+                    onActivated: idx => settingsRoot.app.sendPref("character", keys[idx])
                 }
 
                 PlasmaComponents3.Label {
-                    text: root.tr("Sound when a turn ends")
+                    text: settingsRoot.app.tr("Sound when a turn ends")
                     Layout.fillWidth: true
                 }
                 PlasmaComponents3.ComboBox {
+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 9
                     readonly property var keys: ["off", "every_turn", "long_turns"]
                     model: [
-                        root.tr("Off"),
-                        root.tr("Every turn"),
-                        root.tr("Turns longer than 2 minutes")
+                        settingsRoot.app.tr("Off"),
+                        settingsRoot.app.tr("Every turn"),
+                        settingsRoot.app.tr("Turns longer than 2 minutes")
                     ]
                     currentIndex: settingsRoot.idxOf(keys, settingsRoot.prefs.sound || "long_turns")
-                    onActivated: idx => root.sendPref("sound", keys[idx])
+                    onActivated: idx => settingsRoot.app.sendPref("sound", keys[idx])
                 }
             }
 
             RowLayout {
                 Layout.fillWidth: true
                 PlasmaComponents3.Label {
-                    text: root.tr("Colour follows the working AI")
+                    text: settingsRoot.app.tr("Colour follows the working AI")
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                 }
                 PlasmaComponents3.Switch {
                     checked: settingsRoot.prefs.color_by_provider !== false
-                    onToggled: root.sendPref("color_by_provider", checked)
+                    onToggled: settingsRoot.app.sendPref("color_by_provider", checked)
                 }
             }
 
@@ -275,11 +280,11 @@ PlasmaComponents3.ScrollView {
             // Plans ---------------------------------------------------------
             Kirigami.Heading {
                 level: 4
-                text: root.tr("Plans")
+                text: settingsRoot.app.tr("Plans")
             }
             PlasmaComponents3.Label {
                 Layout.fillWidth: true
-                text: root.tr("Monthly fees you pay. The window compares them with the API value of your usage.")
+                text: settingsRoot.app.tr("Monthly fees you pay. The window compares them with the API value of your usage.")
                 font: Kirigami.Theme.smallFont
                 opacity: 0.72
                 wrapMode: Text.WordWrap
@@ -292,7 +297,7 @@ PlasmaComponents3.ScrollView {
                 rowSpacing: Kirigami.Units.smallSpacing
 
                 PlasmaComponents3.Label {
-                    text: "Claude (" + root.tr("USD per month") + ")"
+                    text: "Claude (" + settingsRoot.app.tr("USD per month") + ")"
                     Layout.fillWidth: true
                 }
                 PlasmaComponents3.SpinBox {
@@ -303,7 +308,7 @@ PlasmaComponents3.ScrollView {
                 }
 
                 PlasmaComponents3.Label {
-                    text: "ChatGPT (" + root.tr("USD per month") + ")"
+                    text: "ChatGPT (" + settingsRoot.app.tr("USD per month") + ")"
                     Layout.fillWidth: true
                 }
                 PlasmaComponents3.SpinBox {
@@ -314,7 +319,7 @@ PlasmaComponents3.ScrollView {
                 }
 
                 PlasmaComponents3.Label {
-                    text: "Google AI (" + root.tr("USD per month") + ")"
+                    text: "Google AI (" + settingsRoot.app.tr("USD per month") + ")"
                     Layout.fillWidth: true
                 }
                 PlasmaComponents3.SpinBox {

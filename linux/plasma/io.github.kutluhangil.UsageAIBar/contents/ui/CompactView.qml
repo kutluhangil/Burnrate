@@ -12,11 +12,11 @@ import org.kde.plasma.plasmoid
 MouseArea {
     id: compactRoot
 
-    required property var root
+    required property var app
 
     readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
-    readonly property string charKind: root.trayState.character || "bit"
-    readonly property string menuText: root.trayState.menu_text || ""
+    readonly property string charKind: app.trayState.character || "bit"
+    readonly property string menuText: app.trayState.menu_text || ""
     readonly property bool showSprite: charKind !== "none" || menuText === ""
     readonly property bool showText: menuText !== "" && !vertical
 
@@ -29,12 +29,12 @@ MouseArea {
 
     hoverEnabled: true
     acceptedButtons: Qt.LeftButton
-    onClicked: root.expanded = !root.expanded
+    onClicked: app.expanded = !app.expanded
 
     PlasmaCore.ToolTipArea {
         anchors.fill: parent
-        mainText: root.trayState.tooltip_title || "UsageAI Bar"
-        subText: root.trayState.tooltip_body || ""
+        mainText: compactRoot.app.trayState.tooltip_title || "UsageAI Bar"
+        subText: compactRoot.app.trayState.tooltip_body || ""
     }
 
     RowLayout {
@@ -49,10 +49,10 @@ MouseArea {
             Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
             Layout.alignment: Qt.AlignVCenter
             kind: compactRoot.charKind === "none" ? "bit" : compactRoot.charKind
-            phase: root.animPhase
-            hop: root.hopProgress
-            working: root.working
-            accentColor: root.trayState.accent_hex || "#D97757"
+            phase: compactRoot.app.animPhase
+            hop: compactRoot.app.hopProgress
+            working: compactRoot.app.working
+            accentColor: compactRoot.app.trayState.accent_hex || "#D97757"
             inkColor: Kirigami.Theme.textColor
         }
 
