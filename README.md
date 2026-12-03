@@ -147,6 +147,13 @@ The tray needs a StatusNotifierItem host: Ubuntu's AppIndicator extension (on by
 or `gnome-shell-extension-appindicator` on other GNOME desktops. Menu bar text shows where the host
 supports labels.
 
+On **KDE Plasma 6** (including Wayland), an optional native panel widget is also available so the
+character, live label and click-to-open popover sit directly in the Plasma panel:
+
+```sh
+./linux/plasma/install.sh
+```
+
 ### Command line
 
 The core works on its own too. In the app bundle it is `Contents/MacOS/usageai-core`; the Linux

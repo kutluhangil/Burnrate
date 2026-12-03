@@ -11,11 +11,11 @@ import org.kde.plasma.extras as PlasmaExtras
 PlasmaExtras.Representation {
     id: fullRoot
 
-    required property var root
+    required property var app
 
-    readonly property var periods: root.viewState.periods || ({})
-    readonly property var activePeriod: periods[root.selectedPeriod] || null
-    readonly property var liveSessions: root.viewState.live || []
+    readonly property var periods: app.viewState.periods || ({})
+    readonly property var activePeriod: periods[app.selectedPeriod] || null
+    readonly property var liveSessions: app.viewState.live || []
 
     Layout.minimumWidth: Kirigami.Units.gridUnit * 20
     Layout.minimumHeight: Kirigami.Units.gridUnit * 24
@@ -30,20 +30,20 @@ PlasmaExtras.Representation {
             spacing: Kirigami.Units.smallSpacing
 
             PlasmaComponents3.ToolButton {
-                visible: root.showingSettings
+                visible: fullRoot.app.showingSettings
                 icon.name: "go-previous-symbolic"
-                onClicked: root.showingSettings = false
+                onClicked: fullRoot.app.showingSettings = false
             }
 
             Kirigami.Heading {
-                visible: root.showingSettings
+                visible: fullRoot.app.showingSettings
                 level: 4
-                text: root.tr("Preferences")
+                text: fullRoot.app.tr("Preferences")
                 Layout.fillWidth: true
             }
 
             RowLayout {
-                visible: !root.showingSettings
+                visible: !fullRoot.app.showingSettings
                 Layout.fillWidth: true
                 spacing: 2
 
@@ -59,19 +59,19 @@ PlasmaExtras.Representation {
                         required property var modelData
                         Layout.fillWidth: true
                         checkable: true
-                        checked: root.selectedPeriod === modelData.id
-                        text: root.tr(modelData.key)
-                        onClicked: root.selectedPeriod = modelData.id
+                        checked: fullRoot.app.selectedPeriod === modelData.id
+                        text: fullRoot.app.tr(modelData.key)
+                        onClicked: fullRoot.app.selectedPeriod = modelData.id
                     }
                 }
             }
 
             PlasmaComponents3.ToolButton {
-                visible: !root.showingSettings
+                visible: !fullRoot.app.showingSettings
                 icon.name: "settings-configure-symbolic"
                 PlasmaComponents3.ToolTip.visible: hovered
-                PlasmaComponents3.ToolTip.text: root.tr("Preferences")
-                onClicked: root.showingSettings = true
+                PlasmaComponents3.ToolTip.text: fullRoot.app.tr("Preferences")
+                onClicked: fullRoot.app.showingSettings = true
             }
         }
     }
@@ -79,14 +79,14 @@ PlasmaExtras.Representation {
     contentItem: Item {
         SettingsView {
             anchors.fill: parent
-            visible: root.showingSettings
-            root: fullRoot.root
+            visible: fullRoot.app.showingSettings
+            app: fullRoot.app
         }
 
         PlasmaComponents3.ScrollView {
             id: mainScroll
             anchors.fill: parent
-            visible: !root.showingSettings
+            visible: !fullRoot.app.showingSettings
             PlasmaComponents3.ScrollBar.horizontal.policy: PlasmaComponents3.ScrollBar.AlwaysOff
             contentWidth: availableWidth
 
@@ -104,8 +104,8 @@ PlasmaExtras.Representation {
                         Layout.fillWidth: true
                         Layout.topMargin: Kirigami.Units.gridUnit * 3
                         visible: !fullRoot.activePeriod
-                        icon.name: (root.viewState.problem || "") !== "" ? "dialog-warning-symbolic" : "content-loading-symbolic"
-                        text: (root.viewState.problem || "") !== "" ? root.viewState.problem : root.tr("Reading your logs…")
+                        icon.name: (fullRoot.app.viewState.problem || "") !== "" ? "dialog-warning-symbolic" : "content-loading-symbolic"
+                        text: (fullRoot.app.viewState.problem || "") !== "" ? fullRoot.app.viewState.problem : fullRoot.app.tr("Reading your logs…")
                     }
 
                     // Cost header -------------------------------------------
@@ -124,11 +124,11 @@ PlasmaExtras.Representation {
                         Item { Layout.fillWidth: true }
 
                         PlasmaComponents3.Label {
-                            text: root.tr("API equivalent")
+                            text: fullRoot.app.tr("API equivalent")
                             font: Kirigami.Theme.smallFont
                             opacity: 0.72
                             PlasmaComponents3.ToolTip.visible: apiHover.containsMouse
-                            PlasmaComponents3.ToolTip.text: root.tr("Estimated from list prices, not a bill.")
+                            PlasmaComponents3.ToolTip.text: fullRoot.app.tr("Estimated from list prices, not a bill.")
 
                             MouseArea {
                                 id: apiHover
@@ -204,7 +204,11 @@ PlasmaExtras.Representation {
                                     Layout.fillWidth: true
                                     spacing: 4
 
-                                    PlasmaComponents3.ToolTip.visible: rowHover.containsMouse && modelData.tooltip !== ""
+                                    HoverHandler {
+                                        id: rowHover
+                                    }
+
+                                    PlasmaComponents3.ToolTip.visible: rowHover.hovered && modelData.tooltip !== ""
                                     PlasmaComponents3.ToolTip.text: modelData.tooltip
 
                                     RowLayout {
@@ -255,18 +259,12 @@ PlasmaExtras.Representation {
                                             color: modelData.color
                                         }
                                     }
-
-                                    MouseArea {
-                                        id: rowHover
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                    }
                                 }
                             }
 
                             PlasmaComponents3.Label {
                                 visible: !!fullRoot.activePeriod && fullRoot.activePeriod.providers.length === 0
-                                text: root.tr("No usage in this period.")
+                                text: fullRoot.app.tr("No usage in this period.")
                                 opacity: 0.72
                             }
 
@@ -309,7 +307,7 @@ PlasmaExtras.Representation {
                                     color: modelData.color
                                 }
                                 PlasmaComponents3.Label {
-                                    text: root.tr("Now")
+                                    text: fullRoot.app.tr("Now")
                                     opacity: 0.72
                                 }
                                 PlasmaComponents3.Label {
@@ -332,9 +330,9 @@ PlasmaExtras.Representation {
 
                     // Unpriced models note ----------------------------------
                     PlasmaComponents3.Label {
-                        visible: (root.viewState.unpriced_note || "") !== ""
+                        visible: (fullRoot.app.viewState.unpriced_note || "") !== ""
                         Layout.fillWidth: true
-                        text: root.viewState.unpriced_note || ""
+                        text: fullRoot.app.viewState.unpriced_note || ""
                         font: Kirigami.Theme.smallFont
                         opacity: 0.72
                         wrapMode: Text.WordWrap
@@ -342,9 +340,9 @@ PlasmaExtras.Representation {
 
                     // Updated footer ----------------------------------------
                     PlasmaComponents3.Label {
-                        visible: (root.viewState.updated_text || "") !== ""
+                        visible: (fullRoot.app.viewState.updated_text || "") !== ""
                         Layout.fillWidth: true
-                        text: root.viewState.updated_text || ""
+                        text: fullRoot.app.viewState.updated_text || ""
                         font: Kirigami.Theme.smallFont
                         opacity: 0.65
                     }
