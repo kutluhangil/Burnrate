@@ -1,0 +1,8 @@
+#!/usr/bin/python3
+# UsageAI Bar Plasma bridge CLI, installed as /usr/bin/usageai-plasma-bridge or ~/.local/bin/usageai-plasma-bridge.
+import sys
+
+sys.path.insert(0, "/usr/lib/usageai-bar")
+from usageai_bar.plasma_bridge import main  # noqa: E402
+
+sys.exit(main())
