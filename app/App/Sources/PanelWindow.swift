@@ -23,7 +23,7 @@ final class PanelWindow: NSPanel {
         backgroundColor = .clear
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient]
         isReleasedWhenClosed = false
-        animationBehavior = .utilityWindow
+        animationBehavior = .none // PanelRoot animates the opening itself
 
         NotificationCenter.default.addObserver(forName: NSWindow.didResizeNotification, object: self, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.reposition() }
@@ -34,13 +34,15 @@ final class PanelWindow: NSPanel {
 
     func show(below anchor: NSRect) {
         self.anchor = anchor
-        let host = NSHostingController(rootView: makeRoot().frostedPanel())
+        let host = NSHostingController(rootView: PanelRoot(panel: makeRoot()))
         host.sizingOptions = .preferredContentSize
         contentViewController = host
         setContentSize(host.view.fittingSize)
         reposition()
         NSApp.activate()
         makeKeyAndOrderFront(nil)
+        // The shadow follows the content's shape once the opening animation has settled.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.invalidateShadow() }
     }
 
     private func reposition() {

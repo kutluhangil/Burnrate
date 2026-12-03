@@ -215,6 +215,44 @@ func (l *Ledger) providerDay(provider, date string) *ProviderDay {
 // ModelKey joins a model name and a prompt-size bucket.
 func ModelKey(model string, bucket int) string { return model + "#" + strconv.Itoa(bucket) }
 
+// RenameModels re-files one provider's stored models under rename(model), merging the totals of
+// models that now share a name. It lets an alias learned later reprice history without a rescan.
+// It reports whether anything changed.
+func (l *Ledger) RenameModels(provider string, rename func(string) string) bool {
+	changed := false
+	for _, day := range l.Days {
+		pd := day.Providers[provider]
+		if pd == nil {
+			continue
+		}
+		for key, t := range pd.Models {
+			m, bucket := SplitModelKey(key)
+			to := ModelKey(rename(m), bucket)
+			if to == key {
+				continue
+			}
+			delete(pd.Models, key)
+			if dst := pd.Models[to]; dst != nil {
+				dst.add(t)
+			} else {
+				pd.Models[to] = t
+			}
+			changed = true
+		}
+	}
+	return changed
+}
+
+func (t *Tokens) add(o *Tokens) {
+	t.Input += o.Input
+	t.Output += o.Output
+	t.CacheRead += o.CacheRead
+	t.CacheWrite5m += o.CacheWrite5m
+	t.CacheWrite1h += o.CacheWrite1h
+	t.Reasoning += o.Reasoning
+	t.Requests += o.Requests
+}
+
 // SplitModelKey reverses ModelKey.
 func SplitModelKey(key string) (model string, bucket int) {
 	for i := len(key) - 1; i >= 0; i-- {

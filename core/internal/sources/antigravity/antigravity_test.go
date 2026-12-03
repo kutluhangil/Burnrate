@@ -102,7 +102,8 @@ func TestPriceModel(t *testing.T) {
 		"gemini-flash-worker-agy":        "gemini-4-hydrogen",
 		"claude-opus-5-5-medium":         "claude-opus-5-5",
 		"gemini-pro-high":                "gemini-pro-high", // too short to be a variant: left alone
-		"gemini-pro-orchestrator-g1-pro": "gemini-pro-orchestrator-g1-pro",
+		"gemini-pro-orchestrator-g1-pro": "gemini-4-argon",
+		"gemini-pro-orchestrator-x9":     "gemini-pro-orchestrator-x9", // unknown alias: left alone
 	} {
 		if got := PriceModel(raw); got != want {
 			t.Errorf("PriceModel(%q) = %q, want %q", raw, got, want)

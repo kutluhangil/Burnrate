@@ -373,3 +373,30 @@ değişmeyen kare atlanıyor, anten yanıp sönmesi adımlarla hizalandı (döng
 
 ## 9. Verilen kararlar
 - GitHub reposu **public** (2026-12-03).
+
+## 10. Sonraya kalanlar
+- **Developer ID imzası + notarization** (macOS): DMG'yi ad-hoc yerine Developer ID ile imzala, `notarytool` ile notarize et, `stapler` ile damgala; README'deki "sağ tık → Aç" adımı kalkar. Kutluhan'ın kararıyla sonraya bırakıldı (2026-12-03).
+
+## 11. v0.2 planı (2026-12-03)
+
+Kutluhan'ın kararları:
+- Panel **sade kalır** (bugünkü düzen). Ek bilgiler (sağlayıcı detayı, projeler, kotalar) varsayılan
+  kapalı; Ayarlar → "Panel" sekmesinden tek tek açılır, açılınca panelde katlanır bölüm olarak görünür.
+- Kotalar: isteğe bağlı, varsayılan kapalı anahtar. Açılınca kimlik salt okunur alınır, yalnız resmî
+  uç noktalara gidilir, ayarda ne yaptığı yazar.
+- Para birimi USD / EUR / TRY; kur frankfurter.dev (ECB), günde bir, önbellekli, kapatılabilir,
+  elle kur girilebilir.
+- Windows: Wails v3 (Go + HTML/CSS), Mac'ten çapraz derlenir.
+- Linux: Ubuntu (.deb) + Arch (PKGBUILD), arm64 ve x86_64. Kutluhan'ın VM'leri arm64; x86_64 bir
+  arkadaşta denenecek.
+- Faz aralarında commit + push, sormadan.
+
+| Faz | İş |
+|---|---|
+| 8 | Panel: Pulse çerçevesi, turuncu-siyah ton, açılış animasyonu (yukarıdan yaylı iniş, kartlar sırayla), sütunlar aşağıdan yukarı yükselir, rakamlar sayarak değişir. Tooltip panel açıkken kapalı, "Not found" satırı Ayarlar'a, `gemini-pro-orchestrator-g1-pro` eşlemesi. |
+| 9 | Ayarlar: aynı tema, kayan sekme hapı, animasyonlu geçiş; para birimi (USD/EUR/TRY) + kur; bütçe uyarısı; "Panel" sekmesi (ek bölümleri aç/kapat). |
+| 10 | Ek bölümler (yerel veri): sağlayıcı detayı (bugün / 30 gün, son token, en çok kullanılan model), en çok kullanılan projeler, 30 günlük dönem, kapsam satırı; ⌘R, panel kısayolu, PNG paylaş, CSV/JSON dışa aktar. |
+| 11 | Kotalar (isteğe bağlı): Claude oturum/haftalık, Codex, Antigravity; sıfırlanma süresi, biter tahmini. |
+| 12 | Linux eşitleme (GTK: tema, animasyon, para birimi, ek bölümler) + Arch PKGBUILD + `docs/linux/` belgeleri. |
+| 13 | Windows: çekirdeğe Windows yolları, Wails v3 tepsi uygulaması, kurulum paketi + `docs/windows/` belgeleri. |
+| 14 | README, ekran görüntüleri, `v0.2.0` sürümü. |

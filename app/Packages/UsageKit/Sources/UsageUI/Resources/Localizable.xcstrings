@@ -99,6 +99,16 @@
         }
       }
     },
+    "Daily": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Günlük"
+          }
+        }
+      }
+    },
     "Estimated from list prices, not a bill.": {
       "localizations": {
         "tr": {
@@ -169,6 +179,16 @@
         }
       }
     },
+    "Live": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canlı"
+          }
+        }
+      }
+    },
     "Logs are read on this Mac only. The price list is the only download, and it can be turned off.": {
       "localizations": {
         "tr": {
@@ -205,6 +225,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ay"
+          }
+        }
+      }
+    },
+    "Monthly": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aylık"
           }
         }
       }
@@ -249,32 +279,12 @@
         }
       }
     },
-    "Not found: %@": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bulunamadı: %@"
-          }
-        }
-      }
-    },
     "Not installed": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Kurulu değil"
-          }
-        }
-      }
-    },
-    "Now": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Şu an"
           }
         }
       }
@@ -429,6 +439,16 @@
         }
       }
     },
+    "Spend": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harcama"
+          }
+        }
+      }
+    },
     "System": {
       "localizations": {
         "tr": {
@@ -495,6 +515,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bugünkü token"
+          }
+        }
+      }
+    },
+    "Tools": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Araçlar"
           }
         }
       }

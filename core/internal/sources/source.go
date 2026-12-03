@@ -75,3 +75,10 @@ func Key(parts ...string) uint64 {
 	}
 	return 1
 }
+
+// ModelRenamer is implemented by sources that store a model under a different name than the log
+// shows (aliases). The engine applies it to the stored ledger on open, so a new alias also
+// reprices days read before it was known.
+type ModelRenamer interface {
+	RenameModel(model string) string
+}

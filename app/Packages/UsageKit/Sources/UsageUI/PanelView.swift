@@ -1,4 +1,3 @@
-import Charts
 import SwiftUI
 import UsageCore
 
@@ -13,12 +12,34 @@ public struct PanelActions {
     }
 }
 
+/// The panel as the window shows it: frosted backdrop, and an opening that grows down out of the
+/// menu bar as if from nothing.
+public struct PanelRoot: View {
+    let panel: PanelView
+    @State private var open = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    public init(panel: PanelView) {
+        self.panel = panel
+    }
+
+    public var body: some View {
+        panel
+            .frostedPanel()
+            .scaleEffect(open || reduceMotion ? 1 : 0.9, anchor: .top)
+            .offset(y: open || reduceMotion ? 0 : -14)
+            .opacity(open ? 1 : 0)
+            .task { withAnimation(reduceMotion ? .easeOut(duration: 0.15) : Theme.openSpring) { open = true } }
+    }
+}
+
 /// The drop-down panel: period picker, total, chart, providers, live sessions.
 public struct PanelView: View {
     let store: UsageStore
     let prefs: Preferences
     let actions: PanelActions
     @State private var period: String
+    @State private var shown = false
 
     public init(store: UsageStore, prefs: Preferences, actions: PanelActions) {
         self.store = store
@@ -29,26 +50,31 @@ public struct PanelView: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: Theme.gap) {
-            PeriodPicker(selection: $period)
+            PeriodPicker(selection: $period).reveal(0, shown: shown)
             if let snapshot = store.snapshot, let p = snapshot.periods[period] {
                 Summary(period: p, scanning: store.isScanning, progress: snapshot.scan.progress)
-                UsageChart(bars: ChartSeries.bars(for: period, daily: snapshot.daily))
-                ProviderList(period: p, sources: snapshot.coverage.sources, disabled: prefs.disabledProviders)
+                    .reveal(1, shown: shown)
+                UsageChart(bars: ChartSeries.bars(for: period, daily: snapshot.daily), period: period, shown: shown)
+                    .reveal(2, shown: shown)
+                ProviderList(period: p, unpriced: snapshot.coverage.unpricedModels).reveal(3, shown: shown)
                 if prefs.monthlySubscription > 0 {
                     ValueRow(apiCost: p.cost, paid: SubscriptionValue.fee(monthly: prefs.monthlySubscription,
                                                                           period: period, start: p.start))
+                        .reveal(4, shown: shown)
                 }
             } else {
                 Placeholder(scanning: store.isScanning || store.snapshot == nil, problem: store.problems["core"])
             }
             if !store.working.isEmpty {
-                LiveRow(sessions: store.working)
+                LiveRow(sessions: store.working).transition(.opacity.combined(with: .move(edge: .top)))
             }
-            Footer(store: store, actions: actions)
+            Footer(store: store, actions: actions).reveal(5, shown: shown)
         }
+        .animation(.smooth(duration: 0.3), value: store.working.isEmpty)
         .padding(Theme.padding)
         .frame(width: Theme.panelWidth)
         .foregroundStyle(Theme.ink)
+        .task { shown = true }
     }
 }
 
@@ -80,6 +106,7 @@ private struct PeriodPicker: View {
         }
         .padding(3)
         .background(Capsule().fill(Theme.tileFill))
+        .overlay(Capsule().strokeBorder(Theme.tileStroke, lineWidth: 0.5))
     }
 }
 
@@ -99,95 +126,35 @@ private struct Summary: View {
     let period: Snapshot.Period
     let scanning: Bool
     let progress: Double
+    @State private var shownCost = 0.0
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 7) {
             HStack(alignment: .firstTextBaseline) {
-                Text(verbatim: "~" + Format.money(period.cost))
+                CountingText(value: shownCost) { "~" + Format.money($0) }
                     .font(Theme.bigNumber)
-                    .contentTransition(.numericText())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                 Spacer()
-                Text(L("API equivalent"))
-                    .font(Theme.small)
-                    .foregroundStyle(Theme.tertiary)
+                Chip(text: L("API equivalent"))
                     .help(L("Estimated from list prices, not a bill."))
             }
-            HStack(spacing: 6) {
-                Text(L("\(Format.tokens(period.tokens.total)) tokens"))
-                Text(verbatim: "·")
-                Text(verbatim: Format.duration(period.activeS, hour: L("h"), minute: L("m")))
-                Text(verbatim: "·")
-                Text(L("\(period.sessions) sessions"))
+            HStack(spacing: 5) {
+                Chip(text: L("\(Format.tokens(period.tokens.total)) tokens"))
+                Chip(text: Format.duration(period.activeS, hour: L("h"), minute: L("m")))
+                Chip(text: L("\(period.sessions) sessions"))
+                Spacer(minLength: 0)
                 if scanning {
-                    Spacer()
-                    Text(L("Scanning \(Int(progress * 100))%")).foregroundStyle(Theme.live)
+                    Text(L("Scanning \(Int(progress * 100))%")).font(Theme.small).foregroundStyle(Theme.live)
                 }
             }
-            .font(Theme.caption)
-            .foregroundStyle(Theme.secondary)
         }
-    }
-}
-
-// MARK: Chart
-
-private struct UsageChart: View {
-    let bars: [ChartBar]
-    @State private var hovered: String?
-
-    private var providers: [String] {
-        Theme.providerIDs.filter { id in bars.contains { ($0.costs[id] ?? 0) > 0 } }
+        .onAppear { animate(to: period.cost, duration: 0.8) }
+        .onChange(of: period.cost) { _, cost in animate(to: cost, duration: 0.5) }
     }
 
-    private var monthly: Bool { bars.first?.id.count == 7 }
-
-    var body: some View {
-        let hoveredBar = bars.first { $0.id == hovered }
-        VStack(alignment: .leading, spacing: 4) {
-            Chart {
-                ForEach(bars) { bar in
-                    ForEach(providers, id: \.self) { p in
-                        BarMark(x: .value("Date", bar.id), y: .value("Cost", bar.costs[p] ?? 0), width: .ratio(0.7))
-                            .foregroundStyle(Theme.providerColor(p))
-                            .opacity(hovered == nil || hovered == bar.id ? 1 : 0.45)
-                    }
-                }
-            }
-            .chartXAxis(.hidden)
-            .chartYAxis(.hidden)
-            .chartLegend(.hidden)
-            .chartOverlay { proxy in
-                Rectangle().fill(.clear).contentShape(Rectangle())
-                    .onContinuousHover { phase in
-                        switch phase {
-                        case .active(let point): hovered = proxy.value(atX: point.x, as: String.self)
-                        case .ended: hovered = nil
-                        }
-                    }
-            }
-            .frame(height: 64)
-
-            HStack {
-                if let bar = hoveredBar {
-                    Text(bar.date, format: monthly ? .dateTime.month(.wide).year()
-                                                   : .dateTime.weekday(.abbreviated).day().month(.abbreviated))
-                    Spacer()
-                    Text(verbatim: "~" + Format.money(bar.cost) + " · " + Format.tokens(bar.tokenTotal))
-                } else if let first = bars.first, let last = bars.last {
-                    Text(first.date, format: axisFormat)
-                    Spacer()
-                    Text(last.date, format: axisFormat)
-                }
-            }
-            .font(Theme.small)
-            .foregroundStyle(Theme.tertiary)
-        }
-        .padding(10)
-        .background(RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous).fill(Theme.tileFill))
-    }
-
-    private var axisFormat: Date.FormatStyle {
-        monthly ? .dateTime.month(.abbreviated).year(.twoDigits) : .dateTime.day().month(.abbreviated)
+    private func animate(to cost: Double, duration: Double) {
+        withAnimation(.easeOut(duration: duration)) { shownCost = cost }
     }
 }
 
@@ -195,41 +162,35 @@ private struct UsageChart: View {
 
 private struct ProviderList: View {
     let period: Snapshot.Period
-    let sources: [String: String]
-    let disabled: Set<String>
-
-    private var missing: [String] {
-        Theme.providerIDs.filter { id in
-            !disabled.contains(id) && sources[id] != nil && sources[id] != "ok"
-                && !period.byProvider.contains { $0.id == id }
-        }
-    }
+    let unpriced: [String]
 
     var body: some View {
-        VStack(spacing: 8) {
-            ForEach(period.byProvider, id: \.id) { p in
-                ProviderRow(total: p)
-            }
-            if period.byProvider.isEmpty {
-                Text(L("No usage in this period."))
-                    .font(Theme.caption)
-                    .foregroundStyle(Theme.tertiary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            if !missing.isEmpty {
-                Text(L("Not found: \(missing.map(Theme.providerName).joined(separator: ", "))"))
-                    .font(Theme.small)
-                    .foregroundStyle(Theme.tertiary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+        Tile(icon: "square.stack.3d.up.fill", title: L("Tools")) {
+            VStack(spacing: 9) {
+                ForEach(period.byProvider, id: \.id) { p in
+                    ProviderRow(total: p)
+                }
+                if period.byProvider.isEmpty {
+                    Text(L("No usage in this period."))
+                        .font(Theme.caption)
+                        .foregroundStyle(Theme.tertiary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                if !unpriced.isEmpty {
+                    Text(L("No price yet for \(unpriced.joined(separator: ", ")); counted as tokens only."))
+                        .font(Theme.small)
+                        .foregroundStyle(Theme.tertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
         }
-        .padding(10)
-        .background(RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous).fill(Theme.tileFill))
     }
 }
 
 private struct ProviderRow: View {
     let total: Snapshot.ProviderTotal
+    @State private var filled = false
 
     var body: some View {
         VStack(spacing: 5) {
@@ -237,7 +198,7 @@ private struct ProviderRow: View {
                 Circle().fill(Theme.providerColor(total.id)).frame(width: 7, height: 7)
                 Text(verbatim: Theme.providerName(total.id)).font(Theme.row)
                 Spacer(minLength: 4)
-                Text(verbatim: costText).font(Theme.rowValue)
+                Text(verbatim: costText).font(Theme.rowValue).contentTransition(.numericText())
                 Text(verbatim: Format.tokens(total.tokens.total))
                     .font(Theme.rowValue).foregroundStyle(Theme.secondary)
                     .frame(width: 46, alignment: .trailing)
@@ -249,12 +210,17 @@ private struct ProviderRow: View {
                 ZStack(alignment: .leading) {
                     Capsule().fill(Theme.track)
                     Capsule().fill(Theme.providerColor(total.id))
-                        .frame(width: max(3, geo.size.width * total.share))
+                        .frame(width: filled ? max(3, geo.size.width * total.share) : 3)
                 }
             }
             .frame(height: 3)
         }
         .help(total.topModel.map { L("Top model: \($0)") } ?? "")
+        .animation(.smooth(duration: 0.5), value: total.share)
+        .task {
+            try? await Task.sleep(for: .milliseconds(180))
+            withAnimation(.smooth(duration: 0.7)) { filled = true }
+        }
     }
 
     private var costText: String {
@@ -273,12 +239,14 @@ private struct ValueRow: View {
     var body: some View {
         if let m = SubscriptionValue.multiple(apiCost: apiCost, paid: paid) {
             HStack(spacing: 6) {
-                Image(systemName: "creditcard").foregroundStyle(Theme.secondary)
+                Image(systemName: "creditcard.fill").font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(Theme.accent)
                 Text(L("Plans \(Format.money(paid)) → \(Format.multiple(m)) value"))
                 Spacer()
             }
             .font(Theme.caption)
-            .padding(.horizontal, 4)
+            .padding(10)
+            .tileBackground()
         }
     }
 }
@@ -290,11 +258,10 @@ private struct LiveRow: View {
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { context in
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 5) {
                 ForEach(sessions.prefix(3)) { s in
                     HStack(spacing: 6) {
                         Circle().fill(Theme.providerColor(s.provider)).frame(width: 6, height: 6)
-                        Text(L("Now")).foregroundStyle(Theme.secondary)
                         Text(verbatim: Theme.providerName(s.provider)).fontWeight(.semibold)
                         Text(verbatim: "·").foregroundStyle(Theme.tertiary)
                         Text(verbatim: s.project).lineLimit(1).truncationMode(.middle)
@@ -302,11 +269,13 @@ private struct LiveRow: View {
                         Text(verbatim: Format.duration(Int64(max(0, context.date.timeIntervalSince(s.startedAt))),
                                                        hour: L("h"), minute: L("m")))
                             .foregroundStyle(Theme.secondary)
+                        Chip(text: L("Live"), color: Theme.live)
                     }
                 }
             }
             .font(Theme.caption)
-            .padding(.horizontal, 4)
+            .padding(10)
+            .tileBackground()
         }
     }
 }
@@ -337,31 +306,42 @@ private struct Footer: View {
     let actions: PanelActions
 
     var body: some View {
-        VStack(spacing: 8) {
-            if let models = store.snapshot?.coverage.unpricedModels, !models.isEmpty {
-                Text(L("No price yet for \(models.joined(separator: ", ")); counted as tokens only."))
-                    .font(Theme.small)
-                    .foregroundStyle(Theme.tertiary)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            Divider().overlay(Theme.track)
-            HStack(spacing: 14) {
-                if let last = store.lastUpdate {
-                    TimelineView(.periodic(from: .now, by: 15)) { _ in
-                        Label(last.formatted(.relative(presentation: .named)), systemImage: "arrow.clockwise")
-                    }
-                    .font(Theme.small)
-                    .foregroundStyle(Theme.tertiary)
+        HStack(spacing: 14) {
+            if let last = store.lastUpdate {
+                TimelineView(.periodic(from: .now, by: 15)) { _ in
+                    Label(last.formatted(.relative(presentation: .named)), systemImage: "arrow.clockwise")
                 }
-                Spacer()
-                Button(L("Settings"), action: actions.openSettings)
-                Button(L("Quit"), action: actions.quit)
+                .font(Theme.small)
+                .foregroundStyle(Theme.tertiary)
             }
-            .buttonStyle(.plain)
-            .font(.system(size: 11.5, weight: .medium))
-            .foregroundStyle(Theme.secondary)
+            Spacer()
+            FooterButton(icon: "gearshape", label: L("Settings"), action: actions.openSettings)
+            FooterButton(icon: "power", label: L("Quit"), action: actions.quit)
         }
+        .padding(.horizontal, 4)
+        .padding(.top, 2)
+    }
+}
+
+private struct FooterButton: View {
+    let icon: String
+    let label: String
+    let action: () -> Void
+    @State private var hover = false
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.system(size: 12, weight: .semibold))
+                .frame(width: 26, height: 22)
+                .foregroundStyle(hover ? Theme.ink : Theme.secondary)
+                .background(Theme.chipFill.opacity(hover ? 1 : 0), in: .rect(cornerRadius: 6))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(label)
+        .accessibilityLabel(label)
+        .onHover { hover = $0 }
+        .animation(.easeOut(duration: 0.12), value: hover)
     }
 }

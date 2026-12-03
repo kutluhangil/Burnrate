@@ -47,7 +47,7 @@ final class StatusItemController: NSObject {
     private func observe() {
         withObservationTracking {
             text = menuText
-            item.button?.toolTip = tooltip
+            item.button?.toolTip = panel.isVisible ? nil : tooltip
             render()
             updateTimer()
         } onChange: { [weak self] in
@@ -153,6 +153,7 @@ final class StatusItemController: NSObject {
         let anchor = window.convertToScreen(button.convert(button.bounds, to: nil))
         panel.show(below: anchor)
         button.highlight(true)
+        button.toolTip = nil // it would cover the panel's period picker
         outsideClickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
             MainActor.assumeIsolated { self?.closePanel() }
         }
@@ -166,6 +167,7 @@ final class StatusItemController: NSObject {
 
     private func panelDidClose() {
         item.button?.highlight(false)
+        item.button?.toolTip = tooltip
         if let m = outsideClickMonitor {
             NSEvent.removeMonitor(m)
             outsideClickMonitor = nil

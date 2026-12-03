@@ -55,6 +55,11 @@ func Open(opt Options) (*Engine, []error) {
 		l = ledger.New(opt.Location)
 	}
 	e := &Engine{opt: opt, l: l}
+	for _, src := range opt.Sources {
+		if r, ok := src.(sources.ModelRenamer); ok && l.RenameModels(src.ID(), r.RenameModel) {
+			e.dirty = true
+		}
+	}
 	if err := e.loadPrices(); err != nil {
 		errs = append(errs, err)
 	}

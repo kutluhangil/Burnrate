@@ -114,3 +114,29 @@ func TestModelKeyRoundTrip(t *testing.T) {
 		t.Fatalf("%q %d", m, b)
 	}
 }
+
+func TestRenameModelsMerges(t *testing.T) {
+	l := New(time.UTC)
+	pd := &ProviderDay{Models: map[string]*Tokens{
+		ModelKey("old-alias", 0): {Usage: pricing.Usage{Input: 10}, Requests: 1},
+		ModelKey("real", 0):      {Usage: pricing.Usage{Input: 5}, Requests: 2},
+		ModelKey("other", 1):     {Usage: pricing.Usage{Output: 7}, Requests: 1},
+	}}
+	l.Days["2026-12-03"] = &Day{Providers: map[string]*ProviderDay{"antigravity": pd}}
+	rename := func(m string) string {
+		if m == "old-alias" {
+			return "real"
+		}
+		return m
+	}
+	if !l.RenameModels("antigravity", rename) {
+		t.Fatal("expected a change")
+	}
+	got := pd.Models[ModelKey("real", 0)]
+	if len(pd.Models) != 2 || got.Input != 15 || got.Requests != 3 {
+		t.Fatalf("merge wrong: %+v (%d keys)", got, len(pd.Models))
+	}
+	if l.RenameModels("antigravity", rename) || l.RenameModels("claude", rename) {
+		t.Fatal("second pass and other providers must not change")
+	}
+}

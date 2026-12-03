@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Design tokens: Pulse's frosted panel proportions with a warm charcoal wash instead of blue.
+/// Design tokens: Pulse's frosted panel and tiles, washed in ember orange that sinks into black.
 public enum Theme {
     public static let panelWidth: CGFloat = 340
     public static let panelRadius: CGFloat = 20
@@ -9,11 +9,15 @@ public enum Theme {
     static let gap: CGFloat = 10
     static let tileRadius: CGFloat = 13
 
-    static let tintTop = Color(red: 0.24, green: 0.18, blue: 0.15).opacity(0.80)
-    static let tintMid = Color(red: 0.12, green: 0.10, blue: 0.09).opacity(0.86)
-    static let tintBottom = Color(red: 0.05, green: 0.05, blue: 0.05).opacity(0.92)
+    static let tintTop = Color(red: 0.47, green: 0.24, blue: 0.10).opacity(0.80)
+    static let tintMid = Color(red: 0.17, green: 0.10, blue: 0.06).opacity(0.88)
+    static let tintBottom = Color(red: 0.05, green: 0.04, blue: 0.035).opacity(0.94)
+    /// Ember orange for tile icons and highlights.
+    static let accent = Color(red: 1.0, green: 0.62, blue: 0.30)
+    static let border = Color.white.opacity(0.14)
 
     static let tileFill = Color.white.opacity(0.06)
+    static let tileStroke = Color.white.opacity(0.05)
     static let chipFill = Color.white.opacity(0.10)
     static let track = Color.white.opacity(0.12)
     static let secondary = Color(white: 0.96).opacity(0.62)
@@ -26,6 +30,12 @@ public enum Theme {
     static let row = Font.system(size: 12.5, weight: .semibold)
     static let rowValue = Font.system(size: 12, weight: .medium).monospacedDigit()
     static let small = Font.system(size: 10.5, weight: .medium).monospacedDigit()
+    static let title = Font.system(size: 11.5, weight: .medium)
+    static let chip = Font.system(size: 10.5, weight: .semibold).monospacedDigit()
+
+    /// Springs shared by the panel and settings, so everything moves alike.
+    static let openSpring = Animation.spring(response: 0.42, dampingFraction: 0.82)
+    static let barSpring = Animation.spring(response: 0.55, dampingFraction: 0.72)
 
     /// Provider colours (dots, bars, the menu bar character in provider mode).
     public static func providerColor(_ id: String) -> Color { Color(nsColor: providerNSColor(id)) }
@@ -79,6 +89,7 @@ public extension View {
             }
         }
         .clipShape(.rect(cornerRadius: cornerRadius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous).strokeBorder(Theme.border, lineWidth: 0.5))
         .environment(\.colorScheme, .dark)
     }
 }
