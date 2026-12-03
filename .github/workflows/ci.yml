@@ -45,6 +45,8 @@ jobs:
       - name: Lint
         working-directory: app
         run: swiftlint lint --strict
+      - name: String catalogs up to date
+        run: python3 scripts/l10n.py --check
       - name: Test UsageKit
         working-directory: app/Packages/UsageKit
         run: swift test

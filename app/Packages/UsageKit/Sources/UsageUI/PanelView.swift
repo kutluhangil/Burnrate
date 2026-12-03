@@ -342,8 +342,9 @@ private struct Footer: View {
                 Text(L("No price yet for \(models.joined(separator: ", ")); counted as tokens only."))
                     .font(Theme.small)
                     .foregroundStyle(Theme.tertiary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
                     .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             Divider().overlay(Theme.track)
             HStack(spacing: 14) {

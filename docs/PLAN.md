@@ -6,9 +6,9 @@
 > küçük bir piksel karakter yürür.
 >
 > Tasarım dili: Pulse (koyu buzlu cam panel, kutucuklar, `monospacedDigit`, prosedürel sprite).
-> Durum: **Faz 4 bitti** (2026-12-03): macOS menü çubuğu uygulaması, "Bit" karakteri ve panel.
+> Durum: **Faz 5 bitti** (2026-12-03): macOS uygulaması tamam (ayarlar, TR/EN, ikon, evrensel DMG).
 > Gerçek log'larda (1.598 dosya) `watch`: 25 MB RSS, aktif oturum yazarken CPU ~%0,45.
-> Sırada Faz 5 (ayarlar, TR/EN, ikon, DMG).
+> Sırada Faz 6 (Linux uygulaması).
 
 ---
 
@@ -325,6 +325,13 @@ Her faz sonunda: testler yeşil, kısa doğrulama raporu. Commit/push yalnız Ku
 - Ayarlar penceresi, abonelik değer satırı, tamamlanma sesi, girişte başlat (`SMAppService`).
 - TR/EN `Localizable.xcstrings` (`L("…")` + `l10n.py`, Pulse kalıbı).
 - Uygulama ikonu (`make-icon.swift`), `release-macos.sh --install` → `/Applications`, DMG.
+- **Sonuç (2026-12-03):** Ayarlar dört sekme (Genel, Sağlayıcılar, Karakter + canlı önizleme,
+  Abonelikler); sağlayıcı kapatma ve fiyat güncellemesi çekirdeği yeni bayraklarla yeniden başlatır,
+  "Yeniden tara" `--rescan` gönderir. TR/EN: `scripts/l10n.py` iki katalog üretir (UsageUI 57,
+  uygulama 5 anahtar; çeviriler `app/l10n/tr.json`, CI'de `--check`). İkon da prosedürel
+  (`scripts/make-icon.swift`: kömür zemin, krem Bit, göğüste dört sağlayıcı rengi; macOS + Linux).
+  `scripts/release-macos.sh` evrensel (arm64 + x86_64) Release, ad-hoc imza, DMG + sha256;
+  `/Applications`'a kuruldu.
 
 ### Faz 6: Linux uygulaması
 - GTK 4 / libadwaita pencere (panelin aynısı), Pulse'un `sni.py` tepsisi; animasyon

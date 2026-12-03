@@ -23,7 +23,7 @@ targets:
   UsageAIBar:
     type: application
     platform: macOS
-    sources: [App/Sources]
+    sources: [App/Sources, App/Resources]
     dependencies:
       - package: UsageKit
         product: UsageCore
@@ -47,4 +47,5 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.kutluhangil.UsageAIBar
         PRODUCT_NAME: UsageAI Bar
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_LSUIElement: YES
