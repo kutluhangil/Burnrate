@@ -6,9 +6,9 @@
 > küçük bir piksel karakter yürür.
 >
 > Tasarım dili: Pulse (koyu buzlu cam panel, kutucuklar, `monospacedDigit`, prosedürel sprite).
-> Durum: **Faz 2 bitti** (2026-12-03): Claude, Codex, Antigravity ve Gemini CLI okunuyor.
-> Claude, CodexBar'la aynı 30 günde %0,27 farklı; 1.598 dosya / ~3 GB tam tarama 4,6 sn,
-> artımlı tarama 0,03 sn. Sırada Faz 3 (canlı etkinlik + `watch`). Henüz commit/push yok.
+> Durum: **Faz 3 bitti** (2026-12-03): `watch` NDJSON akışı, canlı oturumlar, `done` olayı.
+> Gerçek log'larda (1.598 dosya) `watch`: 25 MB RSS, aktif oturum yazarken CPU ~%0,45.
+> Sırada Faz 4–5 (macOS uygulaması).
 
 ---
 
@@ -302,6 +302,11 @@ Her faz sonunda: testler yeşil, kısa doğrulama raporu. Commit/push yalnız Ku
 ### Faz 3: Canlı etkinlik + `watch`
 - Sıcak dosya yoklayıcı, çalışıyor/bitti durumları, `done` olayı, NDJSON akışı.
 - Performans testi: boşta CPU < %0,3, sıcak 3 oturumla < %1.
+
+- **Sonuç (2026-12-03):** `internal/live` (working ≤ 8 sn büyüme, idle ≤ 10 dk, tur sonu
+  işaretiyle `done`), `internal/engine` (defter + fiyat + kaynaklar, `Watch`). Sıcak dosyalar
+  saniyede bir, soğuklar dakikada bir stat'lanır; yeni dosyalar 10 sn'de bir aranır; SQLite
+  kaynakları en çok 15 sn'de bir yeniden okunur. Profil: CPU'nun tamamı stat/readdir çağrısı.
 
 ### Faz 4: macOS uygulaması, menü çubuğu + panel
 - XcodeGen projesi, `usageai-core`'u paket içine gömme, alt süreç yönetimi.

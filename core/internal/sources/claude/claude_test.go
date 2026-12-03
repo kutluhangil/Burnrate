@@ -57,6 +57,9 @@ func TestReadParsesUsageAndEvents(t *testing.T) {
 	if len(res.Events) != 7 {
 		t.Errorf("events = %d, want 7", len(res.Events))
 	}
+	if want := "2026-12-02T10:03:00Z"; res.TurnEnd.UTC().Format("2006-01-02T15:04:05Z") != want {
+		t.Errorf("turn end = %v, want %s", res.TurnEnd, want)
+	}
 	if res.Skipped != 1 {
 		t.Errorf("skipped = %d, want 1", res.Skipped)
 	}

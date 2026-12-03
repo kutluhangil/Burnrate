@@ -1,22 +1,22 @@
-// usageai-core parses local Claude Code, Codex and Antigravity logs and reports token usage,
-// estimated API cost and active time. See docs/API.md.
+// usageai-core parses local Claude Code, Codex, Antigravity and Gemini CLI logs and reports
+// token usage, estimated API cost and active time. See docs/API.md.
 package main
 
 import (
+	"bufio"
 	"context"
 	"encoding/json"
 	"flag"
 	"fmt"
 	"io"
 	"os"
-	"time"
+	"os/signal"
+	"strings"
+	"syscall"
 
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/ledger"
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/model"
+	"github.com/kutluhangil/UsageAI-Bar/core/internal/engine"
 	"github.com/kutluhangil/UsageAI-Bar/core/internal/paths"
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/pricing"
 	"github.com/kutluhangil/UsageAI-Bar/core/internal/report"
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/scan"
 	"github.com/kutluhangil/UsageAI-Bar/core/internal/sources"
 	"github.com/kutluhangil/UsageAI-Bar/core/internal/sources/antigravity"
 	"github.com/kutluhangil/UsageAI-Bar/core/internal/sources/claude"
@@ -32,20 +32,22 @@ const usage = `usage: usageai-core <command> [flags]
 commands:
   json      print one snapshot as JSON and exit
   summary   print a table of today, week, month, year and all
-  watch     stream snapshot and activity events as NDJSON
+  watch     stream snapshot, activity, done and error events as NDJSON
   version   print the version
 
-flags (json, summary):
-  --offline   do not refresh prices from models.dev
-  --rescan    forget the ledger and read every log again
-  --days N    summary only: add a row for the last N days
+flags:
+  --offline          do not refresh prices from models.dev
+  --rescan           forget the ledger and read every log again
+  --disable a,b      skip providers (claude, codex, antigravity, gemini)
+  --days N           summary only: add a row for the last N days
+  --exit-on-eof      watch only: stop when standard input closes (the app's pipe)
 `
 
 func main() {
-	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
+	os.Exit(run(os.Args[1:], os.Stdin, os.Stdout, os.Stderr))
 }
 
-func run(args []string, stdout, stderr io.Writer) int {
+func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
 		fmt.Fprint(stderr, usage)
 		return 2
@@ -53,29 +55,68 @@ func run(args []string, stdout, stderr io.Writer) int {
 	cmd := args[0]
 	fs := flag.NewFlagSet(cmd, flag.ContinueOnError)
 	fs.SetOutput(stderr)
+	fs.Usage = func() { fmt.Fprint(stderr, usage) }
 	offline := fs.Bool("offline", false, "")
 	rescan := fs.Bool("rescan", false, "")
+	disable := fs.String("disable", "", "")
 	days := fs.Int("days", 0, "")
+	exitOnEOF := fs.Bool("exit-on-eof", false, "")
 	switch cmd {
 	case "version":
 		fmt.Fprintln(stdout, version)
 		return 0
-	case "json", "summary":
+	case "json", "summary", "watch":
 		if err := fs.Parse(args[1:]); err != nil {
 			return 2
 		}
-	case "watch":
-		fmt.Fprintln(stderr, "usageai-core: watch is not implemented yet")
-		return 1
 	default:
 		fmt.Fprint(stderr, usage)
 		return 2
 	}
 
-	snap, l, cat, err := refresh(!*offline, *rescan, cmd == "summary", stderr)
-	if err != nil {
+	opt := engine.Options{
+		LedgerPath: paths.Ledger(),
+		CacheDir:   paths.CacheDir(),
+		Online:     !*offline,
+		Rescan:     *rescan,
+		Disabled:   splitList(*disable),
+		Sources:    []sources.Source{claude.Default(), codex.Default(), antigravity.Default(), gemini.Default()},
+	}
+	if cmd == "summary" {
+		opt.Progress = func(done, total int) {
+			if total > 20 && (done == total || done%25 == 0) {
+				fmt.Fprintf(stderr, "\rreading logs %d/%d", done, total)
+				if done == total {
+					fmt.Fprint(stderr, "\r\033[K")
+				}
+			}
+		}
+	}
+	e, errs := engine.Open(opt)
+	for _, err := range errs {
 		fmt.Fprintln(stderr, "usageai-core:", err)
 	}
+
+	if cmd == "watch" {
+		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+		defer stop()
+		if *exitOnEOF {
+			go func() {
+				_, _ = io.Copy(io.Discard, bufio.NewReader(stdin))
+				stop()
+			}()
+		}
+		if err := e.Watch(ctx, stdout); err != nil {
+			fmt.Fprintln(stderr, "usageai-core:", err)
+			return 1
+		}
+		return 0
+	}
+
+	if err := e.ScanAll(); err != nil {
+		fmt.Fprintln(stderr, "usageai-core:", err)
+	}
+	snap := e.Snapshot()
 	if cmd == "json" {
 		if err := json.NewEncoder(stdout).Encode(snap); err != nil {
 			fmt.Fprintln(stderr, "usageai-core:", err)
@@ -85,42 +126,18 @@ func run(args []string, stdout, stderr io.Writer) int {
 	}
 	rows := report.Rows(snap)
 	if *days > 0 {
-		now := time.Now().In(l.Location())
-		start := now.AddDate(0, 0, -(*days - 1)).Format(time.DateOnly)
-		rows = append(rows, report.Row{Label: fmt.Sprintf("Last %dd", *days),
-			Period: report.Range(l, cat, start, now.Format(time.DateOnly))})
+		rows = append(rows, report.Row{Label: fmt.Sprintf("Last %dd", *days), Period: e.LastDays(*days)})
 	}
 	report.WriteSummary(stdout, rows, snap)
 	return 0
 }
 
-// refresh loads the ledger and prices, reads new log data, saves and reports.
-func refresh(online, rescan, showProgress bool, stderr io.Writer) (model.Snapshot, *ledger.Ledger, *pricing.Catalog, error) {
-	loc := time.Local
-	path := paths.Ledger()
-	l, _, loadErr := ledger.Load(path, loc)
-	if rescan {
-		l = ledger.New(loc)
-	}
-	cat, priceErr := pricing.Load(context.Background(), paths.CacheDir(), online)
-	if priceErr != nil {
-		fmt.Fprintln(stderr, "usageai-core:", priceErr)
-	}
-	var progress scan.Progress
-	if showProgress {
-		progress = func(done, total int) {
-			if total > 20 && (done == total || done%25 == 0) {
-				fmt.Fprintf(stderr, "\rreading logs %d/%d", done, total)
-				if done == total {
-					fmt.Fprintln(stderr)
-				}
-			}
+func splitList(s string) []string {
+	var out []string
+	for _, p := range strings.Split(s, ",") {
+		if p = strings.TrimSpace(p); p != "" {
+			out = append(out, p)
 		}
 	}
-	if scan.Run(l, []sources.Source{claude.Default(), codex.Default(), antigravity.Default(), gemini.Default()}, progress) > 0 {
-		if err := l.Save(path); err != nil {
-			return report.Build(l, cat, time.Now()), l, cat, err
-		}
-	}
-	return report.Build(l, cat, time.Now()), l, cat, loadErr
+	return out
 }

@@ -54,6 +54,16 @@ cost, or of tokens when the period cost is 0), `top_model` (string or `null`).
 Source states: `ok` (read), `partial` (read with skipped records), `missing` (no data on this
 machine), `error` (could not read), `disabled` (turned off in settings).
 
+## Running
+
+`usageai-core watch --exit-on-eof [--offline] [--disable codex,gemini]`
+
+The apps start the core as a child process with a pipe on standard input; `--exit-on-eof` makes it
+save the ledger and exit when the app goes away. Events are written one JSON object per line:
+a `snapshot` with `scan.state: "scanning"` first (progress updates follow during a first full
+scan), a `ready` snapshot, then `activity`, `done`, `snapshot` (at most every 5 s while logs grow,
+at least every 60 s) and `error` events. Disabled providers report `disabled` in `coverage.sources`.
+
 ## `activity`
 
 Sent whenever the set of live sessions or their state changes.

@@ -1,0 +1,130 @@
+// Package engine holds the ledger, the price catalog and the sources, and keeps them in step:
+// full scans for json/summary, and the long-running watch loop for the apps.
+package engine
+
+import (
+	"context"
+	"slices"
+	"sync"
+	"time"
+
+	"github.com/kutluhangil/UsageAI-Bar/core/internal/ledger"
+	"github.com/kutluhangil/UsageAI-Bar/core/internal/model"
+	"github.com/kutluhangil/UsageAI-Bar/core/internal/pricing"
+	"github.com/kutluhangil/UsageAI-Bar/core/internal/report"
+	"github.com/kutluhangil/UsageAI-Bar/core/internal/scan"
+	"github.com/kutluhangil/UsageAI-Bar/core/internal/sources"
+)
+
+type Options struct {
+	LedgerPath string
+	CacheDir   string
+	Online     bool             // refresh prices from models.dev
+	Rescan     bool             // ignore the stored ledger
+	Disabled   []string         // provider ids turned off in settings
+	Location   *time.Location   // time zone days are filed in
+	Now        func() time.Time // clock, for tests
+	Sources    []sources.Source // readers, in display order
+	Progress   scan.Progress    // full-scan progress, may be nil
+}
+
+type Engine struct {
+	opt Options
+	mu  sync.Mutex
+	l   *ledger.Ledger
+	cat *pricing.Catalog
+	// dirty is set when the ledger changed since the last save.
+	dirty bool
+}
+
+// Open loads the ledger and prices. Problems loading either are returned but never fatal:
+// the engine then starts from an empty ledger or the embedded catalog.
+func Open(opt Options) (*Engine, []error) {
+	if opt.Location == nil {
+		opt.Location = time.Local
+	}
+	if opt.Now == nil {
+		opt.Now = time.Now
+	}
+	var errs []error
+	l, _, err := ledger.Load(opt.LedgerPath, opt.Location)
+	if err != nil {
+		errs = append(errs, err)
+	}
+	if opt.Rescan {
+		l = ledger.New(opt.Location)
+	}
+	e := &Engine{opt: opt, l: l}
+	if err := e.loadPrices(); err != nil {
+		errs = append(errs, err)
+	}
+	return e, errs
+}
+
+func (e *Engine) loadPrices() error {
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	cat, err := pricing.Load(ctx, e.opt.CacheDir, e.opt.Online)
+	e.mu.Lock()
+	e.cat = cat
+	e.mu.Unlock()
+	return err
+}
+
+// enabled returns the sources not turned off.
+func (e *Engine) enabled() []sources.Source {
+	var out []sources.Source
+	for _, s := range e.opt.Sources {
+		if !slices.Contains(e.opt.Disabled, s.ID()) {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+// ScanAll reads everything new from every enabled source and saves the ledger if it changed.
+func (e *Engine) ScanAll() error {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if scan.Run(e.l, e.enabled(), e.opt.Progress) > 0 {
+		e.dirty = true
+	}
+	for _, id := range e.opt.Disabled {
+		e.l.Sources[id] = ledger.SourceState{State: model.SourceDisabled}
+	}
+	return e.saveLocked()
+}
+
+// Save writes the ledger if it changed.
+func (e *Engine) Save() error {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	return e.saveLocked()
+}
+
+func (e *Engine) saveLocked() error {
+	if !e.dirty {
+		return nil
+	}
+	if err := e.l.Save(e.opt.LedgerPath); err != nil {
+		return err
+	}
+	e.dirty = false
+	return nil
+}
+
+// Snapshot reports every period at the current time.
+func (e *Engine) Snapshot() model.Snapshot {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	return report.Build(e.l, e.cat, e.opt.Now())
+}
+
+// LastDays totals the last n days, today included.
+func (e *Engine) LastDays(n int) model.Period {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	now := e.opt.Now().In(e.l.Location())
+	start := now.AddDate(0, 0, -(n - 1)).Format(time.DateOnly)
+	return report.Range(e.l, e.cat, start, now.Format(time.DateOnly))
+}

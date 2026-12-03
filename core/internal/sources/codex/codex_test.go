@@ -54,6 +54,9 @@ func TestReadPlainRollout(t *testing.T) {
 	if second.Usage.Input != 100 || second.Usage.CacheRead != 1900 || second.Key == first.Key {
 		t.Errorf("second = %+v", second)
 	}
+	if res.TurnEnd.UTC().Format("15:04:05") != "10:01:05" {
+		t.Errorf("turn end = %v", res.TurnEnd)
+	}
 	if res.Project != "Demo" || len(res.Events) != 8 || res.Skipped != 0 {
 		t.Errorf("project %q events %d skipped %d", res.Project, len(res.Events), res.Skipped)
 	}

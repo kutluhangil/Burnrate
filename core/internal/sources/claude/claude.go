@@ -138,6 +138,9 @@ func (s *Source) Read(path string, from sources.Cursor) (sources.Result, error) 
 			res.Project = filepath.Base(l.Cwd)
 		}
 		res.Events = append(res.Events, sources.Event{At: at, Session: l.SessionID})
+		if l.Type == "assistant" && l.Message != nil && l.Message.StopReason != nil && *l.Message.StopReason == "end_turn" {
+			res.TurnEnd = at
+		}
 		if rec, ok := record(l, at, raw); ok {
 			res.Records = append(res.Records, rec)
 		}

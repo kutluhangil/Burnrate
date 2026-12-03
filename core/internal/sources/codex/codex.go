@@ -101,6 +101,7 @@ var (
 	markMeta    = []byte(`"session_meta"`)
 	markContext = []byte(`"turn_context"`)
 	markCount   = []byte(`"token_count"`)
+	markDone    = []byte(`"task_complete"`)
 	tsPrefix    = []byte(`{"timestamp":"`)
 )
 
@@ -140,6 +141,9 @@ func (s *Source) Read(path string, from sources.Cursor) (sources.Result, error) 
 		if !bytes.Contains(raw, markMeta) && !bytes.Contains(raw, markContext) && !bytes.Contains(raw, markCount) {
 			if at, ok := quickTimestamp(raw); ok {
 				res.Events = append(res.Events, sources.Event{At: at, Session: st.Session})
+				if bytes.Contains(raw, markDone) && bytes.Contains(raw, []byte(`"type":"event_msg"`)) {
+					res.TurnEnd = at
+				}
 			}
 			return
 		}

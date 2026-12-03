@@ -59,7 +59,8 @@ type Result struct {
 	Events  []Event
 	Cursor  Cursor
 	Project string
-	Skipped int // lines that could not be parsed
+	Skipped int       // lines that could not be parsed
+	TurnEnd time.Time // last "turn finished" marker seen (Claude end_turn, Codex task_complete)
 }
 
 // Key hashes identifying parts into a record key.
