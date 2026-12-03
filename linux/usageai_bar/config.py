@@ -44,6 +44,7 @@ class Preferences:
     show_last30: bool = False
     show_coverage: bool = False
     show_quotas: bool = False
+    onboarding_done: bool = False
 
     @classmethod
     def load(cls, path: Path | None = None) -> Preferences:
@@ -54,6 +55,9 @@ class Preferences:
             return cls()
         known = {f.name for f in fields(cls)}
         prefs = cls(**{k: v for k, v in data.items() if k in known})
+        # Existing installs upgrading from earlier versions skip the first-run welcome.
+        if "onboarding_done" not in data:
+            prefs.onboarding_done = True
         if prefs.menu_text not in MENU_TEXTS:
             prefs.menu_text = "today_cost"
         if prefs.character not in CHARACTERS:

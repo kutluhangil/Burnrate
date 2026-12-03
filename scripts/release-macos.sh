@@ -33,10 +33,22 @@ echo "==> Packaging $DMG"
 mkdir -p dist
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
-cp -R "$APP" "$STAGE/"
-ln -s /Applications "$STAGE/Applications"
 rm -f "$DMG"
-hdiutil create -quiet -volname "UsageAI Bar $VERSION" -srcfolder "$STAGE" -format UDZO "$DMG"
+BG_1X="$ROOT/docs/design/installer-macos-1x.png"
+BG_2X="$ROOT/docs/design/installer-macos.png"
+BG_TIFF="$STAGE/background.tiff"
+if command -v uv >/dev/null && [[ -f "$BG_1X" && -f "$BG_2X" ]]; then
+  tiffutil -cathidpicheck "$BG_1X" "$BG_2X" -out "$BG_TIFF"
+  uv run --quiet --with dmgbuild dmgbuild -s "$ROOT/scripts/dmg-settings.py" \
+    -D app="$APP" \
+    -D background="$BG_TIFF" \
+    -D icon="$APP/Contents/Resources/AppIcon.icns" \
+    "UsageAI Bar $VERSION" "$DMG"
+else
+  cp -R "$APP" "$STAGE/"
+  ln -s /Applications "$STAGE/Applications"
+  hdiutil create -quiet -volname "UsageAI Bar $VERSION" -srcfolder "$STAGE" -format UDZO "$DMG"
+fi
 (cd dist && shasum -a 256 "${DMG##*/}" | tee "${DMG##*/}.sha256")
 
 if [[ "${1:-}" == "--install" ]]; then

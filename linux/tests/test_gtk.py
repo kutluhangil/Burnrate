@@ -107,6 +107,19 @@ class WindowTest(unittest.TestCase):
         dialog = PreferencesDialog(prefs, state.snapshot.sources, state.snapshot.fx, lambda: None, lambda: None)
         self.assertEqual(len(dialog.pages), 5)
 
+    def test_welcome_window(self):
+        from usageai_bar.config import Preferences
+        from usageai_bar.ui.welcome import WelcomeWindow
+        Adw.init()
+        prefs = Preferences()
+        done = []
+        app = Adw.Application(application_id="io.github.kutluhangil.UsageAIBar.TestWelcome")
+        win = WelcomeWindow(app, prefs, tray_available=True, on_done=lambda: done.append(True))
+        self.assertIsNotNone(win.start_button)
+        self.assertIsNotNone(win.autostart_row)
+        self.assertIsNotNone(win.tray_row)
+        win.close()
+
 
 if __name__ == "__main__":
     os.environ.setdefault("GDK_BACKEND", "x11")

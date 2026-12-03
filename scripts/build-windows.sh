@@ -43,7 +43,7 @@ for arch in "${ARCHES[@]}"; do
   zip_name="UsageAI-Bar-$VERSION-windows-$arch.zip"
   (cd "$TMP/$arch" && rm -f "$OUT/$zip_name" && zip -qr "$OUT/$zip_name" "UsageAI Bar")
   cp "$TMP/icon.ico" "$stage/icon.ico"
-  makensis -V2 -DVERSION="$VERSION" -DARCH="$arch" -DSRC="$stage" \
+  makensis -V2 -DVERSION="$VERSION" -DARCH="$arch" -DSRC="$stage" -DBUILD="$ROOT/windows/build" \
     -DOUT="$OUT/UsageAI-Bar-$VERSION-windows-$arch-setup.exe" "$ROOT/windows/build/installer.nsi"
   echo "built windows/$arch: $zip_name, UsageAI-Bar-$VERSION-windows-$arch-setup.exe"
 done

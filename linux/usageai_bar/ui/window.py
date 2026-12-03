@@ -85,6 +85,7 @@ class UsageWindow(Adw.ApplicationWindow):
         m.append_section(None, actions)
         app = Gio.Menu()
         app.append(_("Preferences"), "app.preferences")
+        app.append(_("Setup guide"), "app.welcome")
         app.append(_("About UsageAI Bar"), "app.about")
         app.append(_("Quit"), "app.quit")
         m.append_section(None, app)

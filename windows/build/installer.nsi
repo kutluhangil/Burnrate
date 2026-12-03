@@ -21,6 +21,14 @@ BrandingText "${NAME} ${VERSION}"
 
 !define MUI_ICON "${SRC}\icon.ico"
 !define MUI_UNICON "${SRC}\icon.ico"
+!define MUI_WELCOMEFINISHPAGE_BITMAP "${BUILD}\wizard.bmp"
+!define MUI_UNWELCOMEFINISHPAGE_BITMAP "${BUILD}\wizard.bmp"
+!define MUI_HEADERIMAGE
+!define MUI_HEADERIMAGE_RIGHT
+!define MUI_HEADERIMAGE_BITMAP "${BUILD}\header.bmp"
+!define MUI_HEADERIMAGE_UNBITMAP "${BUILD}\header.bmp"
+!define MUI_WELCOMEPAGE_TITLE "$(WelcomeTitle)"
+!define MUI_WELCOMEPAGE_TEXT "$(WelcomeText)"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${EXE}"
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
@@ -29,6 +37,11 @@ BrandingText "${NAME} ${VERSION}"
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "Turkish"
+
+LangString WelcomeTitle ${LANG_ENGLISH} "Welcome to UsageAI Bar ${VERSION}"
+LangString WelcomeText ${LANG_ENGLISH} "Track token usage, API-equivalent cost and active time for Claude Code, Codex, Antigravity and Gemini CLI from your Windows system tray.$\r$\n$\r$\nLogs are read locally and never leave your PC.$\r$\n$\r$\nClick Next to install UsageAI Bar."
+LangString WelcomeTitle ${LANG_TURKISH} "UsageAI Bar ${VERSION} Kurulumuna Hoş Geldin"
+LangString WelcomeText ${LANG_TURKISH} "Claude Code, Codex, Antigravity ve Gemini CLI token kullanımını, API karşılığı maliyeti ve aktif süreyi Windows sistem tepsisinden izle.$\r$\n$\r$\nKayıtlar yalnızca bilgisayarında okunur.$\r$\n$\r$\nKuruluma başlamak için İleri'ye tıkla."
 
 VIProductVersion "${VERSION}.0"
 VIAddVersionKey /LANG=${LANG_ENGLISH} "ProductName" "${NAME}"

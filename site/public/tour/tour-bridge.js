@@ -403,7 +403,7 @@
   }
 
   window.addEventListener("message", (e) => {
-    if (e.origin !== window.location.origin || !e.data?.usageaiTour) return;
+    if (e.origin !== window.location.origin || (!e.data?.usageaiTour && !e.data?.appTour)) return;
     if (e.data.os) {
       currentOS = e.data.os;
       document.body.dataset.os = currentOS;

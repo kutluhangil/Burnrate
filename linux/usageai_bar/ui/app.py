@@ -20,6 +20,7 @@ from ..tray import sprites
 from ..tray.sni import MenuItem, TrayIcon, separator
 from . import theme
 from .preferences import PreferencesDialog
+from .welcome import WelcomeWindow
 from .window import UsageWindow
 
 TRAY_FPS = 8
@@ -41,13 +42,15 @@ class State:
 
 
 class UsageApp(Adw.Application):
-    def __init__(self, background: bool = False):
+    def __init__(self, background: bool = False, show_welcome: bool = False):
         super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
         self.prefs = Preferences.load()
         set_language(self.prefs.language)
         self.state = State(self.prefs)
         self.start_hidden = background
+        self._force_welcome = show_welcome
         self.window: UsageWindow | None = None
+        self.welcome_window: WelcomeWindow | None = None
         self.tray: TrayIcon | None = None
         self.core: CoreProcess | None = None
         self.core_binary: str | None = None
@@ -71,6 +74,7 @@ class UsageApp(Adw.Application):
             ("refresh", lambda *_a: self.refresh(), ["<Control>r"]),
             ("export-csv", lambda *_a: self.export("csv"), []),
             ("export-json", lambda *_a: self.export("json"), []),
+            ("welcome", lambda *_a: self.show_welcome(open_main=False), []),
             ("about", lambda *_a: self.show_about(), []),
             ("show", lambda *_a: self.show_window(), []),
             ("quit", lambda *_a: self.quit_app(), ["<Control>q"]),
@@ -93,11 +97,19 @@ class UsageApp(Adw.Application):
         self._render_tray()
 
     def do_activate(self):
+        if self._force_welcome:
+            self._force_welcome = False
+            self.start_hidden = False
+            self.show_welcome(open_main=True)
+            return
         if self.start_hidden and self.tray and self.tray.available:
             self.start_hidden = False
             self._hold(True)
             return
         self.start_hidden = False
+        if not self.prefs.onboarding_done:
+            self.show_welcome(open_main=True)
+            return
         self.show_window()
 
     def do_shutdown(self):
@@ -323,6 +335,25 @@ class UsageApp(Adw.Application):
         if self.window:
             self.window.refresh()
 
+    def show_welcome(self, open_main: bool = True):
+        if self.welcome_window is not None:
+            self.welcome_window.present()
+            return
+        tray_ok = bool(self.tray and self.tray.available)
+        win = WelcomeWindow(
+            self,
+            self.prefs,
+            tray_ok,
+            lambda: self.show_window() if open_main else None,
+        )
+        win.connect("close-request", self._on_welcome_close)
+        self.welcome_window = win
+        win.present()
+
+    def _on_welcome_close(self, _window):
+        self.welcome_window = None
+        return False
+
     def show_about(self):
         self.show_window()
         about = Adw.AboutDialog(application_name="UsageAI Bar", application_icon=APP_ID, version=__version__,
@@ -340,5 +371,6 @@ def main(argv: list[str] | None = None) -> int:
     except locale.Error:
         pass
     background = "--background" in argv
-    app = UsageApp(background=background)
-    return app.run([a for a in argv if a != "--background"])
+    show_welcome = "--welcome" in argv
+    app = UsageApp(background=background, show_welcome=show_welcome)
+    return app.run([a for a in argv if a not in ("--background", "--welcome")])

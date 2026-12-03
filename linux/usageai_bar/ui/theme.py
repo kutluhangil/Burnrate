@@ -47,6 +47,14 @@ window.ember headerbar { background: transparent; box-shadow: none; }
 row.status-ok .subtitle { color: #66d69e; }
 row.status-accent .subtitle { color: #ffb070; }
 row.status-bad .subtitle { color: #ff6b61; }
+.welcome-hero {
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.10);
+  background-color: #f2eef6;
+}
+.welcome-icon {
+  filter: drop-shadow(0 12px 24px rgba(24, 16, 36, 0.32));
+}
 """
 
 
