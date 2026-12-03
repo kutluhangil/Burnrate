@@ -2,8 +2,11 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"image/png"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -221,6 +224,35 @@ func TestIconsRender(t *testing.T) {
 				t.Fatalf("%s working=%v draws almost nothing (%d px)", kind, working, opaque)
 			}
 		}
+	}
+}
+
+func TestUpdateCheck(t *testing.T) {
+	body := `{"tag_name":"v0.3.0","html_url":"https://github.com/kutluhangil/UsageAI-Bar/releases/tag/v0.3.0","assets":[` +
+		`{"name":"UsageAI-Bar-0.3.0-windows-amd64-setup.exe","browser_download_url":"https://github.com/kutluhangil/UsageAI-Bar/releases/download/v0.3.0/UsageAI-Bar-0.3.0-windows-amd64-setup.exe"},` +
+		`{"name":"UsageAI-Bar-0.3.0-windows-arm64-setup.exe","browser_download_url":"https://github.com/kutluhangil/UsageAI-Bar/releases/download/v0.3.0/UsageAI-Bar-0.3.0-windows-arm64-setup.exe"}]}`
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(body))
+	}))
+	defer srv.Close()
+
+	got := checkLatestRelease(context.Background(), "0.2.0", "arm64", srv.URL)
+	if got.State != "available" || got.Version != "0.3.0" || !strings.HasSuffix(got.DownloadURL, "windows-arm64-setup.exe") {
+		t.Fatalf("arm64 available = %+v", got)
+	}
+	gotAMD := checkLatestRelease(context.Background(), "0.2.0", "amd64", srv.URL)
+	if gotAMD.State != "available" || !strings.HasSuffix(gotAMD.DownloadURL, "windows-amd64-setup.exe") {
+		t.Fatalf("amd64 available = %+v", gotAMD)
+	}
+	same := checkLatestRelease(context.Background(), "0.3.0", "arm64", srv.URL)
+	if same.State != "up_to_date" {
+		t.Fatalf("same = %+v", same)
+	}
+	if !isNewerVersion("0.10.0", "0.9.9") || isNewerVersion("0.2.0", "0.2.0") {
+		t.Fatal("version comparison broken")
+	}
+	if _, ok := parseRelease([]byte(`{"tag_name":"v1.0","html_url":"http://insecure"}`)); ok {
+		t.Fatal("accepted non-https release")
 	}
 }
 

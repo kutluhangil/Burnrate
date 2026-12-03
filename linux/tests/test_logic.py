@@ -118,6 +118,35 @@ class PreferencesTest(unittest.TestCase):
             self.assertEqual((p.character, p.sound), ("bit", "long_turns"))
 
 
+class UpdateCheckTest(unittest.TestCase):
+    def test_parse_compare_and_download(self):
+        from usageai_bar import update_check
+        raw = json.dumps({
+            "tag_name": "v0.3.0",
+            "html_url": "https://github.com/kutluhangil/UsageAI-Bar/releases/tag/v0.3.0",
+            "assets": [
+                {"name": "usageai-bar_0.3.0_amd64.deb",
+                 "browser_download_url": "https://github.com/kutluhangil/UsageAI-Bar/releases/download/v0.3.0/usageai-bar_0.3.0_amd64.deb"},
+                {"name": "usageai-bar_0.3.0_arm64.deb",
+                 "browser_download_url": "https://github.com/kutluhangil/UsageAI-Bar/releases/download/v0.3.0/usageai-bar_0.3.0_arm64.deb"},
+                {"name": "PKGBUILD",
+                 "browser_download_url": "https://github.com/kutluhangil/UsageAI-Bar/releases/download/v0.3.0/PKGBUILD"},
+            ],
+        })
+        rel = update_check.parse(raw)
+        self.assertIsNotNone(rel)
+        self.assertEqual(rel.version, "0.3.0")
+        self.assertTrue(update_check.is_newer("v0.3.0", "0.2.0"))
+        self.assertTrue(update_check.is_newer("0.10.0", "0.9.9"))
+        self.assertFalse(update_check.is_newer("0.2.0", "0.2.0"))
+        self.assertTrue(update_check.download_url(rel, update_check.suffixes_for("aarch64", False)).endswith("_arm64.deb"))
+        self.assertTrue(update_check.download_url(rel, update_check.suffixes_for("x86_64", False)).endswith("_amd64.deb"))
+        self.assertTrue(update_check.download_url(rel, update_check.suffixes_for("x86_64", True)).endswith("PKGBUILD"))
+        self.assertEqual(update_check.download_url(rel, [".dmg"]), rel.page)
+        self.assertIsNone(update_check.parse("oops"))
+        self.assertIsNone(update_check.parse(json.dumps({"tag_name": "v1.0", "html_url": "http://insecure"})))
+
+
 class TranslationTest(unittest.TestCase):
     def test_every_string_is_translated(self):
         tr = json.loads((PKG / "tr.json").read_text(encoding="utf-8"))

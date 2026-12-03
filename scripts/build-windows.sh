@@ -21,8 +21,8 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"; rm -f "$ROOT"/windows/rsrc_windows_*.syso' EXIT
 mkdir -p "$OUT"
 
-# One icon for the exe, the installer and the tray fallback, from the macOS app icon.
-wails3 generate icons -input "$ROOT/app/App/Resources/Assets.xcassets/AppIcon.appiconset/icon_512x512.png" \
+# One icon for the exe, the installer and the tray fallback, from the shared 512 px rounded icon.
+wails3 generate icons -input "$ROOT/linux/data/icons/512.png" \
   -windowsfilename "$TMP/icon.ico" -macfilename "$TMP/unused.icns" >/dev/null
 sed "s/@VERSION@/$VERSION/g" "$ROOT/windows/build/wails.exe.manifest" > "$TMP/app.manifest"
 sed "s/@VERSION@/$VERSION/g" "$ROOT/windows/build/info.json" > "$TMP/info.json"

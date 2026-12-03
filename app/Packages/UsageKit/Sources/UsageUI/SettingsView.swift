@@ -151,6 +151,7 @@ struct SettingsCard<Content: View>: View {
 struct SettingsRow<Control: View>: View {
     let label: String
     var detail: String?
+    var detailColor: Color?
     var last = false
     @ViewBuilder var control: Control
 
@@ -160,7 +161,7 @@ struct SettingsRow<Control: View>: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(verbatim: label).font(Theme.row)
                     if let detail {
-                        Text(verbatim: detail).font(Theme.small).foregroundStyle(Theme.tertiary)
+                        Text(verbatim: detail).font(Theme.small).foregroundStyle(detailColor ?? Theme.tertiary)
                     }
                 }
                 Spacer(minLength: 8)
@@ -268,6 +269,7 @@ private struct GeneralTab: View {
         } message: {
             Text(L("The ledger is rebuilt from the logs on disk. Days whose logs were deleted are lost."))
         }
+        UpdatesCard(shown: shown)
     }
 }
 

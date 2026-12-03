@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+import threading
 
-from gi.repository import Adw, GLib, Gtk
+from gi.repository import Adw, Gio, GLib, Gtk
 
-from .. import autostart, fmt
+from .. import __version__, autostart, fmt, update_check
 from ..config import CHARACTERS, CURRENCIES, MENU_TEXTS, SOUNDS, Preferences
 from ..i18n import _
 from ..model import PERIOD_IDS, Rates
@@ -93,7 +94,70 @@ class PreferencesDialog(Adw.PreferencesDialog):
             row.add_suffix(button)
             data.add(row)
         page.add(data)
+        page.add(self._updates_group())
         return page
+
+    def _updates_group(self) -> Adw.PreferencesGroup:
+        group = Adw.PreferencesGroup(title=_("Updates"),
+                                     description=_("Checks GitHub Releases only when you click."))
+        row = Adw.ActionRow(title=_("Version {v}").format(v=__version__))
+        controls = Gtk.Box(spacing=6, valign=Gtk.Align.CENTER)
+        spinner = Gtk.Spinner(visible=False)
+        download_btn = Gtk.Button(label=_("Download"), visible=False, css_classes=["suggested-action"])
+        check_btn = Gtk.Button(label=_("Check for updates"))
+        controls.append(spinner)
+        controls.append(download_btn)
+        controls.append(check_btn)
+        row.add_suffix(controls)
+
+        target_url = [""]
+
+        def open_download(*_a):
+            if target_url[0]:
+                Gio.AppInfo.launch_default_for_uri(target_url[0], None)
+
+        download_btn.connect("clicked", open_download)
+
+        def finish(state: str, rel):
+            spinner.stop()
+            spinner.set_visible(False)
+            check_btn.set_sensitive(True)
+            for cls in ("status-ok", "status-accent", "status-bad"):
+                row.remove_css_class(cls)
+            if state == "available" and rel is not None:
+                target_url[0] = update_check.download_url(rel)
+                row.set_subtitle(_("Version {v} is available").format(v=rel.version))
+                row.add_css_class("status-accent")
+                download_btn.set_visible(True)
+                check_btn.set_label(_("Check again"))
+            elif state == "up_to_date":
+                download_btn.set_visible(False)
+                row.set_subtitle(_("You have the latest version."))
+                row.add_css_class("status-ok")
+                check_btn.set_label(_("Check again"))
+            else:
+                download_btn.set_visible(False)
+                row.set_subtitle(_("Could not check for updates."))
+                row.add_css_class("status-bad")
+                check_btn.set_label(_("Try again"))
+            return False
+
+        def start(*_a):
+            check_btn.set_sensitive(False)
+            download_btn.set_visible(False)
+            spinner.set_visible(True)
+            spinner.start()
+            row.set_subtitle(_("Checking…"))
+
+            def worker():
+                state, rel = update_check.check_latest(__version__)
+                GLib.idle_add(finish, state, rel)
+
+            threading.Thread(target=worker, daemon=True).start()
+
+        check_btn.connect("clicked", start)
+        group.add(row)
+        return group
 
     def _confirm_rescan(self):
         dialog = Adw.AlertDialog(heading=_("Rescan all logs?"),
@@ -107,7 +171,8 @@ class PreferencesDialog(Adw.PreferencesDialog):
     def _providers(self, sources: dict[str, str]) -> Adw.PreferencesPage:
         page = Adw.PreferencesPage(title=_("Providers"), icon_name="view-list-symbolic")
         group = Adw.PreferencesGroup(description=_("Only token counts and timestamps are read, never prompts or replies."))
-        status = {"ok": _("Found"), "missing": _("Not installed"), "disabled": _("Off")}
+        status = {"ok": _("Found"), "partial": _("Found, some records skipped"),
+                  "missing": _("Not installed"), "disabled": _("Off")}
         for pid in fmt.PROVIDERS:
             def toggle(on: bool, pid=pid):
                 disabled = set(self.prefs.disabled)

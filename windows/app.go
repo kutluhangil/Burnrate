@@ -1,10 +1,12 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"sync"
@@ -29,6 +31,7 @@ type App struct {
 	core     *core
 	budget   *budgetWatcher
 	path     string
+	wake     chan struct{}
 
 	mu       sync.Mutex
 	prefs    Preferences
@@ -62,6 +65,7 @@ func newApp() *App {
 		problems: map[string]string{},
 		budget:   newBudgetWatcher(filepath.Join(configDir(), "budget.json")),
 		notifier: notifications.New(),
+		wake:     make(chan struct{}, 1),
 	}
 	a.core = &core{binary: coreBinary(), handler: a}
 	return a
@@ -146,6 +150,20 @@ func (a *App) Export(kind string) (string, error) {
 		path += "." + kind
 	}
 	return path, os.WriteFile(path, data, 0o644)
+}
+
+// CheckUpdate asks GitHub Releases for a newer version; called only when the user clicks.
+func (a *App) CheckUpdate() UpdateStatus {
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	return checkLatestRelease(ctx, version, runtime.GOARCH, latestReleaseURL)
+}
+
+// OpenURL opens an HTTPS link in the default browser.
+func (a *App) OpenURL(raw string) {
+	if a.app != nil && strings.HasPrefix(raw, "https://") {
+		_ = a.app.Browser.OpenURL(raw)
+	}
 }
 
 // Hide closes the panel.

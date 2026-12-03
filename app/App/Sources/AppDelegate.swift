@@ -16,6 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var coreURL: URL?
     private var settingsWindow: NSWindow?
     private var runningFlags: [String] = []
+    private var coreStarted = false
 
     static func main() {
         let app = NSApplication.shared
@@ -60,7 +61,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func followFlags() {
         withObservationTracking {
             let flags = prefs.coreFlags
-            if flags != runningFlags || runningFlags.isEmpty && flags.isEmpty {
+            if !coreStarted || flags != runningFlags {
+                coreStarted = true
                 runningFlags = flags
                 core?.start(flags: flags)
             }

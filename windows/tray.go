@@ -85,14 +85,45 @@ func (a *App) updateTray() {
 	m.quit.SetLabel(tr(lang, "Quit"))
 	m.menu.Update()
 	a.drawIcon(time.Now())
+	if a.wake != nil {
+		select {
+		case a.wake <- struct{}{}:
+		default:
+		}
+	}
 }
 
-// animate redraws the character while a tool works or after a turn finishes.
+func (a *App) needsAnimation(now time.Time) bool {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.prefs.Character == "none" {
+		return false
+	}
+	if now.Sub(a.hopAt) < 700*time.Millisecond {
+		return true
+	}
+	for _, s := range a.sessions {
+		if s.State == "working" {
+			return true
+		}
+	}
+	return false
+}
+
+// animate redraws the character only while a tool works or after a turn finishes (0% CPU idle).
 func (a *App) animate() {
-	t := time.NewTicker(frameEvery)
-	defer t.Stop()
-	for now := range t.C {
-		a.drawIcon(now)
+	for range a.wake {
+		if !a.needsAnimation(time.Now()) {
+			continue
+		}
+		t := time.NewTicker(frameEvery)
+		for now := range t.C {
+			a.drawIcon(now)
+			if !a.needsAnimation(now) {
+				break
+			}
+		}
+		t.Stop()
 	}
 }
 

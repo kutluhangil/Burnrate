@@ -44,6 +44,9 @@ window.ember headerbar { background: transparent; box-shadow: none; }
 .period-picker > button:checked { background-color: rgba(255,255,255,0.13); color: #f5f2ef; }
 .big-number { font-size: 2.1em; font-weight: 700; }
 .over { color: #ff6b61; }
+row.status-ok .subtitle { color: #66d69e; }
+row.status-accent .subtitle { color: #ffb070; }
+row.status-bad .subtitle { color: #ff6b61; }
 """
 
 

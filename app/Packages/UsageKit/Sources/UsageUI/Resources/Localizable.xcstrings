@@ -199,6 +199,46 @@
         }
       }
     },
+    "Check again": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tekrar denetle"
+          }
+        }
+      }
+    },
+    "Check for updates": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Güncellemeleri denetle"
+          }
+        }
+      }
+    },
+    "Checking…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denetleniyor…"
+          }
+        }
+      }
+    },
+    "Checks GitHub Releases only when you click.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnız tıkladığında GitHub Releases'i kontrol eder."
+          }
+        }
+      }
+    },
     "Claude and GPT, 5 hours": {
       "localizations": {
         "tr": {
@@ -249,6 +289,16 @@
         }
       }
     },
+    "Could not check for updates.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Güncellemeler denetlenemedi."
+          }
+        }
+      }
+    },
     "Currency": {
       "localizations": {
         "tr": {
@@ -285,6 +335,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Veri"
+          }
+        }
+      }
+    },
+    "Download": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İndir"
           }
         }
       }
@@ -1089,6 +1149,16 @@
         }
       }
     },
+    "Try again": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tekrar dene"
+          }
+        }
+      }
+    },
     "Turns longer than 2 minutes": {
       "localizations": {
         "tr": {
@@ -1119,12 +1189,42 @@
         }
       }
     },
+    "Updates": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Güncellemeler"
+          }
+        }
+      }
+    },
     "Usage ledger": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Kullanım defteri"
+          }
+        }
+      }
+    },
+    "Version %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sürüm %@"
+          }
+        }
+      }
+    },
+    "Version %@ is available": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sürüm %@ hazır"
           }
         }
       }
@@ -1165,6 +1265,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yıl"
+          }
+        }
+      }
+    },
+    "You have the latest version.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En güncel sürümü kullanıyorsun."
           }
         }
       }

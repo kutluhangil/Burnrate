@@ -24,6 +24,7 @@ let shownCost = 0;
 let costTarget = 0;
 let costFrame = 0;
 let animateNext = true;  // bars and meters fill on opening and on a new period, not on every refresh
+let updateState = { state: "idle" };
 
 const $ = (id) => document.getElementById(id);
 const t = (s, vars) => {
@@ -116,6 +117,7 @@ const ICONS = {
   tray: "M2 10h3l1 2h4l1-2h3M2 10l2-6h8l2 6v3H2z",
   people: "M6 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM2 13c0-2 2-3.5 4-3.5s4 1.5 4 3.5M11 7.5a1.6 1.6 0 1 0 0-3.2M11.5 9.5c1.5.3 2.5 1.5 2.5 3.5",
   lock: "M4 7h8v6H4zM5.5 7V5a2.5 2.5 0 0 1 5 0v2",
+  download: "M8 2.5v7.5M5 7.5L8 10.5l3-3M3 13h10",
 };
 
 function icon(name, size = 13) {
@@ -611,6 +613,45 @@ function renderSettings(animate) {
   }
 }
 
+function checkUpdate() {
+  if (updateState.state === "checking") return;
+  updateState = { state: "checking" };
+  if (view === "settings" && tab === "general") renderSettings(false);
+  Promise.resolve(call("CheckUpdate")).then((res) => {
+    updateState = res && res.state ? res : { state: "failed" };
+    if (view === "settings" && tab === "general") renderSettings(false);
+  }).catch(() => {
+    updateState = { state: "failed" };
+    if (view === "settings" && tab === "general") renderSettings(false);
+  });
+}
+
+function updatesCard() {
+  const u = updateState;
+  let detail = null;
+  let control;
+  if (u.state === "checking") {
+    detail = t("Checking…");
+    control = h("button", { class: "btn", disabled: true }, t("Checking…"));
+  } else if (u.state === "up_to_date") {
+    detail = h("span", { class: "status-ok" }, t("You have the latest version."));
+    control = h("button", { class: "btn", onclick: checkUpdate }, t("Check again"));
+  } else if (u.state === "available") {
+    detail = h("span", { class: "status-accent" }, t("Version {v} is available", { v: u.version }));
+    control = h("div", { class: "btn-row" },
+      h("button", { class: "btn accent", onclick: () => call("OpenURL", u.download_url || u.page_url) }, t("Download")),
+      h("button", { class: "btn", onclick: checkUpdate }, t("Check again")));
+  } else if (u.state === "failed") {
+    detail = h("span", { class: "status-bad" }, t("Could not check for updates."));
+    control = h("button", { class: "btn", onclick: checkUpdate }, t("Try again"));
+  } else {
+    control = h("button", { class: "btn", onclick: checkUpdate }, t("Check for updates"));
+  }
+  return card("download", t("Updates"), [
+    srow(t("Version {v}", { v: S.version }), control, detail),
+  ], t("Checks GitHub Releases only when you click."));
+}
+
 function generalTab(p) {
   const periods = periodIDs().map((id) => [id, t(PERIODS[id])]);
   return [
@@ -627,6 +668,7 @@ function generalTab(p) {
     card("refresh", t("Prices"), [
       srow(t("Refresh prices online"), sw(p.refresh_prices, (v) => save({ refresh_prices: v })), t("models.dev, once a day")),
     ], t("Costs are worked out from list prices for API use. With this off, the copy shipped with the app is used.")),
+    updatesCard(),
     h("div", { class: "about reveal" }, `UsageAI Bar ${S.version} · ${t("Logs are only read, never changed.")}`),
   ];
 }
@@ -688,6 +730,7 @@ function providersTab(p) {
     const problem = S.problems?.[id];
     const detail = problem ? h("span", { class: "status-bad" }, problem)
       : state === "ok" ? h("span", { class: "status-ok" }, t("Found"))
+      : state === "partial" ? t("Found, some records skipped")
       : state === "missing" ? t("Not found on this computer")
       : state === "disabled" ? t("Off") : null;
     return srow(h("span", { class: "row", style: "gap:7px" }, dot(id), name),
