@@ -96,6 +96,7 @@ class TrayIcon:
         self.on_activate = on_activate
         self.available = False
         self.on_available: Callable[[bool], None] | None = None
+        self.on_ready: Callable[[bool], None] | None = None
         self._pixmaps: list[tuple[int, int, bytes]] = []
         self._tooltip = ("", "")
         self._label = ""
@@ -103,6 +104,8 @@ class TrayIcon:
         self._ids: dict[int, MenuItem] = {}
         self._revision = 1
         self._bus: Gio.DBusConnection | None = None
+        self._cancellable: Gio.Cancellable | None = None
+        self._ready_fired = False
         self._regs: list[int] = []
         self._name = f"org.kde.StatusNotifierItem-{os.getpid()}-1"
         self._owner_id = 0
@@ -111,42 +114,69 @@ class TrayIcon:
     # Lifecycle -------------------------------------------------------------
 
     def start(self) -> None:
-        self._bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
-        item = Gio.DBusNodeInfo.new_for_xml(ITEM_XML).interfaces[0]
-        menu = Gio.DBusNodeInfo.new_for_xml(MENU_XML).interfaces[0]
-        self._regs.append(self._bus.register_object(ITEM_PATH, item, self._item_call, self._item_get, None))
-        self._regs.append(self._bus.register_object(MENU_PATH, menu, self._menu_call, self._menu_get, None))
-        self._owner_id = Gio.bus_own_name_on_connection(self._bus, self._name, Gio.BusNameOwnerFlags.NONE, None, None)
-        self._watch_id = Gio.bus_watch_name_on_connection(
-            self._bus, WATCHER, Gio.BusNameWatcherFlags.NONE, self._watcher_appeared, self._watcher_vanished)
+        try:
+            self._bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+            item = Gio.DBusNodeInfo.new_for_xml(ITEM_XML).interfaces[0]
+            menu = Gio.DBusNodeInfo.new_for_xml(MENU_XML).interfaces[0]
+            self._regs.append(self._bus.register_object(ITEM_PATH, item, self._item_call, self._item_get, None))
+            self._regs.append(self._bus.register_object(MENU_PATH, menu, self._menu_call, self._menu_get, None))
+            self._owner_id = Gio.bus_own_name_on_connection(self._bus, self._name, Gio.BusNameOwnerFlags.NONE, None, None)
+            self._watch_id = Gio.bus_watch_name_on_connection(
+                self._bus, WATCHER, Gio.BusNameWatcherFlags.NONE, self._watcher_appeared, self._watcher_vanished)
+        except GLib.Error:
+            self._bus = None
+            self._fire_ready(False)
 
     def stop(self) -> None:
+        if self._cancellable:
+            self._cancellable.cancel()
+            self._cancellable = None
         if not self._bus:
             return
         for reg in self._regs:
-            self._bus.unregister_object(reg)
+            try:
+                self._bus.unregister_object(reg)
+            except GLib.Error:
+                pass
         self._regs.clear()
         if self._watch_id:
             Gio.bus_unwatch_name(self._watch_id)
+            self._watch_id = 0
         if self._owner_id:
             Gio.bus_unown_name(self._owner_id)
+            self._owner_id = 0
         self._bus = None
         self._set_available(False)
 
     def _watcher_appeared(self, bus, _name, _owner):
+        if self._cancellable:
+            self._cancellable.cancel()
+        self._cancellable = Gio.Cancellable()
         bus.call(WATCHER, "/StatusNotifierWatcher", WATCHER, "RegisterStatusNotifierItem",
-                 GLib.Variant("(s)", (self._name,)), None, Gio.DBusCallFlags.NONE, 3000, None,
+                 GLib.Variant("(s)", (self._name,)), None, Gio.DBusCallFlags.NONE, 3000, self._cancellable,
                  lambda b, res: self._registered(b, res))
 
     def _registered(self, bus, result):
+        if self._bus is None:
+            return
         try:
             bus.call_finish(result)
             self._set_available(True)
+            self._fire_ready(True)
         except GLib.Error:
             self._set_available(False)
+            self._fire_ready(False)
 
     def _watcher_vanished(self, _bus, _name):
         self._set_available(False)
+        self._fire_ready(False)
+
+    def _fire_ready(self, ok: bool) -> None:
+        if self._ready_fired:
+            return
+        self._ready_fired = True
+        if self.on_ready:
+            self.on_ready(ok)
 
     def _set_available(self, value: bool) -> None:
         if value != self.available:
@@ -185,8 +215,11 @@ class TrayIcon:
             self._assign(it.children, counter)
 
     def _emit(self, path, iface, signal, params):
-        if self._bus:
-            self._bus.emit_signal(None, path, iface, signal, params)
+        if self._bus and not self._bus.is_closed():
+            try:
+                self._bus.emit_signal(None, path, iface, signal, params)
+            except GLib.Error:
+                pass
 
     # org.kde.StatusNotifierItem ----------------------------------------------
 

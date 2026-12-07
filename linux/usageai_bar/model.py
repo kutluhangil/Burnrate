@@ -7,8 +7,18 @@ core/testdata/snapshot-v1.json.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from datetime import datetime
+
+_NS_RE = re.compile(r"\.(\d{6})\d+")
+
+
+def _parse_ts(raw: str) -> datetime:
+    """Parses RFC3339 timestamps with `Z` and nanosecond fractions on Python 3.10+."""
+    s = raw[:-1] + "+00:00" if raw.endswith("Z") else raw
+    s = _NS_RE.sub(r".\1", s)
+    return datetime.fromisoformat(s)
 
 VERSION = 1
 PERIOD_IDS = ("today", "week", "month", "year", "all")
@@ -124,7 +134,7 @@ class Snapshot:
             raise ValueError(f"unsupported snapshot version {d.get('v')!r}")
         return cls(
             v=d["v"],
-            generated_at=datetime.fromisoformat(d["generated_at"]),
+            generated_at=_parse_ts(d["generated_at"]),
             currency=d["currency"],
             scan_state=d["scan"]["state"],
             scan_progress=d["scan"]["progress"],
@@ -194,8 +204,8 @@ class QuotaReport:
     @classmethod
     def from_json(cls, d: dict) -> QuotaReport:
         def when(v):
-            return datetime.fromisoformat(v) if v else None
-        return cls(datetime.fromisoformat(d["fetched_at"]), tuple(
+            return _parse_ts(v) if v else None
+        return cls(_parse_ts(d["fetched_at"]), tuple(
             QuotaProvider(p["id"], p["state"], p.get("error"), p.get("plan"), tuple(
                 QuotaWindow(w["id"], w["label"], float(w["used_percent"]), when(w.get("resets_at")))
                 for w in p.get("windows") or ()))
@@ -214,7 +224,7 @@ def parse_event(line: str | bytes) -> Event | None:
             return Snapshot.from_json(d)
         if kind == "activity":
             return [LiveSession(s["provider"], s["project"], s["state"],
-                                datetime.fromisoformat(s["started_at"]), datetime.fromisoformat(s["last_event_at"]))
+                                _parse_ts(s["started_at"]), _parse_ts(s["last_event_at"]))
                     for s in d["sessions"]]
         if kind == "done":
             return TurnDone(d["provider"], d["project"], int(d["duration_s"]))

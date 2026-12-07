@@ -1,10 +1,10 @@
 # Builds and installs the PKGBUILD on Arch Linux (x86_64) from this checkout, then smoke-tests it.
 #   docker buildx build -f linux/packaging/arch/Dockerfile --target pkg --output dist/arch .
-# Opens no ports. Arch Linux ARM (aarch64) builds the same PKGBUILD natively; see docs/linux.
+# Opens no ports. Arch Linux ARM (aarch64) builds the same PKGBUILD natively; see docs/arch.
 FROM archlinux:latest AS build
 RUN pacman -Syu --noconfirm --needed base-devel git go python python-gobject python-cairo gtk4 libadwaita \
  && useradd -m builder
-ARG VERSION=0.2.0
+ARG VERSION=0.3.0
 COPY --chown=builder . /home/builder/src/UsageAI-Bar-${VERSION}
 USER builder
 WORKDIR /home/builder/pkg

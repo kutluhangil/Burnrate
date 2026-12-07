@@ -61,3 +61,10 @@ class EventTest(unittest.TestCase):
         self.assertIsNone(parse_event('{"type":"future"}'))
         self.assertIsNone(parse_event("not json"))
         self.assertIsNone(parse_event('{"type":"done"}'))
+
+    def test_parses_z_and_nanoseconds_for_python_310(self):
+        from datetime import timezone
+        from usageai_bar.model import _parse_ts
+        dt = _parse_ts("2026-12-03T15:00:00.123456789Z")
+        self.assertEqual((dt.year, dt.month, dt.day, dt.hour, dt.microsecond, dt.tzinfo),
+                         (2026, 12, 3, 15, 123456, timezone.utc))

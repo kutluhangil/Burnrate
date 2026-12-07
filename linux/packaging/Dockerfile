@@ -25,10 +25,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /src
 
 FROM base AS test
+ARG TARGETARCH
 COPY linux/ linux/
 COPY core/testdata/ core/testdata/
 COPY --from=core /out/ /core-bin/
-ENV USAGEAI_CORE=/core-bin/usageai-core-linux-amd64
+ENV USAGEAI_CORE=/core-bin/usageai-core-linux-${TARGETARCH}
 RUN cd linux && xvfb-run -a dbus-run-session -- python3 -m pytest -q tests
 
 FROM test AS build

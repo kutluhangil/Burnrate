@@ -54,6 +54,7 @@ class ChartTest(unittest.TestCase):
 
     def test_subscription_prorated(self):
         self.assertAlmostEqual(fmt.subscription_fee(30.44, "2026-12-01", self.today), 3)
+        self.assertAlmostEqual(fmt.subscription_fee(30.44, None, self.today, "2026-11-01"), 33)
         self.assertEqual(fmt.subscription_fee(0, "2026-12-01", self.today), 0)
 
     def test_working_status_and_sprite_resolution(self):
@@ -173,6 +174,14 @@ class UpdateCheckTest(unittest.TestCase):
         self.assertEqual(update_check.download_url(rel, [".dmg"]), rel.page)
         self.assertIsNone(update_check.parse("oops"))
         self.assertIsNone(update_check.parse(json.dumps({"tag_name": "v1.0", "html_url": "http://insecure"})))
+        self.assertIsNone(update_check.parse(json.dumps({"tag_name": "v1.0", "html_url": "https://evil.example/rel"})))
+        evil_asset = update_check.parse(json.dumps({
+            "tag_name": "v1.0",
+            "html_url": "https://github.com/kutluhangil/UsageAI-Bar/releases/tag/v1.0",
+            "assets": [{"name": "a.deb", "browser_download_url": "https://evil.example/a.deb"}],
+        }))
+        self.assertIsNotNone(evil_asset)
+        self.assertEqual(evil_asset.assets, ())
 
 
 class TranslationTest(unittest.TestCase):

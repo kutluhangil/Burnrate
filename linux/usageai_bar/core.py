@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import os
 import shutil
+import signal
+import time
 from collections.abc import Callable
 from pathlib import Path
 
@@ -38,28 +40,47 @@ class CoreProcess:
         self._cancel: Gio.Cancellable | None = None
         self._flags: list[str] = []
         self._delay = 2
+        self._retry_id = 0
         self._stopping = False
 
-    def start(self, flags: list[str]) -> None:
+    def start(self, flags: list[str], one_shot: list[str] | tuple[str, ...] = ()) -> None:
         self.stop()
-        self._flags = flags
+        self._flags = list(flags)
+        self._delay = 2
         self._stopping = False
-        self._launch()
+        self._launch(list(one_shot))
 
-    def stop(self) -> None:
+    def stop(self, wait: bool = False) -> None:
         self._stopping = True
+        if self._retry_id:
+            GLib.source_remove(self._retry_id)
+            self._retry_id = 0
         if self._cancel:
             self._cancel.cancel()
-        if self._proc:
+        proc = self._proc
+        self._proc = self._stream = self._cancel = None
+        if proc:
             try:
-                self._proc.get_stdin_pipe().close()
+                proc.get_stdin_pipe().close()
             except GLib.Error:
                 pass
-            self._proc.force_exit()
-        self._proc = self._stream = self._cancel = None
+            try:
+                proc.send_signal(signal.SIGTERM)
+            except GLib.Error:
+                pass
+            if wait:
+                deadline = time.monotonic() + 1.5
+                ctx = GLib.MainContext.default()
+                while proc.get_identifier() is not None and time.monotonic() < deadline:
+                    ctx.iteration(False)
+                    time.sleep(0.02)
+                if proc.get_identifier() is not None:
+                    proc.force_exit()
+            else:
+                GLib.timeout_add(1500, lambda p=proc: (p.force_exit() if p.get_identifier() is not None else None) or False)
 
-    def _launch(self) -> None:
-        argv = [self.binary, "watch", "--exit-on-eof", *self._flags]
+    def _launch(self, extra: list[str] | None = None) -> None:
+        argv = [self.binary, "watch", "--exit-on-eof", *self._flags, *(extra or ())]
         try:
             proc = Gio.Subprocess.new(argv, Gio.SubprocessFlags.STDIN_PIPE | Gio.SubprocessFlags.STDOUT_PIPE
                                       | Gio.SubprocessFlags.STDERR_SILENCE)
@@ -99,15 +120,22 @@ class CoreProcess:
         if proc is not self._proc or self._stopping:
             return
         self._proc = None
-        self.on_event(Problem("core", f"usageai-core exited ({proc.get_exit_status()})"))
+        if proc.get_if_exited():
+            detail = f"usageai-core exited ({proc.get_exit_status()})"
+        else:
+            detail = f"usageai-core killed by signal {proc.get_term_sig()}"
+        self.on_event(Problem("core", detail))
         self._schedule_restart()
 
     def _schedule_restart(self) -> None:
+        if self._retry_id:
+            GLib.source_remove(self._retry_id)
         delay, self._delay = self._delay, min(self._delay * 2, 60)
 
         def again():
+            self._retry_id = 0
             if not self._stopping and self._proc is None:
                 self._launch()
             return False
 
-        GLib.timeout_add_seconds(delay, again)
+        self._retry_id = GLib.timeout_add_seconds(delay, again)

@@ -7,8 +7,11 @@ import os
 import platform
 import re
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass
+
+ALLOWED_HOSTS = {"github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com"}
 
 REPOSITORY = "kutluhangil/UsageAI-Bar"
 LATEST_URL = f"https://api.github.com/repos/{REPOSITORY}/releases/latest"
@@ -50,6 +53,13 @@ def is_newer(candidate: str, current: str) -> bool:
     return False
 
 
+def _is_allowed_url(url: object) -> bool:
+    if not isinstance(url, str):
+        return False
+    parsed = urllib.parse.urlparse(url)
+    return parsed.scheme == "https" and (parsed.hostname or "").lower() in ALLOWED_HOSTS
+
+
 def parse(raw: str | bytes) -> Release | None:
     try:
         data = json.loads(raw)
@@ -59,14 +69,14 @@ def parse(raw: str | bytes) -> Release | None:
         return None
     tag = data.get("tag_name")
     page = data.get("html_url")
-    if not isinstance(tag, str) or not isinstance(page, str) or not page.startswith("https://"):
+    if not isinstance(tag, str) or not _is_allowed_url(page):
         return None
     assets: list[Asset] = []
     for item in data.get("assets") or []:
         if not isinstance(item, dict):
             continue
         name, url = item.get("name"), item.get("browser_download_url")
-        if isinstance(name, str) and isinstance(url, str) and url.startswith("https://"):
+        if isinstance(name, str) and _is_allowed_url(url):
             assets.append(Asset(name=name, url=url))
     return Release(version=normalize_version(tag), page=page, assets=tuple(assets))
 

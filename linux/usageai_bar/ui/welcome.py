@@ -105,14 +105,9 @@ class WelcomeWindow(Adw.Window):
         group.add(self.autostart_row)
 
         self.tray_row = Adw.ActionRow(title=_("Top bar tray"))
-        if tray_available:
-            self.tray_row.set_subtitle(_("Ready — click the pixel character anytime."))
-            self.tray_row.add_css_class("status-ok")
-            self.tray_row.add_suffix(Gtk.Image(icon_name="emblem-ok-symbolic"))
-        else:
-            self.tray_row.set_subtitle(_("Install the AppIndicator extension on GNOME for the tray icon."))
-            self.tray_row.add_css_class("status-accent")
-            self.tray_row.add_suffix(Gtk.Image(icon_name="dialog-information-symbolic"))
+        self._tray_icon = Gtk.Image()
+        self.tray_row.add_suffix(self._tray_icon)
+        self.set_tray_available(tray_available)
         group.add(self.tray_row)
         body.append(group)
 
@@ -137,6 +132,18 @@ class WelcomeWindow(Adw.Window):
         view.add_top_bar(header)
         self.set_content(view)
         self.set_default_widget(self.start_button)
+
+    def set_tray_available(self, tray_available: bool) -> None:
+        if tray_available:
+            self.tray_row.set_subtitle(_("Ready — click the pixel character anytime."))
+            self.tray_row.remove_css_class("status-accent")
+            self.tray_row.add_css_class("status-ok")
+            self._tray_icon.set_from_icon_name("emblem-ok-symbolic")
+        else:
+            self.tray_row.set_subtitle(_("Install the AppIndicator extension on GNOME for the tray icon."))
+            self.tray_row.remove_css_class("status-ok")
+            self.tray_row.add_css_class("status-accent")
+            self._tray_icon.set_from_icon_name("dialog-information-symbolic")
 
     def finish(self) -> None:
         self.prefs.onboarding_done = True

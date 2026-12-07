@@ -62,6 +62,9 @@ class UsageApp(Adw.Application):
         self._anim_ms = 0
         self._lead = "claude"
         self._held = False
+        self._tray_ready = False
+        self._bg_wait_id = 0
+        self._window_dirty = False
         self._menu_sig = None
         self._icon_sig = None
 
@@ -87,7 +90,8 @@ class UsageApp(Adw.Application):
                 self.set_accels_for_action("app." + name, accels)
 
         self.tray = TrayIcon("UsageAI Bar", self.toggle_window)
-        self.tray.on_available = lambda _ok: self._render_tray()
+        self.tray.on_available = self._on_tray_available
+        self.tray.on_ready = self._on_tray_ready
         self.tray.start()
         binary = self.core_binary = find_core()
         if binary is None:
@@ -103,19 +107,55 @@ class UsageApp(Adw.Application):
             self.start_hidden = False
             self.show_welcome(open_main=True)
             return
-        if self.start_hidden and self.tray and self.tray.available:
-            self.start_hidden = False
-            self._hold(True)
-            return
+        if self.start_hidden:
+            if not self._tray_ready:
+                self._hold(True)
+                if not self._bg_wait_id:
+                    self._bg_wait_id = GLib.timeout_add(1500, self._finish_bg_startup)
+                return
+            if self.tray and self.tray.available:
+                self.start_hidden = False
+                self._hold(True)
+                return
         self.start_hidden = False
         if not self.prefs.onboarding_done:
             self.show_welcome(open_main=True)
             return
         self.show_window()
 
+    def _on_tray_available(self, ok: bool) -> None:
+        if self.welcome_window is not None:
+            self.welcome_window.set_tray_available(ok)
+        self._render_tray()
+        self._update_animation()
+
+    def _on_tray_ready(self, _ok: bool) -> None:
+        self._tray_ready = True
+        if self.start_hidden:
+            self._finish_bg_startup()
+
+    def _finish_bg_startup(self) -> bool:
+        if self._bg_wait_id:
+            GLib.source_remove(self._bg_wait_id)
+            self._bg_wait_id = 0
+        if not self.start_hidden:
+            return False
+        self.start_hidden = False
+        if self.tray and self.tray.available:
+            self._hold(True)
+            return False
+        if not self.prefs.onboarding_done:
+            self.show_welcome(open_main=True)
+        else:
+            self.show_window()
+        return False
+
     def do_shutdown(self):
+        if self._bg_wait_id:
+            GLib.source_remove(self._bg_wait_id)
+            self._bg_wait_id = 0
         if self.core:
-            self.core.stop()
+            self.core.stop(wait=True)
         if self.tray:
             self.tray.stop()
         Adw.Application.do_shutdown(self)
@@ -124,7 +164,7 @@ class UsageApp(Adw.Application):
         flags = self.prefs.core_flags()
         if self.core and (extra or flags != self._flags):
             self._flags = flags
-            self.core.start(flags + (extra or []))
+            self.core.start(flags, one_shot=extra or ())
 
     # Events ----------------------------------------------------------------
 
@@ -146,7 +186,10 @@ class UsageApp(Adw.Application):
         elif isinstance(event, QuotaReport):
             self.state.quota = event
         if self.window:
-            self.window.refresh()
+            if self.window.get_visible():
+                self.window.refresh()
+            else:
+                self._window_dirty = True
         self._render_tray()
         self._update_animation()
 
@@ -282,8 +325,14 @@ class UsageApp(Adw.Application):
         self.tray.set_menu(items)
 
     def _update_animation(self):
-        sprite_anim = self.prefs.character != "none" and (self.state.working or self._hop_started is not None)
-        text_anim = bool(self.state.working) and (self.prefs.show_working_text or self.prefs.show_working_timer)
+        tray_ok = bool(self.tray and self.tray.available)
+        sprite_anim = (
+            tray_ok
+            and not theme.reduce_motion()
+            and self.prefs.character != "none"
+            and (self.state.working or self._hop_started is not None)
+        )
+        text_anim = tray_ok and bool(self.state.working) and (self.prefs.show_working_text or self.prefs.show_working_timer)
         ms = (1000 // TRAY_FPS) if sprite_anim else (1000 if text_anim else 0)
         if ms and ms != self._anim_ms:
             if self._anim:
@@ -297,8 +346,14 @@ class UsageApp(Adw.Application):
             self._render_tray()
 
     def _tick(self):
-        sprite_anim = self.prefs.character != "none" and (self.state.working or self._hop_started is not None)
-        text_anim = bool(self.state.working) and (self.prefs.show_working_text or self.prefs.show_working_timer)
+        tray_ok = bool(self.tray and self.tray.available)
+        sprite_anim = (
+            tray_ok
+            and not theme.reduce_motion()
+            and self.prefs.character != "none"
+            and (self.state.working or self._hop_started is not None)
+        )
+        text_anim = tray_ok and bool(self.state.working) and (self.prefs.show_working_text or self.prefs.show_working_timer)
         if sprite_anim:
             loop = 0.8 / min(max(len(self.state.working), 1), 3) ** 0.5
             self._phase = (self._phase + 1 / TRAY_FPS / loop) % 1
@@ -316,6 +371,10 @@ class UsageApp(Adw.Application):
         if self.window is None:
             self.window = UsageWindow(self, self.state)
             self.window.connect("close-request", self._on_close)
+            self._window_dirty = False
+        elif self._window_dirty:
+            self._window_dirty = False
+            self.window.refresh()
         opening = not self.window.get_visible()
         self.window.present()
         if opening:

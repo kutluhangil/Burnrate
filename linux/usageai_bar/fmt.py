@@ -123,11 +123,12 @@ def reset_in(seconds: float, hour: str = "h", minute: str = "m") -> str:
     return duration(int(max(seconds, 60)), hour, minute)
 
 
-def subscription_fee(monthly: float, start: str | None, today: date) -> float:
+def subscription_fee(monthly: float, start: str | None, today: date, fallback_start: str | None = None) -> float:
     """The monthly fee scaled to the days elapsed in the period (30.44 days per month)."""
     if monthly <= 0:
         return 0.0
-    first = date.fromisoformat(start) if start else today
+    effective = start or fallback_start
+    first = date.fromisoformat(effective) if effective else today
     return monthly * ((today - first).days + 1) / 30.44
 
 

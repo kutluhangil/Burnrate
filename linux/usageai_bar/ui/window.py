@@ -175,7 +175,8 @@ class UsageWindow(Adw.ApplicationWindow):
         self._extras(period)
         self._animate = False
 
-        fee = fmt.subscription_fee(prefs.monthly_subscription, period.start, date.today())
+        fallback_start = s.daily[0].date if s.daily else None
+        fee = fmt.subscription_fee(prefs.monthly_subscription, period.start, date.today(), fallback_start)
         self.value.set_visible(fee > 0)
         if fee > 0:
             m = period.cost / fee

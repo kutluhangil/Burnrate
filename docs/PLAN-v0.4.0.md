@@ -313,29 +313,29 @@ cd app && xcodegen generate && xcodebuild -project UsageAIBar.xcodeproj -scheme 
 
 ## Faz 6 — Linux (`linux/`) Kritik & Orta Düzeltmeler + Paketleme
 
-- [ ] **6.1 `CoreProcess` güvenli kapanış, çift `--rescan` ve exit kodu** (`linux/usageai_bar/core.py:45-113`, `linux/usageai_bar/ui/app.py:122-126, 328`):
+- [x] **6.1 `CoreProcess` güvenli kapanış, çift `--rescan` ve exit kodu** (`linux/usageai_bar/core.py:45-113`, `linux/usageai_bar/ui/app.py:122-126, 328`):
   - `start(flags, one_shot=())`: `_flags = list(flags)` sakla, yalnız ilk `_launch(extra=one_shot)` çağrısında ekle; bekleyen `_retry_id` varsa `GLib.source_remove` ile iptal et ve `_delay = 1` sıfırla.
   - `stop()`: `_retry_id` iptal et; `stdin` kapat (`--exit-on-eof`), hemen `force_exit()` çağırma! Kısa zarif kapanış beklemesi / `SIGTERM` sonrası yalnızca hâlâ canlıysa `force_exit()` kullan.
   - `_exited()`: `proc.get_if_exited()` kontrolü ekle; sinyalle öldüyse `proc.get_term_sig()` raporla.
   - `app.py` içinde `rescan` için `self.core.start(flags, one_shot=["--rescan"])` kullan.
-- [ ] **6.2 D-Bus SNI hata koruması ve `--background` yarışı** (`linux/usageai_bar/tray/sni.py:113-189`, `linux/usageai_bar/ui/app.py:90-113, 342`):
+- [x] **6.2 D-Bus SNI hata koruması ve `--background` yarışı** (`linux/usageai_bar/tray/sni.py:113-189`, `linux/usageai_bar/ui/app.py:90-113, 342`):
   - `Gio.bus_get_sync` ve `register_object` çağrılarını `try/except GLib.Error` ile sar (oturum bus'ı yoksa çökmesin, `available = False` kalsın).
   - `_cancellable = Gio.Cancellable()` tut; `stop()` çağrısında `cancel()` et.
   - `_emit()` içinde `if not self._bus or self._bus.is_closed(): return` + `try/except GLib.Error`.
   - Asenkron SNI kaydı tamamlandığında (başarılı veya başarısız) `on_ready(available: bool)` callback'i tetikle.
   - `--background` ile başlatıldığında `do_activate()` pencereyi hemen açmak yerine SNI `on_ready` (veya maks `1.5 sn` fallback timeout) sonucunu beklesin: `available == True` ise gizli kal (`_hold(True)`), `False` ise pencereyi aç.
   - `WelcomeWindow` açıksa `tray.on_available` geldiğinde tepsi durum banner'ını güncelle.
-- [ ] **6.3 Python 3.10 RFC3339 uyumluluğu** (`linux/usageai_bar/model.py:127, 197-198, 217`, `linux/tests/test_model.py`):
+- [x] **6.3 Python 3.10 RFC3339 uyumluluğu** (`linux/usageai_bar/model.py:127, 197-198, 217`, `linux/tests/test_model.py`):
   - `_parse_ts(raw: str) -> datetime` yardımcısı yaz: sondaki `Z` → `+00:00` çevir, 6 haneden uzun nanosaniye kesrini 6 haneye kırp, sonra `datetime.fromisoformat()` çağır.
   - `test_model.py` içine nanosaniyeli `Z` timestamp (`2026-12-03T15:00:00.123456789Z`) testi ekle.
-- [ ] **6.4 Tepsisiz animasyon & gizli pencere CPU tasarrufu** (`linux/usageai_bar/ui/app.py:147-153, 265-282`):
+- [x] **6.4 Tepsisiz animasyon & gizli pencere CPU tasarrufu** (`linux/usageai_bar/ui/app.py:147-153, 265-282`):
   - `_update_animation()`: `self.tray and self.tray.available` değilse ve `theme.reduce_motion()` açıksa sprite animasyonunu başlatma.
   - `on_event()`: `if self.window and self.window.get_visible(): self.window.refresh()`; aksi hâlde `_window_dirty = True` işaretle ve `show_window()` açılırken tek sefer `refresh()` çağır.
-- [ ] **6.5 `"All"` abonelik çarpanı & `update_check.py` host doğrulaması** (`linux/usageai_bar/fmt.py:126-131`, `linux/usageai_bar/ui/window.py:178-183`, `linux/usageai_bar/update_check.py:62-69`, `linux/tests/test_logic.py`):
+- [x] **6.5 `"All"` abonelik çarpanı & `update_check.py` host doğrulaması** (`linux/usageai_bar/fmt.py:126-131`, `linux/usageai_bar/ui/window.py:178-183`, `linux/usageai_bar/update_check.py:62-69`, `linux/tests/test_logic.py`):
   - `subscription_fee(..., fallback_start=s.daily[0].date if s.daily else None)` ekle.
   - `update_check.py`: `urllib.parse.urlparse` ile `scheme == "https"` ve `hostname in {"github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com"}` doğrula.
   - `test_logic.py` içine `"all"` abonelik ücreti ve sahte HTTPS host reddi testlerini ekle.
-- [ ] **6.6 Linux Docker paketleme düzeltmeleri**:
+- [x] **6.6 Linux Docker paketleme düzeltmeleri**:
   - `linux/packaging/arch/Dockerfile:3, 7`: `ARG VERSION=0.3.0` (veya yeni sürüm) ve satır 3 yorumunu `docs/arch/` yap.
   - `linux/packaging/Dockerfile:31`: `ARG TARGETARCH` ekleyip `ENV USAGEAI_CORE=/core-bin/usageai-core-linux-${TARGETARCH}` yap.
 
