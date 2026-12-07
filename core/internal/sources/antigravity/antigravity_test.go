@@ -143,6 +143,11 @@ func TestTurnTimeFromStep(t *testing.T) {
 	if len(res.Events) != 3 {
 		t.Fatalf("events = %d, want 2 steps + 1 turn", len(res.Events))
 	}
+	for i := 1; i < len(res.Events); i++ {
+		if res.Events[i].At.Before(res.Events[i-1].At) {
+			t.Fatalf("events not sorted at %d: %v before %v", i, res.Events[i].At, res.Events[i-1].At)
+		}
+	}
 }
 
 func TestFileURI(t *testing.T) {

@@ -133,4 +133,17 @@ struct QuotaEventTests {
         #expect(q.providers.count == 2 && q.providers[0].windows[0].usedPercent == 12.5)
         #expect(q.providers[0].windows[0].resetsAt != nil && q.providers[0].windows[1].resetsAt == nil)
     }
+
+    @Test func decodesQuotaWithNullWindows() {
+        let line = """
+            {"type":"quota","fetched_at":"2026-12-03T15:00:00Z","providers":[\
+            {"id":"claude","state":"ok","plan":"max","windows":[]},\
+            {"id":"codex","state":"missing","windows":null}]}
+            """
+        guard case .quota(let q)? = CoreEvent.decode(Data(line.utf8)) else {
+            Issue.record("null windows quota not decoded")
+            return
+        }
+        #expect(q.providers.count == 2 && q.providers[1].windows.isEmpty)
+    }
 }

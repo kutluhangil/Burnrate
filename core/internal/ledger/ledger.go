@@ -99,10 +99,43 @@ func Load(path string, loc *time.Location) (l *Ledger, rebuilt bool, err error) 
 		return New(loc), true, nil
 	}
 	stored.loc = loc
-	if stored.Sources == nil {
-		stored.Sources = map[string]SourceState{}
-	}
+	stored.repairMaps()
 	return &stored, false, nil
+}
+
+// repairMaps initializes nil maps left behind by encoding/gob (which omits empty maps).
+func (l *Ledger) repairMaps() {
+	if l.Files == nil {
+		l.Files = map[string]File{}
+	}
+	if l.Seen == nil {
+		l.Seen = map[uint64]struct{}{}
+	}
+	if l.Days == nil {
+		l.Days = map[string]*Day{}
+	}
+	if l.Sources == nil {
+		l.Sources = map[string]SourceState{}
+	}
+	for _, d := range l.Days {
+		if d == nil {
+			continue
+		}
+		if d.Providers == nil {
+			d.Providers = map[string]*ProviderDay{}
+		}
+		for _, pd := range d.Providers {
+			if pd == nil {
+				continue
+			}
+			if pd.Models == nil {
+				pd.Models = map[string]*Tokens{}
+			}
+			if pd.Sessions == nil {
+				pd.Sessions = map[string]struct{}{}
+			}
+		}
+	}
 }
 
 // Save writes the ledger atomically.

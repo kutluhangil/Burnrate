@@ -156,12 +156,12 @@ func record(l line, at time.Time, raw []byte) (sources.Record, bool) {
 	}
 	u := m.Usage
 	// A streamed record that has not finished yet: counted when its completed copy arrives.
-	if m.StopReason == nil && u.Output == 0 && u.CacheRead == 0 && u.CacheCreate == 0 {
+	if m.StopReason == nil {
 		return sources.Record{}, false
 	}
 	oneHour := int64(0)
 	if u.CacheCreation != nil {
-		oneHour = min(max(u.CacheCreation.OneHour, 0), u.CacheCreate)
+		oneHour = min(max(u.CacheCreation.OneHour, 0), max(u.CacheCreate, 0))
 	}
 	reasoning := int64(0)
 	if u.OutputDetails != nil {

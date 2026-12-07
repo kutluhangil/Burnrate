@@ -97,3 +97,24 @@ func TestReadAfterTruncationStartsOver(t *testing.T) {
 		t.Fatalf("records = %d", len(res.Records))
 	}
 }
+
+func TestStreamingIntermediateChunkDoesNotLockOutFinalRecord(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "-Users-x-Projects-Demo", "stream.jsonl")
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
+	content := `{"type":"assistant","timestamp":"2026-12-02T10:00:00Z","sessionId":"s1","requestId":"req_s","message":{"id":"msg_s","model":"claude-opus-5-5","stop_reason":null,"usage":{"input_tokens":5,"output_tokens":3,"cache_read_input_tokens":5000}}}` + "\n" +
+		`{"type":"assistant","timestamp":"2026-12-02T10:00:05Z","sessionId":"s1","requestId":"req_s","message":{"id":"msg_s","model":"claude-opus-5-5","stop_reason":"end_turn","usage":{"input_tokens":5,"output_tokens":420,"cache_read_input_tokens":5000}}}` + "\n"
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	res, err := New(dir).Read(path, sources.Cursor{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Records) != 1 || res.Records[0].Usage.Output != 420 {
+		t.Fatalf("records = %+v, want 1 record with output=420", res.Records)
+	}
+	if len(res.Events) != 2 {
+		t.Fatalf("events = %d, want 2 (streaming chunk still counts for activity)", len(res.Events))
+	}
+}

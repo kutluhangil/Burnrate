@@ -169,3 +169,26 @@ func TestProjectsFiledAndCaughtUp(t *testing.T) {
 		t.Fatalf("catch-up wrong: %+v", got)
 	}
 }
+
+func TestReloadRepairsEmptyGobMaps(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "ledger.gob")
+	at := time.Date(2026, 12, 3, 10, 0, 0, 0, time.UTC)
+	l := New(time.UTC)
+	l.Apply("claude", "/a.jsonl", sources.Result{
+		Events: []sources.Event{{At: at, Session: "s1"}},
+	})
+	if err := l.Save(path); err != nil {
+		t.Fatal(err)
+	}
+	loaded, _, err := Load(path, time.UTC)
+	if err != nil {
+		t.Fatal(err)
+	}
+	loaded.Apply("claude", "/a.jsonl", sources.Result{
+		Project: "Demo",
+		Records: []sources.Record{{Key: 42, At: at.Add(time.Minute), Session: "s1", Model: "m", Usage: pricing.Usage{Input: 7}}},
+	})
+	if got := loaded.Days["2026-12-03"].Providers["claude"].Models[ModelKey("m", 0)]; got == nil || got.Input != 7 {
+		t.Fatalf("after reload apply failed: %+v", got)
+	}
+}

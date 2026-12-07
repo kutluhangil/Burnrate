@@ -8,9 +8,11 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
+	"github.com/kutluhangil/UsageAI-Bar/core/internal/quota"
 	"github.com/kutluhangil/UsageAI-Bar/core/internal/sources"
 	"github.com/kutluhangil/UsageAI-Bar/core/internal/sources/claude"
 )
@@ -111,5 +113,39 @@ func TestWatchStreamsActivityAndDone(t *testing.T) {
 	<-stopped
 	if _, err := os.Stat(filepath.Join(dir, "ledger.gob")); err != nil {
 		t.Fatal("ledger must be saved on exit")
+	}
+}
+
+func TestMergeLastQuotasNeverEmitsNilWindows(t *testing.T) {
+	last := map[string]quota.Provider{}
+	first := quota.Report{
+		Type: "quota",
+		Providers: []quota.Provider{
+			{ID: "claude", State: quota.StateOK, Plan: "max", Windows: []quota.Window{{ID: "session", UsedPercent: 25}}},
+			{ID: "codex", State: quota.StateMissing, Windows: nil},
+		},
+	}
+	if limited := mergeLastQuotas(&first, last); limited {
+		t.Fatal("should not report limited")
+	}
+	raw, err := json.Marshal(first)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(raw), `"windows":null`) {
+		t.Fatalf("emitted null windows: %s", raw)
+	}
+
+	second := quota.Report{
+		Type: "quota",
+		Providers: []quota.Provider{
+			{ID: "claude", State: quota.StateLimited, Windows: []quota.Window{}},
+		},
+	}
+	if limited := mergeLastQuotas(&second, last); !limited {
+		t.Fatal("expected limited=true")
+	}
+	if second.Providers[0].Plan != "max" || len(second.Providers[0].Windows) != 1 {
+		t.Fatalf("did not preserve prior plan/windows: %+v", second.Providers[0])
 	}
 }

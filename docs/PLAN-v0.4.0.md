@@ -199,36 +199,36 @@ cd app && xcodegen generate && xcodebuild -project UsageAIBar.xcodeproj -scheme 
 ## Faz 3 — `core/` Kritik & Yüksek Hata Düzeltmeleri (Bulgu 1–4)
 
 ### 3.1 macOS Abonelik Kotası `"windows": null` & `Plan` Kaybı
-- [ ] `core/internal/engine/quotas.go` (satır 35–40):
+- [x] `core/internal/engine/quotas.go` (satır 35–40):
   - Yalnız `prev, ok := last[p.ID]; ok` ve `len(prev.Windows) > 0` ise `r.Providers[i].Windows = prev.Windows` yap.
   - Fallback durumunda `r.Providers[i].Plan == ""` ise `prev.Plan`'ı da koru.
   - Her koşulda `r.Providers[i].Windows == nil` ise `[]quota.Window{}` ata ki JSON'a asla `null` çıkmasın.
-- [ ] `app/Packages/UsageKit/Sources/UsageCore/Events.swift` (satır 52–60):
+- [x] `app/Packages/UsageKit/Sources/UsageCore/Events.swift` (satır 52–60):
   - `QuotaReport.Provider` için özel `init(from:)` yazarak `windows` alanını `decodeIfPresent([Window].self, forKey: .windows) ?? []` ile savunmacı çöz.
-- [ ] Testler:
+- [x] Testler:
   - `core/internal/engine/quotas_test.go` (veya `watch_test.go`): non-`ok` sağlayıcıda `"windows":[]` çıkışı ve fallback `Plan` koruması doğrula.
   - `app/Packages/UsageKit/Tests/UsageCoreTests/EventTests.swift`: `"windows": null` içeren quota JSON'un hatasız çözüldüğünü test et.
 
 ### 3.2 `ledger.gob` `nil` Map Panik Koruması
-- [ ] `core/internal/ledger/ledger.go` (satır 88–106):
+- [x] `core/internal/ledger/ledger.go` (satır 88–106):
   - `repairMaps(l *Ledger)` yardımcısı ekle ve `Load()` dönüşünden önce çağır:
     - `Files`, `Seen`, `Days`, `Sources` nil ise boş map ata.
     - `Days` içindeki her `Day` için `Providers == nil` ise başlat.
     - Her `ProviderDay` için `Models == nil` ve `Sessions == nil` ise başlat.
-- [ ] Test (`core/internal/ledger/ledger_test.go`):
+- [x] Test (`core/internal/ledger/ledger_test.go`):
   - Yalnız `user` eventi içeren (boş `Models` / boş `Seen`) defteri `Save` → `Load` edip ardından yeni `assistant` kaydı `Apply` eden regresyon testi ekle.
 
 ### 3.3 Antigravity Aktif Süre (`active_s`) Deterministik Sıralama
-- [ ] `core/internal/sources/antigravity/antigravity.go` (satır 85–100):
+- [x] `core/internal/sources/antigravity/antigravity.go` (satır 85–100):
   - `res.Events` oluşturulduktan sonra `sort.Slice(res.Events, ...)` ile `At` (eşitse `Session`) artan sıraya diz.
-- [ ] Test (`core/internal/sources/antigravity/antigravity_test.go`):
+- [x] Test (`core/internal/sources/antigravity/antigravity_test.go`):
   - Çoklu step'li örnekte `res.Events`'in kronolojik sırada olduğunu ve `ledger.Apply` sonrası `active_s`'in tekrarlanan çalıştırmalarda deterministik ve doğru hesaplandığını doğrula.
 
 ### 3.4 Claude Streaming Ara Chunk'ların Final `output_tokens`'ı Kilitlemesi + Negatif Clamp
-- [ ] `core/internal/sources/claude/claude.go` (satır 159–165):
+- [x] `core/internal/sources/claude/claude.go` (satır 159–165):
   - `if m.StopReason == nil { return sources.Record{}, false }` yaparak tamamlanmamış ara streaming satırlarını `Records`'a alma (`res.Events` satır 140'ta hâlâ eklendiği için canlı `"working"` ve `active_s` kesintisiz çalışır).
   - Satır 164'ü `oneHour = min(max(u.CacheCreation.OneHour, 0), max(u.CacheCreate, 0))` yap.
-- [ ] Test (`core/internal/sources/claude/claude_test.go`):
+- [x] Test (`core/internal/sources/claude/claude_test.go`):
   - Aynı `(msg_id, req_id)` ile önce `stop_reason: null` (`cache_read: 5000, output: 3`) sonra `stop_reason: "end_turn"` (`cache_read: 5000, output: 420`) gelen senaryoyu ekleyip final `420` output token'ın sayıldığını doğrula.
 
 ### Faz 3 Doğrulama

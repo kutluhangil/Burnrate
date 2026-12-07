@@ -28,16 +28,8 @@ func (e *Engine) pollQuotas(ctx context.Context, out chan<- quota.Report) {
 		}
 		r := quota.Fetch(ctx, e.opt.QuotaFetchers, e.opt.Now())
 		wait = quotaEvery
-		for i, p := range r.Providers {
-			if p.State == quota.StateLimited {
-				wait = quotaSlow
-			}
-			if p.State != quota.StateOK && len(p.Windows) == 0 {
-				r.Providers[i].Windows = last[p.ID].Windows
-			}
-			if p.State == quota.StateOK {
-				last[p.ID] = p
-			}
+		if mergeLastQuotas(&r, last) {
+			wait = quotaSlow
 		}
 		select {
 		case out <- r:
@@ -45,4 +37,31 @@ func (e *Engine) pollQuotas(ctx context.Context, out chan<- quota.Report) {
 			return
 		}
 	}
+}
+
+// mergeLastQuotas preserves prior windows and plan when a provider fails transiently,
+// and ensures Windows is never nil (which would marshal as JSON null).
+func mergeLastQuotas(r *quota.Report, last map[string]quota.Provider) (limited bool) {
+	for i, p := range r.Providers {
+		if p.State == quota.StateLimited {
+			limited = true
+		}
+		if p.State != quota.StateOK && len(p.Windows) == 0 {
+			if prev, ok := last[p.ID]; ok {
+				if len(prev.Windows) > 0 {
+					r.Providers[i].Windows = prev.Windows
+				}
+				if r.Providers[i].Plan == "" {
+					r.Providers[i].Plan = prev.Plan
+				}
+			}
+		}
+		if r.Providers[i].Windows == nil {
+			r.Providers[i].Windows = []quota.Window{}
+		}
+		if p.State == quota.StateOK {
+			last[p.ID] = r.Providers[i]
+		}
+	}
+	return limited
 }

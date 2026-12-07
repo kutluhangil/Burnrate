@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -126,6 +127,12 @@ func (s *Source) Read(path string, from sources.Cursor) (sources.Result, error) 
 			Prompt: t.input + t.cacheRead,
 		})
 	}
+	sort.Slice(res.Events, func(i, j int) bool {
+		if !res.Events[i].At.Equal(res.Events[j].At) {
+			return res.Events[i].At.Before(res.Events[j].At)
+		}
+		return res.Events[i].Session < res.Events[j].Session
+	})
 	res.Cursor = sources.Cursor{Size: size, ModTime: mod, LastEvent: from.LastEvent}
 	return res, nil
 }

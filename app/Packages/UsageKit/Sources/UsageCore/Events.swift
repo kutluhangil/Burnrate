@@ -56,6 +56,15 @@ public struct QuotaReport: Decodable, Sendable, Equatable {
         public let error: String?
         public let plan: String?
         public let windows: [Window]
+
+        public init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: ProviderCodingKeys.self)
+            id = try container.decode(String.self, forKey: .id)
+            state = try container.decode(String.self, forKey: .state)
+            error = try container.decodeIfPresent(String.self, forKey: .error)
+            plan = try container.decodeIfPresent(String.self, forKey: .plan)
+            windows = try container.decodeIfPresent([Window].self, forKey: .windows) ?? []
+        }
     }
 
     public struct Window: Decodable, Sendable, Equatable {
@@ -64,6 +73,10 @@ public struct QuotaReport: Decodable, Sendable, Equatable {
         public let usedPercent: Double
         public let resetsAt: Date?
     }
+}
+
+private enum ProviderCodingKeys: String, CodingKey {
+    case id, state, error, plan, windows
 }
 
 /// Everything `usageai-core watch` writes, one JSON object per line.
