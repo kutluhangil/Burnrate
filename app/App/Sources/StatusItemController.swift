@@ -3,9 +3,8 @@ import Observation
 import UsageCore
 import UsageUI
 
-/// Owns the menu bar item: the character, the optional text, the panel (left click)
-/// and a small menu (right click). The animation timer exists only while an AI is
-/// working or the finished-turn hop plays, so an idle app uses no CPU here.
+/// Owns the menu bar item: the animated Lottie character, the optional text, the panel (left click)
+/// and a small menu (right click).
 @MainActor
 final class StatusItemController: NSObject {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -17,12 +16,9 @@ final class StatusItemController: NSObject {
     private var timer: Timer?
     private var currentInterval: TimeInterval = 0
     private var phase = 0.0
-    private var hopStarted: Date?
     private var lastProvider = "claude"
     private var text: String?
     private var lastFrame = ""
-
-    private static let hopLength: TimeInterval = 0.6
 
     init(store: UsageStore, prefs: Preferences, actions: PanelActions) {
         self.store = store
@@ -56,12 +52,6 @@ final class StatusItemController: NSObject {
         }
     }
 
-    private var hopProgress: Double {
-        guard let start = hopStarted else { return 0 }
-        let t = Date().timeIntervalSince(start) / Self.hopLength
-        return t < 1 ? t : 0
-    }
-
     private var currency: CurrencyDisplay { prefs.display(fx: store.snapshot?.fx) }
 
     private var baseMenuText: String? {
@@ -90,27 +80,18 @@ final class StatusItemController: NSObject {
         )
     }
 
-    /// Redraws only when the frame differs from the one shown. Every image change makes AppKit
-    /// re-snapshot the menu bar item, so Bit and Unicode snap to discrete frames while continuous
-    /// animations move smoothly.
+    /// Redraws only when the sprite clip/frame or text differs from what is shown.
     private func render() {
         guard let button = item.button else { return }
         if let lead = store.leadProvider { lastProvider = lead }
         let kind = prefs.character
-        let resolved = kind.resolved(for: lastProvider)
-        let pose: Double
-        switch resolved {
-        case .bit: pose = (phase * 4).rounded(.down) / 4
-        case .unicode: pose = (phase * 10).rounded(.down) / 10
-        default: pose = phase
-        }
         let working = store.isWorking
-        let frame = "\(kind.rawValue) \(resolved.rawValue) \(prefs.characterColor.rawValue) " +
-            "\(lastProvider) \(pose) \(hopProgress) \(working) \(text ?? "")"
+        let clip = MenuBarSprites.clipInfo(working: working, provider: lastProvider)
+        let frameIndex = MenuBarSprites.frameIndex(phase: phase, working: working, provider: lastProvider)
+        let frame = "\(kind.rawValue) \(clip.id) \(frameIndex) \(text ?? "")"
         guard frame != lastFrame else { return }
         lastFrame = frame
-        let accent = prefs.characterColor == .provider ? Theme.providerNSColor(lastProvider) : NSColor.labelColor
-        let state = SpriteState(phase: pose, hop: hopProgress, working: working, accent: accent, provider: lastProvider)
+        let state = SpriteState(phase: phase, working: working, provider: lastProvider)
         button.image = MenuBarRenderer.image(kind: kind, state: state, text: text)
     }
 
@@ -127,7 +108,6 @@ final class StatusItemController: NSObject {
 
     private var spriteAnimates: Bool {
         prefs.character != .none && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-            && (store.isWorking || hopStarted != nil)
     }
 
     private var textAnimates: Bool {
@@ -135,7 +115,10 @@ final class StatusItemController: NSObject {
     }
 
     private var timerInterval: TimeInterval? {
-        if spriteAnimates { return 1.0 / 18.0 }
+        if spriteAnimates {
+            let clip = MenuBarSprites.clipInfo(working: store.isWorking, provider: lastProvider)
+            return 1.0 / clip.fps
+        }
         if textAnimates { return 1.0 }
         return nil
     }
@@ -147,38 +130,28 @@ final class StatusItemController: NSObject {
             currentInterval = 0
             return
         }
-        guard timer == nil || currentInterval != interval else { return }
+        guard timer == nil || abs(currentInterval - interval) > 0.001 else { return }
         timer?.invalidate()
         currentInterval = interval
         let t = Timer(timeInterval: interval, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.advance(by: interval) }
         }
-        t.tolerance = interval / 3
+        t.tolerance = interval * 0.4
         RunLoop.main.add(t, forMode: .common)
         timer = t
     }
 
-    /// Cycle length adapts to the active character, quicker with several sessions working at once.
     private func advance(by dt: TimeInterval) {
         if spriteAnimates {
-            let resolved = prefs.character.resolved(for: lastProvider)
-            let baseLoop = MenuBarSprites.loopDuration(for: resolved)
-            let loop = baseLoop / sqrt(Double(min(max(store.working.count, 1), 3)))
-            phase = (phase + dt / loop).truncatingRemainder(dividingBy: 1)
-        }
-        if let start = hopStarted, Date().timeIntervalSince(start) >= Self.hopLength {
-            hopStarted = nil
-            updateTimer()
+            let clip = MenuBarSprites.clipInfo(working: store.isWorking, provider: lastProvider)
+            let duration = Double(clip.frames) / clip.fps
+            phase = (phase + dt / duration).truncatingRemainder(dividingBy: 1)
         }
         text = menuText
         render()
     }
 
-    func hop() {
-        guard prefs.character != .none, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return }
-        hopStarted = Date()
-        updateTimer()
-    }
+    func hop() {}
 
     // MARK: Clicks
 

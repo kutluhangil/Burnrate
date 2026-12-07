@@ -139,26 +139,6 @@
         }
       }
     },
-    "Auto": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otomatik"
-          }
-        }
-      }
-    },
-    "Bars": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Çubuklar"
-          }
-        }
-      }
-    },
     "Budget": {
       "localizations": {
         "tr": {
@@ -275,16 +255,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bir araca tıkla: token, oturum, en çok model ve 30 gün."
-          }
-        }
-      }
-    },
-    "Colour": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Renk"
           }
         }
       }
@@ -419,16 +389,6 @@
         }
       }
     },
-    "Follows the working AI": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Çalışan AI'ın rengi"
-          }
-        }
-      }
-    },
     "Found": {
       "localizations": {
         "tr": {
@@ -479,22 +439,22 @@
         }
       }
     },
-    "Helix": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sarmal"
-          }
-        }
-      }
-    },
     "How many log files each tool has here.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Her aracın burada kaç kayıt dosyası var."
+          }
+        }
+      }
+    },
+    "Idle": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boşta"
           }
         }
       }
@@ -535,16 +495,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Girişte başlat"
-          }
-        }
-      }
-    },
-    "Levitate": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Süzülüş"
           }
         }
       }
@@ -635,16 +585,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Menü çubuğu ve panel"
-          }
-        }
-      }
-    },
-    "Menu bar colour": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Menü çubuğu rengi"
           }
         }
       }
@@ -795,16 +735,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Paneli ⌥⌘U ile aç"
-          }
-        }
-      }
-    },
-    "Orbit": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yörünge"
           }
         }
       }
@@ -1049,6 +979,16 @@
         }
       }
     },
+    "Show in menu bar": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menü çubuğunda göster"
+          }
+        }
+      }
+    },
     "Show status words": {
       "localizations": {
         "tr": {
@@ -1075,16 +1015,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tur bitince ses"
-          }
-        }
-      }
-    },
-    "Spark": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kıvılcım"
           }
         }
       }
@@ -1345,6 +1275,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Çalışırken"
+          }
+        }
+      }
+    },
+    "Working": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çalışıyor"
           }
         }
       }

@@ -36,7 +36,7 @@ type Preferences struct {
 
 var (
 	trayTexts  = []string{"none", "today_cost", "week_cost", "today_tokens"}
-	characters = []string{"auto", "bit", "unicode", "helix", "levitate", "spark", "orbit", "bars", "none"}
+	characters = []string{"claude", "none"}
 	sounds     = []string{"off", "every_turn", "long_turns"}
 	currencies = []string{"USD", "EUR", "TRY"}
 	periodIDs  = []string{"today", "week", "month", "year", "all"}
@@ -45,7 +45,7 @@ var (
 
 func defaultPreferences() Preferences {
 	return Preferences{
-		TrayText: "today_cost", DefaultPeriod: "today", Character: "bit", ShowWorkingText: true, Sound: "long_turns",
+		TrayText: "today_cost", DefaultPeriod: "today", Character: "claude", ShowWorkingText: true, Sound: "long_turns",
 		Disabled: []string{}, RefreshPrices: true, Subscriptions: map[string]float64{},
 		Language: "system", Currency: "USD", FetchRates: true, ManualRates: map[string]float64{},
 	}

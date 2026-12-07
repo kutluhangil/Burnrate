@@ -11,21 +11,9 @@ from . import fmt
 from .model import LAST30, PERIOD_IDS, Rates
 
 MENU_TEXTS = ("none", "today_cost", "week_cost", "today_tokens")
-CHARACTERS = ("auto", "bit", "unicode", "helix", "levitate", "spark", "orbit", "bars", "none")
-PROVIDER_KINDS = {
-    "claude": "unicode",
-    "codex": "helix",
-    "antigravity": "levitate",
-    "gemini": "spark",
-}
+CHARACTERS = ("claude", "none")
 SOUNDS = ("off", "every_turn", "long_turns")
 CURRENCIES = ("USD", "EUR", "TRY")
-
-
-def resolve_kind(kind: str, provider: str = "claude") -> str:
-    if kind == "auto":
-        return PROVIDER_KINDS.get(provider, "unicode")
-    return kind
 
 
 def config_dir() -> Path:
@@ -36,8 +24,7 @@ def config_dir() -> Path:
 class Preferences:
     menu_text: str = "today_cost"
     default_period: str = "today"
-    character: str = "bit"
-    color_by_provider: bool = True
+    character: str = "claude"
     show_working_text: bool = True
     show_working_timer: bool = False
     sound: str = "long_turns"
@@ -75,7 +62,7 @@ class Preferences:
         if prefs.menu_text not in MENU_TEXTS:
             prefs.menu_text = "today_cost"
         if prefs.character not in CHARACTERS:
-            prefs.character = "bit"
+            prefs.character = "claude"
         if prefs.sound not in SOUNDS:
             prefs.sound = "long_turns"
         if prefs.currency not in CURRENCIES:

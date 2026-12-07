@@ -663,21 +663,11 @@ function generalTab(p) {
       srow(t("Sound"), select(p.sound, [["off", t("Off")], ["every_turn", t("Every finished turn")], ["long_turns", t("Turns over 2 minutes")]], (v) => save({ sound: v }))),
     ]),
     card("tray", t("Tray"), [
-      srow(t("Character"), pills(p.character, [
-        ["auto", t("Auto")],
-        ["bit", "Bit"],
-        ["unicode", "Unicode"],
-        ["helix", t("Helix")],
-        ["levitate", t("Levitate")],
-        ["spark", t("Spark")],
-        ["orbit", "Orbit"],
-        ["bars", t("Bars")],
-        ["none", t("Still")],
-      ], (v) => save({ character: v }), true)),
+      srow(t("Show character"), sw(p.character !== "none", (v) => save({ character: v ? "claude" : "none" }))),
       srow(t("Show status words"), sw(p.show_working_text !== false, (v) => save({ show_working_text: v }))),
       srow(t("Show elapsed timer"), sw(Boolean(p.show_working_timer), (v) => save({ show_working_timer: v }))),
       srow(t("Tooltip shows"), select(p.tray_text, [["today_cost", t("Today's cost")], ["week_cost", t("This week's cost")], ["today_tokens", t("Today's tokens")], ["none", t("Nothing")]], (v) => save({ tray_text: v }))),
-    ], t("The character walks while a tool is working and hops when a turn finishes.")),
+    ]),
     card("refresh", t("Prices"), [
       srow(t("Refresh prices online"), sw(p.refresh_prices, (v) => save({ refresh_prices: v })), t("models.dev, once a day")),
     ], t("Costs are worked out from list prices for API use. With this off, the copy shipped with the app is used.")),

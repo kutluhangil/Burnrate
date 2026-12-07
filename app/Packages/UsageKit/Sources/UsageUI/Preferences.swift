@@ -9,24 +9,13 @@ public enum MenuText: String, CaseIterable, Sendable {
 
 /// The menu bar character.
 public enum Mascot: String, CaseIterable, Sendable, Identifiable {
-    case auto, bit, unicode, helix, levitate, spark, orbit, bars, none
+    case claude, none
     public var id: String { rawValue }
 
-    /// Resolves `.auto` to the working provider's signature animation.
-    public func resolved(for provider: String) -> Mascot {
-        guard self == .auto else { return self }
-        switch provider {
-        case "claude": return .unicode
-        case "codex": return .helix
-        case "antigravity": return .levitate
-        case "gemini": return .spark
-        default: return .unicode
-        }
+    /// Migrates legacy stored mascot identifiers (such as `"bit"` or `"auto"`) to `.claude`.
+    public static func fromStored(_ raw: String?) -> Mascot {
+        raw == Mascot.none.rawValue ? .none : .claude
     }
-}
-
-public enum CharacterColor: String, CaseIterable, Sendable {
-    case provider, monochrome
 }
 
 public enum CompletionSound: String, CaseIterable, Sendable {
@@ -45,7 +34,6 @@ public final class Preferences {
     public var menuText: MenuText { didSet { defaults.set(menuText.rawValue, forKey: "menuText") } }
     public var defaultPeriod: String { didSet { defaults.set(defaultPeriod, forKey: "defaultPeriod") } }
     public var character: Mascot { didSet { defaults.set(character.rawValue, forKey: "character") } }
-    public var characterColor: CharacterColor { didSet { defaults.set(characterColor.rawValue, forKey: "characterColor") } }
     public var showWorkingText: Bool { didSet { defaults.set(showWorkingText, forKey: "showWorkingText") } }
     public var showWorkingTimer: Bool { didSet { defaults.set(showWorkingTimer, forKey: "showWorkingTimer") } }
     public var sound: CompletionSound { didSet { defaults.set(sound.rawValue, forKey: "sound") } }
@@ -87,8 +75,7 @@ public final class Preferences {
         self.defaults = defaults
         menuText = defaults.string(forKey: "menuText").flatMap(MenuText.init) ?? .todayCost
         defaultPeriod = defaults.string(forKey: "defaultPeriod") ?? "today"
-        character = defaults.string(forKey: "character").flatMap(Mascot.init) ?? .bit
-        characterColor = defaults.string(forKey: "characterColor").flatMap(CharacterColor.init) ?? .provider
+        character = Mascot.fromStored(defaults.string(forKey: "character"))
         showWorkingText = defaults.object(forKey: "showWorkingText") as? Bool ?? true
         showWorkingTimer = defaults.bool(forKey: "showWorkingTimer")
         sound = defaults.string(forKey: "sound").flatMap(CompletionSound.init) ?? .longTurns

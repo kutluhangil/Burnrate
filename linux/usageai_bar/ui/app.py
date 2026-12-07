@@ -11,7 +11,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 
 from .. import APP_ID, __version__, fmt
 from ..budget import BudgetWatcher
-from ..config import Preferences, resolve_kind
+from ..config import Preferences
 from ..core import CoreProcess, find_core
 from ..export import daily_csv
 from ..i18n import _, decimal, language, set_language
@@ -23,8 +23,7 @@ from .preferences import PreferencesDialog
 from .welcome import WelcomeWindow
 from .window import UsageWindow
 
-TRAY_FPS = 8
-HOP_S = 0.6
+TRAY_FPS = 12
 
 
 class State:
@@ -57,7 +56,6 @@ class UsageApp(Adw.Application):
         self.budget = BudgetWatcher()
         self._flags: list[str] | None = None
         self._phase = 0.0
-        self._hop_started: float | None = None
         self._anim = 0
         self._anim_ms = 0
         self._lead = "claude"
@@ -194,8 +192,6 @@ class UsageApp(Adw.Application):
         self._update_animation()
 
     def _turn_finished(self, done: TurnDone):
-        if self.prefs.character != "none":
-            self._hop_started = GLib.get_monotonic_time() / 1e6
         play = self.prefs.sound == "every_turn" or (self.prefs.sound == "long_turns" and done.duration_s >= 120)
         if play and shutil.which("canberra-gtk-play"):
             Gio.Subprocess.new(["canberra-gtk-play", "--id=complete"], Gio.SubprocessFlags.STDERR_SILENCE)
@@ -243,15 +239,6 @@ class UsageApp(Adw.Application):
 
     # Tray ------------------------------------------------------------------
 
-    def _hop(self) -> float:
-        if self._hop_started is None:
-            return 0
-        t = (GLib.get_monotonic_time() / 1e6 - self._hop_started) / HOP_S
-        if t >= 1:
-            self._hop_started = None
-            return 0
-        return t
-
     def _menu_text(self) -> str:
         s = self.state.snapshot
         base = ""
@@ -280,23 +267,15 @@ class UsageApp(Adw.Application):
         if not self.tray:
             return
         working = bool(self.state.working)
-        accent = fmt.COLORS.get(self._lead, sprites.INK) if self.prefs.color_by_provider else sprites.INK
-        kind = self.prefs.character if self.prefs.character != "none" else "bit"
-        resolved = resolve_kind(kind, self._lead)
-        hop = self._hop()
-        # Bit and Unicode snap to discrete frames; continuous animations move smoothly.
-        if resolved == "bit":
-            pose = int(self._phase * 4) / 4
-        elif resolved == "unicode":
-            pose = int(self._phase * 10) / 10
-        else:
-            pose = self._phase
-        sig = (kind, resolved, accent, pose, hop, working)
+        kind = self.prefs.character if self.prefs.character != "none" else "claude"
+        clip = sprites.clip_info(working, self._lead)
+        idx = sprites.frame_index(self._phase, working, self._lead)
+        sig = (kind, clip.id, idx)
         if sig != self._icon_sig:
             self._icon_sig = sig
             pixmaps = []
             for size in (22, 44):
-                surface = sprites.render(kind, pose, hop, working, accent, size, provider=self._lead)
+                surface = sprites.render(kind, self._phase, working, size, provider=self._lead)
                 pixmaps.append((size, size, sprites.argb_bytes(surface)))
             self.tray.set_icon(pixmaps)
         self.tray.set_label(self._menu_text())
@@ -326,14 +305,13 @@ class UsageApp(Adw.Application):
 
     def _update_animation(self):
         tray_ok = bool(self.tray and self.tray.available)
-        sprite_anim = (
-            tray_ok
-            and not theme.reduce_motion()
-            and self.prefs.character != "none"
-            and (self.state.working or self._hop_started is not None)
-        )
+        sprite_anim = tray_ok and not theme.reduce_motion() and self.prefs.character != "none"
         text_anim = tray_ok and bool(self.state.working) and (self.prefs.show_working_text or self.prefs.show_working_timer)
-        ms = (1000 // TRAY_FPS) if sprite_anim else (1000 if text_anim else 0)
+        if sprite_anim:
+            clip = sprites.clip_info(bool(self.state.working), self._lead)
+            ms = max(40, round(1000 / clip.fps))
+        else:
+            ms = 1000 if text_anim else 0
         if ms and ms != self._anim_ms:
             if self._anim:
                 GLib.source_remove(self._anim)
@@ -347,16 +325,13 @@ class UsageApp(Adw.Application):
 
     def _tick(self):
         tray_ok = bool(self.tray and self.tray.available)
-        sprite_anim = (
-            tray_ok
-            and not theme.reduce_motion()
-            and self.prefs.character != "none"
-            and (self.state.working or self._hop_started is not None)
-        )
+        sprite_anim = tray_ok and not theme.reduce_motion() and self.prefs.character != "none"
         text_anim = tray_ok and bool(self.state.working) and (self.prefs.show_working_text or self.prefs.show_working_timer)
         if sprite_anim:
-            loop = 0.8 / min(max(len(self.state.working), 1), 3) ** 0.5
-            self._phase = (self._phase + 1 / TRAY_FPS / loop) % 1
+            clip = sprites.clip_info(bool(self.state.working), self._lead)
+            duration = max(clip.frames / clip.fps, 0.2)
+            step_s = (self._anim_ms / 1000.0) if self._anim_ms else (1 / TRAY_FPS)
+            self._phase = (self._phase + step_s / duration) % 1
         self._render_tray()
         if not (sprite_anim or text_anim):
             self._anim = 0

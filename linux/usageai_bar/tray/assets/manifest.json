@@ -1,0 +1,21 @@
+{
+  "idle": "claude-sleep",
+  "defaultWorking": "claude",
+  "working": {
+    "claude": "claude"
+  },
+  "clips": {
+    "claude": {
+      "frames": 43,
+      "fps": 12,
+      "width": 134,
+      "height": 88
+    },
+    "claude-sleep": {
+      "frames": 43,
+      "fps": 12,
+      "width": 88,
+      "height": 88
+    }
+  }
+}

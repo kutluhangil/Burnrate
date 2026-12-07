@@ -15,7 +15,7 @@ struct PreferencesTests {
 
     @Test func defaultsAndCoreFlags() {
         let prefs = Preferences(defaults: fresh())
-        #expect(prefs.character == .bit && prefs.menuText == .todayCost && prefs.coreFlags == ["--no-fx"])
+        #expect(prefs.character == .claude && prefs.menuText == .todayCost && prefs.coreFlags == ["--no-fx"])
         prefs.currency = "TRY"
         #expect(prefs.coreFlags.isEmpty)
         prefs.refreshPrices = false
@@ -28,20 +28,20 @@ struct PreferencesTests {
     @Test func persists() {
         let d = fresh()
         let a = Preferences(defaults: d)
-        a.character = .auto
+        a.character = .none
         a.showWorkingText = false
         a.showWorkingTimer = true
         a.subscriptions = ["claude": 200, "codex": 20]
         let b = Preferences(defaults: d)
-        #expect(b.character == .auto && !b.showWorkingText && b.showWorkingTimer && b.monthlySubscription == 220)
+        #expect(b.character == .none && !b.showWorkingText && b.showWorkingTimer && b.monthlySubscription == 220)
     }
 
-    @Test func autoResolvesPerProvider() {
-        #expect(Mascot.auto.resolved(for: "claude") == .unicode)
-        #expect(Mascot.auto.resolved(for: "codex") == .helix)
-        #expect(Mascot.auto.resolved(for: "antigravity") == .levitate)
-        #expect(Mascot.auto.resolved(for: "gemini") == .spark)
-        #expect(Mascot.orbit.resolved(for: "claude") == .orbit)
+    @Test func upgradesLegacyMascotNames() {
+        #expect(Mascot.fromStored("bit") == .claude)
+        #expect(Mascot.fromStored("auto") == .claude)
+        #expect(Mascot.fromStored("levitate") == .claude)
+        #expect(Mascot.fromStored("none") == .none)
+        #expect(Mascot.fromStored(nil) == .claude)
     }
 
     @Test func workingStatusFormatsSideBySide() {
@@ -87,11 +87,15 @@ struct PreferencesTests {
     }
 
     @Test func rendererAlwaysHasWidth() {
-        for kind in Mascot.allCases {
-            let image = MenuBarRenderer.image(kind: kind, state: SpriteState(phase: 0.3, working: true), text: nil)
-            #expect(image.size.width >= 18)
+        for working in [false, true] {
+            let clip = MenuBarSprites.clipInfo(working: working, provider: "claude")
+            #expect(clip.frames == 43 && clip.fps == 12)
+            for kind in Mascot.allCases {
+                let image = MenuBarRenderer.image(kind: kind, state: SpriteState(phase: 0.3, working: working), text: nil)
+                #expect(image.size.width >= 18)
+            }
         }
-        let withText = MenuBarRenderer.image(kind: .bit, state: SpriteState(), text: "$12.40")
+        let withText = MenuBarRenderer.image(kind: .claude, state: SpriteState(), text: "$12.40")
         #expect(withText.size.width > 40)
     }
 }

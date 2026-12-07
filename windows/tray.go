@@ -2,12 +2,13 @@ package main
 
 import (
 	"fmt"
+	"math"
 	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
-const frameEvery = 125 * time.Millisecond
+const frameEvery = 83 * time.Millisecond
 
 // trayMenu keeps the items whose text changes.
 type trayMenu struct {
@@ -143,25 +144,20 @@ func (a *App) updateTray() {
 }
 
 func (a *App) needsAnimation(now time.Time) bool {
+	_ = now
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	working := false
-	for _, s := range a.sessions {
-		if s.State == "working" {
-			working = true
-			break
+	if a.prefs.Character != "none" {
+		return true
+	}
+	if a.prefs.ShowWorkingText || a.prefs.ShowWorkingTimer {
+		for _, s := range a.sessions {
+			if s.State == "working" {
+				return true
+			}
 		}
 	}
-	if working && (a.prefs.ShowWorkingText || a.prefs.ShowWorkingTimer) {
-		return true
-	}
-	if a.prefs.Character == "none" {
-		return false
-	}
-	if now.Sub(a.hopAt) < 700*time.Millisecond {
-		return true
-	}
-	return working
+	return false
 }
 
 // animate redraws the character only while a tool works or after a turn finishes (0% CPU idle).
@@ -208,25 +204,14 @@ func (a *App) drawIcon(now time.Time) {
 	if w, ok := a.latestWorkingLocked(); ok {
 		working = w.Provider
 	}
-	resolved := resolveCharacter(kind, working)
-	hop := 0.0
-	if d := now.Sub(a.hopAt); d < 700*time.Millisecond {
-		hop = float64(d) / float64(700*time.Millisecond)
+	isWorking := working != ""
+	clipID, frames, fps := spriteClipInfo(isWorking, working)
+	frameIdx := 0
+	if kind != "none" && frames > 1 {
+		frameIdx = int((now.UnixMilli() * int64(math.Round(fps)) / 1000) % int64(frames))
 	}
-	phase := 0.0
-	if working != "" {
-		phase = float64(now.UnixMilli()%1000) / 1000
-		if resolved == "unicode" {
-			phase = float64(int(phase*10)) / 10
-		} else {
-			phase = float64(int(phase*8)) / 8 // 8 frames a cycle
-		}
-	}
-	hop = float64(int(hop*8)) / 8
-	if kind == "none" {
-		resolved, phase, hop, working = "bit", 0, 0, ""
-	}
-	key := fmt.Sprintf("%s|%.3f|%.3f|%s", resolved, phase, hop, working)
+	phase := float64(frameIdx) / float64(max(1, frames))
+	key := fmt.Sprintf("%s|%s|%d", kind, clipID, frameIdx)
 	if key == a.shown {
 		a.mu.Unlock()
 		return
@@ -234,8 +219,8 @@ func (a *App) drawIcon(now time.Time) {
 	a.shown = key
 	a.mu.Unlock()
 
-	accent := providerColor(working)
 	size := trayIconSize()
-	a.tray.SetIcon(renderIcon(resolved, phase, hop, working != "", accent, inkDark, size))
-	a.tray.SetDarkModeIcon(renderIcon(resolved, phase, hop, working != "", accent, inkLight, size))
+	icon := renderIcon(kind, phase, isWorking, working, size)
+	a.tray.SetIcon(icon)
+	a.tray.SetDarkModeIcon(icon)
 }

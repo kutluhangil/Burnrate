@@ -20,7 +20,7 @@ import (
 
 func TestPreferencesNormalizeAndFlags(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "settings.json")
-	if p := loadPreferences(path); p.Currency != "USD" || p.Character != "bit" || !p.RefreshPrices {
+	if p := loadPreferences(path); p.Currency != "USD" || p.Character != "claude" || !p.RefreshPrices {
 		t.Fatalf("defaults: %+v", p)
 	}
 	raw := `{"currency":"GBP","character":"cat","disabled":["codex","nope","codex","claude"],"daily_budget":-3,"show_quotas":true}`
@@ -28,7 +28,7 @@ func TestPreferencesNormalizeAndFlags(t *testing.T) {
 		t.Fatal(err)
 	}
 	p := loadPreferences(path)
-	if p.Currency != "USD" || p.Character != "bit" || p.DailyBudget != 0 || !p.ShowWorkingText || p.ShowWorkingTimer {
+	if p.Currency != "USD" || p.Character != "claude" || p.DailyBudget != 0 || !p.ShowWorkingText || p.ShowWorkingTimer {
 		t.Fatalf("unknown values kept: %+v", p)
 	}
 	if !slices.Equal(p.Disabled, []string{"claude", "codex"}) {
@@ -41,11 +41,11 @@ func TestPreferencesNormalizeAndFlags(t *testing.T) {
 	if got := strings.Join(p.coreFlags(), " "); got != "--offline" {
 		t.Fatalf("flags = %q", got)
 	}
-	p.Character, p.ShowWorkingText, p.ShowWorkingTimer = "auto", false, true
+	p.Character, p.ShowWorkingText, p.ShowWorkingTimer = "none", false, true
 	if err := p.save(path); err != nil {
 		t.Fatal(err)
 	}
-	if back := loadPreferences(path); back.Currency != "TRY" || back.RefreshPrices || back.Character != "auto" || back.ShowWorkingText || !back.ShowWorkingTimer {
+	if back := loadPreferences(path); back.Currency != "TRY" || back.RefreshPrices || back.Character != "none" || back.ShowWorkingText || !back.ShowWorkingTimer {
 		t.Fatalf("round trip: %+v", back)
 	}
 }
@@ -206,7 +206,7 @@ func TestCoreRunsAndStopsOnClosedPipe(t *testing.T) {
 func TestIconsRender(t *testing.T) {
 	for _, kind := range characters {
 		for _, working := range []bool{false, true} {
-			img, err := png.Decode(bytes.NewReader(renderIcon(kind, 0.25, 0.5, working, providerColor("claude"), inkLight, 32)))
+			img, err := png.Decode(bytes.NewReader(renderIcon(kind, 0.25, working, "claude", 32)))
 			if err != nil {
 				t.Fatal(kind, err)
 			}
@@ -226,10 +226,11 @@ func TestIconsRender(t *testing.T) {
 			}
 		}
 	}
-	if resolveCharacter("auto", "claude") != "unicode" || resolveCharacter("auto", "codex") != "helix" ||
-		resolveCharacter("auto", "antigravity") != "levitate" || resolveCharacter("auto", "gemini") != "spark" ||
-		resolveCharacter("orbit", "claude") != "orbit" {
-		t.Fatal("resolveCharacter mapping broken")
+	if id, frames, fps := spriteClipInfo(true, "claude"); id != "claude" || frames != 43 || fps != 12 {
+		t.Fatalf("working clip = %q %d %.1f", id, frames, fps)
+	}
+	if id, frames, fps := spriteClipInfo(false, "claude"); id != "claude-sleep" || frames != 43 || fps != 12 {
+		t.Fatalf("idle clip = %q %d %.1f", id, frames, fps)
 	}
 }
 

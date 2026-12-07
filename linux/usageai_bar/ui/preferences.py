@@ -8,7 +8,7 @@ import threading
 from gi.repository import Adw, Gio, GLib, Gtk
 
 from .. import __version__, autostart, fmt, update_check
-from ..config import CHARACTERS, CURRENCIES, MENU_TEXTS, SOUNDS, Preferences
+from ..config import CURRENCIES, MENU_TEXTS, SOUNDS, Preferences
 from ..i18n import _
 from ..model import PERIOD_IDS, Rates
 from .window import PERIOD_NAMES
@@ -186,21 +186,8 @@ class PreferencesDialog(Adw.PreferencesDialog):
     def _character(self) -> Adw.PreferencesPage:
         page = Adw.PreferencesPage(title=_("Character"), icon_name="face-smile-symbolic")
         group = Adw.PreferencesGroup()
-        names = {
-            "auto": _("Auto (Active AI)"),
-            "bit": "Bit",
-            "unicode": "Unicode",
-            "helix": _("Helix"),
-            "levitate": _("Levitate"),
-            "spark": _("Spark"),
-            "orbit": _("Orbit"),
-            "bars": _("Bars"),
-            "none": _("None"),
-        }
-        group.add(combo(_("Character"), [(k, names[k]) for k in CHARACTERS], self.prefs.character,
-                        lambda v: self._set("character", v)))
-        group.add(switch(_("Colour follows the working AI"), self.prefs.color_by_provider,
-                         lambda v: self._set("color_by_provider", v)))
+        group.add(switch(_("Show character"), self.prefs.character != "none",
+                         lambda v: self._set("character", "claude" if v else "none")))
         group.add(switch(_("Show status words"), self.prefs.show_working_text,
                          lambda v: self._set("show_working_text", v)))
         group.add(switch(_("Show elapsed timer"), self.prefs.show_working_timer,
