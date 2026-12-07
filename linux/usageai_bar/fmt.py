@@ -129,3 +129,59 @@ def subscription_fee(monthly: float, start: str | None, today: date) -> float:
         return 0.0
     first = date.fromisoformat(start) if start else today
     return monthly * ((today - first).days + 1) / 30.44
+
+
+EN_VERBS = (
+    "Accomplishing…", "Alchemizing…", "Bamboozling…", "Befuddling…", "Booping…",
+    "Brewing…", "Calibrating…", "Cogitating…", "Combobulating…", "Concocting…",
+    "Crunching…", "Crystallizing…", "Deliberating…", "Discombobulating…", "Distilling…",
+    "Flibbertigibbeting…", "Frolicking…", "Gallivanting…", "Harmonizing…", "Hullaballooing…",
+    "Improvising…", "Juggling…", "Lollygagging…", "Marinating…", "Mulling…",
+    "Noodling…", "Orchestrating…", "Percolating…", "Polishing…", "Pondering…",
+    "Pontificating…", "Puzzling…", "Recombobulating…", "Reticulating…", "Ruminating…",
+    "Schlepping…", "Simmering…", "Spelunking…", "Sublimating…", "Transmuting…",
+)
+
+TR_VERBS = (
+    "Demliyor…", "Fokurduyor…", "Harmanlıyor…", "Kurcalıyor…", "Çalkalıyor…",
+    "Damıtıyor…", "Yoğuruyor…", "Tıngırdatıyor…", "Kafa yoruyor…", "İnce eliyor…",
+    "Sık dokuyor…", "Kıvama getiriyor…", "Düğümlüyor…", "Çözümlüyor…", "Bileyliyor…",
+    "Törpülüyor…", "Köpürtüyor…", "Kurguluyor…", "Kıvılcımlıyor…", "Filizlendiriyor…",
+    "Kristalleştiriyor…", "Pişiriyor…", "Süzüyor…", "Parlatıyor…", "Rötuşluyor…",
+    "Derinlere dalıyor…", "Mırıldanıyor…", "Tartıp biçiyor…", "Ayar çekiyor…", "Sihir karıştırıyor…",
+    "İlham topluyor…", "Zihin yürütüyor…", "Tüttürüyor…", "Örüyor…", "Karıştırıyor…",
+    "Cila atıyor…", "Isıtıyor…", "Şekillendiriyor…", "Eşeliyor…", "Tasarlıyor…",
+)
+
+
+def working_verb(started_ts: float, now_ts: float, lang: str) -> str:
+    verbs = TR_VERBS if lang == "tr" else EN_VERBS
+    elapsed_s = max(0, int(now_ts - started_ts))
+    seed = abs(int(started_ts))
+    return verbs[(seed + elapsed_s // 4) % len(verbs)]
+
+
+def elapsed_clock(seconds: int) -> str:
+    total = max(0, int(seconds))
+    if total >= 3600:
+        return f"{total // 3600}:{(total % 3600) // 60:02d}:{total % 60:02d}"
+    return f"{total // 60}:{total % 60:02d}"
+
+
+def working_menu_label(
+    base: str,
+    show_text: bool,
+    show_timer: bool,
+    started_ts: float | None,
+    now_ts: float,
+    lang: str,
+) -> str:
+    if started_ts is None or (not show_text and not show_timer):
+        return base
+    parts = []
+    if show_text:
+        parts.append(working_verb(started_ts, now_ts, lang))
+    if show_timer:
+        parts.append(elapsed_clock(int(now_ts - started_ts)))
+    live = " ".join(parts)
+    return f"{base} · {live}" if base else live

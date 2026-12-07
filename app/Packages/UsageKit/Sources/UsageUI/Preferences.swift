@@ -9,8 +9,20 @@ public enum MenuText: String, CaseIterable, Sendable {
 
 /// The menu bar character.
 public enum Mascot: String, CaseIterable, Sendable, Identifiable {
-    case bit, orbit, bars, none
+    case auto, bit, unicode, helix, levitate, spark, orbit, bars, none
     public var id: String { rawValue }
+
+    /// Resolves `.auto` to the working provider's signature animation.
+    public func resolved(for provider: String) -> Mascot {
+        guard self == .auto else { return self }
+        switch provider {
+        case "claude": return .unicode
+        case "codex": return .helix
+        case "antigravity": return .levitate
+        case "gemini": return .spark
+        default: return .unicode
+        }
+    }
 }
 
 public enum CharacterColor: String, CaseIterable, Sendable {
@@ -34,6 +46,8 @@ public final class Preferences {
     public var defaultPeriod: String { didSet { defaults.set(defaultPeriod, forKey: "defaultPeriod") } }
     public var character: Mascot { didSet { defaults.set(character.rawValue, forKey: "character") } }
     public var characterColor: CharacterColor { didSet { defaults.set(characterColor.rawValue, forKey: "characterColor") } }
+    public var showWorkingText: Bool { didSet { defaults.set(showWorkingText, forKey: "showWorkingText") } }
+    public var showWorkingTimer: Bool { didSet { defaults.set(showWorkingTimer, forKey: "showWorkingTimer") } }
     public var sound: CompletionSound { didSet { defaults.set(sound.rawValue, forKey: "sound") } }
     /// Provider ids the core should skip.
     public var disabledProviders: Set<String> { didSet { defaults.set(Array(disabledProviders).sorted(), forKey: "disabled") } }
@@ -75,6 +89,8 @@ public final class Preferences {
         defaultPeriod = defaults.string(forKey: "defaultPeriod") ?? "today"
         character = defaults.string(forKey: "character").flatMap(Mascot.init) ?? .bit
         characterColor = defaults.string(forKey: "characterColor").flatMap(CharacterColor.init) ?? .provider
+        showWorkingText = defaults.object(forKey: "showWorkingText") as? Bool ?? true
+        showWorkingTimer = defaults.bool(forKey: "showWorkingTimer")
         sound = defaults.string(forKey: "sound").flatMap(CompletionSound.init) ?? .longTurns
         disabledProviders = Set(defaults.stringArray(forKey: "disabled") ?? [])
         refreshPrices = defaults.object(forKey: "refreshPrices") as? Bool ?? true

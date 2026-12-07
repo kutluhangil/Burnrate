@@ -28,7 +28,7 @@ func TestPreferencesNormalizeAndFlags(t *testing.T) {
 		t.Fatal(err)
 	}
 	p := loadPreferences(path)
-	if p.Currency != "USD" || p.Character != "bit" || p.DailyBudget != 0 {
+	if p.Currency != "USD" || p.Character != "bit" || p.DailyBudget != 0 || !p.ShowWorkingText || p.ShowWorkingTimer {
 		t.Fatalf("unknown values kept: %+v", p)
 	}
 	if !slices.Equal(p.Disabled, []string{"claude", "codex"}) {
@@ -41,10 +41,11 @@ func TestPreferencesNormalizeAndFlags(t *testing.T) {
 	if got := strings.Join(p.coreFlags(), " "); got != "--offline" {
 		t.Fatalf("flags = %q", got)
 	}
+	p.Character, p.ShowWorkingText, p.ShowWorkingTimer = "auto", false, true
 	if err := p.save(path); err != nil {
 		t.Fatal(err)
 	}
-	if back := loadPreferences(path); back.Currency != "TRY" || back.RefreshPrices {
+	if back := loadPreferences(path); back.Currency != "TRY" || back.RefreshPrices || back.Character != "auto" || back.ShowWorkingText || !back.ShowWorkingTimer {
 		t.Fatalf("round trip: %+v", back)
 	}
 }
@@ -224,6 +225,34 @@ func TestIconsRender(t *testing.T) {
 				t.Fatalf("%s working=%v draws almost nothing (%d px)", kind, working, opaque)
 			}
 		}
+	}
+	if resolveCharacter("auto", "claude") != "unicode" || resolveCharacter("auto", "codex") != "helix" ||
+		resolveCharacter("auto", "antigravity") != "levitate" || resolveCharacter("auto", "gemini") != "spark" ||
+		resolveCharacter("orbit", "claude") != "orbit" {
+		t.Fatal("resolveCharacter mapping broken")
+	}
+}
+
+func TestWorkingStatusAndClock(t *testing.T) {
+	if len(enWorkingVerbs) != 40 || len(trWorkingVerbs) != 40 {
+		t.Fatalf("unexpected verb counts: %d %d", len(enWorkingVerbs), len(trWorkingVerbs))
+	}
+	start := time.Unix(100, 0)
+	v1 := workingVerb(start, start.Add(time.Second), "tr")
+	v2 := workingVerb(start, start.Add(5*time.Second), "tr")
+	if v1 == v2 {
+		t.Fatalf("verb did not rotate: %q", v1)
+	}
+	if got := elapsedClock(42 * time.Second); got != "0:42" {
+		t.Fatalf("elapsedClock(42s) = %q", got)
+	}
+	if got := elapsedClock(3725 * time.Second); got != "1:02:05" {
+		t.Fatalf("elapsedClock(3725s) = %q", got)
+	}
+	p := defaultPreferences()
+	p.ShowWorkingTimer = true
+	if got := workingSuffix(p, start, start.Add(42*time.Second), "tr"); got != workingVerb(start, start.Add(42*time.Second), "tr")+" 0:42" {
+		t.Fatalf("workingSuffix = %q", got)
 	}
 }
 

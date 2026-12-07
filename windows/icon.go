@@ -117,10 +117,110 @@ var (
 	bitLegsB = []string{"....#..#....", "...##..##..."}
 )
 
+func segment(x1, y1, x2, y2, width float64) func(x, y float64) bool {
+	dx, dy := x2-x1, y2-y1
+	len2 := dx*dx + dy*dy
+	r := width / 2
+	return func(x, y float64) bool {
+		if len2 == 0 {
+			return (x-x1)*(x-x1)+(y-y1)*(y-y1) <= r*r
+		}
+		t := ((x-x1)*dx + (y-y1)*dy) / len2
+		if t < 0 {
+			t = 0
+		} else if t > 1 {
+			t = 1
+		}
+		px, py := x1+t*dx, y1+t*dy
+		return (x-px)*(x-px)+(y-py)*(y-py) <= r*r
+	}
+}
+
+func poly(pts [][2]float64) func(x, y float64) bool {
+	return func(x, y float64) bool {
+		inside := false
+		j := len(pts) - 1
+		for i := range pts {
+			xi, yi := pts[i][0], pts[i][1]
+			xj, yj := pts[j][0], pts[j][1]
+			if (yi > y) != (yj > y) && x < (xj-xi)*(y-yi)/(yj-yi)+xi {
+				inside = !inside
+			}
+			j = i
+		}
+		return inside
+	}
+}
+
+func star4Shape(cx, cy, radius, inner, angle float64) func(x, y float64) bool {
+	pts := make([][2]float64, 8)
+	for i := 0; i < 8; i++ {
+		rad := angle + float64(i)*math.Pi/4
+		l := inner
+		if i%2 == 0 {
+			l = radius
+		}
+		pts[i] = [2]float64{cx + l*math.Cos(rad), cy + l*math.Sin(rad)}
+	}
+	return poly(pts)
+}
+
+func ellipseRing(cx, cy, rx, ry, width, angle float64) func(x, y float64) bool {
+	cosA, sinA := math.Cos(angle), math.Sin(angle)
+	half := width / 2
+	return func(x, y float64) bool {
+		dx, dy := x-cx, y-cy
+		lx := dx*cosA + dy*sinA
+		ly := -dx*sinA + dy*cosA
+		q := math.Hypot(lx/rx, ly/ry)
+		if q == 0 {
+			return false
+		}
+		// Approximate normal distance to ellipse boundary.
+		gx := lx / (rx * rx)
+		gy := ly / (ry * ry)
+		grad := math.Hypot(gx, gy)
+		if grad == 0 {
+			return false
+		}
+		dist := math.Abs((q*q-1)/2) / grad
+		return dist <= half
+	}
+}
+
+// resolveCharacter maps "auto" to the active provider's signature animation.
+func resolveCharacter(kind, provider string) string {
+	if kind != "auto" {
+		return kind
+	}
+	switch provider {
+	case "claude":
+		return "unicode"
+	case "codex":
+		return "helix"
+	case "antigravity":
+		return "levitate"
+	case "gemini":
+		return "spark"
+	default:
+		return "unicode"
+	}
+}
+
+var unicodeFrames = []int{0, 1, 2, 3, 4, 5, 4, 3, 2, 1}
+
 // renderIcon draws one frame as PNG.
 func renderIcon(kind string, phase, hop float64, working bool, accent, ink rgb, size int) []byte {
 	c := newCanvas(size)
-	switch kind {
+	switch resolveCharacter(kind, "claude") {
+	case "unicode":
+		drawUnicode(c, phase, hop, working, accent, ink)
+	case "helix":
+		drawHelix(c, phase, hop, working, accent, ink)
+	case "levitate":
+		drawLevitate(c, phase, hop, working, accent, ink)
+	case "spark":
+		drawSpark(c, phase, hop, working, accent, ink)
 	case "orbit":
 		drawOrbit(c, phase, hop, working, accent, ink)
 	case "bars":
@@ -131,6 +231,141 @@ func renderIcon(kind string, phase, hop float64, working bool, accent, ink rgb, 
 	var b bytes.Buffer
 	_ = png.Encode(&b, c.img)
 	return b.Bytes()
+}
+
+func drawUnicode(c *canvas, phase, hop float64, working bool, accent, ink rgb) {
+	col := ink
+	if working {
+		col = accent
+	}
+	cx, cy := 9.0, 9.0+math.Sin(hop*math.Pi)*3
+	idx := int(phase * float64(len(unicodeFrames)))
+	if idx < 0 {
+		idx = 0
+	} else if idx >= len(unicodeFrames) {
+		idx = len(unicodeFrames) - 1
+	}
+	step := 3
+	if hop > 0.1 {
+		step = 5
+	} else if working {
+		step = unicodeFrames[idx]
+	}
+	rot := 0.0
+	if working {
+		rot = phase * (math.Pi / 3)
+	}
+	if step == 0 {
+		c.fill(disc(cx, cy, 1.8), col, 1)
+		return
+	}
+	specs := []struct {
+		count  int
+		length float64
+		altLen float64
+		width  float64
+		core   float64
+	}{
+		{0, 0, 0, 0, 1.8},
+		{4, 4.6, 4.6, 1.5, 0},
+		{6, 6.0, 6.0, 1.35, 0},
+		{8, 6.8, 4.8, 1.3, 0},
+		{8, 7.2, 7.2, 1.65, 1.8},
+		{12, 7.6, 6.0, 1.3, 2.0},
+	}
+	sp := specs[step]
+	for i := 0; i < sp.count; i++ {
+		angle := rot + float64(i)*(2*math.Pi/float64(sp.count))
+		r := sp.length
+		if i%2 == 1 {
+			r = sp.altLen
+		}
+		c.fill(segment(cx, cy, cx+r*math.Cos(angle), cy+r*math.Sin(angle), sp.width), col, 1)
+	}
+	if sp.core > 0 {
+		c.fill(disc(cx, cy, sp.core), col, 1)
+	}
+}
+
+func drawHelix(c *canvas, phase, hop float64, working bool, accent, ink rgb) {
+	cx, cy := 9.0, 9.0+math.Sin(hop*math.Pi)*3
+	spin := 0.0
+	if working {
+		spin = phase * 2 * math.Pi
+	}
+	rx, ry := 7.0, 3.3
+	ringAlpha := 0.75
+	if working {
+		ringAlpha = 0.45
+	}
+	for _, tilt := range []float64{math.Pi / 6, -math.Pi / 6} {
+		c.fill(ellipseRing(cx, cy, rx, ry, 1.15, tilt+spin*0.25), ink, ringAlpha)
+	}
+	c.fill(disc(cx, cy, 1.7), ink, 1)
+	nodeCol := ink
+	if working {
+		nodeCol = accent
+	}
+	for idx, tilt := range []float64{math.Pi / 6, -math.Pi / 6} {
+		t := 0.125 * 2 * math.Pi
+		if working {
+			t = phase * 2 * math.Pi
+		}
+		if idx == 1 {
+			t += math.Pi
+		}
+		a := tilt + spin*0.25
+		px, py := rx*math.Cos(t), ry*math.Sin(t)
+		nx := cx + px*math.Cos(a) - py*math.Sin(a)
+		ny := cy + px*math.Sin(a) + py*math.Cos(a)
+		c.fill(disc(nx, ny, 2.0), nodeCol, 1)
+	}
+}
+
+func drawLevitate(c *canvas, phase, hop float64, working bool, accent, ink rgb) {
+	jump := math.Sin(hop*math.Pi) * 3
+	floatY := 0.0
+	if working {
+		floatY = math.Sin(phase*2*math.Pi) * 1.8
+	}
+	c.fill(ellipseRing(9.0, 3.4, 6.0, 1.6, 1.2, 0), ink, 0.45)
+	cy := 10.4 + floatY + jump
+	col := ink
+	if working {
+		col = accent
+	}
+	c.fill(poly([][2]float64{
+		{9.0, cy + 5.6},
+		{13.8, cy - 0.8},
+		{9.0, cy - 3.6},
+		{4.2, cy - 0.8},
+	}), col, 1)
+	if working {
+		for _, item := range []struct{ dx, off float64 }{{-5.8, 0}, {5.8, 0.5}} {
+			p := math.Mod(phase+item.off, 1)
+			py := 3.2 + p*11.5
+			c.fill(disc(9.0+item.dx, py, 1.1), accent, (1-p)*0.9)
+		}
+	}
+}
+
+func drawSpark(c *canvas, phase, hop float64, working bool, accent, ink rgb) {
+	cx, cy := 9.0, 9.0+math.Sin(hop*math.Pi)*3
+	pulse := 0.85
+	tilt := 0.0
+	col := ink
+	if working {
+		pulse = 0.72 + 0.28*math.Abs(math.Sin(phase*math.Pi))
+		tilt = math.Sin(phase*2*math.Pi) * 0.22
+		col = accent
+	}
+	c.fill(star4Shape(cx, cy, 7.4*pulse, 2.1*pulse, tilt), col, 1)
+	if working {
+		a1 := 0.25 + 0.75*math.Abs(math.Sin(phase*2*math.Pi))
+		a2 := 0.25 + 0.75*math.Abs(math.Cos(phase*2*math.Pi))
+		c.fill(star4Shape(cx+5.2, cy+5.2, 2.3, 0.7, 0), accent, a1)
+		c.fill(star4Shape(cx-5.2, cy-5.2, 2.0, 0.6, 0), accent, a2)
+	}
 }
 
 func drawBit(c *canvas, phase, hop float64, working bool, accent, ink rgb) {

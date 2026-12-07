@@ -15,6 +15,7 @@ final class StatusItemController: NSObject {
     private let panel: PanelWindow
     private var outsideClickMonitor: Any?
     private var timer: Timer?
+    private var currentInterval: TimeInterval = 0
     private var phase = 0.0
     private var hopStarted: Date?
     private var lastProvider = "claude"
@@ -63,7 +64,7 @@ final class StatusItemController: NSObject {
 
     private var currency: CurrencyDisplay { prefs.display(fx: store.snapshot?.fx) }
 
-    private var menuText: String? {
+    private var baseMenuText: String? {
         switch prefs.menuText {
         case .none: nil
         case .todayCost: store.period("today").map { Format.money($0.cost, in: currency) }
@@ -72,20 +73,44 @@ final class StatusItemController: NSObject {
         }
     }
 
+    private var activeSession: LiveSession? {
+        store.working.max { $0.lastEventAt < $1.lastEventAt }
+    }
+
+    private var menuText: String? {
+        WorkingStatus.menuLabel(
+            base: baseMenuText,
+            startedAt: activeSession?.startedAt,
+            now: Date(),
+            options: WorkingStatus.Options(
+                showText: prefs.showWorkingText,
+                showTimer: prefs.showWorkingTimer,
+                language: prefs.language
+            )
+        )
+    }
+
     /// Redraws only when the frame differs from the one shown. Every image change makes AppKit
-    /// re-snapshot the menu bar item, so Bit's phase is snapped to its four poses per walk cycle;
-    /// Orbit and Bars move continuously.
+    /// re-snapshot the menu bar item, so Bit and Unicode snap to discrete frames while continuous
+    /// animations move smoothly.
     private func render() {
         guard let button = item.button else { return }
         if let lead = store.leadProvider { lastProvider = lead }
         let kind = prefs.character
-        let pose = kind == .bit ? (phase * 4).rounded(.down) / 4 : phase
+        let resolved = kind.resolved(for: lastProvider)
+        let pose: Double
+        switch resolved {
+        case .bit: pose = (phase * 4).rounded(.down) / 4
+        case .unicode: pose = (phase * 10).rounded(.down) / 10
+        default: pose = phase
+        }
         let working = store.isWorking
-        let frame = "\(kind.rawValue) \(prefs.characterColor.rawValue) \(lastProvider) \(pose) \(hopProgress) \(working) \(text ?? "")"
+        let frame = "\(kind.rawValue) \(resolved.rawValue) \(prefs.characterColor.rawValue) " +
+            "\(lastProvider) \(pose) \(hopProgress) \(working) \(text ?? "")"
         guard frame != lastFrame else { return }
         lastFrame = frame
         let accent = prefs.characterColor == .provider ? Theme.providerNSColor(lastProvider) : NSColor.labelColor
-        let state = SpriteState(phase: pose, hop: hopProgress, working: working, accent: accent)
+        let state = SpriteState(phase: pose, hop: hopProgress, working: working, accent: accent, provider: lastProvider)
         button.image = MenuBarRenderer.image(kind: kind, state: state, text: text)
     }
 
@@ -100,19 +125,31 @@ final class StatusItemController: NSObject {
         return parts.joined(separator: " · ")
     }
 
-    private var animates: Bool {
+    private var spriteAnimates: Bool {
         prefs.character != .none && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
             && (store.isWorking || hopStarted != nil)
     }
 
+    private var textAnimates: Bool {
+        store.isWorking && (prefs.showWorkingText || prefs.showWorkingTimer)
+    }
+
+    private var timerInterval: TimeInterval? {
+        if spriteAnimates { return 1.0 / 12.0 }
+        if textAnimates { return 1.0 }
+        return nil
+    }
+
     private func updateTimer() {
-        guard animates else {
+        guard let interval = timerInterval else {
             timer?.invalidate()
             timer = nil
+            currentInterval = 0
             return
         }
-        guard timer == nil else { return }
-        let interval = 1.0 / 12.0
+        guard timer == nil || currentInterval != interval else { return }
+        timer?.invalidate()
+        currentInterval = interval
         let t = Timer(timeInterval: interval, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.advance(by: interval) }
         }
@@ -123,12 +160,15 @@ final class StatusItemController: NSObject {
 
     /// One walk cycle takes 0.8 s, quicker with several sessions working at once.
     private func advance(by dt: TimeInterval) {
-        let loop = 0.8 / sqrt(Double(min(max(store.working.count, 1), 3)))
-        phase = (phase + dt / loop).truncatingRemainder(dividingBy: 1)
+        if spriteAnimates {
+            let loop = 0.8 / sqrt(Double(min(max(store.working.count, 1), 3)))
+            phase = (phase + dt / loop).truncatingRemainder(dividingBy: 1)
+        }
         if let start = hopStarted, Date().timeIntervalSince(start) >= Self.hopLength {
             hopStarted = nil
             updateTimer()
         }
+        text = menuText
         render()
     }
 

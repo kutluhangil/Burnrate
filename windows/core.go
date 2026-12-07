@@ -39,10 +39,11 @@ type snapshot struct {
 }
 
 type session struct {
-	Provider  string    `json:"provider"`
-	Project   string    `json:"project"`
-	State     string    `json:"state"`
-	StartedAt time.Time `json:"started_at"`
+	Provider    string    `json:"provider"`
+	Project     string    `json:"project"`
+	State       string    `json:"state"`
+	StartedAt   time.Time `json:"started_at"`
+	LastEventAt time.Time `json:"last_event_at"`
 }
 
 type event struct {

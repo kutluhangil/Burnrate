@@ -186,11 +186,25 @@ class PreferencesDialog(Adw.PreferencesDialog):
     def _character(self) -> Adw.PreferencesPage:
         page = Adw.PreferencesPage(title=_("Character"), icon_name="face-smile-symbolic")
         group = Adw.PreferencesGroup()
-        names = {"bit": "Bit", "orbit": _("Orbit"), "bars": _("Bars"), "none": _("None")}
+        names = {
+            "auto": _("Auto (Active AI)"),
+            "bit": "Bit",
+            "unicode": "Unicode",
+            "helix": _("Helix"),
+            "levitate": _("Levitate"),
+            "spark": _("Spark"),
+            "orbit": _("Orbit"),
+            "bars": _("Bars"),
+            "none": _("None"),
+        }
         group.add(combo(_("Character"), [(k, names[k]) for k in CHARACTERS], self.prefs.character,
                         lambda v: self._set("character", v)))
         group.add(switch(_("Colour follows the working AI"), self.prefs.color_by_provider,
                          lambda v: self._set("color_by_provider", v)))
+        group.add(switch(_("Show status words"), self.prefs.show_working_text,
+                         lambda v: self._set("show_working_text", v)))
+        group.add(switch(_("Show elapsed timer"), self.prefs.show_working_timer,
+                         lambda v: self._set("show_working_timer", v)))
         sounds = {"off": _("Off"), "every_turn": _("Every turn"), "long_turns": _("Turns longer than 2 minutes")}
         group.add(combo(_("Sound when a turn ends"), [(k, sounds[k]) for k in SOUNDS], self.prefs.sound,
                         lambda v: self._set("sound", v)))

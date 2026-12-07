@@ -56,6 +56,30 @@ class ChartTest(unittest.TestCase):
         self.assertAlmostEqual(fmt.subscription_fee(30.44, "2026-12-01", self.today), 3)
         self.assertEqual(fmt.subscription_fee(0, "2026-12-01", self.today), 0)
 
+    def test_working_status_and_sprite_resolution(self):
+        from usageai_bar.config import resolve_kind
+        self.assertEqual(len(fmt.EN_VERBS), 40)
+        self.assertEqual(len(fmt.TR_VERBS), 40)
+        self.assertEqual(fmt.elapsed_clock(42), "0:42")
+        self.assertEqual(fmt.elapsed_clock(3725), "1:02:05")
+        self.assertEqual(fmt.elapsed_clock(-5), "0:00")
+        v1 = fmt.working_verb(100, 101, "tr")
+        v2 = fmt.working_verb(100, 105, "tr")
+        self.assertNotEqual(v1, v2)
+        self.assertEqual(
+            fmt.working_menu_label("$10,60", True, True, 100, 142, "tr"),
+            f"$10,60 · {fmt.working_verb(100, 142, 'tr')} 0:42",
+        )
+        self.assertEqual(
+            fmt.working_menu_label("", True, False, 100, 142, "en"),
+            fmt.working_verb(100, 142, "en"),
+        )
+        self.assertEqual(resolve_kind("auto", "claude"), "unicode")
+        self.assertEqual(resolve_kind("auto", "codex"), "helix")
+        self.assertEqual(resolve_kind("auto", "antigravity"), "levitate")
+        self.assertEqual(resolve_kind("auto", "gemini"), "spark")
+        self.assertEqual(resolve_kind("orbit", "claude"), "orbit")
+
 
 class PreferencesTest(unittest.TestCase):
     def test_defaults_flags_and_persistence(self):
@@ -64,10 +88,14 @@ class PreferencesTest(unittest.TestCase):
             p = Preferences.load(path)
             self.assertEqual((p.character, p.menu_text, p.core_flags()), ("bit", "today_cost", ["--no-fx"]))
             p.refresh_prices = False
+            p.character = "auto"
+            p.show_working_text = False
+            p.show_working_timer = True
             p.disabled = ["gemini", "codex"]
             p.subscriptions = {"claude": 200, "codex": 20}
             p.save(path)
             q = Preferences.load(path)
+            self.assertEqual((q.character, q.show_working_text, q.show_working_timer), ("auto", False, True))
             self.assertEqual(q.core_flags(), ["--offline", "--disable", "codex,gemini", "--no-fx"])
             self.assertEqual(q.monthly_subscription, 220)
             q.currency, q.show_quotas, q.show_last30 = "TRY", True, True

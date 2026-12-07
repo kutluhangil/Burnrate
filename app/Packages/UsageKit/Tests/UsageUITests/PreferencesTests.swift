@@ -28,10 +28,48 @@ struct PreferencesTests {
     @Test func persists() {
         let d = fresh()
         let a = Preferences(defaults: d)
-        a.character = .orbit
+        a.character = .auto
+        a.showWorkingText = false
+        a.showWorkingTimer = true
         a.subscriptions = ["claude": 200, "codex": 20]
         let b = Preferences(defaults: d)
-        #expect(b.character == .orbit && b.monthlySubscription == 220)
+        #expect(b.character == .auto && !b.showWorkingText && b.showWorkingTimer && b.monthlySubscription == 220)
+    }
+
+    @Test func autoResolvesPerProvider() {
+        #expect(Mascot.auto.resolved(for: "claude") == .unicode)
+        #expect(Mascot.auto.resolved(for: "codex") == .helix)
+        #expect(Mascot.auto.resolved(for: "antigravity") == .levitate)
+        #expect(Mascot.auto.resolved(for: "gemini") == .spark)
+        #expect(Mascot.orbit.resolved(for: "claude") == .orbit)
+    }
+
+    @Test func workingStatusFormatsSideBySide() {
+        #expect(WorkingStatus.englishVerbs.count == 40)
+        #expect(WorkingStatus.turkishVerbs.count == 40)
+        let start = Date(timeIntervalSince1970: 100)
+        let v1 = WorkingStatus.verb(startedAt: start, now: start.addingTimeInterval(1), language: .tr)
+        let v2 = WorkingStatus.verb(startedAt: start, now: start.addingTimeInterval(5), language: .tr)
+        #expect(v1 != v2)
+        #expect(WorkingStatus.elapsed(since: start, now: start.addingTimeInterval(42)) == "0:42")
+        #expect(WorkingStatus.elapsed(since: start, now: start.addingTimeInterval(3725)) == "1:02:05")
+        #expect(WorkingStatus.elapsed(since: start, now: start.addingTimeInterval(-10)) == "0:00")
+
+        let v42 = WorkingStatus.verb(startedAt: start, now: start.addingTimeInterval(42), language: .tr)
+        let label = WorkingStatus.menuLabel(
+            base: "$10,60",
+            startedAt: start,
+            now: start.addingTimeInterval(42),
+            options: WorkingStatus.Options(showText: true, showTimer: true, language: .tr)
+        )
+        #expect(label == "$10,60 · \(v42) 0:42")
+        let onlyLive = WorkingStatus.menuLabel(
+            base: nil,
+            startedAt: start,
+            now: start.addingTimeInterval(42),
+            options: WorkingStatus.Options(showText: true, showTimer: false, language: .en)
+        )
+        #expect(onlyLive == WorkingStatus.verb(startedAt: start, now: start.addingTimeInterval(42), language: .en))
     }
 
     @Test func storeTracksEvents() {

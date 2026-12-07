@@ -11,10 +11,10 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 
 from .. import APP_ID, __version__, fmt
 from ..budget import BudgetWatcher
-from ..config import Preferences
+from ..config import Preferences, resolve_kind
 from ..core import CoreProcess, find_core
 from ..export import daily_csv
-from ..i18n import _, decimal, set_language
+from ..i18n import _, decimal, language, set_language
 from ..model import LiveSession, Problem, QuotaReport, Snapshot, TurnDone
 from ..tray import sprites
 from ..tray.sni import MenuItem, TrayIcon, separator
@@ -59,6 +59,7 @@ class UsageApp(Adw.Application):
         self._phase = 0.0
         self._hop_started: float | None = None
         self._anim = 0
+        self._anim_ms = 0
         self._lead = "claude"
         self._held = False
         self._menu_sig = None
@@ -210,15 +211,27 @@ class UsageApp(Adw.Application):
 
     def _menu_text(self) -> str:
         s = self.state.snapshot
-        if not s:
-            return ""
-        today, week = s.periods.get("today"), s.periods.get("week")
-        cur = self.prefs.display(s.fx)
-        return {
-            "today_cost": today and fmt.money(today.cost, decimal(), cur),
-            "week_cost": week and fmt.money(week.cost, decimal(), cur),
-            "today_tokens": today and fmt.tokens(today.tokens.total, decimal()),
-        }.get(self.prefs.menu_text) or ""
+        base = ""
+        if s:
+            today, week = s.periods.get("today"), s.periods.get("week")
+            cur = self.prefs.display(s.fx)
+            base = {
+                "today_cost": today and fmt.money(today.cost, decimal(), cur),
+                "week_cost": week and fmt.money(week.cost, decimal(), cur),
+                "today_tokens": today and fmt.tokens(today.tokens.total, decimal()),
+            }.get(self.prefs.menu_text) or ""
+        if not self.state.working:
+            return base
+        active = max(self.state.working, key=lambda x: x.last_event_at)
+        now_ts = datetime.now(active.started_at.tzinfo).timestamp()
+        return fmt.working_menu_label(
+            base,
+            self.prefs.show_working_text,
+            self.prefs.show_working_timer,
+            active.started_at.timestamp(),
+            now_ts,
+            language(),
+        )
 
     def _render_tray(self):
         if not self.tray:
@@ -226,15 +239,21 @@ class UsageApp(Adw.Application):
         working = bool(self.state.working)
         accent = fmt.COLORS.get(self._lead, sprites.INK) if self.prefs.color_by_provider else sprites.INK
         kind = self.prefs.character if self.prefs.character != "none" else "bit"
+        resolved = resolve_kind(kind, self._lead)
         hop = self._hop()
-        # Bit has four poses per walk cycle; an unchanged pose is not sent over D-Bus again.
-        pose = int(self._phase * 4) / 4 if kind == "bit" else self._phase
-        sig = (kind, accent, pose, hop, working)
+        # Bit and Unicode snap to discrete frames; continuous animations move smoothly.
+        if resolved == "bit":
+            pose = int(self._phase * 4) / 4
+        elif resolved == "unicode":
+            pose = int(self._phase * 10) / 10
+        else:
+            pose = self._phase
+        sig = (kind, resolved, accent, pose, hop, working)
         if sig != self._icon_sig:
             self._icon_sig = sig
             pixmaps = []
             for size in (22, 44):
-                surface = sprites.render(kind, pose, hop, working, accent, size)
+                surface = sprites.render(kind, pose, hop, working, accent, size, provider=self._lead)
                 pixmaps.append((size, size, sprites.argb_bytes(surface)))
             self.tray.set_icon(pixmaps)
         self.tray.set_label(self._menu_text())
@@ -263,20 +282,30 @@ class UsageApp(Adw.Application):
         self.tray.set_menu(items)
 
     def _update_animation(self):
-        animate = self.prefs.character != "none" and (self.state.working or self._hop_started is not None)
-        if animate and not self._anim:
-            self._anim = GLib.timeout_add(1000 // TRAY_FPS, self._tick)
-        elif not animate and self._anim:
+        sprite_anim = self.prefs.character != "none" and (self.state.working or self._hop_started is not None)
+        text_anim = bool(self.state.working) and (self.prefs.show_working_text or self.prefs.show_working_timer)
+        ms = (1000 // TRAY_FPS) if sprite_anim else (1000 if text_anim else 0)
+        if ms and ms != self._anim_ms:
+            if self._anim:
+                GLib.source_remove(self._anim)
+            self._anim_ms = ms
+            self._anim = GLib.timeout_add(ms, self._tick)
+        elif not ms and self._anim:
             GLib.source_remove(self._anim)
             self._anim = 0
+            self._anim_ms = 0
             self._render_tray()
 
     def _tick(self):
-        loop = 0.8 / min(max(len(self.state.working), 1), 3) ** 0.5
-        self._phase = (self._phase + 1 / TRAY_FPS / loop) % 1
+        sprite_anim = self.prefs.character != "none" and (self.state.working or self._hop_started is not None)
+        text_anim = bool(self.state.working) and (self.prefs.show_working_text or self.prefs.show_working_timer)
+        if sprite_anim:
+            loop = 0.8 / min(max(len(self.state.working), 1), 3) ** 0.5
+            self._phase = (self._phase + 1 / TRAY_FPS / loop) % 1
         self._render_tray()
-        if not (self.state.working or self._hop_started is not None):
+        if not (sprite_anim or text_anim):
             self._anim = 0
+            self._anim_ms = 0
             self._render_tray()
             return False
         return True

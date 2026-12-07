@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 	"strings"
+	"time"
 )
 
 //go:embed frontend
@@ -113,4 +114,61 @@ func tokens(n int64, lang string) string {
 		}
 	}
 	return fmt.Sprint(n)
+}
+
+var enWorkingVerbs = []string{
+	"Accomplishing…", "Alchemizing…", "Bamboozling…", "Befuddling…", "Booping…",
+	"Brewing…", "Calibrating…", "Cogitating…", "Combobulating…", "Concocting…",
+	"Crunching…", "Crystallizing…", "Deliberating…", "Discombobulating…", "Distilling…",
+	"Flibbertigibbeting…", "Frolicking…", "Gallivanting…", "Harmonizing…", "Hullaballooing…",
+	"Improvising…", "Juggling…", "Lollygagging…", "Marinating…", "Mulling…",
+	"Noodling…", "Orchestrating…", "Percolating…", "Polishing…", "Pondering…",
+	"Pontificating…", "Puzzling…", "Recombobulating…", "Reticulating…", "Ruminating…",
+	"Schlepping…", "Simmering…", "Spelunking…", "Sublimating…", "Transmuting…",
+}
+
+var trWorkingVerbs = []string{
+	"Demliyor…", "Fokurduyor…", "Harmanlıyor…", "Kurcalıyor…", "Çalkalıyor…",
+	"Damıtıyor…", "Yoğuruyor…", "Tıngırdatıyor…", "Kafa yoruyor…", "İnce eliyor…",
+	"Sık dokuyor…", "Kıvama getiriyor…", "Düğümlüyor…", "Çözümlüyor…", "Bileyliyor…",
+	"Törpülüyor…", "Köpürtüyor…", "Kurguluyor…", "Kıvılcımlıyor…", "Filizlendiriyor…",
+	"Kristalleştiriyor…", "Pişiriyor…", "Süzüyor…", "Parlatıyor…", "Rötuşluyor…",
+	"Derinlere dalıyor…", "Mırıldanıyor…", "Tartıp biçiyor…", "Ayar çekiyor…", "Sihir karıştırıyor…",
+	"İlham topluyor…", "Zihin yürütüyor…", "Tüttürüyor…", "Örüyor…", "Karıştırıyor…",
+	"Cila atıyor…", "Isıtıyor…", "Şekillendiriyor…", "Eşeliyor…", "Tasarlıyor…",
+}
+
+func workingVerb(startedAt, now time.Time, lang string) string {
+	verbs := enWorkingVerbs
+	if lang == "tr" {
+		verbs = trWorkingVerbs
+	}
+	elapsedS := max(0, int(now.Sub(startedAt).Seconds()))
+	seed := int(startedAt.Unix())
+	if seed < 0 {
+		seed = -seed
+	}
+	return verbs[(seed+elapsedS/4)%len(verbs)]
+}
+
+func elapsedClock(d time.Duration) string {
+	total := max(0, int(d.Seconds()))
+	if total >= 3600 {
+		return fmt.Sprintf("%d:%02d:%02d", total/3600, (total%3600)/60, total%60)
+	}
+	return fmt.Sprintf("%d:%02d", total/60, total%60)
+}
+
+func workingSuffix(p Preferences, startedAt, now time.Time, lang string) string {
+	if !p.ShowWorkingText && !p.ShowWorkingTimer {
+		return ""
+	}
+	var parts []string
+	if p.ShowWorkingText {
+		parts = append(parts, workingVerb(startedAt, now, lang))
+	}
+	if p.ShowWorkingTimer {
+		parts = append(parts, elapsedClock(now.Sub(startedAt)))
+	}
+	return strings.Join(parts, " ")
 }

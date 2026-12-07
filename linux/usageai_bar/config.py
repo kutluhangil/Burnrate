@@ -11,9 +11,21 @@ from . import fmt
 from .model import LAST30, PERIOD_IDS, Rates
 
 MENU_TEXTS = ("none", "today_cost", "week_cost", "today_tokens")
-CHARACTERS = ("bit", "orbit", "bars", "none")
+CHARACTERS = ("auto", "bit", "unicode", "helix", "levitate", "spark", "orbit", "bars", "none")
+PROVIDER_KINDS = {
+    "claude": "unicode",
+    "codex": "helix",
+    "antigravity": "levitate",
+    "gemini": "spark",
+}
 SOUNDS = ("off", "every_turn", "long_turns")
 CURRENCIES = ("USD", "EUR", "TRY")
+
+
+def resolve_kind(kind: str, provider: str = "claude") -> str:
+    if kind == "auto":
+        return PROVIDER_KINDS.get(provider, "unicode")
+    return kind
 
 
 def config_dir() -> Path:
@@ -26,6 +38,8 @@ class Preferences:
     default_period: str = "today"
     character: str = "bit"
     color_by_provider: bool = True
+    show_working_text: bool = True
+    show_working_timer: bool = False
     sound: str = "long_turns"
     disabled: list[str] = field(default_factory=list)
     refresh_prices: bool = True

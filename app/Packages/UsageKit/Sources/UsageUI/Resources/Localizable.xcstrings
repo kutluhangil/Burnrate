@@ -139,6 +139,16 @@
         }
       }
     },
+    "Auto": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otomatik"
+          }
+        }
+      }
+    },
     "Bars": {
       "localizations": {
         "tr": {
@@ -469,6 +479,16 @@
         }
       }
     },
+    "Helix": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sarmal"
+          }
+        }
+      }
+    },
     "How many log files each tool has here.": {
       "localizations": {
         "tr": {
@@ -519,6 +539,16 @@
         }
       }
     },
+    "Levitate": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Süzülüş"
+          }
+        }
+      }
+    },
     "Limit %@": {
       "localizations": {
         "tr": {
@@ -555,6 +585,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Canlı"
+          }
+        }
+      }
+    },
+    "Live turn timer while an AI is working": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI çalışırken canlı tur süresi"
           }
         }
       }
@@ -829,6 +869,16 @@
         }
       }
     },
+    "Playful thinking words next to the menu bar text": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menü çubuğu metninin yanında eğlenceli düşünme yazıları"
+          }
+        }
+      }
+    },
     "Projects": {
       "localizations": {
         "tr": {
@@ -989,6 +1039,26 @@
         }
       }
     },
+    "Show elapsed timer": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çalışma sayacını göster"
+          }
+        }
+      }
+    },
+    "Show status words": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durum yazılarını göster"
+          }
+        }
+      }
+    },
     "Show subscription limits": {
       "localizations": {
         "tr": {
@@ -1005,6 +1075,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tur bitince ses"
+          }
+        }
+      }
+    },
+    "Spark": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kıvılcım"
           }
         }
       }
@@ -1255,6 +1335,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hafta, Sonnet"
+          }
+        }
+      }
+    },
+    "While working": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çalışırken"
           }
         }
       }

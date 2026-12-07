@@ -11,30 +11,32 @@ import (
 // Preferences are the same choices as the macOS and Linux apps, kept in
 // %APPDATA%\UsageAI-Bar\settings.json. Amounts are in USD.
 type Preferences struct {
-	TrayText        string             `json:"tray_text"`
-	DefaultPeriod   string             `json:"default_period"`
-	Character       string             `json:"character"`
-	Sound           string             `json:"sound"`
-	Disabled        []string           `json:"disabled"`
-	RefreshPrices   bool               `json:"refresh_prices"`
-	Subscriptions   map[string]float64 `json:"subscriptions"`
-	Language        string             `json:"language"`
-	LaunchAtLogin   bool               `json:"launch_at_login"`
-	Currency        string             `json:"currency"`
-	FetchRates      bool               `json:"fetch_rates"`
-	ManualRates     map[string]float64 `json:"manual_rates"`
-	DailyBudget     float64            `json:"daily_budget"`
-	MonthlyBudget   float64            `json:"monthly_budget"`
-	ProviderDetails bool               `json:"show_provider_details"`
-	Projects        bool               `json:"show_projects"`
-	Last30          bool               `json:"show_last30"`
-	Coverage        bool               `json:"show_coverage"`
-	Quotas          bool               `json:"show_quotas"`
+	TrayText         string             `json:"tray_text"`
+	DefaultPeriod    string             `json:"default_period"`
+	Character        string             `json:"character"`
+	ShowWorkingText  bool               `json:"show_working_text"`
+	ShowWorkingTimer bool               `json:"show_working_timer"`
+	Sound            string             `json:"sound"`
+	Disabled         []string           `json:"disabled"`
+	RefreshPrices    bool               `json:"refresh_prices"`
+	Subscriptions    map[string]float64 `json:"subscriptions"`
+	Language         string             `json:"language"`
+	LaunchAtLogin    bool               `json:"launch_at_login"`
+	Currency         string             `json:"currency"`
+	FetchRates       bool               `json:"fetch_rates"`
+	ManualRates      map[string]float64 `json:"manual_rates"`
+	DailyBudget      float64            `json:"daily_budget"`
+	MonthlyBudget    float64            `json:"monthly_budget"`
+	ProviderDetails  bool               `json:"show_provider_details"`
+	Projects         bool               `json:"show_projects"`
+	Last30           bool               `json:"show_last30"`
+	Coverage         bool               `json:"show_coverage"`
+	Quotas           bool               `json:"show_quotas"`
 }
 
 var (
 	trayTexts  = []string{"none", "today_cost", "week_cost", "today_tokens"}
-	characters = []string{"bit", "orbit", "bars", "none"}
+	characters = []string{"auto", "bit", "unicode", "helix", "levitate", "spark", "orbit", "bars", "none"}
 	sounds     = []string{"off", "every_turn", "long_turns"}
 	currencies = []string{"USD", "EUR", "TRY"}
 	periodIDs  = []string{"today", "week", "month", "year", "all"}
@@ -43,7 +45,7 @@ var (
 
 func defaultPreferences() Preferences {
 	return Preferences{
-		TrayText: "today_cost", DefaultPeriod: "today", Character: "bit", Sound: "long_turns",
+		TrayText: "today_cost", DefaultPeriod: "today", Character: "bit", ShowWorkingText: true, Sound: "long_turns",
 		Disabled: []string{}, RefreshPrices: true, Subscriptions: map[string]float64{},
 		Language: "system", Currency: "USD", FetchRates: true, ManualRates: map[string]float64{},
 	}

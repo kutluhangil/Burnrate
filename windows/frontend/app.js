@@ -552,8 +552,8 @@ const sw = (on, onChange) => h("button", {
   onclick: (e) => { const b = e.currentTarget; const v = !b.classList.contains("on"); b.classList.toggle("on", v); b.setAttribute("aria-checked", String(v)); onChange(v); },
 });
 
-function pills(value, options, onChange) {
-  const box = h("div", { class: "pills" });
+function pills(value, options, onChange, wrap) {
+  const box = h("div", { class: `pills${wrap ? " wrap" : ""}` });
   for (const [v, label] of options) {
     box.append(h("button", {
       class: v === value ? "on" : "",
@@ -662,7 +662,19 @@ function generalTab(p) {
       srow(t("Sound"), select(p.sound, [["off", t("Off")], ["every_turn", t("Every finished turn")], ["long_turns", t("Turns over 2 minutes")]], (v) => save({ sound: v }))),
     ]),
     card("tray", t("Tray"), [
-      srow(t("Character"), pills(p.character, [["bit", "Bit"], ["orbit", "Orbit"], ["bars", t("Bars")], ["none", t("Still")]], (v) => save({ character: v }))),
+      srow(t("Character"), pills(p.character, [
+        ["auto", t("Auto")],
+        ["bit", "Bit"],
+        ["unicode", "Unicode"],
+        ["helix", t("Helix")],
+        ["levitate", t("Levitate")],
+        ["spark", t("Spark")],
+        ["orbit", "Orbit"],
+        ["bars", t("Bars")],
+        ["none", t("Still")],
+      ], (v) => save({ character: v }), true)),
+      srow(t("Show status words"), sw(p.show_working_text !== false, (v) => save({ show_working_text: v }))),
+      srow(t("Show elapsed timer"), sw(Boolean(p.show_working_timer), (v) => save({ show_working_timer: v }))),
       srow(t("Tooltip shows"), select(p.tray_text, [["today_cost", t("Today's cost")], ["week_cost", t("This week's cost")], ["today_tokens", t("Today's tokens")], ["none", t("Nothing")]], (v) => save({ tray_text: v }))),
     ], t("The character walks while a tool is working and hops when a turn finishes.")),
     card("refresh", t("Prices"), [
