@@ -200,10 +200,11 @@ function bars(pid, daily, today = new Date()) {
 }
 
 // The monthly fee scaled to the days elapsed in the period (30.44 days per month).
-function subscriptionFee(monthly, start) {
+function subscriptionFee(monthly, start, fallbackStart) {
   if (monthly <= 0) return 0;
   const today = new Date(new Date().toDateString());
-  const first = start ? day(start) : today;
+  const effective = start || fallbackStart;
+  const first = effective ? day(effective) : today;
   return monthly * (Math.round((today - new Date(first.toDateString())) / 864e5) + 1) / 30.44;
 }
 
@@ -226,7 +227,7 @@ function renderPanel() {
     }
     if (S.prefs.show_projects && p.by_project?.length) sections.push(projectsTile(p));
     const monthly = Object.values(S.prefs.subscriptions || {}).reduce((a, b) => a + (b > 0 ? b : 0), 0);
-    const fee = subscriptionFee(monthly, p.start);
+    const fee = subscriptionFee(monthly, p.start, snap.daily?.[0]?.date);
     if (fee > 0) sections.push(valueRow(p.cost, fee));
   } else {
     sections.push(placeholder());
@@ -773,13 +774,20 @@ function go(next) {
 
 function apply(state, fromSettings) {
   const langBefore = lang;
+  const currencyBefore = S?.prefs?.currency;
   S = state;
   lang = state.language || "en";
   document.documentElement.lang = lang;
   if (period == null) period = S.prefs.default_period;
   renderPanel();
-  if (view === "settings" && (!fromSettings || lang !== langBefore)) renderSettings(false);
-  if (fromSettings && lang !== langBefore) renderSettings(false);
+  if (view === "settings") {
+    const ae = document.activeElement;
+    const editing = ae && $("settings")?.contains(ae) && (ae.tagName === "INPUT" || ae.tagName === "SELECT");
+    const structureChanged = lang !== langBefore || currencyBefore !== S.prefs.currency;
+    if (structureChanged || (!fromSettings && !editing)) {
+      renderSettings(false);
+    }
+  }
 }
 
 // Each time the window shows: the drop from the tray and the growing bars.

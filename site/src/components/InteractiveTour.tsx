@@ -24,12 +24,15 @@ export function InteractiveTour({ copy, lang, initialOS }: Props) {
   const [chapterIndex, setChapterIndex] = useState(0)
   const [playing, setPlaying] = useState(true)
   const [ready, setReady] = useState(false)
+  const [visible, setVisible] = useState(false)
+  const [docHidden, setDocHidden] = useState(() => (typeof document !== "undefined" ? document.hidden : false))
   const [scale, setScale] = useState(1)
 
   const playingRef = useRef(playing)
   const visibleRef = useRef(false)
   const readyRef = useRef(ready)
   const chapterRef = useRef(chapterIndex)
+  const elapsedRef = useRef(0)
 
   playingRef.current = playing
   readyRef.current = ready
@@ -60,13 +63,17 @@ export function InteractiveTour({ copy, lang, initialOS }: Props) {
     const io = new IntersectionObserver(
       ([entry]) => {
         visibleRef.current = entry.isIntersecting
+        setVisible(entry.isIntersecting)
       },
       { threshold: 0.3 },
     )
     io.observe(frame)
+    const onVis = () => setDocHidden(document.hidden)
+    document.addEventListener("visibilitychange", onVis)
     return () => {
       ro.disconnect()
       io.disconnect()
+      document.removeEventListener("visibilitychange", onVis)
     }
   }, [])
 
@@ -96,36 +103,40 @@ export function InteractiveTour({ copy, lang, initialOS }: Props) {
   }, [chapterIndex, copy.chapters])
 
   useEffect(() => {
+    const bar = progressRef.current
+    if (!playing) {
+      if (bar) bar.style.transform = "scaleX(0)"
+      return
+    }
+    if (!visible || !ready || docHidden) return
+
     let raf = 0
-    let started = performance.now()
-    let elapsed = 0
+    let started = performance.now() - elapsedRef.current
 
     const tick = (now: number) => {
-      raf = requestAnimationFrame(tick)
-      const bar = progressRef.current
-      if (!playingRef.current || !visibleRef.current || !readyRef.current || document.hidden) {
-        started = now - elapsed
-        if (!playingRef.current && bar) bar.style.transform = "scaleX(0)"
-        return
-      }
-      elapsed = now - started
+      if (!playingRef.current || !visibleRef.current || !readyRef.current || document.hidden) return
+      const elapsed = now - started
+      elapsedRef.current = elapsed
       const duration = copy.chapters[chapterRef.current].duration
       if (bar) bar.style.transform = `scaleX(${Math.min(1, elapsed / duration)})`
       if (elapsed >= duration) {
-        elapsed = 0
+        elapsedRef.current = 0
         started = now
         setChapterIndex((prev) => (prev + 1) % copy.chapters.length)
       }
+      raf = requestAnimationFrame(tick)
     }
 
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [copy.chapters])
+  }, [playing, visible, ready, docHidden, copy.chapters])
 
   const current = copy.chapters[chapterIndex]
   const frameRadius = os === "windows" ? 10 : os === "linux" ? 14 : 18
 
   const jump = (next: number) => {
+    elapsedRef.current = 0
+    if (progressRef.current) progressRef.current.style.transform = "scaleX(0)"
     setPlaying(false)
     setChapterIndex((next + copy.chapters.length) % copy.chapters.length)
   }
@@ -229,7 +240,6 @@ export function InteractiveTour({ copy, lang, initialOS }: Props) {
                     role="radio"
                     lang="en"
                     aria-checked={active}
-                    aria-pressed={active}
                     className="glass-btn !px-4"
                     onClick={() => setOs(s.id)}
                   >

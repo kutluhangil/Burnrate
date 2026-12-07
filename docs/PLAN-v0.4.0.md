@@ -348,25 +348,25 @@ cd linux && python3 -m unittest discover -s tests
 
 ## Faz 7 — Windows (`windows/`) & Site (`site/`) Kritik & Orta Düzeltmeler
 
-- [ ] **7.1 Windows `State()` eşzamanlı map crash düzeltmesi** (`windows/app.go:83-93`, `windows/app_test.go`):
+- [x] **7.1 Windows `State()` eşzamanlı map crash düzeltmesi** (`windows/app.go:83-93`, `windows/app_test.go`):
   - `stateLocked()` içinde `maps.Clone(a.problems)`, `slices.Clone(a.sessions)`, `slices.Clone(a.prefs.Disabled)`, `maps.Clone(a.prefs.Subscriptions)`, `maps.Clone(a.prefs.ManualRates)` ile derin kopya döndür.
   - `app_test.go` içine `go test -race` altında paralel `State()` + `coreEvent()` yarış testi ekle.
-- [ ] **7.2 Windows `core.start()` serileştirme & `budgetWatcher` mutex güvenliği** (`windows/core.go:96-107`, `windows/budget.go:35, 61-63`):
+- [x] **7.2 Windows `core.start()` serileştirme & `budgetWatcher` mutex güvenliği** (`windows/core.go:96-107`, `windows/budget.go:35, 61-63`):
   - `core` struct'ına `opMu sync.Mutex` ekleyip `start()` ve `stop()` yaşam döngülerini baştan sona serileştir.
   - `budgetWatcher` içine `mu sync.Mutex` ekle.
-- [ ] **7.3 Windows `drawIcon()` sıra güvenliği** (`windows/tray.go:131-166`):
+- [x] **7.3 Windows `drawIcon()` sıra güvenliği** (`windows/tray.go:131-166`):
   - `a.drawMu sync.Mutex` ekleyerek PNG render + `SetIcon`/`SetDarkModeIcon` çağrılarını sırala; eski aktif karenin yeni idle karenin üstüne yazmasını engelle.
-- [ ] **7.4 Windows `update.go` host doğrulaması** (`windows/update.go:86-91`, `windows/app_test.go`):
+- [x] **7.4 Windows `update.go` host doğrulaması** (`windows/update.go:86-91`, `windows/app_test.go`):
   - `net/url.Parse` ile `https` + izinli GitHub host kontrolü ekle + `app_test.go` testi.
-- [ ] **7.5 Windows Ayarlar odak kaybı & `"All"` sekmesi abonelik çarpanı** (`windows/frontend/app.js:203-208, 229, 542-548, 608, 762-771`):
+- [x] **7.5 Windows Ayarlar odak kaybı & `"All"` sekmesi abonelik çarpanı** (`windows/frontend/app.js:203-208, 229, 542-548, 608, 762-771`):
   - `subscriptionFee(monthly, p.start, fallbackStart)` — `p.start` null ise `S.snapshot.daily[0]?.date` kullan.
   - `apply(st, fromSettings)` içinde `view === "settings"` iken `document.activeElement` ayarlar paneli içindeki bir `<input>`/`<select>` ise DOM'u `replaceChildren` ile yeniden çizme (sadece state güncelle, odak kaybolmasın).
   - `EUR`/`TRY` değişiminde (mock/tour modu dahil) kur satırlarının görünmesi için currency değişikliğinde `renderSettings(false)` tetiklensin; satır 770'teki mükerrer dal temizlensin.
   - `node site/scripts/sync-tour.mjs` çalıştırarak `site/public/tour/` dosyalarını eşitle.
-- [ ] **7.6 Site Nginx güvenlik başlıkları** (`site/deploy/nginx.conf:12-42`):
+- [x] **7.6 Site Nginx güvenlik başlıkları** (`site/deploy/nginx.conf:12-42`):
   - Nginx'te `location` içi `add_header` üst bloktaki başlıkları sildiği için tüm güvenlik başlıklarını (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `Content-Security-Policy`) her `location` bloğuna tutarlı biçimde ekle (`always` ile).
   - `script-src` içinden gereksiz `'unsafe-inline'` ifadesini kaldır (tüm scriptler harici dosya).
-- [ ] **7.7 Site `InteractiveTour` boşta `rAF` ve ARIA/timer düzeltmeleri** (`site/src/components/InteractiveTour.tsx:98-131, 226-233`, `site/public/tour/tour-bridge.js:212-242`):
+- [x] **7.7 Site `InteractiveTour` boşta `rAF` ve ARIA/timer düzeltmeleri** (`site/src/components/InteractiveTour.tsx:98-131, 226-233`, `site/public/tour/tour-bridge.js:212-242`):
   - `InteractiveTour.tsx`: `tick()` yalnız `playing && visible && ready && !document.hidden` iken bir sonraki `requestAnimationFrame` çağrısını planlasın; `jump()` çağrıldığında `elapsedRef.current = 0` sıfırlasın; `role="radio"` düğmelerinden geçersiz `aria-pressed` niteliğini kaldır.
   - `tour-bridge.js`: `drawBit()` sonsuz 60 FPS `rAF` yerine yalnız `working || hopping` iken ve `prefers-reduced-motion: reduce` kapalıyken `rAF` planlasın; boşta tek kare çizip dursun.
 

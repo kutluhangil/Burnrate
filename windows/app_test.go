@@ -283,6 +283,42 @@ func TestUpdateCheck(t *testing.T) {
 	if _, ok := parseRelease([]byte(`{"tag_name":"v1.0","html_url":"http://insecure"}`)); ok {
 		t.Fatal("accepted non-https release")
 	}
+	if _, ok := parseRelease([]byte(`{"tag_name":"v1.0","html_url":"https://evil.example/rel"}`)); ok {
+		t.Fatal("accepted non-github release")
+	}
+	mixed, ok := parseRelease([]byte(`{"tag_name":"v1.0","html_url":"https://github.com/kutluhangil/UsageAI-Bar/releases/tag/v1.0","assets":[{"name":"x.exe","browser_download_url":"https://evil.example/x.exe"}]}`))
+	if !ok || len(mixed.Assets) != 0 {
+		t.Fatalf("evil asset not filtered: ok=%v assets=%+v", ok, mixed.Assets)
+	}
+}
+
+func TestStateAndCoreEventRace(t *testing.T) {
+	a := &App{
+		path:     filepath.Join(t.TempDir(), "settings.json"),
+		prefs:    defaultPreferences(),
+		problems: map[string]string{},
+		budget:   newBudgetWatcher(filepath.Join(t.TempDir(), "budget.json")),
+		wake:     make(chan struct{}, 1),
+	}
+	var wg sync.WaitGroup
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		for i := 0; i < 100; i++ {
+			a.coreEvent(event{Type: "error", Source: "codex", Message: "err"})
+			a.coreEvent(event{Type: "activity", Sessions: []session{{Provider: "claude", Project: "P", State: "working", StartedAt: time.Now()}}})
+		}
+	}()
+	go func() {
+		defer wg.Done()
+		for i := 0; i < 100; i++ {
+			st := a.State()
+			if _, err := json.Marshal(st); err != nil {
+				t.Error(err)
+			}
+		}
+	}()
+	wg.Wait()
 }
 
 // Every text the window or the tray translates has a Turkish entry.

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"net/url"
 	"runtime"
 	"strconv"
 	"strings"
@@ -74,6 +75,19 @@ func isNewerVersion(candidate, current string) bool {
 	return false
 }
 
+func isAllowedUpdateURL(raw string) bool {
+	u, err := url.Parse(raw)
+	if err != nil || u.Scheme != "https" {
+		return false
+	}
+	switch strings.ToLower(u.Hostname()) {
+	case "github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com":
+		return true
+	default:
+		return false
+	}
+}
+
 func parseRelease(body []byte) (UpdateRelease, bool) {
 	var raw struct {
 		TagName string `json:"tag_name"`
@@ -83,12 +97,12 @@ func parseRelease(body []byte) (UpdateRelease, bool) {
 			URL  string `json:"browser_download_url"`
 		} `json:"assets"`
 	}
-	if json.Unmarshal(body, &raw) != nil || raw.TagName == "" || !strings.HasPrefix(raw.HTMLURL, "https://") {
+	if json.Unmarshal(body, &raw) != nil || raw.TagName == "" || !isAllowedUpdateURL(raw.HTMLURL) {
 		return UpdateRelease{}, false
 	}
 	assets := make([]UpdateAsset, 0, len(raw.Assets))
 	for _, a := range raw.Assets {
-		if a.Name != "" && strings.HasPrefix(a.URL, "https://") {
+		if a.Name != "" && isAllowedUpdateURL(a.URL) {
 			assets = append(assets, UpdateAsset{Name: a.Name, URL: a.URL})
 		}
 	}

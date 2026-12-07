@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sync"
 )
 
 // budgetLevel is 0, 80 or 100: how far the spend has reached its limit.
@@ -31,6 +32,7 @@ type alert struct {
 // budgetWatcher sends each 80 % and 100 % alert once per day or month. What was sent is kept
 // in a small file so a restart does not repeat it.
 type budgetWatcher struct {
+	mu   sync.Mutex
 	path string
 	sent map[string]string
 }
@@ -47,6 +49,8 @@ func (w *budgetWatcher) check(s *snapshot, daily, monthly float64) []alert {
 	if s == nil {
 		return nil
 	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
 	var due []alert
 	for _, c := range []struct {
 		id    string

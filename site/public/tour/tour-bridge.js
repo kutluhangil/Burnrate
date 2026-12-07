@@ -208,10 +208,18 @@
   ];
   const PAL = { "#": "#f5ede3", o: "#181412", "1": "#d97757", "2": "#7a8cff", "3": "#5fbf7a", "4": "#6ba8ff" };
   const canvases = ["bit-mac", "bit-linux", "bit-win"].map((id) => document.getElementById(id));
+  const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let bitRaf = 0;
+
+  function scheduleBit() {
+    if (!bitRaf) bitRaf = requestAnimationFrame(drawBit);
+  }
 
   function drawBit(now) {
+    bitRaf = 0;
     const hopElapsed = now - hopAt;
-    const hop = hopElapsed < 600 ? Math.sin((hopElapsed / 600) * Math.PI) * 5 : 0;
+    const hopping = hopElapsed < 600;
+    const hop = hopping ? Math.sin((hopElapsed / 600) * Math.PI) * 5 : 0;
     const step = working ? Math.floor((now / 200) % 4) : 0;
     const bob = working ? (step % 2 === 1 ? -1.5 : 0) : 0;
 
@@ -237,9 +245,11 @@
         }
       }
     }
-    requestAnimationFrame(drawBit);
+    if ((working || hopping) && !reducedMotionQuery.matches) {
+      scheduleBit();
+    }
   }
-  requestAnimationFrame(drawBit);
+  scheduleBit();
 
   function updateTrayLabel() {
     const cur = prefs.currency;
@@ -301,11 +311,13 @@
     working = !working;
     notifyInteract();
     applyChapterState();
+    scheduleBit();
   });
 
   document.getElementById("btn-sim-hop")?.addEventListener("click", () => {
     hopAt = performance.now();
     notifyInteract();
+    scheduleBit();
   });
 
   function notifyInteract() {
@@ -383,6 +395,7 @@
     }
     updateTrayLabel();
     updateSimButtons();
+    scheduleBit();
   }
 
   function applyChapterState() {
@@ -392,6 +405,7 @@
     }
     updateTrayLabel();
     updateSimButtons();
+    scheduleBit();
   }
 
   function syncAndClickPeriod(index) {

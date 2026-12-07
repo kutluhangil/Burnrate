@@ -200,6 +200,8 @@ func (a *App) animate() {
 
 // drawIcon sets the frame for this moment, skipping the work when it has not changed.
 func (a *App) drawIcon(now time.Time) {
+	a.drawMu.Lock()
+	defer a.drawMu.Unlock()
 	a.mu.Lock()
 	kind := a.prefs.Character
 	working := ""

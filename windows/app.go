@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -34,6 +35,7 @@ type App struct {
 	wake     chan struct{}
 
 	mu       sync.Mutex
+	drawMu   sync.Mutex
 	prefs    Preferences
 	snap     *snapshot
 	snapRaw  json.RawMessage
@@ -81,13 +83,27 @@ func (a *App) State() State {
 }
 
 func (a *App) stateLocked() State {
-	s := State{Snapshot: a.snapRaw, Quota: a.quotaRaw, Sessions: a.sessions, Problems: a.problems,
-		Prefs: a.prefs, Version: version, Language: language(a.prefs.Language)}
+	prefs := a.prefs
+	prefs.Disabled = slices.Clone(a.prefs.Disabled)
+	prefs.Subscriptions = maps.Clone(a.prefs.Subscriptions)
+	prefs.ManualRates = maps.Clone(a.prefs.ManualRates)
+	s := State{
+		Snapshot: a.snapRaw,
+		Quota:    a.quotaRaw,
+		Sessions: slices.Clone(a.sessions),
+		Problems: maps.Clone(a.problems),
+		Prefs:    prefs,
+		Version:  version,
+		Language: language(a.prefs.Language),
+	}
 	if !a.updated.IsZero() {
 		s.Updated = a.updated.Format(time.RFC3339)
 	}
 	if s.Sessions == nil {
 		s.Sessions = []session{}
+	}
+	if s.Problems == nil {
+		s.Problems = map[string]string{}
 	}
 	return s
 }

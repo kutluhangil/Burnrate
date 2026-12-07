@@ -68,6 +68,7 @@ type core struct {
 	binary  string
 	handler coreHandler
 
+	opMu   sync.Mutex
 	mu     sync.Mutex
 	cancel context.CancelFunc
 	done   chan struct{}
@@ -95,7 +96,9 @@ var errNoCore = errors.New("usageai-core was not found")
 
 // start (re)starts the core with these flags.
 func (c *core) start(flags []string) {
-	c.stop()
+	c.opMu.Lock()
+	defer c.opMu.Unlock()
+	c.stopLocked()
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan struct{})
 	c.mu.Lock()
@@ -108,6 +111,12 @@ func (c *core) start(flags []string) {
 }
 
 func (c *core) stop() {
+	c.opMu.Lock()
+	defer c.opMu.Unlock()
+	c.stopLocked()
+}
+
+func (c *core) stopLocked() {
 	c.mu.Lock()
 	cancel, done := c.cancel, c.done
 	c.cancel, c.done = nil, nil
