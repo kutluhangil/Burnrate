@@ -6,18 +6,40 @@ import UsageCore
 /// core prints it.
 @MainActor
 enum Exporter {
-    static func save(format: String, snapshot: Snapshot?, core: URL?) {
+    static func save(format: String, snapshot: Snapshot?, core: URL?, disabled: Set<String> = []) {
         let panel = NSSavePanel()
         let stamp = Date.now.formatted(.iso8601.year().month().day())
         panel.nameFieldStringValue = "usageai-\(stamp).\(format)"
         panel.allowedContentTypes = [format == "csv" ? .commaSeparatedText : .json]
         NSApp.activate()
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        let data: Data? = format == "csv" ? snapshot.map { Data(csv($0).utf8) } : core.flatMap(json)
-        do {
-            try data?.write(to: url, options: .atomic)
-        } catch {
-            NSAlert(error: error).runModal()
+        if format == "csv" {
+            guard let snapshot else {
+                showError(String(localized: "No data to export yet."))
+                return
+            }
+            do {
+                try Data(csv(snapshot).utf8).write(to: url, options: .atomic)
+            } catch {
+                NSAlert(error: error).runModal()
+            }
+            return
+        }
+        guard let core else {
+            showError(String(localized: "Could not export JSON."))
+            return
+        }
+        let disabledList = disabled.sorted()
+        Task.detached {
+            do {
+                guard let data = json(core: core, disabled: disabledList), !data.isEmpty else {
+                    await MainActor.run { showError(String(localized: "Could not export JSON.")) }
+                    return
+                }
+                try data.write(to: url, options: .atomic)
+            } catch {
+                await MainActor.run { _ = NSAlert(error: error).runModal() }
+            }
         }
     }
 
@@ -32,10 +54,21 @@ enum Exporter {
         return lines.joined(separator: "\n") + "\n"
     }
 
-    private static func json(core: URL) -> Data? {
+    private static func showError(_ message: String) {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = message
+        alert.runModal()
+    }
+
+    nonisolated private static func json(core: URL, disabled: [String]) -> Data? {
         let p = Process()
         p.executableURL = core
-        p.arguments = ["json", "--offline"]
+        var args = ["json", "--offline"]
+        if !disabled.isEmpty {
+            args += ["--disable", disabled.joined(separator: ",")]
+        }
+        p.arguments = args
         let out = Pipe()
         p.standardOutput = out
         p.standardError = FileHandle.nullDevice

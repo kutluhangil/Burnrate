@@ -11,9 +11,11 @@ public final class CoreClient {
     private let handler: Handler
     private var process: Process?
     private var stdinPipe: Pipe?
+    private var outPipe: Pipe?
     private var buffer = Data()
     private var arguments: [String] = []
     private var restartDelay: TimeInterval = 2
+    private var restartTask: Task<Void, Never>?
     private var stopping = false
 
     public init(executable: URL, handler: @escaping Handler) {
@@ -22,26 +24,33 @@ public final class CoreClient {
     }
 
     /// Starts (or restarts) the core with the given extra flags, e.g. ["--offline"].
-    public func start(flags: [String]) {
+    /// `oneShot` flags are appended only to the immediate launch, never on crash restarts.
+    public func start(flags: [String], oneShot: [String] = []) {
         arguments = ["watch", "--exit-on-eof"] + flags
         stop()
+        restartDelay = 2
         stopping = false
-        launch()
+        launch(extra: oneShot)
     }
 
     public func stop() {
         stopping = true
+        restartTask?.cancel()
+        restartTask = nil
+        outPipe?.fileHandleForReading.readabilityHandler = nil
+        outPipe = nil
         try? stdinPipe?.fileHandleForWriting.close()
         process?.terminate()
         process = nil
         stdinPipe = nil
-        buffer.removeAll()
+        buffer.removeAll(keepingCapacity: false)
     }
 
-    private func launch() {
+    private func launch(extra: [String] = []) {
+        buffer.removeAll(keepingCapacity: false)
         let p = Process()
         p.executableURL = executable
-        p.arguments = arguments
+        p.arguments = arguments + extra
         let out = Pipe()
         let input = Pipe()
         p.standardOutput = out
@@ -49,7 +58,10 @@ public final class CoreClient {
         p.standardError = FileHandle.nullDevice
         out.fileHandleForReading.readabilityHandler = { [weak self] handle in
             let chunk = handle.availableData
-            Task { @MainActor in self?.consume(chunk) }
+            if chunk.isEmpty {
+                handle.readabilityHandler = nil
+            }
+            Task { @MainActor in self?.consume(chunk, from: p) }
         }
         p.terminationHandler = { [weak self] proc in
             out.fileHandleForReading.readabilityHandler = nil
@@ -59,14 +71,19 @@ public final class CoreClient {
             try p.run()
             process = p
             stdinPipe = input
+            outPipe = out
         } catch {
+            out.fileHandleForReading.readabilityHandler = nil
+            process = nil
+            stdinPipe = nil
+            outPipe = nil
             handler(.problem(CoreProblem(source: "core", message: error.localizedDescription)))
             scheduleRestart()
         }
     }
 
-    private func consume(_ chunk: Data) {
-        guard !chunk.isEmpty else { return }
+    private func consume(_ chunk: Data, from proc: Process) {
+        guard proc === process, !chunk.isEmpty else { return }
         buffer.append(chunk)
         while let nl = buffer.firstIndex(of: 0x0A) {
             let line = buffer[buffer.startIndex..<nl]
@@ -80,17 +97,22 @@ public final class CoreClient {
 
     private func terminated(_ proc: Process) {
         guard proc === process, !stopping else { return }
+        outPipe?.fileHandleForReading.readabilityHandler = nil
+        outPipe = nil
+        stdinPipe = nil
         process = nil
+        buffer.removeAll(keepingCapacity: false)
         handler(.problem(CoreProblem(source: "core", message: "usageai-core exited (\(proc.terminationStatus))")))
         scheduleRestart()
     }
 
     private func scheduleRestart() {
+        restartTask?.cancel()
         let delay = restartDelay
         restartDelay = min(restartDelay * 2, 60)
-        Task { @MainActor [weak self] in
+        restartTask = Task { @MainActor [weak self] in
             try? await Task.sleep(for: .seconds(delay))
-            guard let self, !self.stopping, self.process == nil else { return }
+            guard !Task.isCancelled, let self, !self.stopping, self.process == nil else { return }
             self.launch()
         }
     }

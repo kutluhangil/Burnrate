@@ -75,7 +75,8 @@ public struct PanelView: View {
                 }
                 if prefs.monthlySubscription > 0 {
                     ValueRow(apiCost: p.cost, paid: SubscriptionValue.fee(monthly: prefs.monthlySubscription,
-                                                                          period: shownPeriod, start: p.start))
+                                                                          start: p.start,
+                                                                          fallbackStart: snapshot.daily.first?.date))
                         .reveal(4, shown: shown)
                 }
             } else {

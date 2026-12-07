@@ -34,14 +34,25 @@ public enum UpdateCheck {
         case failed
     }
 
+    private static let allowedHosts: Set<String> = [
+        "github.com",
+        "objects.githubusercontent.com",
+        "release-assets.githubusercontent.com",
+    ]
+
+    private static func isAllowedURL(_ url: URL) -> Bool {
+        guard url.scheme == "https", let host = url.host?.lowercased() else { return false }
+        return allowedHosts.contains(host)
+    }
+
     /// Parses the JSON returned by the GitHub latest-release endpoint.
     public static func parse(_ data: Data) -> Release? {
         guard let raw = try? JSONDecoder().decode(GitHubRelease.self, from: data),
-              raw.htmlURL.scheme == "https" else {
+              isAllowedURL(raw.htmlURL) else {
             return nil
         }
         let assets = (raw.assets ?? []).compactMap { asset -> Asset? in
-            guard asset.downloadURL.scheme == "https" else { return nil }
+            guard isAllowedURL(asset.downloadURL) else { return nil }
             return Asset(name: asset.name, url: asset.downloadURL)
         }
         return Release(version: normalize(raw.tagName), page: raw.htmlURL, assets: assets)

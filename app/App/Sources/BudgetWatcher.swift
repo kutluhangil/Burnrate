@@ -11,7 +11,7 @@ final class BudgetWatcher {
     private let store: UsageStore
     private let prefs: Preferences
     private let defaults: UserDefaults
-    private var asked = false
+    private var inFlight: Set<String> = []
 
     init(store: UsageStore, prefs: Preferences, defaults: UserDefaults = .standard) {
         self.store = store
@@ -32,7 +32,6 @@ final class BudgetWatcher {
         let daily = prefs.dailyBudget
         let monthly = prefs.monthlyBudget
         guard daily > 0 || monthly > 0, let snapshot = store.snapshot, snapshot.scan.state == "ready" else { return }
-        askOnce()
         let currency = prefs.display(fx: snapshot.fx)
         if daily > 0, let today = snapshot.periods["today"] {
             alert(spent: today.cost, limit: daily, period: "day", start: today.start, currency: currency)
@@ -49,11 +48,23 @@ final class BudgetWatcher {
         let key = "budgetAlert.\(period)"
         let stamp = start + "#" + String(format: "%03d", level)
         if let last = defaults.string(forKey: key), last >= stamp { return }
-        defaults.set(stamp, forKey: key)
-        post(level: level, spent: spent, limit: limit, daily: period == "day", currency: currency)
+        guard !inFlight.contains(key) else { return }
+        inFlight.insert(key)
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            defer { self.inFlight.remove(key) }
+            let center = UNUserNotificationCenter.current()
+            let granted = (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
+            guard granted else { return }
+            if let last = self.defaults.string(forKey: key), last >= stamp { return }
+            do {
+                try await self.post(level: level, spent: spent, limit: limit, daily: period == "day", currency: currency)
+                self.defaults.set(stamp, forKey: key)
+            } catch {}
+        }
     }
 
-    private func post(level: Int, spent: Double, limit: Double, daily: Bool, currency: CurrencyDisplay) {
+    private func post(level: Int, spent: Double, limit: Double, daily: Bool, currency: CurrencyDisplay) async throws {
         let content = UNMutableNotificationContent()
         let amounts = "~\(Format.money(spent, in: currency)) / \(Format.money(limit, in: currency))"
         content.title = switch (daily, level) {
@@ -64,12 +75,6 @@ final class BudgetWatcher {
         }
         content.body = String(localized: "\(amounts) at API list prices")
         let request = UNNotificationRequest(identifier: "budget.\(daily ? "day" : "month").\(level)", content: content, trigger: nil)
-        UNUserNotificationCenter.current().add(request)
-    }
-
-    private func askOnce() {
-        guard !asked else { return }
-        asked = true
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+        try await UNUserNotificationCenter.current().add(request)
     }
 }

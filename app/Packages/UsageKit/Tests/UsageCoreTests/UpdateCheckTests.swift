@@ -36,5 +36,20 @@ struct UpdateCheckTests {
         {"tag_name": "v0.3.0", "html_url": "http://example.com/release", "assets": []}
         """
         #expect(UpdateCheck.parse(Data(httpOnly.utf8)) == nil)
+        let evilHost = """
+        {"tag_name": "v0.3.0", "html_url": "https://evil.example/release", "assets": []}
+        """
+        #expect(UpdateCheck.parse(Data(evilHost.utf8)) == nil)
+        let mixedAsset = """
+        {
+          "tag_name": "v0.3.0",
+          "html_url": "https://github.com/kutluhangil/UsageAI-Bar/releases/tag/v0.3.0",
+          "assets": [
+            {"name": "UsageAI-Bar-0.3.0.dmg", "browser_download_url": "https://evil.example/app.dmg"}
+          ]
+        }
+        """
+        let parsed = UpdateCheck.parse(Data(mixedAsset.utf8))
+        #expect(parsed?.assets.isEmpty == true)
     }
 }

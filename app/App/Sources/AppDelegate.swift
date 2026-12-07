@@ -92,11 +92,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func export(_ format: String) {
         statusItem?.closePanel()
-        Exporter.save(format: format, snapshot: store.snapshot, core: coreURL)
+        Exporter.save(format: format, snapshot: store.snapshot, core: coreURL, disabled: prefs.disabledProviders)
     }
 
     private func rescan() {
-        core?.start(flags: prefs.coreFlags + ["--rescan"])
+        core?.start(flags: prefs.coreFlags, oneShot: ["--rescan"])
     }
 
     private func turnFinished(_ done: TurnDone) {

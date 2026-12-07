@@ -80,6 +80,8 @@ struct ChartTests {
         let now = date("2026-12-03 12:00")
         let fee = SubscriptionValue.fee(monthly: 30.44, period: "month", start: "2026-12-01", now: now, calendar: calendar)
         #expect(abs(fee - 3) < 0.0001)
+        let allFee = SubscriptionValue.fee(monthly: 30.44, start: nil, fallbackStart: "2026-11-01", now: now, calendar: calendar)
+        #expect(abs(allFee - 33) < 0.0001)
         #expect(SubscriptionValue.multiple(apiCost: 30, paid: fee).map { abs($0 - 10) < 0.001 } == true)
         #expect(SubscriptionValue.multiple(apiCost: 30, paid: 0) == nil)
     }

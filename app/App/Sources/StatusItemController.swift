@@ -191,7 +191,11 @@ final class StatusItemController: NSObject {
     }
 
     func openPanel() {
-        guard let button = item.button, let window = button.window else { return }
+        guard !panel.isVisible, let button = item.button, let window = button.window else { return }
+        if let m = outsideClickMonitor {
+            NSEvent.removeMonitor(m)
+            outsideClickMonitor = nil
+        }
         let anchor = window.convertToScreen(button.convert(button.bounds, to: nil))
         panel.show(below: anchor)
         button.highlight(true)

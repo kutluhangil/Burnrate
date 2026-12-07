@@ -31,6 +31,16 @@
         }
       }
     },
+    "Could not export JSON.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JSON dışa aktarılamadı."
+          }
+        }
+      }
+    },
     "Daily budget reached": {
       "localizations": {
         "tr": {
@@ -47,6 +57,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aylık bütçe doldu"
+          }
+        }
+      }
+    },
+    "No data to export yet.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz dışa aktarılacak veri yok."
           }
         }
       }

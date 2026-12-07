@@ -103,6 +103,12 @@ public enum SubscriptionValue {
     /// The monthly fee scaled to the period's length so far (days elapsed / 30.44 days per month).
     public static func fee(monthly: Double, period: String, start: String?, now: Date = .now,
                            calendar: Calendar = .current) -> Double {
+        fee(monthly: monthly, start: start, fallbackStart: nil, now: now, calendar: calendar)
+    }
+
+    /// Scales the monthly fee using `start`, falling back to `fallbackStart` (for `"all"`).
+    public static func fee(monthly: Double, start: String?, fallbackStart: String?, now: Date = .now,
+                           calendar: Calendar = .current) -> Double {
         guard monthly > 0 else { return 0 }
         let today = calendar.startOfDay(for: now)
         let f = DateFormatter()
@@ -111,7 +117,7 @@ public enum SubscriptionValue {
         f.locale = Locale(identifier: "en_US_POSIX")
         f.dateFormat = "yyyy-MM-dd"
         let from: Date
-        if let start, let d = f.date(from: start) {
+        if let chosen = start ?? fallbackStart, let d = f.date(from: chosen) {
             from = d
         } else {
             from = today

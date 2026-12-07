@@ -281,23 +281,23 @@ cd core && gofmt -l . && go vet ./... && go test -race ./...
 
 ## Faz 5 — macOS (`app/`) Kritik & Orta Düzeltmeler
 
-- [ ] **5.1 `CoreClient` buffer/yarış & çift `--rescan` önleme** (`app/Packages/UsageKit/Sources/UsageCore/CoreClient.swift:26-96`, `app/App/Sources/AppDelegate.swift:98-100`):
+- [x] **5.1 `CoreClient` buffer/yarış & çift `--rescan` önleme** (`app/Packages/UsageKit/Sources/UsageCore/CoreClient.swift:26-96`, `app/App/Sources/AppDelegate.swift:98-100`):
   - `start(flags: [String], oneShot: [String] = [])` imzası ekle: kalıcı `self.arguments = flags`, yalnız ilk `launch(extra: oneShot)` çağrısında `oneShot` eklenir; crash-restart `launch(extra: [])` ile çalışır.
   - `restartTask: Task<Void, Never>?` sakla; `start()` ve `stop()` başında `restartTask?.cancel()`, `restartTask = nil` ve `start()` içinde `restartDelay = 1` sıfırla.
   - `stop()` ve `launch()` başında `buffer.removeAll(keepingCapacity: false)`, mevcut `outPipe?.fileHandleForReading.readabilityHandler = nil` ve `stdinPipe = nil` temizliği yap.
   - `readabilityHandler` içinde `chunk.isEmpty` (EOF) geldiğinde `fh.readabilityHandler = nil` yap; `consume(_:from:)` çağrısında `guard proc === self.process` kontrolü koy.
   - `try p.run()` catch bloğunda `out.fileHandleForReading.readabilityHandler = nil` ve `process = nil`, `stdinPipe = nil`, `outPipe = nil` temizle.
   - `AppDelegate.rescan()` içinde `core?.start(flags: prefs.coreFlags, oneShot: ["--rescan"])` çağır.
-- [ ] **5.2 `"All"` sekmesi abonelik çarpanı** (`app/Packages/UsageKit/Sources/UsageCore/Chart.swift:104-121`, `app/Packages/UsageKit/Sources/UsageUI/PanelView.swift:77-78`):
+- [x] **5.2 `"All"` sekmesi abonelik çarpanı** (`app/Packages/UsageKit/Sources/UsageCore/Chart.swift:104-121`, `app/Packages/UsageKit/Sources/UsageUI/PanelView.swift:77-78`):
   - `subscriptionFee(monthly:periodStart:fallbackStart:today:)` — `periodStart` nil (`"all"`) ise `fallbackStart` (`store.snapshot?.daily.first?.date`) kullanılır; o da yoksa `today`.
   - `SnapshotTests.swift` içine `periodStart: nil, fallbackStart: "2026-01-01"` testi ekle.
-- [ ] **5.3 `BudgetWatcher` ilk bildirim düşmesi** (`app/App/Sources/BudgetWatcher.swift:35-53, 70-74`):
+- [x] **5.3 `BudgetWatcher` ilk bildirim düşmesi** (`app/App/Sources/BudgetWatcher.swift:35-53, 70-74`):
   - `alert(...)` doğrudan senkron stamp yazıp `add(request)` çağırmak yerine `UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])` sonucunu async `Task` içinde bekle; yalnız `granted == true` ise bildirimi ekleyip `defaults.set(stamp, forKey: key)` yaz. Paralel çift gönderimi önlemek için bellek içi `inFlight: Set<String>` kullan.
-- [ ] **5.4 `StatusItemController.openPanel()` `outsideClickMonitor` sızıntısı** (`app/App/Sources/StatusItemController.swift:153-162`):
+- [x] **5.4 `StatusItemController.openPanel()` `outsideClickMonitor` sızıntısı** (`app/App/Sources/StatusItemController.swift:153-162`):
   - `guard !panel.isVisible else { return }` ekle ve yeni monitor kurmadan önce mevcut `outsideClickMonitor` varsa `NSEvent.removeMonitor` ile temizle.
-- [ ] **5.5 `Exporter` asenkron JSON dışa aktarımı + hata bildirimi + `--disable`** (`app/App/Sources/Exporter.swift:16, 35-46`, `AppDelegate.swift`):
+- [x] **5.5 `Exporter` asenkron JSON dışa aktarımı + hata bildirimi + `--disable`** (`app/App/Sources/Exporter.swift:16, 35-46`, `AppDelegate.swift`):
   - `exportJSON(coreURL:flags:)` `NSSavePanel` onayından sonra `Process` çalıştırmayı `Task.detached` içinde yapsın; `--disable` bayraklarını geçirsin (`["json", "--offline"] + disableFlags`); non-zero çıkış veya boş veri durumunda 0 byte yazmadan ana iş parçacığında `NSAlert` göstersin.
-- [ ] **5.6 `UpdateCheck` host doğrulaması** (`app/Packages/UsageKit/Sources/UsageCore/UpdateCheck.swift:40-44`, `UpdateCheckTests.swift`):
+- [x] **5.6 `UpdateCheck` host doğrulaması** (`app/Packages/UsageKit/Sources/UsageCore/UpdateCheck.swift:40-44`, `UpdateCheckTests.swift`):
   - `isAllowedURL(_ url: URL) -> Bool` ekle (`scheme == "https"` ve `host?.lowercased()` yalnız `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com`).
   - `UpdateCheckTests.swift` içine sahte HTTPS host reddi (`https://evil.example/app.dmg`) testi ekle.
 
