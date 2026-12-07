@@ -135,7 +135,7 @@ final class StatusItemController: NSObject {
     }
 
     private var timerInterval: TimeInterval? {
-        if spriteAnimates { return 1.0 / 12.0 }
+        if spriteAnimates { return 1.0 / 18.0 }
         if textAnimates { return 1.0 }
         return nil
     }
@@ -158,10 +158,12 @@ final class StatusItemController: NSObject {
         timer = t
     }
 
-    /// One walk cycle takes 0.8 s, quicker with several sessions working at once.
+    /// Cycle length adapts to the active character, quicker with several sessions working at once.
     private func advance(by dt: TimeInterval) {
         if spriteAnimates {
-            let loop = 0.8 / sqrt(Double(min(max(store.working.count, 1), 3)))
+            let resolved = prefs.character.resolved(for: lastProvider)
+            let baseLoop = MenuBarSprites.loopDuration(for: resolved)
+            let loop = baseLoop / sqrt(Double(min(max(store.working.count, 1), 3)))
             phase = (phase + dt / loop).truncatingRemainder(dividingBy: 1)
         }
         if let start = hopStarted, Date().timeIntervalSince(start) >= Self.hopLength {

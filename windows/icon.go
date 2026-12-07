@@ -6,6 +6,7 @@ import (
 	"image/color"
 	"image/png"
 	"math"
+	"sort"
 )
 
 // Tray characters, a port of the macOS MenuBarSprites and the Linux cairo sprites. Each draws in
@@ -17,7 +18,18 @@ type rgb struct{ r, g, b float64 }
 var (
 	inkLight = rgb{0.965, 0.961, 0.957} // for the dark taskbar
 	inkDark  = rgb{0.12, 0.11, 0.11}    // for the light taskbar
+	rgbWhite = rgb{1, 1, 1}
+	rgbBlack = rgb{0, 0, 0}
 )
+
+func mixRGB(a, b rgb, frac float64) rgb {
+	if frac < 0 {
+		frac = 0
+	} else if frac > 1 {
+		frac = 1
+	}
+	return rgb{a.r + (b.r-a.r)*frac, a.g + (b.g-a.g)*frac, a.b + (b.b-a.b)*frac}
+}
 
 func providerColor(id string) rgb {
 	switch id {
@@ -152,15 +164,40 @@ func poly(pts [][2]float64) func(x, y float64) bool {
 	}
 }
 
-func star4Shape(cx, cy, radius, inner, angle float64) func(x, y float64) bool {
-	pts := make([][2]float64, 8)
-	for i := 0; i < 8; i++ {
-		rad := angle + float64(i)*math.Pi/4
-		l := inner
-		if i%2 == 0 {
-			l = radius
+func triangle(a, b, c [2]float64) func(x, y float64) bool {
+	return poly([][2]float64{a, b, c})
+}
+
+func taperedRay(cx, cy, angle, length, halfW float64) func(x, y float64) bool {
+	ux, uy := math.Cos(angle), math.Sin(angle)
+	nx, ny := -uy, ux
+	sh := length * 0.28
+	return poly([][2]float64{
+		{cx, cy},
+		{cx + ux*sh + nx*halfW, cy + uy*sh + ny*halfW},
+		{cx + ux*length, cy + uy*length},
+		{cx + ux*sh - nx*halfW, cy + uy*sh - ny*halfW},
+	})
+}
+
+func curvedStar4(cx, cy, radius, pinch, angle float64) func(x, y float64) bool {
+	const segs = 8
+	pts := make([][2]float64, 0, 4*segs)
+	ctrl := radius * pinch
+	for i := 0; i < 4; i++ {
+		a0 := angle + float64(i)*(math.Pi/2)
+		aMid := a0 + math.Pi/4
+		a1 := a0 + math.Pi/2
+		x0, y0 := cx+radius*math.Cos(a0), cy+radius*math.Sin(a0)
+		x1, y1 := cx+radius*math.Cos(a1), cy+radius*math.Sin(a1)
+		qx, qy := cx+ctrl*math.Cos(aMid), cy+ctrl*math.Sin(aMid)
+		for s := 0; s < segs; s++ {
+			t := float64(s) / segs
+			u := 1 - t
+			px := u*u*x0 + 2*u*t*qx + t*t*x1
+			py := u*u*y0 + 2*u*t*qy + t*t*y1
+			pts = append(pts, [2]float64{px, py})
 		}
-		pts[i] = [2]float64{cx + l*math.Cos(rad), cy + l*math.Sin(rad)}
 	}
 	return poly(pts)
 }
@@ -238,7 +275,7 @@ func drawUnicode(c *canvas, phase, hop float64, working bool, accent, ink rgb) {
 	if working {
 		col = accent
 	}
-	cx, cy := 9.0, 9.0+math.Sin(hop*math.Pi)*3
+	cx, cy := 9.0, 9.0+math.Sin(hop*math.Pi)*2.4
 	idx := int(phase * float64(len(unicodeFrames)))
 	if idx < 0 {
 		idx = 0
@@ -253,118 +290,176 @@ func drawUnicode(c *canvas, phase, hop float64, working bool, accent, ink rgb) {
 	}
 	rot := 0.0
 	if working {
-		rot = phase * (math.Pi / 3)
+		rot = -phase * (math.Pi / 3)
 	}
 	if step == 0 {
-		c.fill(disc(cx, cy, 1.8), col, 1)
+		c.fill(ring(cx, cy, 3.8, 0.7), col, 0.30)
+		c.fill(disc(cx, cy, 2.0), col, 1)
 		return
 	}
 	specs := []struct {
-		count  int
-		length float64
-		altLen float64
-		width  float64
-		core   float64
+		count     int
+		len       float64
+		altLen    float64
+		halfW     float64
+		altHalfW  float64
+		coreGleam float64
 	}{
-		{0, 0, 0, 0, 1.8},
-		{4, 4.6, 4.6, 1.5, 0},
-		{6, 6.0, 6.0, 1.35, 0},
-		{8, 6.8, 4.8, 1.3, 0},
-		{8, 7.2, 7.2, 1.65, 1.8},
-		{12, 7.6, 6.0, 1.3, 2.0},
+		{0, 0, 0, 0, 0, 0},
+		{8, 5.6, 2.7, 1.05, 0.55, 0},
+		{6, 6.6, 5.4, 0.95, 0.78, 0},
+		{8, 7.4, 5.0, 0.95, 0.70, 0},
+		{10, 7.7, 6.0, 0.86, 0.68, 1.0},
+		{12, 8.0, 6.4, 0.80, 0.64, 1.1},
 	}
 	sp := specs[step]
 	for i := 0; i < sp.count; i++ {
 		angle := rot + float64(i)*(2*math.Pi/float64(sp.count))
-		r := sp.length
-		if i%2 == 1 {
-			r = sp.altLen
+		even := i%2 == 0
+		r, hw, alpha := sp.altLen, sp.altHalfW, 1.0
+		if even {
+			r, hw = sp.len, sp.halfW
+		} else if step == 1 {
+			alpha = 0.62
 		}
-		c.fill(segment(cx, cy, cx+r*math.Cos(angle), cy+r*math.Sin(angle), sp.width), col, 1)
+		c.fill(taperedRay(cx, cy, angle, r, hw), col, alpha)
 	}
-	if sp.core > 0 {
-		c.fill(disc(cx, cy, sp.core), col, 1)
+	if sp.coreGleam > 0 {
+		gleamAlpha := 0.18
+		if working {
+			gleamAlpha = 0.35
+			if step == 5 {
+				gleamAlpha = 0.42
+			}
+		}
+		c.fill(disc(cx, cy, sp.coreGleam), rgbWhite, gleamAlpha)
 	}
 }
 
 func drawHelix(c *canvas, phase, hop float64, working bool, accent, ink rgb) {
-	cx, cy := 9.0, 9.0+math.Sin(hop*math.Pi)*3
-	spin := 0.0
-	if working {
-		spin = phase * 2 * math.Pi
-	}
-	rx, ry := 7.0, 3.3
-	ringAlpha := 0.75
-	if working {
-		ringAlpha = 0.45
-	}
-	for _, tilt := range []float64{math.Pi / 6, -math.Pi / 6} {
-		c.fill(ellipseRing(cx, cy, rx, ry, 1.15, tilt+spin*0.25), ink, ringAlpha)
-	}
-	c.fill(disc(cx, cy, 1.7), ink, 1)
-	nodeCol := ink
-	if working {
-		nodeCol = accent
-	}
-	for idx, tilt := range []float64{math.Pi / 6, -math.Pi / 6} {
-		t := 0.125 * 2 * math.Pi
-		if working {
-			t = phase * 2 * math.Pi
-		}
-		if idx == 1 {
-			t += math.Pi
-		}
-		a := tilt + spin*0.25
-		px, py := rx*math.Cos(t), ry*math.Sin(t)
-		nx := cx + px*math.Cos(a) - py*math.Sin(a)
-		ny := cy + px*math.Sin(a) + py*math.Cos(a)
-		c.fill(disc(nx, ny, 2.0), nodeCol, 1)
-	}
-}
-
-func drawLevitate(c *canvas, phase, hop float64, working bool, accent, ink rgb) {
-	jump := math.Sin(hop*math.Pi) * 3
-	floatY := 0.0
-	if working {
-		floatY = math.Sin(phase*2*math.Pi) * 1.8
-	}
-	c.fill(ellipseRing(9.0, 3.4, 6.0, 1.6, 1.2, 0), ink, 0.45)
-	cy := 10.4 + floatY + jump
 	col := ink
 	if working {
 		col = accent
 	}
-	c.fill(poly([][2]float64{
-		{9.0, cy + 5.6},
-		{13.8, cy - 0.8},
-		{9.0, cy - 3.6},
-		{4.2, cy - 0.8},
-	}), col, 1)
+	cx, cy := 9.0, 9.0+math.Sin(hop*math.Pi)*2.2
+	base := 0.4 * 2 * math.Pi
 	if working {
-		for _, item := range []struct{ dx, off float64 }{{-5.8, 0}, {5.8, 0.5}} {
-			p := math.Mod(phase+item.off, 1)
-			py := 3.2 + p*11.5
-			c.fill(disc(9.0+item.dx, py, 1.1), accent, (1-p)*0.9)
+		base = phase * 2 * math.Pi
+	}
+	const tilt, amp = 0.38, 4.6
+	proj := func(x, u float64) [2]float64 {
+		return [2]float64{cx + x*math.Cos(tilt) - u*math.Sin(tilt), cy + x*math.Sin(tilt) + u*math.Cos(tilt)}
+	}
+	var strandA, strandB [][2]float64
+	for s := 0; s <= 20; s++ {
+		frac := float64(s) / 20.0
+		theta := base + frac*5.0*0.78
+		x, u := amp*math.Cos(theta), -5.8+frac*11.6
+		strandA = append(strandA, proj(x, u))
+		strandB = append(strandB, proj(-x, u))
+	}
+	type bead struct {
+		x, y, z float64
+	}
+	var beads []bead
+	for level := 0; level < 5; level++ {
+		frac := float64(level) / 4.0
+		theta := base + frac*5.0*0.78
+		x, z, u := amp*math.Cos(theta), math.Sin(theta), -5.8+frac*11.6
+		pa, pb := proj(x, u), proj(-x, u)
+		beads = append(beads, bead{pa[0], pa[1], z}, bead{pb[0], pb[1], -z})
+		rungAlpha := math.Min(0.45, math.Abs(z)*0.55)
+		if rungAlpha > 0.08 {
+			c.fill(segment(pa[0], pa[1], pb[0], pb[1], 0.95), ink, rungAlpha)
+		}
+	}
+	for _, pts := range [][][2]float64{strandA, strandB} {
+		for i := 1; i < len(pts); i++ {
+			c.fill(segment(pts[i-1][0], pts[i-1][1], pts[i][0], pts[i][1], 0.95), col, 0.35)
+		}
+	}
+	sort.Slice(beads, func(i, j int) bool { return beads[i].z < beads[j].z })
+	for _, b := range beads {
+		r, a := 1.50+0.50*b.z, 1.0
+		if b.z < 0 {
+			r, a = 1.05+0.45*(b.z+1), 0.28+0.30*(b.z+1)
+		}
+		c.fill(disc(b.x, b.y, r), col, a)
+		if b.z > 0.35 {
+			c.fill(disc(b.x-0.35, b.y+0.35, 0.45), rgbWhite, 0.55)
+		}
+	}
+}
+
+func drawLevitate(c *canvas, phase, hop float64, working bool, accent, ink rgb) {
+	col := ink
+	floatY := 0.0
+	baseAlpha := 0.35
+	if working {
+		col = accent
+		floatY = math.Sin(phase*2*math.Pi) * 1.4
+		baseAlpha = 0.50 - floatY*0.08
+	}
+	jump := math.Sin(hop*math.Pi) * 2.4
+	c.fill(ellipseRing(9.0, 2.6, 5.4-floatY*0.45, 1.3, 0.95, 0), col, baseAlpha)
+	if working {
+		c.fill(ellipseRing(9.0, 2.6, 2.6+phase*5.2, 0.65+phase*1.15, 0.75, 0), accent, (1-phase)*0.42)
+	}
+	cy := 11.0 + floatY + jump
+	top := [2]float64{9.0, cy + 5.2}
+	bottom := [2]float64{9.0, cy - 3.9}
+	spin := 0.17 * 2 * math.Pi
+	if working {
+		spin = phase * 2 * math.Pi
+	}
+	var corners [4]struct {
+		pt  [2]float64
+		ang float64
+	}
+	for i := 0; i < 4; i++ {
+		a := spin + float64(i)*(math.Pi/2)
+		corners[i] = struct {
+			pt  [2]float64
+			ang float64
+		}{[2]float64{9.0 + 4.8*math.Sin(a), cy + 0.2 - 0.85*math.Cos(a)}, a}
+	}
+	for i := 0; i < 4; i++ {
+		pa, ang := corners[i].pt, corners[i].ang
+		pb := corners[(i+1)%4].pt
+		midA := ang + math.Pi/4
+		if math.Cos(midA) < -0.05 {
+			continue
+		}
+		light := -math.Sin(midA)
+		upper, lower := mixRGB(col, rgbBlack, 0.10-0.22*light), mixRGB(col, rgbBlack, 0.32-0.20*light)
+		if light >= 0 {
+			upper = mixRGB(col, rgbWhite, 0.08+0.26*light)
+			lower = mixRGB(col, rgbBlack, 0.22-0.08*light)
+		}
+		c.fill(triangle(top, pa, pb), upper, 1)
+		c.fill(triangle(pa, bottom, pb), lower, 1)
+		if math.Cos(midA) > 0.55 {
+			c.fill(segment(top[0], top[1], pa[0], pa[1], 0.55), rgbWhite, 0.45)
 		}
 	}
 }
 
 func drawSpark(c *canvas, phase, hop float64, working bool, accent, ink rgb) {
-	cx, cy := 9.0, 9.0+math.Sin(hop*math.Pi)*3
-	pulse := 0.85
-	tilt := 0.0
-	col := ink
+	cx, cy := 9.0, 9.0+math.Sin(hop*math.Pi)*2.2
+	pulse, tilt, col, innerAlpha := 0.88, 0.0, ink, 0.20
 	if working {
-		pulse = 0.72 + 0.28*math.Abs(math.Sin(phase*math.Pi))
-		tilt = math.Sin(phase*2*math.Pi) * 0.22
+		pulse = 0.80 + 0.20*math.Sin(phase*2*math.Pi)
+		tilt = math.Sin(phase*2*math.Pi) * 0.14
 		col = accent
+		innerAlpha = 0.42
 	}
-	c.fill(star4Shape(cx, cy, 7.4*pulse, 2.1*pulse, tilt), col, 1)
+	c.fill(curvedStar4(cx, cy, 7.6*pulse, 0.16, tilt), col, 1)
+	c.fill(curvedStar4(cx, cy, 3.2*pulse, 0.18, tilt), rgbWhite, innerAlpha)
 	if working {
-		a1 := 0.25 + 0.75*math.Abs(math.Sin(phase*2*math.Pi))
-		a2 := 0.25 + 0.75*math.Abs(math.Cos(phase*2*math.Pi))
-		c.fill(star4Shape(cx+5.2, cy+5.2, 2.3, 0.7, 0), accent, a1)
-		c.fill(star4Shape(cx-5.2, cy-5.2, 2.0, 0.6, 0), accent, a2)
+		s1 := math.Pow(math.Max(0, math.Sin(phase*2*math.Pi)), 1.4)
+		s2 := math.Pow(math.Max(0, math.Sin((phase+0.5)*2*math.Pi)), 1.4)
+		c.fill(curvedStar4(cx+5.1, cy+4.9, 0.6+2.1*s1, 0.20, 0), accent, 0.35+0.65*s1)
+		c.fill(curvedStar4(cx-5.2, cy-4.7, 0.5+1.8*s2, 0.20, 0), accent, 0.30+0.70*s2)
 	}
 }
 
@@ -412,14 +507,26 @@ func drawBit(c *canvas, phase, hop float64, working bool, accent, ink rgb) {
 }
 
 func drawOrbit(c *canvas, phase, hop float64, working bool, accent, ink rgb) {
-	cx, cy := 9.0, 9+math.Sin(hop*math.Pi)*3
-	c.fill(ring(cx, cy, 7, 1.2), ink, 0.4)
-	c.fill(disc(cx, cy, 3), ink, 1)
+	col := ink
+	if working {
+		col = accent
+	}
+	cx, cy := 9.0, 9+math.Sin(hop*math.Pi)*2.2
+	c.fill(ring(cx, cy, 6.8, 0.9), ink, 0.30)
+	c.fill(disc(cx, cy, 2.7), ink, 1)
+	c.fill(disc(cx-0.6, cy+0.6, 0.85), rgbWhite, 0.35)
 	angle := 0.125 * 2 * math.Pi
 	if working {
 		angle = phase * 2 * math.Pi
+		for step := 1; step <= 6; step++ {
+			frac := float64(step) / 6.0
+			tailA := angle - frac*(72.0*math.Pi/180.0)
+			c.fill(disc(cx+6.8*math.Cos(tailA), cy+6.8*math.Sin(tailA), 1.5-frac*1.05), col, 0.55-frac*0.47)
+		}
 	}
-	c.fill(disc(cx+7*math.Cos(angle), cy+7*math.Sin(angle), 2.4), accent, 1)
+	mx, my := cx+6.8*math.Cos(angle), cy+6.8*math.Sin(angle)
+	c.fill(disc(mx, my, 2.1), col, 1)
+	c.fill(disc(mx-0.45, my+0.45, 0.6), rgbWhite, 0.45)
 }
 
 func drawBars(c *canvas, phase, hop float64, working bool, accent, ink rgb) {

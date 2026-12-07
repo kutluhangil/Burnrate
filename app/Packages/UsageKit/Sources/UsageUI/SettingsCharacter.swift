@@ -112,15 +112,15 @@ private struct SpritePreview: View {
     private static let autoProviders = ["claude", "codex", "antigravity", "gemini"]
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 15)) { context in
+        TimelineView(.animation(minimumInterval: 1 / 20)) { context in
             let t = context.date.timeIntervalSinceReferenceDate
-            let provider = kind == .auto ? Self.autoProviders[Int(t / 2.2) % Self.autoProviders.count] : "claude"
+            let provider = kind == .auto ? Self.autoProviders[Int(t / 2.7) % Self.autoProviders.count] : "claude"
             let cycle = t.truncatingRemainder(dividingBy: 6)
             let working = kind == .auto ? true : cycle < 4
             let hop = kind != .auto && (4..<4.5).contains(cycle) ? (cycle - 4) / 0.5 : 0
             let accent = color == .provider ? Theme.providerNSColor(provider) : NSColor.white
-            let rawPhase = (t / 0.8).truncatingRemainder(dividingBy: 1)
             let resolved = kind.resolved(for: provider)
+            let rawPhase = (t / MenuBarSprites.loopDuration(for: resolved)).truncatingRemainder(dividingBy: 1)
             let phase: Double = switch resolved {
             case .bit: (rawPhase * 4).rounded(.down) / 4
             case .unicode: (rawPhase * 10).rounded(.down) / 10
@@ -137,9 +137,7 @@ private struct SpritePreview: View {
 
             VStack(spacing: 6) {
                 HStack(spacing: 8) {
-                    Image(nsImage: MenuBarRenderer.image(kind: kind == .none ? .bit : kind, state: state, text: nil))
-                        .resizable()
-                        .interpolation(.none)
+                    Image(nsImage: MenuBarRenderer.previewImage(kind: kind, state: state, size: 44))
                         .frame(width: 44, height: 44)
                     if let previewLabel {
                         Text(verbatim: previewLabel)
