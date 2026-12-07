@@ -145,7 +145,11 @@ func (s *Source) Read(path string, from sources.Cursor) (sources.Result, error) 
 			res.Records = append(res.Records, rec)
 		}
 	})
-	res.Cursor = sources.Cursor{Size: info.Size(), ModTime: info.ModTime(), Offset: offset, LastEvent: from.LastEvent}
+	size, mod := info.Size(), info.ModTime()
+	if err != nil {
+		size, mod = -1, time.Time{}
+	}
+	res.Cursor = sources.Cursor{Size: size, ModTime: mod, Offset: offset, LastEvent: from.LastEvent}
 	return res, err
 }
 

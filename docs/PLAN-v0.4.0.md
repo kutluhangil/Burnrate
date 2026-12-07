@@ -242,35 +242,35 @@ cd app/Packages/UsageKit && swift test
 ## Faz 4 — `core/` Orta Düzeltmeler (`--disable`/`--offline`, Engelleme/Zamanlama, Parser Kenar Durumları)
 
 ### 4.1 `--disable` ve `--offline` Tutarlılığı
-- [ ] `core/internal/report/report.go` & `core/internal/engine/engine.go`:
+- [x] `core/internal/report/report.go` & `core/internal/engine/engine.go`:
   - `report.Build` içine `disabled map[string]bool` (veya `Options`) parametresi ekle (`engine.go`'dan geçir).
   - `Build`, `daily()` ve `coverage()` içinde `disabled[pid]` olan sağlayıcıyı atla; böylece devre dışı sağlayıcının geçmiş ledger verisi `periods`, `by_provider`, `by_project`, `daily` ve `coverage.unpriced_models`'dan gizlenir (`coverage.sources[pid] = "disabled"` kalır).
-- [ ] `core/cmd/usageai-core/main.go` (satır 76–102):
+- [x] `core/cmd/usageai-core/main.go` (satır 76–102):
   - `--quotas` etkinse `opt.QuotaFetchers` yalnız `Disabled` olmayan sağlayıcıları içersin; `*offline` etkinse `opt.QuotaFetchers = nil` olsun.
   - `quota` alt komutunda da `fs.Parse(args)` çalıştır (`--disable`, `--offline`, `--help` desteklensin).
-- [ ] Testler: `core/cmd/usageai-core/main_test.go` ve `core/internal/report/report_test.go` ile disabled sağlayıcının rapordan düştüğünü ve `--offline`/`--disable` ile quota fetcher'ların filtrelendiğini doğrula.
+- [x] Testler: `core/cmd/usageai-core/main_test.go` ve `core/internal/report/report_test.go` ile disabled sağlayıcının rapordan düştüğünü ve `--offline`/`--disable` ile quota fetcher'ların filtrelendiğini doğrula.
 
 ### 4.2 Core Engelleme ve Zamanlama Düzeltmeleri
-- [ ] `core/internal/quota/claude.go` (satır 36–39):
+- [x] `core/internal/quota/claude.go` (satır 36–39):
   - `FromSystem(ctx context.Context)` olarak güncelle; `/usr/bin/security` çağrısını `context.WithTimeout(ctx, 5*time.Second)` + `exec.CommandContext(tctx, ...)` ile çalıştır.
-- [ ] `core/internal/engine/engine.go` (satır 78–96) & `core/internal/engine/watch.go` (satır 110–118):
+- [x] `core/internal/engine/engine.go` (satır 78–96) & `core/internal/engine/watch.go` (satır 110–118):
   - `loadPrices(ctx context.Context)` ve `loadRates(ctx context.Context)` `context.Background()` yerine `ctx` alsın.
   - `Watch` döngüsünde 6 saatlik fiyat/FX yenilemesi ana `Watch` goroutine'ini bloklamasın: `refreshing bool` guard ile tek arka plan goroutine başlatıp sonucu `refreshCh` kanalıyla ana `select` döngüsüne ilet; `ctx` iptal olunca beklemeden çık.
-- [ ] `core/internal/engine/watch.go` (satır 181–208):
+- [x] `core/internal/engine/watch.go` (satır 181–208):
   - Antigravity `wholeReadMin` beklemesi dolduğunda (`grew == false && fs.pending == true`), `tracker.Grew` çağrılmadan önce: eğer `grew == false` ise yalnız `res.TurnEnd` yeni bir bitiş bildiriyorsa veya `lastEvent` son `fs.lastRead`'den yeniyse ve `now.Sub(lastEvent) <= live.WorkingFor` ise tracker'a ilet; eski/bayat büyüme yüzünden idle oturumun hayalet `"working"`'e sıçramasını engelle.
-- [ ] Testler: `core/internal/engine/watch_test.go` & `core/internal/quota/quota_test.go`.
+- [x] Testler: `core/internal/engine/watch_test.go` & `core/internal/quota/quota_test.go`.
 
 ### 4.3 Parser Kenar Durumları
-- [ ] `core/internal/sources/codex/codex.go` (satır 141–180, 195–198):
+- [x] `core/internal/sources/codex/codex.go` (satır 141–180, 195–198):
   - Fast-path kontrolüne `!bytes.Contains(raw, markDone)` ekle ki `task_complete` satırları metin içi anahtar kelime çakışmasından etkilenmeden JSON unmarshal yoluna girsin.
   - `switch` içine `case l.Type == "event_msg" && p.Type == "task_complete": res.TurnEnd = at` ekle.
   - `state` içine `HasTotal bool` ekle: `if total != nil { if st.HasTotal && total.Total == st.Total { return ..., false }; st.Total = total.Total; st.HasTotal = true }` (ilk kayıt `total.Total == 0` olsa da düşmez).
-- [ ] `core/internal/sources/gemini/gemini.go` (satır 129–162):
+- [x] `core/internal/sources/gemini/gemini.go` (satır 129–162):
   - `m.ID == ""` ise fallback dedup anahtarı üret: `sources.Key(model.Gemini, session, m.Timestamp, m.Model, strconv.FormatInt(in, 10), strconv.FormatInt(out, 10))`.
   - JSON parse sonrası `m.Timestamp == ""` (non-message `$set`/patch satırları) ise `res.Skipped++` artırmadan sessizce dön (yalnız bozuk timestamp string'leri `Skipped++` sayılsın).
-- [ ] `core/internal/scan/scan.go` (satır 52, 79–81) + `claude.go:148`, `codex.go:187`, `gemini.go:139`:
+- [x] `core/internal/scan/scan.go` (satır 52, 79–81) + `claude.go:148`, `codex.go:187`, `gemini.go:139`:
   - `EachLine` hata döndürdüğünde (`err != nil`) `res.Cursor.Size` ve `res.Cursor.ModTime` değerlerini `info.Size()`/`info.ModTime()` olarak sabitleme; yalnız `offset` ilerlesin (`Size: -1, ModTime: time.Time{}`) ki sonraki taramada okunamayan kuyruk yeniden denenebilsin.
-- [ ] Testler: `codex_test.go`, `gemini_test.go`, `claude_test.go`, `scan_test.go`.
+- [x] Testler: `codex_test.go`, `gemini_test.go`, `claude_test.go`, `scan_test.go`.
 
 ### Faz 4 Doğrulama
 ```bash

@@ -92,9 +92,10 @@ type line struct {
 
 // state is what a mid-file read needs from earlier lines.
 type state struct {
-	Session string `json:"s,omitempty"`
-	Model   string `json:"m,omitempty"`
-	Total   int64  `json:"t,omitempty"` // last cumulative total, to skip repeated token_count events
+	Session  string `json:"s,omitempty"`
+	Model    string `json:"m,omitempty"`
+	Total    int64  `json:"t,omitempty"` // last cumulative total, to skip repeated token_count events
+	HasTotal bool   `json:"ht,omitempty"`
 }
 
 var (
@@ -138,12 +139,10 @@ func (s *Source) Read(path string, from sources.Cursor) (sources.Result, error) 
 
 	var res sources.Result
 	offset, err := sources.EachLine(r, start, func(raw []byte) {
-		if !bytes.Contains(raw, markMeta) && !bytes.Contains(raw, markContext) && !bytes.Contains(raw, markCount) {
+		if !bytes.Contains(raw, markMeta) && !bytes.Contains(raw, markContext) &&
+			!bytes.Contains(raw, markCount) && !bytes.Contains(raw, markDone) {
 			if at, ok := quickTimestamp(raw); ok {
 				res.Events = append(res.Events, sources.Event{At: at, Session: st.Session})
-				if bytes.Contains(raw, markDone) && bytes.Contains(raw, []byte(`"type":"event_msg"`)) {
-					res.TurnEnd = at
-				}
 			}
 			return
 		}
@@ -173,6 +172,8 @@ func (s *Source) Read(path string, from sources.Cursor) (sources.Result, error) 
 			if p.Cwd != "" && res.Project == "" {
 				res.Project = filepath.Base(p.Cwd)
 			}
+		case l.Type == "event_msg" && p.Type == "task_complete":
+			res.TurnEnd = at
 		case p.Type == "token_count" && p.Info != nil && p.Info.Last != nil:
 			if rec, ok := record(&st, at, p.Info.Last, p.Info.Total); ok {
 				res.Records = append(res.Records, rec)
@@ -184,7 +185,11 @@ func (s *Source) Read(path string, from sources.Cursor) (sources.Result, error) 
 		offset = info.Size()
 	}
 	stateJSON, _ := json.Marshal(st)
-	res.Cursor = sources.Cursor{Size: info.Size(), ModTime: info.ModTime(), Offset: offset,
+	size, mod := info.Size(), info.ModTime()
+	if err != nil {
+		size, mod = -1, time.Time{}
+	}
+	res.Cursor = sources.Cursor{Size: size, ModTime: mod, Offset: offset,
 		LastEvent: from.LastEvent, State: string(stateJSON)}
 	return res, err
 }
@@ -193,10 +198,11 @@ func (s *Source) Read(path string, from sources.Cursor) (sources.Result, error) 
 // new usage (e.g. on rate-limit updates); those keep the same cumulative total and are skipped.
 func record(st *state, at time.Time, last, total *tokens) (sources.Record, bool) {
 	if total != nil {
-		if total.Total == st.Total {
+		if st.HasTotal && total.Total == st.Total {
 			return sources.Record{}, false
 		}
 		st.Total = total.Total
+		st.HasTotal = true
 	}
 	if last.Input == 0 && last.Output == 0 {
 		return sources.Record{}, false

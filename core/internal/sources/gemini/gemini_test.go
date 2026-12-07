@@ -1,6 +1,7 @@
 package gemini
 
 import (
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -47,5 +48,26 @@ func TestReadRecordings(t *testing.T) {
 	old, err := s.Read(legacy, sources.Cursor{})
 	if err != nil || len(old.Records) != 1 || old.Records[0].Session != "gs-old" || old.Records[0].Usage.Output != 25 {
 		t.Fatalf("legacy = %+v %v", old.Records, err)
+	}
+}
+
+func TestPatchLinesAndMissingIDDoNotSkipOrCollide(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "session-test.jsonl")
+	content := `{"type":"$set","patch":{"text":"contains timestamp keyword"}}` + "\n" +
+		`{"timestamp":"2026-12-02T10:00:00Z","type":"gemini","model":"gemini-3.8-flash","tokens":{"input":10,"output":5}}` + "\n" +
+		`{"timestamp":"2026-12-02T10:01:00Z","type":"gemini","model":"gemini-3.8-flash","tokens":{"input":20,"output":8}}` + "\n"
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	res, err := New(dir).Read(path, sources.Cursor{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Skipped != 0 {
+		t.Fatalf("skipped = %d, want 0", res.Skipped)
+	}
+	if len(res.Records) != 2 || res.Records[0].Key == res.Records[1].Key {
+		t.Fatalf("expected 2 distinct keys when id is empty: %+v", res.Records)
 	}
 }

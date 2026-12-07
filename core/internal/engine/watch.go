@@ -76,6 +76,13 @@ func (e *Engine) Watch(ctx context.Context, out io.Writer) error {
 		go e.pollQuotas(ctx, quotas)
 	}
 
+	type refreshResult struct {
+		priceErr error
+		rateErr  error
+	}
+	refreshCh := make(chan refreshResult, 1)
+	refreshing := false
+
 	now := e.opt.Now()
 	lastRelist, lastSnap, lastSave, lastPrices := now, now, now, now
 	snapDirty := false
@@ -88,6 +95,17 @@ func (e *Engine) Watch(ctx context.Context, out io.Writer) error {
 		case r := <-quotas:
 			if err := w.emit(r); err != nil {
 				return err
+			}
+			continue
+		case res := <-refreshCh:
+			refreshing = false
+			lastPrices = e.opt.Now()
+			snapDirty = true
+			if res.priceErr != nil {
+				w.report("pricing", res.priceErr.Error())
+			}
+			if res.rateErr != nil {
+				w.report("fx", res.rateErr.Error())
 			}
 			continue
 		case <-t.C:
@@ -107,14 +125,11 @@ func (e *Engine) Watch(ctx context.Context, out io.Writer) error {
 				return err
 			}
 		}
-		if now.Sub(lastPrices) >= pricesEvery {
-			if err := e.loadPrices(); err != nil {
-				w.report("pricing", err.Error())
-			}
-			if err := e.loadRates(); err != nil {
-				w.report("fx", err.Error())
-			}
-			lastPrices, snapDirty = now, true
+		if !refreshing && now.Sub(lastPrices) >= pricesEvery {
+			refreshing = true
+			go func() {
+				refreshCh <- refreshResult{priceErr: e.loadPrices(ctx), rateErr: e.loadRates(ctx)}
+			}()
 		}
 		if (snapDirty && now.Sub(lastSnap) >= snapshotMin) || now.Sub(lastSnap) >= snapshotEvery {
 			w.reportSources()
@@ -198,6 +213,9 @@ func (w *watcher) poll(now time.Time) (bool, error) {
 			}
 		}
 		if !grew && !whole {
+			continue
+		}
+		if !grew && res.TurnEnd.IsZero() && (lastEvent.IsZero() || now.Sub(lastEvent) > live.WorkingFor) {
 			continue
 		}
 		if d := w.tracker.Grew(p, fs.src.ID(), w.e.project(p), now, lastEvent, res.TurnEnd); d != nil {

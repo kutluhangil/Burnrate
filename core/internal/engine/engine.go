@@ -66,17 +66,17 @@ func Open(opt Options) (*Engine, []error) {
 			e.dirty = true
 		}
 	}
-	if err := e.loadPrices(); err != nil {
+	if err := e.loadPrices(context.Background()); err != nil {
 		errs = append(errs, err)
 	}
-	if err := e.loadRates(); err != nil {
+	if err := e.loadRates(context.Background()); err != nil {
 		errs = append(errs, err)
 	}
 	return e, errs
 }
 
-func (e *Engine) loadPrices() error {
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+func (e *Engine) loadPrices(parent context.Context) error {
+	ctx, cancel := context.WithTimeout(parent, 30*time.Second)
 	defer cancel()
 	cat, err := pricing.Load(ctx, e.opt.CacheDir, e.opt.Online)
 	e.mu.Lock()
@@ -85,8 +85,8 @@ func (e *Engine) loadPrices() error {
 	return err
 }
 
-func (e *Engine) loadRates() error {
-	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+func (e *Engine) loadRates(parent context.Context) error {
+	ctx, cancel := context.WithTimeout(parent, 20*time.Second)
 	defer cancel()
 	r, err := fx.Load(ctx, e.opt.CacheDir, e.opt.Online && e.opt.Rates)
 	e.mu.Lock()
@@ -145,7 +145,7 @@ func (e *Engine) saveLocked() error {
 func (e *Engine) Snapshot() model.Snapshot {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	s := report.Build(e.l, e.cat, e.opt.Now())
+	s := report.Build(e.l, e.cat, e.opt.Now(), e.opt.Disabled...)
 	if e.fx != nil {
 		s.FX = &model.FX{Date: e.fx.Date, Rates: e.fx.Rates}
 	}
@@ -158,5 +158,5 @@ func (e *Engine) LastDays(n int) model.Period {
 	defer e.mu.Unlock()
 	now := e.opt.Now().In(e.l.Location())
 	start := now.AddDate(0, 0, -(n - 1)).Format(time.DateOnly)
-	return report.Range(e.l, e.cat, start, now.Format(time.DateOnly))
+	return report.Range(e.l, e.cat, start, now.Format(time.DateOnly), e.opt.Disabled...)
 }

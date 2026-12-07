@@ -101,3 +101,21 @@ func TestUnknownCommandShowsUsage(t *testing.T) {
 		t.Fatalf("stderr = %q", errOut.String())
 	}
 }
+
+func TestQuotaOfflineAndDisable(t *testing.T) {
+	isolate(t)
+	var out, errOut bytes.Buffer
+	if code := run([]string{"quota", "--offline"}, nil, &out, &errOut); code != 0 {
+		t.Fatalf("quota --offline exit %d: %s", code, errOut.String())
+	}
+	if !strings.Contains(out.String(), `"providers": []`) {
+		t.Fatalf("expected empty providers offline: %s", out.String())
+	}
+	out.Reset()
+	if code := run([]string{"quota", "--disable", "claude,codex,antigravity"}, nil, &out, &errOut); code != 0 {
+		t.Fatalf("quota --disable exit %d: %s", code, errOut.String())
+	}
+	if !strings.Contains(out.String(), `"providers": []`) {
+		t.Fatalf("expected all providers filtered: %s", out.String())
+	}
+}

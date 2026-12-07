@@ -16,8 +16,8 @@ import (
 // item "Claude Code-credentials", or .credentials.json in the Claude config folder elsewhere.
 type Claude struct {
 	URL        string
-	Dirs       []string               // config folders searched for .credentials.json
-	FromSystem func() ([]byte, error) // the Keychain on macOS; nil elsewhere
+	Dirs       []string                              // config folders searched for .credentials.json
+	FromSystem func(context.Context) ([]byte, error) // the Keychain on macOS; nil elsewhere
 	Now        func() time.Time
 }
 
@@ -33,9 +33,11 @@ func NewClaude() *Claude {
 		c.Dirs = []string{filepath.Join(home, ".claude"), filepath.Join(home, ".config", "claude")}
 	}
 	if runtime.GOOS == "darwin" {
-		c.FromSystem = func() ([]byte, error) {
+		c.FromSystem = func(ctx context.Context) ([]byte, error) {
+			tctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+			defer cancel()
 			// Reads the item only; macOS asks the user once whether to allow it.
-			return exec.Command("/usr/bin/security", "find-generic-password", "-s", "Claude Code-credentials", "-w").Output()
+			return exec.CommandContext(tctx, "/usr/bin/security", "find-generic-password", "-s", "Claude Code-credentials", "-w").Output()
 		}
 	}
 	return c
@@ -58,7 +60,7 @@ type claudeWindow struct {
 }
 
 func (c *Claude) Fetch(ctx context.Context) Provider {
-	creds, ok := c.credentials()
+	creds, ok := c.credentials(ctx)
 	if !ok {
 		return Provider{State: StateMissing}
 	}
@@ -98,10 +100,10 @@ func (c *Claude) Fetch(ctx context.Context) Provider {
 	return p
 }
 
-func (c *Claude) credentials() (claudeCredentials, bool) {
+func (c *Claude) credentials(ctx context.Context) (claudeCredentials, bool) {
 	var raw [][]byte
 	if c.FromSystem != nil {
-		if b, err := c.FromSystem(); err == nil {
+		if b, err := c.FromSystem(ctx); err == nil {
 			raw = append(raw, b)
 		}
 	}

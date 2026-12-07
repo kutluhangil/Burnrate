@@ -54,6 +54,20 @@ func TestClaudeExpiredAndMissing(t *testing.T) {
 	if p := (&Claude{URL: url, Dirs: []string{t.TempDir()}, Now: time.Now}).Fetch(context.Background()); p.State != StateMissing {
 		t.Fatalf("%+v", p)
 	}
+	seenCtx := false
+	c := &Claude{
+		URL:  url,
+		Dirs: []string{t.TempDir()},
+		Now:  time.Now,
+		FromSystem: func(ctx context.Context) ([]byte, error) {
+			seenCtx = ctx != nil
+			return nil, os.ErrNotExist
+		},
+	}
+	_ = c.Fetch(context.Background())
+	if !seenCtx {
+		t.Fatal("FromSystem did not receive context")
+	}
 }
 
 func TestCodexWindowsAndRateLimit(t *testing.T) {

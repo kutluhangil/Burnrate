@@ -107,3 +107,24 @@ func TestCompressedRolloutMatchesPlain(t *testing.T) {
 		t.Errorf("offset = %d, want file size", z.Cursor.Offset)
 	}
 }
+
+func TestTaskCompleteWithKeywordAndZeroTotalFirstEvent(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "rollout-edge.jsonl")
+	content := `{"timestamp":"2026-12-02T10:00:00Z","type":"event_msg","payload":{"type":"user_message","message":"mentioned task_complete in text"}}` + "\n" +
+		`{"timestamp":"2026-12-02T10:00:10Z","type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"total_tokens":0},"last_token_usage":{"input_tokens":12,"output_tokens":3}}}}` + "\n" +
+		`{"timestamp":"2026-12-02T10:00:20Z","type":"event_msg","payload":{"type":"task_complete","model":"session_meta"}}` + "\n"
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	res, err := New(dir).Read(path, sources.Cursor{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Records) != 1 || res.Records[0].Usage.Input != 12 {
+		t.Fatalf("records = %+v", res.Records)
+	}
+	if res.TurnEnd.UTC().Format("15:04:05") != "10:00:20" {
+		t.Fatalf("turnEnd = %v, want 10:00:20", res.TurnEnd)
+	}
+}

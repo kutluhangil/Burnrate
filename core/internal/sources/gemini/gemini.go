@@ -9,6 +9,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -137,11 +138,17 @@ func (s *Source) Read(path string, from sources.Cursor) (sources.Result, error) 
 		add(&res, session, m)
 	})
 	cursor.Offset, cursor.State = offset, session
+	if err != nil {
+		cursor.Size, cursor.ModTime = -1, time.Time{}
+	}
 	res.Cursor = cursor
 	return res, err
 }
 
 func add(res *sources.Result, session string, m message) {
+	if m.Timestamp == "" {
+		return
+	}
 	at, err := time.Parse(time.RFC3339Nano, m.Timestamp)
 	if err != nil {
 		res.Skipped++
@@ -158,8 +165,13 @@ func add(res *sources.Result, session string, m message) {
 	}
 	prompt := max(t.Input, 0)
 	cached := min(max(t.Cached, 0), prompt)
+	keyID := m.ID
+	if keyID == "" {
+		keyID = m.Timestamp + "|" + name + "|" + strconv.FormatInt(t.Input, 10) + "|" +
+			strconv.FormatInt(t.Output, 10) + "|" + strconv.FormatInt(t.Thoughts, 10)
+	}
 	res.Records = append(res.Records, sources.Record{
-		Key:     sources.Key(model.Gemini, session, m.ID),
+		Key:     sources.Key(model.Gemini, session, keyID),
 		At:      at,
 		Session: session,
 		Model:   name,

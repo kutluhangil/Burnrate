@@ -74,7 +74,15 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stdout, version)
 		return 0
 	case "quota":
-		r := quota.Fetch(context.Background(), quota.Default(), time.Now())
+		if err := fs.Parse(args[1:]); err != nil {
+			return 2
+		}
+		var r quota.Report
+		if *offline {
+			r = quota.Report{Type: "quota", FetchedAt: time.Now(), Providers: []quota.Provider{}}
+		} else {
+			r = quota.Fetch(context.Background(), filterFetchers(quota.Default(), splitList(*disable)), time.Now())
+		}
 		enc := json.NewEncoder(stdout)
 		enc.SetIndent("", "  ")
 		_ = enc.Encode(r)
@@ -97,8 +105,8 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		Disabled:   splitList(*disable),
 		Sources:    []sources.Source{claude.Default(), codex.Default(), antigravity.Default(), gemini.Default()},
 	}
-	if *quotas && cmd == "watch" {
-		opt.QuotaFetchers = quota.Default()
+	if *quotas && cmd == "watch" && !*offline {
+		opt.QuotaFetchers = filterFetchers(quota.Default(), opt.Disabled)
 	}
 	if cmd == "summary" {
 		opt.Progress = func(done, total int) {
@@ -155,6 +163,23 @@ func splitList(s string) []string {
 	for _, p := range strings.Split(s, ",") {
 		if p = strings.TrimSpace(p); p != "" {
 			out = append(out, p)
+		}
+	}
+	return out
+}
+
+func filterFetchers(fetchers []quota.Fetcher, disabled []string) []quota.Fetcher {
+	if len(disabled) == 0 {
+		return fetchers
+	}
+	skip := make(map[string]bool, len(disabled))
+	for _, id := range disabled {
+		skip[id] = true
+	}
+	out := make([]quota.Fetcher, 0, len(fetchers))
+	for _, f := range fetchers {
+		if !skip[f.ID()] {
+			out = append(out, f)
 		}
 	}
 	return out

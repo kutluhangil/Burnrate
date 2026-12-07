@@ -29,20 +29,33 @@ func Starts(now time.Time) map[string]string {
 }
 
 // Build makes a full snapshot.
-func Build(l *ledger.Ledger, cat *pricing.Catalog, now time.Time) model.Snapshot {
+func Build(l *ledger.Ledger, cat *pricing.Catalog, now time.Time, disabled ...string) model.Snapshot {
 	now = now.In(l.Location())
 	s := model.EmptySnapshot(now)
 	today := now.Format(time.DateOnly)
 	for id, start := range Starts(now) {
-		s.Periods[id] = Range(l, cat, start, today)
+		s.Periods[id] = Range(l, cat, start, today, disabled...)
 	}
-	s.Daily = daily(l, cat)
-	s.Coverage = coverage(l, cat)
+	skip := disabledSet(disabled)
+	s.Daily = daily(l, cat, skip)
+	s.Coverage = coverage(l, cat, skip)
 	return s
 }
 
+func disabledSet(disabled []string) map[string]bool {
+	if len(disabled) == 0 {
+		return nil
+	}
+	m := make(map[string]bool, len(disabled))
+	for _, id := range disabled {
+		m[id] = true
+	}
+	return m
+}
+
 // Range totals the days from start to end inclusive (YYYY-MM-DD; an empty start means all).
-func Range(l *ledger.Ledger, cat *pricing.Catalog, start, end string) model.Period {
+func Range(l *ledger.Ledger, cat *pricing.Catalog, start, end string, disabled ...string) model.Period {
+	skip := disabledSet(disabled)
 	type acc struct {
 		model.ProviderTotal
 		modelCost map[string]float64
@@ -60,6 +73,9 @@ func Range(l *ledger.Ledger, cat *pricing.Catalog, start, end string) model.Peri
 		}
 		var dayMinutes ledger.Minutes
 		for id, pd := range l.Days[date].Providers {
+			if skip[id] {
+				continue
+			}
 			a := providers[id]
 			if a == nil {
 				a = &acc{ProviderTotal: model.ProviderTotal{ID: id}, modelCost: map[string]float64{},
@@ -177,11 +193,14 @@ func topProjects(projects map[string]*projectAcc, n int) []model.ProjectTotal {
 	return out
 }
 
-func daily(l *ledger.Ledger, cat *pricing.Catalog) []model.Day {
+func daily(l *ledger.Ledger, cat *pricing.Catalog, skip map[string]bool) []model.Day {
 	days := []model.Day{}
 	for _, date := range l.SortedDates() {
 		d := model.Day{Date: date, Providers: map[string]model.DayEntry{}}
 		for id, pd := range l.Days[date].Providers {
+			if skip[id] {
+				continue
+			}
 			var e model.DayEntry
 			for key, t := range pd.Models {
 				name, bucket := ledger.SplitModelKey(key)
@@ -198,11 +217,14 @@ func daily(l *ledger.Ledger, cat *pricing.Catalog) []model.Day {
 	return days
 }
 
-func coverage(l *ledger.Ledger, cat *pricing.Catalog) model.Coverage {
+func coverage(l *ledger.Ledger, cat *pricing.Catalog, skip map[string]bool) model.Coverage {
 	c := model.EmptySnapshot(time.Time{}).Coverage
 	seen := map[string]bool{}
 	for _, d := range l.Days {
-		for _, pd := range d.Providers {
+		for id, pd := range d.Providers {
+			if skip[id] {
+				continue
+			}
 			for key := range pd.Models {
 				name, _ := ledger.SplitModelKey(key)
 				n := pricing.Normalize(name)
