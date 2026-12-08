@@ -4,14 +4,11 @@ Son yayımlanan sürüm v0.3.0 (eski adla, UsageAI Bar); v0.5.0 (Burnrate) hazı
 Site `https://burnrate.kutluhangil.dev` yayında. Kod tarafında yapılabilecek her şey yapıldı;
 aşağıdakiler yalnız senin (veya arkadaşının) yapabileceği işler. Sıra önem sırasıdır.
 
-## 0. v0.5.0'ı yayımla (birlikte)
+## 0. v0.5.0 yayımlandı (8 Aralık 2026)
 
-1. "commit at" de: biriken değişiklikler commit'lenir.
-2. "push et ve v0.5.0'ı yayımla" de: etiket `v0.5.0` itilir, `dist/` içindeki paketler (DMG, Windows
-   kurucu + zip, `.deb`) GitHub sürümüne yüklenir, `scripts/pkgbuild-sum.sh` `PKGBUILD`'in sha256'sını
-   yazar, site `scripts/site-deploy.sh` ile yeni indirme adlarıyla yayımlanır.
-3. Sunucudaki eski `usageai-site` konteynerlerini ve tünelini silmeye onay ver.
-4. `/Applications/UsageAI Bar.app` varsa sil, yerine `scripts/release-macos.sh --install`.
+Commit + push, `v0.5.0` etiketi, GitHub sürümü (14 dosya), `PKGBUILD` sha256, site deploy, sunucudaki
+eski `usageai-site` konteynerleri/image'ları/tüneli silindi, `/Applications/Burnrate.app` kuruldu.
+Senden beklenen yalnız aşağıdakiler.
 
 ## 1. Testler
 

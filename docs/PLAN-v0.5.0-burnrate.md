@@ -104,3 +104,5 @@ macOS paneli (Faz 4–6) iki platforma taşındı; Kutluhan "tüm fazları bitir
 - [x] Sürüm 0.5.0: `project.yml`, Linux, site, metainfo, Dockerfile, `PKGBUILD`; paketler `dist/release-0.5.0/`.
 - Bilerek yapılmadı: Projeler kartı varsayılan kapalı kaldı; Claude Code çoğunlukla ev klasöründen
   açıldığından liste şimdilik büyük ölçüde `~`.
+- [x] Yayın (8 Aralık 2026): `v0.5.0` etiketi + GitHub sürümü, `PKGBUILD` sha256, site deploy,
+  eski `usageai-site` sunucu öğeleri silindi, `release-macos.sh` artık temiz derliyor (imza mührü).

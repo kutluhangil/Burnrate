@@ -23,6 +23,9 @@ echo "==> Testing core and UsageKit"
 
 echo "==> Building Burnrate $VERSION (Release, arm64 + x86_64)"
 (cd app && xcodegen generate --quiet)
+# Clean product: build-core.sh rewrites the core after Xcode signs, and an incremental build
+# would skip re-sealing the app around it.
+rm -rf "$BUILD_DIR/Release"
 xcodebuild -project app/Burnrate.xcodeproj -scheme Burnrate -configuration Release \
   -derivedDataPath "$BUILD_DIR/DerivedData" CONFIGURATION_BUILD_DIR="$BUILD_DIR/Release" \
   -destination 'generic/platform=macOS' ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO -quiet build
