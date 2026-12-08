@@ -8,10 +8,10 @@ import (
 	"runtime/debug"
 	"time"
 
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/live"
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/model"
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/quota"
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/sources"
+	"github.com/kutluhangil/Burnrate/core/internal/live"
+	"github.com/kutluhangil/Burnrate/core/internal/model"
+	"github.com/kutluhangil/Burnrate/core/internal/quota"
+	"github.com/kutluhangil/Burnrate/core/internal/sources"
 )
 
 // Watch timings.
@@ -32,7 +32,21 @@ type fileState struct {
 	mod       time.Time
 	lastRead  time.Time
 	lastCheck time.Time
-	pending   bool // grew since the last read (throttled sources)
+	pending   bool   // grew since the last read (throttled sources)
+	live      string // live-session key: the path, or the parent conversation of a sub-agent
+}
+
+// liveKey is the tracker key for a file. An Antigravity sub-agent writes a store of its own, so
+// its growth is shown as the conversation that started it. Claude Code sub-agents are not merged:
+// their own end-of-turn markers would cut the parent's turn short.
+func liveKey(fs *fileState, path string, res sources.Result) string {
+	if fs.src.ID() == model.Antigravity && len(res.Events) > 0 {
+		fs.live = "antigravity/" + res.Events[len(res.Events)-1].Session
+	}
+	if fs.live == "" {
+		return path
+	}
+	return fs.live
 }
 
 type watcher struct {
@@ -196,7 +210,7 @@ func (w *watcher) poll(now time.Time) (bool, error) {
 		_, whole := fs.src.(sources.Stater)
 		if whole && now.Sub(fs.lastRead) < wholeReadMin {
 			if grew {
-				w.tracker.Grew(p, fs.src.ID(), w.e.project(p), now, time.Time{}, time.Time{})
+				w.tracker.Grew(liveKey(fs, p, sources.Result{}), fs.src.ID(), w.e.project(p), now, time.Time{}, time.Time{})
 			}
 			continue
 		}
@@ -218,7 +232,10 @@ func (w *watcher) poll(now time.Time) (bool, error) {
 		if !grew && res.TurnEnd.IsZero() && (lastEvent.IsZero() || now.Sub(lastEvent) > live.WorkingFor) {
 			continue
 		}
-		if d := w.tracker.Grew(p, fs.src.ID(), w.e.project(p), now, lastEvent, res.TurnEnd); d != nil {
+		key := liveKey(fs, p, res)
+		d := w.tracker.Grew(key, fs.src.ID(), w.e.project(p), now, lastEvent, res.TurnEnd)
+		w.tracker.Describe(key, res.Branch, res.Client)
+		if d != nil {
 			if err := w.emit(d); err != nil {
 				return changed, err
 			}

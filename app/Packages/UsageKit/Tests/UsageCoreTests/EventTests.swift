@@ -16,6 +16,16 @@ struct EventTests {
             """.utf8)
         guard case .activity(let sessions)? = CoreEvent.decode(activity) else { Issue.record("activity"); return }
         #expect(sessions.count == 1 && sessions[0].isWorking && sessions[0].project == "Demo")
+        #expect(sessions[0].branch == nil && sessions[0].client == nil)
+
+        let described = Data("""
+            {"type":"activity","sessions":[{"provider":"claude","project":"Demo","state":"idle",\
+            "started_at":"2026-12-03T10:04:12+03:00","last_event_at":"2026-12-03T10:15:02+03:00",\
+            "branch":"main","client":"claude-vscode"}]}
+            """.utf8)
+        guard case .activity(let withMeta)? = CoreEvent.decode(described) else { Issue.record("branch"); return }
+        #expect(withMeta.first?.branch == "main" && withMeta.first?.client == "claude-vscode")
+        #expect(withMeta.first?.isWorking == false)
 
         let done = Data(#"{"type":"done","provider":"codex","project":"X","duration_s":690}"#.utf8)
         #expect(CoreEvent.decode(done) == .done(TurnDone(provider: "codex", project: "X", durationS: 690)))

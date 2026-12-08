@@ -1,5 +1,5 @@
-// Package model is the NDJSON contract between usageai-core and the apps (docs/API.md).
-// Change it together with UsageCore/Snapshot.swift, linux/usageai_bar/model.py,
+// Package model is the NDJSON contract between burnrate-core and the apps (docs/API.md).
+// Change it together with UsageCore/Snapshot.swift, linux/burnrate/model.py,
 // docs/API.md and testdata/snapshot-v1.json.
 package model
 
@@ -70,6 +70,9 @@ type Period struct {
 	Sessions       int             `json:"sessions"`
 	ByProvider     []ProviderTotal `json:"by_provider"`
 	ByProject      []ProjectTotal  `json:"by_project"` // top projects by cost, then tokens
+	// Forecast is the month's cost at its pace so far, carried to the month's end. Only the
+	// month has one, from its third day on, when it has a priced cost.
+	Forecast *float64 `json:"forecast,omitempty"`
 }
 
 // ProjectTotal is one project folder's usage across providers.
@@ -132,6 +135,8 @@ type Session struct {
 	State       string    `json:"state"`
 	StartedAt   time.Time `json:"started_at"`
 	LastEventAt time.Time `json:"last_event_at"`
+	Branch      string    `json:"branch,omitempty"` // git branch, when the tool logs it
+	Client      string    `json:"client,omitempty"` // how the tool was started: cli, claude-vscode…
 }
 
 type Done struct {

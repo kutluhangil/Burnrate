@@ -13,7 +13,7 @@
       "active_s": 7380,
       "sessions": 4,
       "by_project": [
-        { "name": "UsageAI-Bar", "cost": 30.1, "unpriced_tokens": 0, "tokens": 41000000, "providers": ["claude", "codex"] },
+        { "name": "Burnrate", "cost": 30.1, "unpriced_tokens": 0, "tokens": 41000000, "providers": ["claude", "codex"] },
         { "name": "Pulse", "cost": 12.4, "unpriced_tokens": 0, "tokens": 22560000, "providers": ["claude"] }
       ],
       "by_provider": [
@@ -66,6 +66,7 @@
       "tokens": { "input": 900000, "output": 2100000, "cache_read": 440000000, "cache_write": 16000000, "reasoning": 0, "total": 459000000 },
       "active_s": 52200,
       "sessions": 21,
+      "forecast": 2450.67,
       "by_provider": [
         {
           "id": "claude",

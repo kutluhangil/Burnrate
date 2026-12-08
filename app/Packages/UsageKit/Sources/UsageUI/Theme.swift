@@ -1,31 +1,51 @@
 import AppKit
 import SwiftUI
 
-/// Design tokens: Pulse's frosted panel and tiles, washed in ember orange that sinks into black.
+/// Design tokens: a solid night surface in Vice City dusk tones (GTA VI cover art) under cards
+/// that each glow in their own colour, neon pink highlights and pool-aqua "live". The surface is
+/// opaque, as in glow-widgets: nothing of the desktop shows through.
 public enum Theme {
     public static let panelWidth: CGFloat = 340
-    public static let panelRadius: CGFloat = 20
+    public static let panelRadius: CGFloat = 22
     static let padding: CGFloat = 14
-    static let gap: CGFloat = 10
-    static let tileRadius: CGFloat = 13
+    static let gap: CGFloat = 9
+    static let tileRadius: CGFloat = 16
 
-    static let tintTop = Color(red: 0.47, green: 0.24, blue: 0.10).opacity(0.80)
-    static let tintMid = Color(red: 0.17, green: 0.10, blue: 0.06).opacity(0.88)
-    static let tintBottom = Color(red: 0.05, green: 0.04, blue: 0.035).opacity(0.94)
-    /// Ember orange for tile icons and highlights.
-    static let accent = Color(red: 1.0, green: 0.62, blue: 0.30)
-    static let border = Color.white.opacity(0.14)
+    // Palette (web research, 2026-12-08; docs/PLAN-v0.5.0-burnrate.md Faz 5).
+    static let neonPink = Color(hex: 0xFF2D95)
+    static let sunset = Color(hex: 0xFF7A2F)
+    static let coral = Color(hex: 0xFF6F61)
+    static let ocean = Color(hex: 0x00B5AD)
+    static let aqua = Color(hex: 0x5CE1E6)
+    static let lilac = Color(hex: 0xC3A6FF)
+    static let pastelYellow = Color(hex: 0xFFE98A)
+    static let nightBlue = Color(hex: 0x141B4D)
+
+    /// Panel surface, top to bottom: dusk plum, violet night, deep night blue. Fully opaque.
+    static let tintTop = Color(hex: 0x2B1436)
+    static let tintMid = Color(hex: 0x181331)
+    static let tintBottom = Color(hex: 0x0B0D22)
+
+    /// The opaque surface behind the panel and Settings.
+    static let surface = LinearGradient(stops: [.init(color: tintTop, location: 0), .init(color: tintMid, location: 0.42),
+                                                .init(color: tintBottom, location: 1)],
+                                        startPoint: .top, endPoint: .bottom)
+    /// Neon pink for tile icons and highlights.
+    static let accent = neonPink
+    static let border = Color.white.opacity(0.16)
     /// Over budget.
-    static let over = Color(red: 1.0, green: 0.42, blue: 0.38)
+    static let over = Color(hex: 0xFF4D6D)
+    /// The logo's gradient: pink, sunset orange, lilac.
+    static let brand = LinearGradient(colors: [neonPink, sunset, lilac], startPoint: .leading, endPoint: .trailing)
 
     static let tileFill = Color.white.opacity(0.06)
-    static let tileStroke = Color.white.opacity(0.05)
-    static let chipFill = Color.white.opacity(0.10)
-    static let track = Color.white.opacity(0.12)
-    static let secondary = Color(white: 0.96).opacity(0.62)
-    static let tertiary = Color(white: 0.96).opacity(0.40)
-    static let ink = Color(white: 0.96)
-    static let live = Color(red: 0.40, green: 0.84, blue: 0.62)
+    static let tileStroke = Color.white.opacity(0.07)
+    static let chipFill = Color.white.opacity(0.12)
+    static let track = Color.white.opacity(0.14)
+    static let secondary = Color(white: 0.97).opacity(0.66)
+    static let tertiary = Color(white: 0.97).opacity(0.44)
+    static let ink = Color(white: 0.98)
+    static let live = aqua
 
     static let bigNumber = Font.system(size: 34, weight: .bold, design: .rounded).monospacedDigit()
     static let caption = Font.system(size: 11.5, weight: .medium).monospacedDigit()
@@ -44,10 +64,10 @@ public enum Theme {
 
     public static func providerNSColor(_ id: String) -> NSColor {
         switch id {
-        case "claude": NSColor(red: 0.851, green: 0.467, blue: 0.341, alpha: 1)      // #D97757
-        case "codex": NSColor(red: 0.478, green: 0.549, blue: 1.0, alpha: 1)         // #7A8CFF
-        case "antigravity": NSColor(red: 0.373, green: 0.749, blue: 0.478, alpha: 1) // #5FBF7A
-        case "gemini": NSColor(red: 0.42, green: 0.66, blue: 1.0, alpha: 1)
+        case "claude": NSColor(hex: 0xFF8A5C)      // Claude's orange, lit like a neon sign
+        case "codex": NSColor(hex: 0x9D8CFF)       // violet
+        case "antigravity": NSColor(hex: 0x4FE3B8) // mint
+        case "gemini": NSColor(hex: 0x6FB6FF)      // sky
         default: .secondaryLabelColor
         }
     }
@@ -65,34 +85,59 @@ public enum Theme {
     public static let providerIDs = ["claude", "codex", "antigravity", "gemini"]
 }
 
-/// Frosted backdrop: behind-window blur under the warm wash.
-public struct FrostedBackground: NSViewRepresentable {
-    public init() {}
+/// A card's own gradient, as in glow-widgets: each card glows in a different Vice City tone.
+enum CardStyle {
+    case sunset, ocean, dusk, night, coral, mint
 
-    public func makeNSView(context _: Context) -> NSVisualEffectView {
-        let v = NSVisualEffectView()
-        v.material = .hudWindow
-        v.blendingMode = .behindWindow
-        v.state = .active
-        v.appearance = NSAppearance(named: .darkAqua)
-        return v
+    /// Top-to-bottom gradient behind the card.
+    var gradient: LinearGradient {
+        let stops: [Color] = switch self {
+        case .sunset: [Color(hex: 0xFF4F8B), Color(hex: 0xB0305F), Color(hex: 0x3A1747)]
+        case .ocean: [Color(hex: 0x0E6F84), Color(hex: 0x123A63), Color(hex: 0x101A40)]
+        case .dusk: [Color(hex: 0x6B3FA0), Color(hex: 0x3A2470), Color(hex: 0x1A1440)]
+        case .night: [Color(hex: 0x23306E), Color(hex: 0x17204F), Color(hex: 0x0F1435)]
+        case .coral: [Color(hex: 0xD9573F), Color(hex: 0x82304A), Color(hex: 0x2E1538)]
+        case .mint: [Color(hex: 0x16897A), Color(hex: 0x15545E), Color(hex: 0x102538)]
+        }
+        return LinearGradient(colors: stops, startPoint: .top, endPoint: .bottom)
     }
 
-    public func updateNSView(_: NSVisualEffectView, context _: Context) {}
+    /// The card's light: icons, the breathing glow and the line that draws itself.
+    var glow: Color {
+        switch self {
+        case .sunset: Theme.pastelYellow
+        case .ocean: Theme.aqua
+        case .dusk: Theme.lilac
+        case .night: Theme.aqua
+        case .coral: Theme.sunset
+        case .mint: Color(hex: 0x7CF5D2)
+        }
+    }
+}
+
+extension Color {
+    init(hex: UInt32) {
+        self.init(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255,
+                  blue: Double(hex & 0xFF) / 255)
+    }
+}
+
+extension NSColor {
+    convenience init(hex: UInt32) {
+        self.init(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
+                  blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+    }
 }
 
 public extension View {
-    func frostedPanel(cornerRadius: CGFloat = Theme.panelRadius) -> some View {
-        background {
-            ZStack {
-                FrostedBackground()
-                LinearGradient(stops: [.init(color: Theme.tintTop, location: 0), .init(color: Theme.tintMid, location: 0.45),
-                                       .init(color: Theme.tintBottom, location: 1)], startPoint: .top, endPoint: .bottom)
-            }
-        }
-        .clipShape(.rect(cornerRadius: cornerRadius, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous).strokeBorder(Theme.border, lineWidth: 0.5))
-        .environment(\.colorScheme, .dark)
+    /// The panel's card: opaque night surface, a hairline light along the top edge and a soft border.
+    func surfacePanel(cornerRadius: CGFloat = Theme.panelRadius) -> some View {
+        background(Theme.surface)
+            .clipShape(.rect(cornerRadius: cornerRadius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                .strokeBorder(LinearGradient(colors: [.white.opacity(0.18), Theme.border.opacity(0.5)],
+                                             startPoint: .top, endPoint: .bottom), lineWidth: 0.6))
+            .environment(\.colorScheme, .dark)
     }
 }
 

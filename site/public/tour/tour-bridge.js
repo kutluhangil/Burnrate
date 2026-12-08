@@ -1,4 +1,4 @@
-// Bridges UsageAI Bar's real HTML/CSS/JS frontend with the interactive website tour stage.
+// Bridges Burnrate's real HTML/CSS/JS frontend with the interactive website tour stage.
 (() => {
   const params = new URLSearchParams(window.location.search);
   let lang = params.get("lang") === "en" ? "en" : "tr";
@@ -77,12 +77,21 @@
       sessions,
       by_provider: byProvider,
       by_project: [
-        { name: "UsageAI-Bar", cost: Number((cost * 0.41).toFixed(2)), unpriced_tokens: 0, tokens: Math.round(totalTokens * 0.42), providers: ["claude", "antigravity"] },
+        { name: "Burnrate", cost: Number((cost * 0.41).toFixed(2)), unpriced_tokens: 0, tokens: Math.round(totalTokens * 0.42), providers: ["claude", "antigravity"] },
         { name: "Perde", cost: Number((cost * 0.27).toFixed(2)), unpriced_tokens: 0, tokens: Math.round(totalTokens * 0.26), providers: ["claude", "codex"] },
         { name: "SubSense", cost: Number((cost * 0.19).toFixed(2)), unpriced_tokens: 0, tokens: Math.round(totalTokens * 0.18), providers: ["claude", "gemini"] },
         { name: "Neural-Vault", cost: Number((cost * 0.13).toFixed(2)), unpriced_tokens: 0, tokens: Math.round(totalTokens * 0.14), providers: ["claude"] },
       ],
     };
+  }
+
+  // As the core does: the month's cost at its pace so far, carried to the month's end (from day 3).
+  function withForecast(p) {
+    const start = new Date(today.getFullYear(), today.getMonth(), 1);
+    const end = new Date(today.getFullYear(), today.getMonth() + 1, 1);
+    const elapsed = today - start;
+    const pace = elapsed >= 2 * 86_400_000 ? elapsed : 2 * 86_400_000; // the tour always shows one
+    return { ...p, forecast: Number((p.cost * (end - start) / pace).toFixed(2)) };
   }
 
   const snapshot = {
@@ -94,7 +103,7 @@
     periods: {
       today: makePeriod(iso(today), 1.0, 9),
       week: makePeriod(iso(shift(-((today.getDay() + 6) % 7))), 3.7, 34),
-      month: makePeriod(iso(new Date(today.getFullYear(), today.getMonth(), 1)), 14.2, 118),
+      month: withForecast(makePeriod(iso(new Date(today.getFullYear(), today.getMonth(), 1)), 14.2, 118)),
       last30: makePeriod(iso(shift(-29)), 26.8, 214),
       year: makePeriod(`${today.getFullYear()}-01-01`, 92.4, 712),
       all: makePeriod(null, 114.6, 896),
@@ -167,14 +176,26 @@
   let hopAt = 0;
 
   function activeSessions() {
-    if (!working) return [];
+    const ago = (s) => new Date(Date.now() - s * 1000).toISOString();
+    const waiting = {
+      provider: "codex",
+      project: "PriceSpawn",
+      state: "idle",
+      started_at: ago(1500),
+      last_event_at: ago(240),
+    };
+    if (!working) return [waiting];
     return [
       {
         provider: "claude",
-        project: "UsageAI-Bar",
+        project: "Burnrate",
         state: "working",
-        started_at: new Date(Date.now() - 420 * 1000).toISOString(),
+        started_at: ago(420),
+        last_event_at: ago(2),
+        branch: "main",
+        client: "cli",
       },
+      waiting,
     ];
   }
 
@@ -280,8 +301,8 @@
     if (actEl) actEl.textContent = isTr ? "Etkinlikler" : "Activities";
   }
 
-  // Hook into app.js via window.__USAGEAI_MOCK__
-  window.__USAGEAI_MOCK__ = {
+  // Hook into app.js via window.__BURNRATE_MOCK__
+  window.__BURNRATE_MOCK__ = {
     State: () => makeState(),
     SavePrefs: (next) => {
       prefs = { ...prefs, ...next };
@@ -304,7 +325,7 @@
     updateTrayLabel();
     updateSimButtons();
     // Trigger a soft re-render via clicking current period or calling SavePrefs if panel is mounted
-    window.dispatchEvent(new CustomEvent("usageai:tour-sync", { detail: makeState() }));
+    window.dispatchEvent(new CustomEvent("burnrate:tour-sync", { detail: makeState() }));
   }
 
   document.getElementById("btn-sim-work")?.addEventListener("click", () => {
@@ -321,7 +342,7 @@
   });
 
   function notifyInteract() {
-    window.parent.postMessage({ usageaiTour: 1, interact: 1 }, window.location.origin);
+    window.parent.postMessage({ burnrateTour: 1, interact: 1 }, window.location.origin);
   }
 
   document.getElementById("app-shell")?.addEventListener("pointerdown", notifyInteract);
@@ -400,8 +421,8 @@
 
   function applyChapterState() {
     // Re-sync app.js by dispatching a synthetic SavePrefs update if available
-    if (window.__USAGEAI_APPLY__) {
-      window.__USAGEAI_APPLY__(makeState());
+    if (window.__BURNRATE_APPLY__) {
+      window.__BURNRATE_APPLY__(makeState());
     }
     updateTrayLabel();
     updateSimButtons();
@@ -417,7 +438,7 @@
   }
 
   window.addEventListener("message", (e) => {
-    if (e.origin !== window.location.origin || (!e.data?.usageaiTour && !e.data?.appTour)) return;
+    if (e.origin !== window.location.origin || (!e.data?.burnrateTour && !e.data?.appTour)) return;
     if (e.data.os) {
       currentOS = e.data.os;
       document.body.dataset.os = currentOS;
@@ -438,7 +459,7 @@
   // Announce readiness once app.js finishes its initial render
   window.addEventListener("load", () => {
     setTimeout(() => {
-      window.parent.postMessage({ usageaiTour: 1, ready: 1 }, window.location.origin);
+      window.parent.postMessage({ burnrateTour: 1, ready: 1 }, window.location.origin);
     }, 120);
   });
 })();

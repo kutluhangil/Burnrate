@@ -1,11 +1,11 @@
-"""dmgbuild settings for UsageAI Bar's illustrated macOS DMG installer.
+"""dmgbuild settings for Burnrate's illustrated macOS DMG installer.
 
 Invoked headlessly by scripts/release-macos.sh via:
   uv run --with dmgbuild dmgbuild -s scripts/dmg-settings.py \
-    -D app="<path/to/UsageAI Bar.app>" \
+    -D app="<path/to/Burnrate.app>" \
     -D background="<path/to/background.tiff>" \
     -D icon="<path/to/AppIcon.icns>" \
-    "UsageAI Bar <version>" "<out.dmg>"
+    "Burnrate <version>" "<out.dmg>"
 """
 
 import os

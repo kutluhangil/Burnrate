@@ -19,6 +19,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var coreStarted = false
 
     static func main() {
+        LegacyDefaults.migrate()
         let app = NSApplication.shared
         let delegate = AppDelegate()
         app.delegate = delegate
@@ -36,8 +37,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         budget = BudgetWatcher(store: store, prefs: prefs)
         store.onDone = { [weak self] done in self?.turnFinished(done) }
 
-        guard let binary = Bundle.main.url(forAuxiliaryExecutable: "usageai-core") else {
-            store.handle(.problem(CoreProblem(source: "core", message: "usageai-core is missing from the app bundle")))
+        guard let binary = Bundle.main.url(forAuxiliaryExecutable: "burnrate-core") else {
+            store.handle(.problem(CoreProblem(source: "core", message: "burnrate-core is missing from the app bundle")))
             return
         }
         coreURL = binary
@@ -115,7 +116,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let host = NSHostingController(rootView: SettingsView(prefs: prefs, store: store) { [weak self] in self?.rescan() })
             host.sizingOptions = .preferredContentSize
             let window = NSWindow(contentViewController: host)
-            window.title = String(localized: "UsageAI Bar Settings")
+            window.title = String(localized: "Burnrate Settings")
             window.styleMask = [.titled, .closable, .fullSizeContentView]
             window.titlebarAppearsTransparent = true
             window.titleVisibility = .hidden

@@ -1,8 +1,8 @@
 import Foundation
 
-/// Checks GitHub Releases for a newer version of UsageAI Bar only when the user asks.
+/// Checks GitHub Releases for a newer version of Burnrate only when the user asks.
 public enum UpdateCheck {
-    public static let repository = "kutluhangil/UsageAI-Bar"
+    public static let repository = "kutluhangil/Burnrate"
     public static let latestURL = URL(string: "https://api.github.com/repos/\(repository)/releases/latest")!
     public static let releasesPage = URL(string: "https://github.com/\(repository)/releases/latest")!
 
@@ -94,7 +94,7 @@ public enum UpdateCheck {
     public static func check(currentVersion: String, endpoint: URL = latestURL, session: URLSession = .shared) async -> Outcome {
         var request = URLRequest(url: endpoint, timeoutInterval: 15)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        request.setValue("UsageAI-Bar/\(currentVersion)", forHTTPHeaderField: "User-Agent")
+        request.setValue("Burnrate/\(currentVersion)", forHTTPHeaderField: "User-Agent")
         guard let (data, response) = try? await session.data(for: request),
               (response as? HTTPURLResponse)?.statusCode == 200,
               let release = parse(data) else {

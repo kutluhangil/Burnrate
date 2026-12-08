@@ -107,10 +107,10 @@ Sonra aşağıdaki "Tepsi simgesi" bölümünü uygula.
 
 # Tepsi simgesi (her Arch'ta)
 
-UsageAI Bar bir tepsi uygulamasıdır; simgesi panelin sistem tepsisinde (saatin yanında) durur.
+Burnrate bir tepsi uygulamasıdır; simgesi panelin sistem tepsisinde (saatin yanında) durur.
 
 - **KDE Plasma:** ek bir şey gerekmez. Simge görünmezse tepsideki `^` ok → Yapılandır →
-  Girdiler → UsageAI Bar → "Her zaman göster".
+  Girdiler → Burnrate → "Her zaman göster".
 - **GNOME:** GNOME tek başına tepsi göstermez, eklenti gerekir:
 
   ```bash

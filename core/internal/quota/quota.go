@@ -93,7 +93,7 @@ func getJSON(ctx context.Context, url string, headers map[string]string, v any) 
 		req.Header.Set(k, val)
 	}
 	req.Header.Set("Accept", "application/json")
-	req.Header.Set("User-Agent", "usageai-bar")
+	req.Header.Set("User-Agent", "burnrate")
 	resp, err := client.Do(req)
 	if err != nil {
 		return err

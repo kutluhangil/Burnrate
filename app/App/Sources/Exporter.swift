@@ -9,7 +9,7 @@ enum Exporter {
     static func save(format: String, snapshot: Snapshot?, core: URL?, disabled: Set<String> = []) {
         let panel = NSSavePanel()
         let stamp = Date.now.formatted(.iso8601.year().month().day())
-        panel.nameFieldStringValue = "usageai-\(stamp).\(format)"
+        panel.nameFieldStringValue = "burnrate-\(stamp).\(format)"
         panel.allowedContentTypes = [format == "csv" ? .commaSeparatedText : .json]
         NSApp.activate()
         guard panel.runModal() == .OK, let url = panel.url else { return }

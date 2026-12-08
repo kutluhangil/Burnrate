@@ -66,7 +66,7 @@ async function renderHeroCutout(browser, baseUrl, lang, outPng, outWebp) {
       "position:absolute;top:24px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;height:40px;padding:0 16px;border-radius:999px;background:rgba(20,14,11,0.92);border:1px solid rgba(255,255,255,0.16);box-shadow:0 12px 30px rgba(0,0,0,0.35);color:#f5f2ef;font:600 13.5px/1 system-ui,-apple-system,sans-serif;z-index:20;"
     pill.innerHTML =
       `<img src="../favicon.png" width="22" height="22" style="border-radius:5px" />` +
-      `<span>UsageAI Bar</span>` +
+      `<span>Burnrate</span>` +
       `<span style="width:6px;height:6px;border-radius:50%;background:#5fbf7a;box-shadow:0 0 8px #5fbf7a"></span>` +
       `<span style="color:#ff9e4d;font-variant-numeric:tabular-nums">~$6.79</span>`
     desktop.appendChild(pill)
@@ -82,13 +82,13 @@ async function renderHeroCutout(browser, baseUrl, lang, outPng, outWebp) {
     panel.style.overflow = "hidden"
 
     // Show rich Week view with projects & live session — fits completely without clipping
-    const st = window.__USAGEAI_MOCK__.State()
+    const st = window.__BURNRATE_MOCK__.State()
     st.prefs.language = lng
     st.prefs.show_quotas = false
     st.prefs.show_projects = true
     st.prefs.show_coverage = true
-    window.__USAGEAI_MOCK__.SavePrefs(st.prefs)
-    window.__USAGEAI_APPLY__(window.__USAGEAI_MOCK__.State())
+    window.__BURNRATE_MOCK__.SavePrefs(st.prefs)
+    window.__BURNRATE_APPLY__(window.__BURNRATE_MOCK__.State())
   }, lang)
 
   await page.waitForTimeout(950)
@@ -117,13 +117,13 @@ async function renderReadmeShots(browser, baseUrl) {
       document.querySelectorAll(".wallpaper, .os-bar").forEach((el) => (el.style.display = "none"))
       const shell = document.getElementById("app-shell")
       shell.style.cssText = "position:fixed;inset:0;left:0;top:0;transform:none;width:100%;height:100%;border-radius:0;box-shadow:none;"
-      const st = window.__USAGEAI_MOCK__.State()
+      const st = window.__BURNRATE_MOCK__.State()
       st.prefs.show_provider_details = false
       st.prefs.show_projects = false
       st.prefs.show_quotas = false
       st.prefs.show_coverage = false
-      window.__USAGEAI_MOCK__.SavePrefs(st.prefs)
-      window.__USAGEAI_APPLY__(window.__USAGEAI_MOCK__.State())
+      window.__BURNRATE_MOCK__.SavePrefs(st.prefs)
+      window.__BURNRATE_APPLY__(window.__BURNRATE_MOCK__.State())
     })
     await page.waitForTimeout(900)
     await page.screenshot({ path: path.join(mediaDir, "panel.png") })
@@ -162,14 +162,14 @@ async function renderReadmeShots(browser, baseUrl) {
       document.querySelectorAll(".wallpaper, .os-bar").forEach((el) => (el.style.display = "none"))
       const shell = document.getElementById("app-shell")
       shell.style.cssText = "position:fixed;inset:0;left:0;top:0;transform:none;width:100%;height:100%;border-radius:0;box-shadow:none;"
-      const st = window.__USAGEAI_MOCK__.State()
+      const st = window.__BURNRATE_MOCK__.State()
       st.prefs.show_provider_details = true
       st.prefs.show_projects = true
       st.prefs.show_quotas = true
       st.prefs.show_last30 = true
       st.prefs.show_coverage = true
-      window.__USAGEAI_MOCK__.SavePrefs(st.prefs)
-      window.__USAGEAI_APPLY__(window.__USAGEAI_MOCK__.State())
+      window.__BURNRATE_MOCK__.SavePrefs(st.prefs)
+      window.__BURNRATE_APPLY__(window.__BURNRATE_MOCK__.State())
     })
     await page.waitForTimeout(300)
     await page.evaluate(() => {
@@ -192,7 +192,7 @@ async function renderOG(browser, baseUrl) {
       <div style="max-width:600px;">
         <div style="display:flex;align-items:center;gap:14px;margin-bottom:28px;">
           <img src="data:image/png;base64,${iconB64}" width="68" height="68" />
-          <span style="font-size:24px;font-weight:600;letter-spacing:-0.02em;">UsageAI Bar</span>
+          <span style="font-size:24px;font-weight:600;letter-spacing:-0.02em;">Burnrate</span>
         </div>
         <h1 style="margin:0;font-size:66px;line-height:0.98;letter-spacing:-0.04em;font-weight:600;">
           Every token.<br/><span style="font-family:Georgia,serif;font-style:italic;font-weight:400;color:#b85a39;">Priced live.</span>

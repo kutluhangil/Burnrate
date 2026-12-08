@@ -6,13 +6,13 @@ olarak yaz. "Kaldı" ise ne gördüğünü, hata çıktısını ve ekran görün
 Hazırlık: uygulama [02-kurulum.md](02-kurulum.md)'deki deneme kayıtlarıyla açık olsun
 (gerçek araç kullanıyorsan onlarla). Ekran görüntüsü: KDE'de Spectacle (`PrtSc`), GNOME'da `PrtSc`.
 Bir AI ajanıyla çalışıyorsan görsel maddeleri (simge, animasyon, renk) sen yaparsın, ajan sorar.
-Hepsini `~/usageai-test/` klasörüne kaydet.
+Hepsini `~/burnrate-test/` klasörüne kaydet.
 
 ## A. Açılış ve tepsi
 
 | # | Adım | Beklenen |
 |---|---|---|
-| A1 | Uygulamalar menüsünden **UsageAI Bar**'ı aç | Turuncu-siyah pencere açılır; içerik yukarıdan hafifçe kayarak sırayla belirir |
+| A1 | Uygulamalar menüsünden **Burnrate**'ı aç | Turuncu-siyah pencere açılır; içerik yukarıdan hafifçe kayarak sırayla belirir |
 | A2 | Sistem tepsisine bak (KDE: alt panelin sağı; GNOME: üst çubuğun sağı) | Piksel bir robot simgesi ve yanında bugünün tutarı (ör. `$12.40`) |
 | A3 | Simgeye sol tıkla | Pencere açılır/kapanır |
 | A4 | Simgeye sağ tıkla | Menü: durum satırı, Aç, Tercihler, Çık |
@@ -53,7 +53,7 @@ Hepsini `~/usageai-test/` klasörüne kaydet.
 |---|---|---|
 | D1 | Panel → Limitler → "Abonelik limitlerini göster" aç | Pencerede **Limitler kartı görünmez** (bu VM'de Claude/Codex/Antigravity oturumu yok) |
 | D2 | 1 dakika bekle, tarayıcıya bak | **Hiçbir tarayıcı sekmesi ya da giriş sayfası açılmamış olmalı** |
-| D3 | `usageai-core quota` | Her sağlayıcı için `"state": "missing"` |
+| D3 | `burnrate-core quota` | Her sağlayıcı için `"state": "missing"` |
 
 Bir tarayıcı açıldıysa ya da bir giriş penceresi çıktıysa bu ciddi bir hatadır: raporda en üste yaz.
 
@@ -78,5 +78,5 @@ Bir tarayıcı açıldıysa ya da bir giriş penceresi çıktıysa bu ciddi bir 
 
 | # | Adım | Beklenen |
 |---|---|---|
-| G1 | Uygulamayı deneme değişkenleri **olmadan** aç (Çık, sonra menüden UsageAI Bar) | Araçlar kartında kullandığın aracın satırı sıfırdan büyük token ile görünür |
+| G1 | Uygulamayı deneme değişkenleri **olmadan** aç (Çık, sonra menüden Burnrate) | Araçlar kartında kullandığın aracın satırı sıfırdan büyük token ile görünür |
 | G2 | Araç çalışırken tepsi simgesine bak | Robot yürür; tur bitince bir kez zıplar |

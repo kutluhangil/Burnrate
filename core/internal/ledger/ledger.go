@@ -16,12 +16,14 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/pricing"
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/sources"
+	"github.com/kutluhangil/Burnrate/core/internal/pricing"
+	"github.com/kutluhangil/Burnrate/core/internal/sources"
 )
 
-// Version changes whenever the stored layout changes; an older file is rebuilt by rescanning.
-const Version = 1
+// Version changes whenever the stored layout or what a source counts changes; an older file is
+// rebuilt by rescanning. 2: an unprompted Codex session no longer adds active time. 3: an
+// Antigravity sub-agent counts toward the conversation that started it, not as a session of its own.
+const Version = 3
 
 // Gap is the longest pause inside a session that still counts as active time.
 const Gap = 5 * time.Minute

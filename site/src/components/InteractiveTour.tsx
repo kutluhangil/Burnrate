@@ -40,7 +40,7 @@ export function InteractiveTour({ copy, lang, initialOS }: Props) {
 
   const send = (msg: Record<string, unknown>) => {
     if (!readyRef.current) return
-    iframeRef.current?.contentWindow?.postMessage({ usageaiTour: 1, ...msg }, window.location.origin)
+    iframeRef.current?.contentWindow?.postMessage({ burnrateTour: 1, ...msg }, window.location.origin)
   }
 
   useEffect(() => {
@@ -80,7 +80,7 @@ export function InteractiveTour({ copy, lang, initialOS }: Props) {
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
       if (e.source !== iframeRef.current?.contentWindow || e.origin !== window.location.origin) return
-      if (!e.data?.usageaiTour) return
+      if (!e.data?.burnrateTour) return
       if (e.data.ready) {
         setReady(true)
         readyRef.current = true
@@ -170,7 +170,7 @@ export function InteractiveTour({ copy, lang, initialOS }: Props) {
           >
             <iframe
               ref={iframeRef}
-              title={`UsageAI Bar · ${current.name}`}
+              title={`Burnrate · ${current.name}`}
               src={`/tour/?lang=${lang}&os=${initialOS}`}
               className="absolute left-0 top-0 border-0 bg-transparent max-md:h-full max-md:w-full md:h-[750px] md:w-[1200px]"
               style={{

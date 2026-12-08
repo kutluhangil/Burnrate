@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Burnrate
+GenericName=AI Usage Meter
+GenericName[tr]=AI Kullanım Ölçer
+Comment=Token usage, API-equivalent cost and active time for Claude Code, Codex, Antigravity and Gemini CLI
+Comment[tr]=Claude Code, Codex, Antigravity ve Gemini CLI için token kullanımı, API karşılığı tutar ve aktif süre
+Exec=burnrate
+Icon=io.github.kutluhangil.Burnrate
+Terminal=false
+Categories=Development;Utility;GTK;
+Keywords=ai;tokens;cost;claude;codex;gemini;usage;
+StartupNotify=true
+X-GNOME-UsesNotifications=true
+SingleMainWindow=true

@@ -1,4 +1,4 @@
-module github.com/kutluhangil/UsageAI-Bar/core
+module github.com/kutluhangil/Burnrate/core
 
 go 1.26.0
 

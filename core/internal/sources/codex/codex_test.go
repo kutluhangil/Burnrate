@@ -7,8 +7,8 @@ import (
 
 	"github.com/klauspost/compress/zstd"
 
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/pricing"
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/sources"
+	"github.com/kutluhangil/Burnrate/core/internal/pricing"
+	"github.com/kutluhangil/Burnrate/core/internal/sources"
 )
 
 const fixture = "testdata/rollout-2026-12-02T10-00-00-abc.jsonl"
@@ -57,8 +57,24 @@ func TestReadPlainRollout(t *testing.T) {
 	if res.TurnEnd.UTC().Format("15:04:05") != "10:01:05" {
 		t.Errorf("turn end = %v", res.TurnEnd)
 	}
-	if res.Project != "Demo" || len(res.Events) != 8 || res.Skipped != 0 {
+	if res.Project != "Demo" || len(res.Events) != 7 || res.Skipped != 0 {
 		t.Errorf("project %q events %d skipped %d", res.Project, len(res.Events), res.Skipped)
+	}
+}
+
+func TestUnpromptedSessionIsNotActivity(t *testing.T) {
+	root := t.TempDir()
+	path := filepath.Join(root, "rollout-2026-12-08T12-03-08-idle.jsonl")
+	meta := `{"timestamp":"2026-12-08T09:03:08.000Z","type":"session_meta","payload":{"id":"idle","cwd":"/x/Demo"}}` + "\n"
+	if err := os.WriteFile(path, []byte(meta), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	res, err := New(root).Read(path, sources.Cursor{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Events) != 0 || len(res.Records) != 0 || res.Project != "Demo" {
+		t.Errorf("events %d records %d project %q", len(res.Events), len(res.Records), res.Project)
 	}
 }
 

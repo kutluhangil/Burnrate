@@ -1,7 +1,7 @@
 {
-  "name": "usageai-bar-site",
+  "name": "burnrate-site",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.5.0",
   "type": "module",
   "scripts": {
     "sync:tour": "node scripts/sync-tour.mjs",

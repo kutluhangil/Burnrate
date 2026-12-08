@@ -1,6 +1,9 @@
 package antigravity
 
-import "errors"
+import (
+	"errors"
+	"net/url"
+)
 
 var errMalformed = errors.New("antigravity: malformed protobuf")
 
@@ -133,6 +136,42 @@ func parseStep(meta []byte) (uuid string, sec, nanos int64) {
 		}
 	})
 	return uuid, sec, nanos
+}
+
+// parseTrajectory reads the store's trajectory metadata: root is the conversation it belongs to
+// (field 6: the store's own id, or its parent's for a sub-agent; only a UUID is accepted) and
+// workspace the folder it worked in (field 7, a file:// URI), or "".
+func parseTrajectory(meta []byte) (root, workspace string) {
+	_ = eachField(meta, func(f field) {
+		switch {
+		case f.no == 6 && f.wire == 2 && isUUID(f.buf):
+			root = string(f.buf)
+		case f.no == 7 && f.wire == 2:
+			if u, err := url.Parse(string(f.buf)); err == nil && u.Scheme == "file" && u.Path != "" {
+				workspace = u.Path
+			}
+		}
+	})
+	return root, workspace
+}
+
+func isUUID(b []byte) bool {
+	if len(b) != 36 {
+		return false
+	}
+	for i, c := range b {
+		switch i {
+		case 8, 13, 18, 23:
+			if c != '-' {
+				return false
+			}
+		default:
+			if !('0' <= c && c <= '9' || 'a' <= c && c <= 'f') {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 // parseTimestamp reads a google.protobuf.Timestamp; out-of-range values give zero.

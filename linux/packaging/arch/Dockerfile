@@ -5,18 +5,18 @@ FROM archlinux:latest AS build
 RUN pacman -Syu --noconfirm --needed base-devel git go python python-gobject python-cairo gtk4 libadwaita \
  && useradd -m builder
 ARG VERSION=0.3.0
-COPY --chown=builder . /home/builder/src/UsageAI-Bar-${VERSION}
+COPY --chown=builder . /home/builder/src/Burnrate-${VERSION}
 USER builder
 WORKDIR /home/builder/pkg
-RUN cp /home/builder/src/UsageAI-Bar-${VERSION}/linux/packaging/arch/PKGBUILD . \
+RUN cp /home/builder/src/Burnrate-${VERSION}/linux/packaging/arch/PKGBUILD . \
  && sed -i "s/^pkgver=.*/pkgver=${VERSION}/" PKGBUILD \
- && tar -C /home/builder/src -czf usageai-bar-${VERSION}.tar.gz UsageAI-Bar-${VERSION} \
+ && tar -C /home/builder/src -czf burnrate-${VERSION}.tar.gz Burnrate-${VERSION} \
  && makepkg --skipchecksums --noconfirm
 USER root
-RUN pacman -U --noconfirm /home/builder/pkg/usageai-bar-*.pkg.tar.zst \
- && usageai-core version \
- && python3 -c "import sys; sys.path.insert(0, '/usr/lib/usageai-bar'); import usageai_bar.ui.app" \
- && mkdir /out && cp /home/builder/pkg/usageai-bar-*.pkg.tar.zst /out/
+RUN pacman -U --noconfirm /home/builder/pkg/burnrate-*.pkg.tar.zst \
+ && burnrate-core version \
+ && python3 -c "import sys; sys.path.insert(0, '/usr/lib/burnrate'); import burnrate.ui.app" \
+ && mkdir /out && cp /home/builder/pkg/burnrate-*.pkg.tar.zst /out/
 
 FROM scratch AS pkg
 COPY --from=build /out/ /

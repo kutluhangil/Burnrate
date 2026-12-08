@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/quota"
+	"github.com/kutluhangil/Burnrate/core/internal/quota"
 )
 
 // Quota polling: soon after start, then every quotaEvery, waiting longer while a service

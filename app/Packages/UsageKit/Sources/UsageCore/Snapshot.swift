@@ -1,7 +1,7 @@
 import Foundation
 
-/// NDJSON contract with `usageai-core` (docs/API.md). Change it together with
-/// `core/internal/model`, `linux/usageai_bar/model.py` and `core/testdata/snapshot-v1.json`.
+/// NDJSON contract with `burnrate-core` (docs/API.md). Change it together with
+/// `core/internal/model`, `linux/burnrate/model.py` and `core/testdata/snapshot-v1.json`.
 public struct Snapshot: Decodable, Sendable, Equatable {
     public static let version = 1
     public static let periodIDs = ["today", "week", "month", "year", "all"]
@@ -42,6 +42,8 @@ public struct Snapshot: Decodable, Sendable, Equatable {
         public let sessions: Int
         public let byProvider: [ProviderTotal]
         let byProject: [ProjectTotal]?
+        /// Month only: the cost carried to the month's end at the pace so far (nil early in the month).
+        public let forecast: Double?
         /// Top projects by cost; empty from cores that do not report them.
         public var projects: [ProjectTotal] { byProject ?? [] }
     }

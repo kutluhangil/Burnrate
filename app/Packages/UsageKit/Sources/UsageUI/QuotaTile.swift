@@ -6,7 +6,7 @@ struct QuotaTile: View {
     let report: QuotaReport
 
     var body: some View {
-        Tile(icon: "gauge.with.dots.needle.67percent", title: L("Limits")) {
+        Tile(icon: "gauge.with.dots.needle.67percent", title: L("Limits"), style: .coral) {
             TimelineView(.periodic(from: .now, by: 60)) { context in
                 VStack(alignment: .leading, spacing: 9) {
                     ForEach(shown, id: \.id) { p in

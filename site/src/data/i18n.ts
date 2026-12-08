@@ -99,6 +99,8 @@ export interface SiteCopy {
 }
 
 const v = RELEASE.version
+const app = RELEASE.fileName
+const pkg = RELEASE.packageName
 
 export const COPY: Record<Lang, SiteCopy> = {
   tr: {
@@ -124,7 +126,7 @@ export const COPY: Record<Lang, SiteCopy> = {
       },
       secondaryCta: "Canlı önizlemeyi dene",
       meta: `v${v} · MIT açık kaynak · Hesap ve API anahtarı gerekmez`,
-      productAlt: "UsageAI Bar menü çubuğu paneli",
+      productAlt: "Burnrate menü çubuğu paneli",
     },
     tour: {
       eyebrow: "01 — Tur",
@@ -248,7 +250,7 @@ export const COPY: Record<Lang, SiteCopy> = {
           why: "Abonelik limitleri varsayılan kapalıdır; güncelleme denetimi yalnız tıklanınca çalışır.",
         },
         {
-          rule: "macOS, Linux ve Windows aynı Go çekirdeğini (usageai-core) çalıştırır.",
+          rule: "macOS, Linux ve Windows aynı Go çekirdeğini (burnrate-core) çalıştırır.",
           why: "Üç işletim sisteminde aynı log dosyası her zaman birebir aynı tutarı verir.",
         },
       ],
@@ -258,7 +260,7 @@ export const COPY: Record<Lang, SiteCopy> = {
       headingBefore: "Üç sistem, ",
       headingAccent: "tek çekirdek.",
       headingAfter: "",
-      sub: "Kurulum dosyaları doğrudan GitHub Releases üzerinden gelir. Uygulamayı kurmadan terminalde usageai-core summary ile de kullanabilirsin.",
+      sub: "Kurulum dosyaları doğrudan GitHub Releases üzerinden gelir. Uygulamayı kurmadan terminalde burnrate-core summary ile de kullanabilirsin.",
       yoursBadge: "Senin sistemin",
       versionLabel: "Sürüm",
       updatesNote: "Ayarlar → Güncellemeleri denetle ile yeni sürümler tek tıkla kontrol edilir.",
@@ -270,17 +272,17 @@ export const COPY: Record<Lang, SiteCopy> = {
           id: "macos",
           name: "macOS",
           req: "macOS 26 · Apple Silicon & Intel evrensel paket",
-          files: [{ label: `DMG İndir (v${v})`, file: `UsageAI-Bar-${v}.dmg`, primary: true }],
-          tip: "Ad-hoc imzalı: ilk açılışta sağ tık → Aç, ya da terminalde xattr -dr com.apple.quarantine \"/Applications/UsageAI Bar.app\".",
+          files: [{ label: `DMG İndir (v${v})`, file: `${app}-${v}.dmg`, primary: true }],
+          tip: "Ad-hoc imzalı: ilk açılışta sağ tık → Aç, ya da terminalde xattr -dr com.apple.quarantine \"/Applications/Burnrate.app\".",
         },
         {
           id: "windows",
           name: "Windows 11",
           req: "Windows 11 · WebView2 (hazır gelir), yönetici izni gerekmez",
           files: [
-            { label: "x64 Kurucu (.exe)", file: `UsageAI-Bar-${v}-windows-amd64-setup.exe`, primary: true },
-            { label: "ARM64 Kurucu", file: `UsageAI-Bar-${v}-windows-arm64-setup.exe` },
-            { label: "Taşınabilir x64 (.zip)", file: `UsageAI-Bar-${v}-windows-amd64.zip` },
+            { label: "x64 Kurucu (.exe)", file: `${app}-${v}-windows-amd64-setup.exe`, primary: true },
+            { label: "ARM64 Kurucu", file: `${app}-${v}-windows-arm64-setup.exe` },
+            { label: "Taşınabilir x64 (.zip)", file: `${app}-${v}-windows-amd64.zip` },
           ],
           tip: "İmzasız kurucu ilk açılışta SmartScreen sorar: Ek bilgi → Yine de çalıştır. Kurulum yalnız kullanıcı klasörüne yapılır.",
         },
@@ -289,11 +291,11 @@ export const COPY: Record<Lang, SiteCopy> = {
           name: "Linux",
           req: "Ubuntu 24.04+ (GTK 4 / libadwaita) & Arch Linux",
           files: [
-            { label: "Ubuntu amd64 (.deb)", file: `usageai-bar_${v}_amd64.deb`, primary: true },
-            { label: "Ubuntu arm64 (.deb)", file: `usageai-bar_${v}_arm64.deb` },
+            { label: "Ubuntu amd64 (.deb)", file: `${pkg}_${v}_amd64.deb`, primary: true },
+            { label: "Ubuntu arm64 (.deb)", file: `${pkg}_${v}_arm64.deb` },
             { label: "Arch PKGBUILD", file: "PKGBUILD" },
           ],
-          tip: "Kurulum: sudo apt install ./usageai-bar_*.deb · Arch: makepkg -si. Tepsi için AppIndicator veya KDE Plasma desteklenir.",
+          tip: `Kurulum: sudo apt install ./${pkg}_*.deb · Arch: makepkg -si. Tepsi için AppIndicator veya KDE Plasma desteklenir.`,
         },
       ],
     },
@@ -306,7 +308,7 @@ export const COPY: Record<Lang, SiteCopy> = {
       items: [
         {
           q: "Sabit abonelik ödüyorum; neden API tutarı gösteriyor?",
-          a: "Abonelikler gerçek tüketimi gizler. UsageAI Bar her isteği modelin güncel API liste fiyatıyla hesaplar (~ ile işaretlenir). Ayarlar'a aylık abonelik ücretini girersen planının kaç katı değer aldığını da gösterir.",
+          a: "Abonelikler gerçek tüketimi gizler. Burnrate her isteği modelin güncel API liste fiyatıyla hesaplar (~ ile işaretlenir). Ayarlar'a aylık abonelik ücretini girersen planının kaç katı değer aldığını da gösterir.",
         },
         {
           q: "Konuşmalarımı, kodumu veya API anahtarlarımı okuyor mu?",
@@ -357,7 +359,7 @@ export const COPY: Record<Lang, SiteCopy> = {
       },
       secondaryCta: "Try the live tour",
       meta: `v${v} · MIT open source · No account or API key required`,
-      productAlt: "UsageAI Bar menu bar panel",
+      productAlt: "Burnrate menu bar panel",
     },
     tour: {
       eyebrow: "01 — Tour",
@@ -481,7 +483,7 @@ export const COPY: Record<Lang, SiteCopy> = {
           why: "Subscription limits are off by default; update checks run only when you click.",
         },
         {
-          rule: "macOS, Linux and Windows share one Go core (usageai-core).",
+          rule: "macOS, Linux and Windows share one Go core (burnrate-core).",
           why: "The same log file produces the exact same number on all three platforms.",
         },
       ],
@@ -491,7 +493,7 @@ export const COPY: Record<Lang, SiteCopy> = {
       headingBefore: "Three systems, ",
       headingAccent: "one core.",
       headingAfter: "",
-      sub: "Installers come directly from GitHub Releases. Every package also ships the standalone usageai-core CLI.",
+      sub: "Installers come directly from GitHub Releases. Every package also ships the standalone burnrate-core CLI.",
       yoursBadge: "Your system",
       versionLabel: "Version",
       updatesNote: "Check for new releases anytime from Settings → Check for updates.",
@@ -503,17 +505,17 @@ export const COPY: Record<Lang, SiteCopy> = {
           id: "macos",
           name: "macOS",
           req: "macOS 26 · Universal binary (Apple Silicon & Intel)",
-          files: [{ label: `Download DMG (v${v})`, file: `UsageAI-Bar-${v}.dmg`, primary: true }],
-          tip: "Ad-hoc signed: right-click → Open on first launch, or run xattr -dr com.apple.quarantine \"/Applications/UsageAI Bar.app\".",
+          files: [{ label: `Download DMG (v${v})`, file: `${app}-${v}.dmg`, primary: true }],
+          tip: "Ad-hoc signed: right-click → Open on first launch, or run xattr -dr com.apple.quarantine \"/Applications/Burnrate.app\".",
         },
         {
           id: "windows",
           name: "Windows 11",
           req: "Windows 11 · Uses built-in WebView2, no admin rights required",
           files: [
-            { label: "x64 Installer (.exe)", file: `UsageAI-Bar-${v}-windows-amd64-setup.exe`, primary: true },
-            { label: "ARM64 Installer", file: `UsageAI-Bar-${v}-windows-arm64-setup.exe` },
-            { label: "Portable x64 (.zip)", file: `UsageAI-Bar-${v}-windows-amd64.zip` },
+            { label: "x64 Installer (.exe)", file: `${app}-${v}-windows-amd64-setup.exe`, primary: true },
+            { label: "ARM64 Installer", file: `${app}-${v}-windows-arm64-setup.exe` },
+            { label: "Portable x64 (.zip)", file: `${app}-${v}-windows-amd64.zip` },
           ],
           tip: "Unsigned installer triggers SmartScreen once: click More info → Run anyway. Installs per-user into LocalAppData.",
         },
@@ -522,11 +524,11 @@ export const COPY: Record<Lang, SiteCopy> = {
           name: "Linux",
           req: "Ubuntu 24.04+ (GTK 4 / libadwaita) & Arch Linux",
           files: [
-            { label: "Ubuntu amd64 (.deb)", file: `usageai-bar_${v}_amd64.deb`, primary: true },
-            { label: "Ubuntu arm64 (.deb)", file: `usageai-bar_${v}_arm64.deb` },
+            { label: "Ubuntu amd64 (.deb)", file: `${pkg}_${v}_amd64.deb`, primary: true },
+            { label: "Ubuntu arm64 (.deb)", file: `${pkg}_${v}_arm64.deb` },
             { label: "Arch PKGBUILD", file: "PKGBUILD" },
           ],
-          tip: "Install: sudo apt install ./usageai-bar_*.deb · Arch: makepkg -si. Tray works with Ubuntu AppIndicator or KDE Plasma.",
+          tip: `Install: sudo apt install ./${pkg}_*.deb · Arch: makepkg -si. Tray works with Ubuntu AppIndicator or KDE Plasma.`,
         },
       ],
     },
@@ -539,7 +541,7 @@ export const COPY: Record<Lang, SiteCopy> = {
       items: [
         {
           q: "I pay a flat subscription — why show API prices?",
-          a: "Subscriptions hide real consumption. UsageAI Bar prices each request at the model's public API rate (prefixed with ~). Enter your monthly fees in Settings to see how many times your plan paid for itself.",
+          a: "Subscriptions hide real consumption. Burnrate prices each request at the model's public API rate (prefixed with ~). Enter your monthly fees in Settings to see how many times your plan paid for itself.",
         },
         {
           q: "Does it read my prompts, code or credentials?",
@@ -551,7 +553,7 @@ export const COPY: Record<Lang, SiteCopy> = {
         },
         {
           q: "Why does macOS Gatekeeper or Windows SmartScreen ask on first launch?",
-          a: "UsageAI Bar is free, independent open-source software and does not yet carry a paid Developer ID or Authenticode certificate. Full source and SHA256SUMS are published on GitHub.",
+          a: "Burnrate is free, independent open-source software and does not yet carry a paid Developer ID or Authenticode certificate. Full source and SHA256SUMS are published on GitHub.",
         },
         {
           q: "Does Check for updates phone home in the background?",

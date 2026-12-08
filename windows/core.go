@@ -44,6 +44,8 @@ type session struct {
 	State       string    `json:"state"`
 	StartedAt   time.Time `json:"started_at"`
 	LastEventAt time.Time `json:"last_event_at"`
+	Branch      string    `json:"branch,omitempty"`
+	Client      string    `json:"client,omitempty"`
 }
 
 type event struct {
@@ -62,7 +64,7 @@ type coreHandler interface {
 	coreFailed(err error)
 }
 
-// core runs `usageai-core watch` as a child process with a pipe on standard input, so it saves
+// core runs `burnrate-core watch` as a child process with a pipe on standard input, so it saves
 // its ledger and exits when the app goes away, and restarts it when it stops unexpectedly.
 type core struct {
 	binary  string
@@ -74,12 +76,12 @@ type core struct {
 	done   chan struct{}
 }
 
-// coreBinary finds usageai-core: USAGEAI_CORE, then next to the app, then on PATH.
+// coreBinary finds burnrate-core: BURNRATE_CORE, then next to the app, then on PATH.
 func coreBinary() string {
-	if p := os.Getenv("USAGEAI_CORE"); p != "" {
+	if p := os.Getenv("BURNRATE_CORE"); p != "" {
 		return p
 	}
-	name := "usageai-core" + exeSuffix
+	name := "burnrate-core" + exeSuffix
 	if exe, err := os.Executable(); err == nil {
 		p := filepath.Join(filepath.Dir(exe), name)
 		if _, err := os.Stat(p); err == nil {
@@ -92,7 +94,7 @@ func coreBinary() string {
 	return ""
 }
 
-var errNoCore = errors.New("usageai-core was not found")
+var errNoCore = errors.New("burnrate-core was not found")
 
 // start (re)starts the core with these flags.
 func (c *core) start(flags []string) {

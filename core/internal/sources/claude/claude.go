@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/model"
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/pricing"
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/sources"
+	"github.com/kutluhangil/Burnrate/core/internal/model"
+	"github.com/kutluhangil/Burnrate/core/internal/pricing"
+	"github.com/kutluhangil/Burnrate/core/internal/sources"
 )
 
 type Source struct {
@@ -84,6 +84,8 @@ type line struct {
 	Timestamp string `json:"timestamp"`
 	SessionID string `json:"sessionId"`
 	Cwd       string `json:"cwd"`
+	GitBranch string `json:"gitBranch"`
+	Client    string `json:"entrypoint"`
 	RequestID string `json:"requestId"`
 	Message   *struct {
 		ID         string  `json:"id"`
@@ -135,7 +137,13 @@ func (s *Source) Read(path string, from sources.Cursor) (sources.Result, error) 
 			return
 		}
 		if res.Project == "" && l.Cwd != "" {
-			res.Project = filepath.Base(l.Cwd)
+			res.Project = sources.Project(l.Cwd)
+		}
+		if l.GitBranch != "" && l.GitBranch != "HEAD" {
+			res.Branch = l.GitBranch
+		}
+		if l.Client != "" {
+			res.Client = l.Client
 		}
 		res.Events = append(res.Events, sources.Event{At: at, Session: l.SessionID})
 		if l.Type == "assistant" && l.Message != nil && l.Message.StopReason != nil && *l.Message.StopReason == "end_turn" {

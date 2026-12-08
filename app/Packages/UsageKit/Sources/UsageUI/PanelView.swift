@@ -19,7 +19,7 @@ public struct PanelActions {
     }
 }
 
-/// The panel as the window shows it: frosted backdrop, and an opening that grows down out of the
+/// The panel as the window shows it: opaque night surface, and an opening that grows down out of the
 /// menu bar as if from nothing.
 public struct PanelRoot: View {
     let panel: PanelView
@@ -32,7 +32,8 @@ public struct PanelRoot: View {
 
     public var body: some View {
         panel
-            .frostedPanel()
+            .overlay { LightSweep(run: open && !reduceMotion).allowsHitTesting(false) }
+            .surfacePanel()
             .scaleEffect(open || reduceMotion ? 1 : 0.9, anchor: .top)
             .offset(y: open || reduceMotion ? 0 : -14)
             .opacity(open ? 1 : 0)
@@ -40,7 +41,29 @@ public struct PanelRoot: View {
     }
 }
 
-/// The drop-down panel: period picker, total, chart, providers, live sessions.
+/// A band of pink-and-aqua light that sweeps down the panel once as it opens.
+private struct LightSweep: View {
+    let run: Bool
+    @State private var position = -0.3
+
+    var body: some View {
+        GeometryReader { geo in
+            LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: Theme.neonPink.opacity(0.16), location: 0.45),
+                                   .init(color: Theme.aqua.opacity(0.12), location: 0.6), .init(color: .clear, location: 1)],
+                           startPoint: .top, endPoint: .bottom)
+                .frame(height: 140)
+                .offset(y: geo.size.height * position - 70)
+                .blendMode(.plusLighter)
+        }
+        .clipped()
+        .onChange(of: run, initial: true) { _, on in
+            guard on else { return }
+            withAnimation(.easeInOut(duration: 1.1).delay(0.1)) { position = 1.3 }
+        }
+    }
+}
+
+/// The drop-down panel: header, period picker, total, stat cards, chart, tools, sessions.
 public struct PanelView: View {
     let store: UsageStore
     let prefs: Preferences
@@ -57,40 +80,49 @@ public struct PanelView: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: Theme.gap) {
-            PeriodPicker(selection: $period, ids: prefs.periods).reveal(0, shown: shown)
+            PanelHeader(working: store.working.max { $0.lastEventAt < $1.lastEventAt }).reveal(0, shown: shown)
+            PeriodPicker(selection: $period, ids: prefs.periods).reveal(1, shown: shown)
             if let snapshot = store.snapshot, let p = snapshot.periods[shownPeriod] {
+                let bars = ChartSeries.bars(for: shownPeriod, daily: snapshot.daily)
                 Summary(period: p, budget: budget, scanning: store.isScanning, progress: snapshot.scan.progress)
-                    .reveal(1, shown: shown)
-                UsageChart(bars: ChartSeries.bars(for: shownPeriod, daily: snapshot.daily), period: shownPeriod, shown: shown)
                     .reveal(2, shown: shown)
+                HStack(spacing: Theme.gap) {
+                    TokensCard(total: p.tokens.total, series: bars.map { Double($0.tokenTotal) }, shown: shown)
+                        .reveal(3, shown: shown)
+                    ActiveCard(period: p).reveal(4, shown: shown)
+                }
+                UsageChart(bars: bars, period: shownPeriod, shown: shown)
+                    .reveal(5, shown: shown)
                 ProviderList(period: p, unpriced: snapshot.coverage.unpricedModels,
                              last30: prefs.showProviderDetails && shownPeriod != Snapshot.last30 ? snapshot.periods[Snapshot.last30] : nil,
                              expandable: prefs.showProviderDetails)
-                    .reveal(3, shown: shown)
+                    .reveal(6, shown: shown)
                 if prefs.showQuotas, let quota = store.quota {
-                    QuotaTile(report: quota).reveal(4, shown: shown)
+                    QuotaTile(report: quota).reveal(7, shown: shown)
                 }
                 if prefs.showProjects && !p.projects.isEmpty {
-                    ProjectsTile(projects: p.projects).reveal(4, shown: shown)
+                    ProjectsTile(projects: p.projects).reveal(7, shown: shown)
                 }
                 if prefs.monthlySubscription > 0 {
                     ValueRow(apiCost: p.cost, paid: SubscriptionValue.fee(monthly: prefs.monthlySubscription,
                                                                           start: p.start,
                                                                           fallbackStart: snapshot.daily.first?.date))
-                        .reveal(4, shown: shown)
+                        .reveal(7, shown: shown)
                 }
             } else {
                 Placeholder(scanning: store.isScanning || store.snapshot == nil, problem: store.problems["core"])
             }
-            if !store.working.isEmpty {
-                LiveRow(sessions: store.working).transition(.opacity.combined(with: .move(edge: .top)))
+            if !store.sessions.isEmpty {
+                SessionsSection(sessions: store.sessions)
+                    .reveal(8, shown: shown)
+                    .transition(.blurReplace.combined(with: .move(edge: .top)))
             }
             if prefs.showCoverage, let coverage = store.snapshot?.coverage {
-                CoverageLine(coverage: coverage).reveal(5, shown: shown)
+                CoverageLine(coverage: coverage).reveal(9, shown: shown)
             }
-            Footer(store: store, actions: actions, copyImage: copyImage).reveal(5, shown: shown)
+            Footer(store: store, actions: actions, copyImage: copyImage).reveal(9, shown: shown)
         }
-        .animation(.smooth(duration: 0.3), value: store.working.isEmpty)
+        .animation(.smooth(duration: 0.3), value: store.sessions.isEmpty)
         .environment(\.currency, prefs.display(fx: store.snapshot?.fx))
         .background {
             Button(L("Refresh"), action: actions.refresh).keyboardShortcut("r").opacity(0).allowsHitTesting(false)
@@ -166,55 +198,6 @@ func periodName(_ id: String) -> String {
     }
 }
 
-// MARK: Summary
-
-private struct Summary: View {
-    let period: Snapshot.Period
-    let budget: Double
-    let scanning: Bool
-    let progress: Double
-    @State private var shownCost = 0.0
-    @Environment(\.currency) private var currency
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 7) {
-            HStack(alignment: .firstTextBaseline) {
-                CountingText(value: shownCost) { [currency] in "~" + Format.money($0, in: currency) }
-                    .font(Theme.bigNumber)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                Spacer()
-                Chip(text: L("API equivalent"))
-                    .help(L("Estimated from list prices, not a bill."))
-            }
-            HStack(spacing: 5) {
-                Chip(text: L("\(Format.tokens(period.tokens.total)) tokens"))
-                Chip(text: Format.duration(period.activeS, hour: L("h"), minute: L("m")))
-                Chip(text: L("\(period.sessions) sessions"))
-                if budget > 0 { budgetChip }
-                Spacer(minLength: 0)
-                if scanning {
-                    Text(L("Scanning \(Int(progress * 100))%")).font(Theme.small).foregroundStyle(Theme.live)
-                }
-            }
-        }
-        .onAppear { animate(to: period.cost, duration: 0.8) }
-        .onChange(of: period.cost) { _, cost in animate(to: cost, duration: 0.5) }
-    }
-
-    private var budgetChip: some View {
-        let used = period.cost / budget
-        let percent = Int((used * 100).rounded())
-        let color: Color? = used >= 1 ? Theme.over : used >= 0.8 ? Theme.accent : nil
-        return Chip(text: L("\(percent)% of budget"), color: color)
-            .help(L("Limit \(Format.money(budget, in: currency))"))
-    }
-
-    private func animate(to cost: Double, duration: Double) {
-        withAnimation(.easeOut(duration: duration)) { shownCost = cost }
-    }
-}
-
 // MARK: Providers
 
 private struct ProviderList: View {
@@ -225,7 +208,7 @@ private struct ProviderList: View {
     @State private var open: Set<String> = []
 
     var body: some View {
-        Tile(icon: "square.stack.3d.up.fill", title: L("Tools")) {
+        Tile(icon: "square.stack.3d.up.fill", title: L("Tools"), style: .dusk) {
             VStack(spacing: 9) {
                 ForEach(period.byProvider, id: \.id) { p in
                     VStack(alignment: .leading, spacing: 4) {
@@ -330,8 +313,8 @@ private struct ValueRow: View {
                 Spacer()
             }
             .font(Theme.caption)
-            .padding(10)
-            .tileBackground()
+            .padding(12)
+            .glowCard(.sunset)
         }
     }
 }

@@ -4,10 +4,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/ledger"
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/model"
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/pricing"
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/sources"
+	"github.com/kutluhangil/Burnrate/core/internal/ledger"
+	"github.com/kutluhangil/Burnrate/core/internal/model"
+	"github.com/kutluhangil/Burnrate/core/internal/pricing"
+	"github.com/kutluhangil/Burnrate/core/internal/sources"
 )
 
 func TestBuildFiltersDisabledProviderHistory(t *testing.T) {
@@ -39,5 +39,28 @@ func TestBuildFiltersDisabledProviderHistory(t *testing.T) {
 	}
 	if s.Coverage.Sources["codex"] != model.SourceDisabled {
 		t.Fatalf("coverage source state lost: %v", s.Coverage.Sources)
+	}
+}
+
+func TestForecast(t *testing.T) {
+	ist := time.FixedZone("TRT", 3*3600)
+	// 8 December, 00:00 local: 7 of 31 days gone.
+	if f := Forecast(700, time.Date(2026, 12, 8, 0, 0, 0, 0, ist)); f == nil || *f != 3100 {
+		t.Errorf("Forecast = %v, want 3100", f)
+	}
+	// February 2027 has 28 days; the 15th at 00:00 is halfway.
+	if f := Forecast(100, time.Date(2027, 2, 15, 0, 0, 0, 0, time.UTC)); f == nil || *f != 200 {
+		t.Errorf("Forecast = %v, want 200", f)
+	}
+	for _, c := range []struct {
+		cost float64
+		now  time.Time
+	}{
+		{500, time.Date(2026, 12, 2, 23, 0, 0, 0, ist)}, // under two days
+		{0, time.Date(2026, 12, 20, 0, 0, 0, 0, ist)},   // nothing priced
+	} {
+		if f := Forecast(c.cost, c.now); f != nil {
+			t.Errorf("Forecast(%v, %v) = %v, want nil", c.cost, c.now, *f)
+		}
 	}
 }

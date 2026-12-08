@@ -4,13 +4,13 @@
 
 ```bash
 # [VM]
-V=0.3.0
+V=0.5.0
 ARCH=$(dpkg --print-architecture)        # Apple Silicon VM'de arm64, Intel'de amd64
 cd ~/Downloads
-curl -fLO https://github.com/kutluhangil/UsageAI-Bar/releases/download/v$V/usageai-bar_${V}_${ARCH}.deb
-curl -fLO https://github.com/kutluhangil/UsageAI-Bar/releases/download/v$V/SHA256SUMS
-grep "usageai-bar_${V}_${ARCH}.deb" SHA256SUMS | sha256sum -c -     # "OK" yazmalı
-sudo apt install -y ./usageai-bar_${V}_${ARCH}.deb
+curl -fLO https://github.com/kutluhangil/Burnrate/releases/download/v$V/burnrate_${V}_${ARCH}.deb
+curl -fLO https://github.com/kutluhangil/Burnrate/releases/download/v$V/SHA256SUMS
+grep "burnrate_${V}_${ARCH}.deb" SHA256SUMS | sha256sum -c -     # "OK" yazmalı
+sudo apt install -y ./burnrate_${V}_${ARCH}.deb
 ```
 
 `apt` eksik bağımlılıkları (GTK 4, libadwaita, Python GObject) kendisi kurar.
@@ -19,12 +19,12 @@ sudo apt install -y ./usageai-bar_${V}_${ARCH}.deb
 
 ```bash
 # [VM]
-usageai-core version          # 0.3.0
-usageai-core summary          # bugün, hafta, ay... tablosu (kayıt yoksa sıfırlar)
-ls /usr/share/applications/io.github.kutluhangil.UsageAIBar.desktop
+burnrate-core version          # 0.5.0
+burnrate-core summary          # bugün, hafta, ay... tablosu (kayıt yoksa sıfırlar)
+ls /usr/share/applications/io.github.kutluhangil.Burnrate.desktop
 ```
 
-Sonra uygulamayı aç: **Etkinlikler → "UsageAI Bar"** ya da terminalde `setsid -f usageai-bar >/dev/null 2>&1` (terminal kapansa da açık kalır).
+Sonra uygulamayı aç: **Etkinlikler → "Burnrate"** ya da terminalde `setsid -f burnrate >/dev/null 2>&1` (terminal kapansa da açık kalır).
 Üst çubuğun sağında robot simgesi belirmeli (README'deki "Uygulama nerede durur?").
 
 ## 3. Deneme kayıtları (gerçek AI aracı yoksa)
@@ -35,14 +35,14 @@ aç. Gerçek ev klasörüne dokunmaz.
 ```bash
 # [VM] depo (deneme betiği için)
 sudo apt install -y git python3
-git clone https://github.com/kutluhangil/UsageAI-Bar.git ~/UsageAI-Bar
-python3 ~/UsageAI-Bar/scripts/demo-logs.py ~/usageai-demo
+git clone https://github.com/kutluhangil/Burnrate.git ~/Burnrate
+python3 ~/Burnrate/scripts/demo-logs.py ~/burnrate-demo
 
 # Açık uygulamayı kapat (tepsi simgesi → sağ tık → Çık), sonra:
-DEMO="$HOME/usageai-demo"
+DEMO="$HOME/burnrate-demo"
 HOME="$DEMO" CLAUDE_CONFIG_DIR="$DEMO/.claude" CODEX_HOME="$DEMO/.codex" \
   XDG_CONFIG_HOME="$DEMO/.config" XDG_DATA_HOME="$DEMO/.local/share" \
-  setsid -f usageai-bar >/dev/null 2>&1
+  setsid -f burnrate >/dev/null 2>&1
 ```
 
 Uygulama tek örnek çalışır: açık bir kopya varsa yeni komut yalnız onu öne getirir, bu yüzden önce **Çık**.
@@ -54,18 +54,18 @@ Uygulama tek örnek çalışır: açık bir kopya varsa yeni komut yalnız onu �
 ```bash
 # [VM] 26.04'te depodaki Go yeter; 24.04'te: sudo snap install go --classic
 sudo apt install -y git golang-go dpkg-dev python3-gi python3-gi-cairo gir1.2-gtk-4.0 gir1.2-adw-1
-cd ~/UsageAI-Bar && git pull
-(cd core && CGO_ENABLED=0 go build -trimpath -o bin/usageai-core ./cmd/usageai-core)
-linux/packaging/build-deb.sh 0.3.0 "$(dpkg --print-architecture)" core/bin/usageai-core dist
-sudo apt install -y ./dist/usageai-bar_0.3.0_*.deb
+cd ~/Burnrate && git pull
+(cd core && CGO_ENABLED=0 go build -trimpath -o bin/burnrate-core ./cmd/burnrate-core)
+linux/packaging/build-deb.sh 0.5.0 "$(dpkg --print-architecture)" core/bin/burnrate-core dist
+sudo apt install -y ./dist/burnrate_0.5.0_*.deb
 ```
 
 ## Kaldırma
 
 ```bash
 # [VM]
-sudo apt remove -y usageai-bar
-rm -rf ~/.config/usageai-bar ~/.local/share/usageai-bar ~/.cache/usageai-bar ~/.local/state/usageai-bar
+sudo apt remove -y burnrate
+rm -rf ~/.config/burnrate ~/.local/share/burnrate ~/.cache/burnrate ~/.local/state/burnrate
 ```
 
 Sonraki adım: [03-test-listesi.md](03-test-listesi.md).

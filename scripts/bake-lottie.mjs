@@ -14,7 +14,8 @@ import { chromium } from '../site/node_modules/playwright/index.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LOTTIE_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js';
 const LOTTIE_CACHE = path.join(os.tmpdir(), 'lottie-web-5.12.2.min.js');
-const FRAME_HEIGHT = 88; // 44pt @2x Retina, scales cleanly to 18pt, 22px, 32px, 44px.
+const FRAME_HEIGHT = 88; // 44pt @2x Retina, scales cleanly to 22pt, 22px, 32px, 44px.
+const HEADROOM = 0.25; // space above the body, as a share of the body's height
 
 const CLIPS = [
   { id: 'claude', file: 'assets/lottie/claude.json' },
@@ -28,6 +29,15 @@ const ROUTING = {
     claude: 'claude',
   },
 };
+
+function percentile(values, p) {
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))];
+}
+
+// The body's top: effects drawn above it (the sleep cap, "Zzz", the hammer) show in many but not
+// all frames, so the frames without them, where the top edge is lowest, give the body.
+const bodyTop = (bounds) => percentile(bounds.tops.length ? bounds.tops : [bounds.minY], 0.9);
 
 async function loadLottieScript() {
   try {
@@ -90,13 +100,16 @@ async function measureBounds(page, totalFrames, canvasW, canvasH) {
       const canvas = document.querySelector('#stage canvas');
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
       let minX = w, minY = h, maxX = -1, maxY = -1;
+      const tops = [];
       for (let f = 0; f < count; f++) {
         anim.goToAndStop(f, true);
         const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        let top = -1;
         for (let y = 0; y < canvas.height; y++) {
           const row = y * canvas.width * 4;
           for (let x = 0; x < canvas.width; x++) {
             if (data[row + x * 4 + 3] > 8) {
+              if (top < 0) top = y;
               if (x < minX) minX = x;
               if (x > maxX) maxX = x;
               if (y < minY) minY = y;
@@ -104,12 +117,14 @@ async function measureBounds(page, totalFrames, canvasW, canvasH) {
             }
           }
         }
+        if (top >= 0) tops.push(top / canvas.height);
       }
       return {
         minX: minX / canvas.width,
         minY: minY / canvas.height,
         maxX: (maxX + 1) / canvas.width,
         maxY: (maxY + 1) / canvas.height,
+        tops,
       };
     },
     { count: totalFrames, w: canvasW, h: canvasH },
@@ -147,7 +162,7 @@ async function renderStrip(page, totalFrames, cropNorm, frameW, frameH) {
 
 async function writeOutputs(strips, manifest) {
   const macDir = path.join(ROOT, 'app/Packages/UsageKit/Sources/UsageUI/Resources');
-  const linuxDir = path.join(ROOT, 'linux/usageai_bar/tray/assets');
+  const linuxDir = path.join(ROOT, 'linux/burnrate/tray/assets');
   const winDir = path.join(ROOT, 'windows/sprites');
   await Promise.all([
     fs.mkdir(macDir, { recursive: true }),
@@ -219,9 +234,9 @@ async function renderContactSheet(page, clipsMeta, strips, outPath) {
         const h44 = 44;
         const w44 = Math.round(h44 * aspect);
         ctx.drawImage(c.img, f * c.fw, 0, c.fw, c.fh, x + 10, y + 22, w44, h44);
-        const h18 = 18;
-        const w18 = Math.round(h18 * aspect);
-        ctx.drawImage(c.img, f * c.fw, 0, c.fw, c.fh, x + 14 + w44 + 8, y + 35, w18, h18);
+        const h22 = 22;
+        const w22 = Math.round(h22 * aspect);
+        ctx.drawImage(c.img, f * c.fw, 0, c.fw, c.fh, x + 14 + w44 + 8, y + 33, w22, h22);
       }
     });
     return canvas.toDataURL('image/png');
@@ -249,7 +264,7 @@ async function main() {
       const bounds = await measureBounds(page, totalFrames, cw, ch);
       loaded.push({ ...clip, raw, totalFrames, fps, cw, ch, bounds });
       console.log(
-        `${clip.id}: ${raw.w}x${raw.h} @${fps}fps (${totalFrames}f) bounds=[${bounds.minX.toFixed(3)}, ${bounds.minY.toFixed(3)} .. ${bounds.maxX.toFixed(3)}, ${bounds.maxY.toFixed(3)}]`,
+        `${clip.id}: ${raw.w}x${raw.h} @${fps}fps (${totalFrames}f) bounds=[${bounds.minX.toFixed(3)}, ${bounds.minY.toFixed(3)} .. ${bounds.maxX.toFixed(3)}, ${bounds.maxY.toFixed(3)}] bodyTop=${bodyTop(bounds).toFixed(3)}`,
       );
     }
 
@@ -259,15 +274,16 @@ async function main() {
 
     for (const item of loaded) {
       const g = item.bounds;
-      const spanW = g.maxX - g.minX;
-      const spanH = g.maxY - g.minY;
-      const padX = spanW * 0.03;
-      const padY = spanH * 0.03;
+      // Crop to the body, not to the union of every frame: effects keep a little headroom and may
+      // be cut, so the body fills the menu bar.
+      const top = bodyTop(g);
+      const bodyH = g.maxY - top;
+      const padX = (g.maxX - g.minX) * 0.03;
       const crop = {
         minX: Math.max(0, g.minX - padX),
-        minY: Math.max(0, g.minY - padY),
+        minY: Math.max(g.minY, top - bodyH * HEADROOM),
         maxX: Math.min(1, g.maxX + padX),
-        maxY: Math.min(1, g.maxY + padY),
+        maxY: Math.min(1, g.maxY + bodyH * 0.03),
       };
       const pixelW = (crop.maxX - crop.minX) * item.raw.w;
       const pixelH = (crop.maxY - crop.minY) * item.raw.h;

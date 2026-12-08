@@ -9,7 +9,7 @@ core/bin/
 core/coverage.out
 
 # Xcode / SwiftPM
-app/UsageAIBar.xcodeproj/
+app/Burnrate.xcodeproj/
 app/build/
 app/DerivedData/
 .build/

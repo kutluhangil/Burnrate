@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/pricing"
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/sources"
+	"github.com/kutluhangil/Burnrate/core/internal/pricing"
+	"github.com/kutluhangil/Burnrate/core/internal/sources"
 )
 
 func copyFixture(t *testing.T) (dir, path string) {

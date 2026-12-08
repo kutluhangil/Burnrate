@@ -1,4 +1,4 @@
-# UsageAI Bar Ubuntu test raporu
+# Burnrate Ubuntu test raporu
 
 - Tarih:
 - Test eden: (Gemini CLI / Antigravity / Kutluhan)
@@ -8,7 +8,7 @@
 - Masaüstü ve oturum: (`echo "$XDG_CURRENT_DESKTOP / $XDG_SESSION_TYPE"`)
 - GTK / libadwaita: (`apt-cache policy libgtk-4-1 libadwaita-1-0 | grep Installed`)
 - Kurulum yolu: (hazır .deb / depodan derlenmiş .deb)
-- `usageai-core version`:
+- `burnrate-core version`:
 
 ## Sonuçlar
 
@@ -49,11 +49,11 @@
 
 ## Hatalar
 
-Her biri için: hangi madde, ne yaptın, ne bekledin, ne oldu, terminal çıktısı (`~/usageai-test/uygulama.log`'dan ilgili satırlar).
+Her biri için: hangi madde, ne yaptın, ne bekledin, ne oldu, terminal çıktısı (`~/burnrate-test/uygulama.log`'dan ilgili satırlar).
 
 ## Ekran görüntüleri
 
-`~/usageai-test/` içindekilerin listesi.
+`~/burnrate-test/` içindekilerin listesi.
 
 ## Genel izlenim
 

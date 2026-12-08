@@ -78,7 +78,7 @@ func download(ctx context.Context) (*Catalog, error) {
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "usageai-bar")
+	req.Header.Set("User-Agent", "burnrate")
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		return nil, err

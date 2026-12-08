@@ -108,7 +108,7 @@ public final class Preferences {
         CurrencyDisplay.resolve(code: currency, manual: manualRates[currency], fx: fx)
     }
 
-    /// Flags for `usageai-core watch` that follow these settings.
+    /// Flags for `burnrate-core watch` that follow these settings.
     public var coreFlags: [String] {
         var flags: [String] = []
         if !refreshPrices { flags.append("--offline") }

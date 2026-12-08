@@ -6,11 +6,14 @@ public struct SpriteState: Sendable {
     public var phase: Double
     public var working: Bool
     public var provider: String
+    /// Points the character is raised by, for the hop when a turn finishes.
+    public var lift: CGFloat
 
-    public init(phase: Double = 0, working: Bool = false, provider: String = "claude") {
+    public init(phase: Double = 0, working: Bool = false, provider: String = "claude", lift: CGFloat = 0) {
         self.phase = phase
         self.working = working
         self.provider = provider
+        self.lift = lift
     }
 }
 
@@ -46,6 +49,8 @@ private final class SpriteAtlas: @unchecked Sendable {
 
     private let manifest: SpriteManifest?
     private let clips: [String: LoadedClip]
+    /// Aspect of the widest clip, so the slot (and the text after it) keeps its place between clips.
+    let widestAspect: CGFloat
 
     private init() {
         guard let url = Bundle.module.url(forResource: "sprites-manifest", withExtension: "json"),
@@ -54,6 +59,7 @@ private final class SpriteAtlas: @unchecked Sendable {
         else {
             manifest = nil
             clips = [:]
+            widestAspect = 1
             return
         }
         manifest = parsed
@@ -73,6 +79,7 @@ private final class SpriteAtlas: @unchecked Sendable {
             loaded[id] = LoadedClip(info: info, frameWidth: meta.width, frameHeight: meta.height, image: cgImage)
         }
         clips = loaded
+        widestAspect = loaded.values.map(\.info.aspect).max() ?? 1
     }
 
     func clip(working: Bool, provider: String) -> LoadedClip? {
@@ -83,7 +90,10 @@ private final class SpriteAtlas: @unchecked Sendable {
 }
 
 public enum MenuBarSprites {
-    public static let size = NSSize(width: 18, height: 18)
+    public static let size = NSSize(width: 22, height: 22)
+
+    /// Width of the character's slot in the menu bar: the widest clip at the bar height.
+    public static var slotWidth: CGFloat { ceil(size.height * SpriteAtlas.shared.widestAspect) }
 
     public static func clipInfo(working: Bool, provider: String) -> SpriteClipInfo {
         SpriteAtlas.shared.clip(working: working, provider: provider)?.info
@@ -117,7 +127,7 @@ public enum MenuBarSprites {
 
         ctx.saveGState()
         ctx.interpolationQuality = .high
-        ctx.draw(slice, in: drawRect)
+        ctx.draw(slice, in: drawRect.offsetBy(dx: 0, dy: s.lift))
         ctx.restoreGState()
     }
 }
@@ -130,8 +140,7 @@ public enum MenuBarRenderer {
         let textSize = text.map { ($0 as NSString).size(withAttributes: attrs) } ?? .zero
         // With no character and no text, Claude still shows so the item never disappears.
         let drawn: Mascot = (kind == .none && text == nil) ? .claude : kind
-        let info = MenuBarSprites.clipInfo(working: state.working, provider: state.provider)
-        let spriteWidth: CGFloat = drawn == .none ? 0 : min(max(ceil(MenuBarSprites.size.height * info.aspect), 18), 28)
+        let spriteWidth: CGFloat = drawn == .none ? 0 : MenuBarSprites.slotWidth
         let gap: CGFloat = (text != nil && drawn != .none) ? 4 : 0
         let size = NSSize(width: spriteWidth + gap + ceil(textSize.width), height: MenuBarSprites.size.height)
         let image = NSImage(size: size, flipped: false) { rect in

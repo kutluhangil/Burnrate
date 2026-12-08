@@ -11,6 +11,16 @@
         }
       }
     },
+    "Burnrate Settings": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burnrate Ayarları"
+          }
+        }
+      }
+    },
     "Close to this month's budget": {
       "localizations": {
         "tr": {
@@ -81,12 +91,12 @@
         }
       }
     },
-    "Quit UsageAI Bar": {
+    "Quit Burnrate": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "UsageAI Bar'dan Çık"
+            "value": "Burnrate'ten Çık"
           }
         }
       }
@@ -107,16 +117,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bugün ~%@"
-          }
-        }
-      }
-    },
-    "UsageAI Bar Settings": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "UsageAI Bar Ayarları"
           }
         }
       }

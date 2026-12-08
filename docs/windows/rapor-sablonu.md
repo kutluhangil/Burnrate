@@ -1,4 +1,4 @@
-# UsageAI Bar Windows test raporu
+# Burnrate Windows test raporu
 
 - Tarih:
 - Test eden: (Gemini CLI / Antigravity / Kutluhan / arkadaş)
@@ -8,7 +8,7 @@
 - WebView2 sürümü: (01'deki komut)
 - Ekran ölçeği, görev çubuğu konumu, simge `^` altında mıydı:
 - Kurulum yolu: (kurucu / zip)
-- `usageai-core.exe version`:
+- `burnrate-core.exe version`:
 
 ## Sonuçlar
 
@@ -58,7 +58,7 @@ Her biri için: hangi madde, ne yaptın, ne bekledin, ne oldu, varsa komut çık
 
 ## Ekran görüntüleri
 
-`%USERPROFILE%\usageai-test\` içindekilerin listesi.
+`%USERPROFILE%\burnrate-test\` içindekilerin listesi.
 
 ## Genel izlenim
 

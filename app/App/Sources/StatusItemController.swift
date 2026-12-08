@@ -19,6 +19,10 @@ final class StatusItemController: NSObject {
     private var lastProvider = "claude"
     private var text: String?
     private var lastFrame = ""
+    private var hopStartedAt: Date?
+    private var hopTimer: Timer?
+    private static let hopDuration: TimeInterval = 0.36
+    private static let hopHeight: CGFloat = 3
 
     init(store: UsageStore, prefs: Preferences, actions: PanelActions) {
         self.store = store
@@ -27,13 +31,13 @@ final class StatusItemController: NSObject {
         panel = PanelWindow { PanelView(store: store, prefs: prefs, actions: actions) }
         super.init()
 
-        item.autosaveName = "UsageAIBarStatusItem"
+        item.autosaveName = "BurnrateStatusItem"
         if let button = item.button {
             button.imagePosition = .imageOnly
             button.target = self
             button.action = #selector(clicked)
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
-            button.setAccessibilityLabel("UsageAI Bar")
+            button.setAccessibilityLabel("Burnrate")
         }
         panel.onClose = { [weak self] in self?.panelDidClose() }
         observe()
@@ -88,15 +92,16 @@ final class StatusItemController: NSObject {
         let working = store.isWorking
         let clip = MenuBarSprites.clipInfo(working: working, provider: lastProvider)
         let frameIndex = MenuBarSprites.frameIndex(phase: phase, working: working, provider: lastProvider)
-        let frame = "\(kind.rawValue) \(clip.id) \(frameIndex) \(text ?? "")"
+        let lift = hopLift
+        let frame = "\(kind.rawValue) \(clip.id) \(frameIndex) \(lift) \(text ?? "")"
         guard frame != lastFrame else { return }
         lastFrame = frame
-        let state = SpriteState(phase: phase, working: working, provider: lastProvider)
+        let state = SpriteState(phase: phase, working: working, provider: lastProvider, lift: lift)
         button.image = MenuBarRenderer.image(kind: kind, state: state, text: text)
     }
 
     private var tooltip: String {
-        var parts = ["UsageAI Bar"]
+        var parts = ["Burnrate"]
         if let today = store.period("today") {
             parts.append(String(localized: "Today ~\(Format.money(today.cost, in: currency))"))
         }
@@ -151,7 +156,33 @@ final class StatusItemController: NSObject {
         render()
     }
 
-    func hop() {}
+    /// A short jump when a turn finishes; skipped with no character or with Reduce Motion.
+    func hop() {
+        guard spriteAnimates else { return }
+        hopStartedAt = Date()
+        hopTimer?.invalidate()
+        let t = Timer(timeInterval: 1.0 / 30, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.stepHop() }
+        }
+        RunLoop.main.add(t, forMode: .common)
+        hopTimer = t
+    }
+
+    private func stepHop() {
+        render()
+        guard hopLift == 0 else { return }
+        hopTimer?.invalidate()
+        hopTimer = nil
+        hopStartedAt = nil
+    }
+
+    /// Height of the hop now, rounded to half points so Retina frames stay crisp.
+    private var hopLift: CGFloat {
+        guard let start = hopStartedAt else { return 0 }
+        let t = Date().timeIntervalSince(start) / Self.hopDuration
+        guard t < 1 else { return 0 }
+        return (Self.hopHeight * sin(.pi * t) * 2).rounded() / 2
+    }
 
     // MARK: Clicks
 
@@ -202,7 +233,7 @@ final class StatusItemController: NSObject {
         menu.addItem(withTitle: String(localized: "Open Panel"), action: #selector(menuOpenPanel), keyEquivalent: "").target = self
         menu.addItem(.separator())
         menu.addItem(withTitle: String(localized: "Settings…"), action: #selector(menuSettings), keyEquivalent: ",").target = self
-        menu.addItem(withTitle: String(localized: "Quit UsageAI Bar"), action: #selector(NSApplication.terminate(_:)),
+        menu.addItem(withTitle: String(localized: "Quit Burnrate"), action: #selector(NSApplication.terminate(_:)),
                      keyEquivalent: "q")
         menu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.height + 4), in: button)
     }

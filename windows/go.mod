@@ -1,4 +1,4 @@
-module github.com/kutluhangil/UsageAI-Bar/windows
+module github.com/kutluhangil/Burnrate/windows
 
 go 1.26.0
 

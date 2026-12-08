@@ -3,9 +3,12 @@ package sources
 
 import (
 	"hash/fnv"
+	"os"
+	"path/filepath"
+	"strings"
 	"time"
 
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/pricing"
+	"github.com/kutluhangil/Burnrate/core/internal/pricing"
 )
 
 // Source reads one tool's local logs. Read must only return what is new since the cursor;
@@ -61,6 +64,8 @@ type Result struct {
 	Project string
 	Skipped int       // lines that could not be parsed
 	TurnEnd time.Time // last "turn finished" marker seen (Claude end_turn, Codex task_complete)
+	Branch  string    // git branch of the session's folder, latest seen; empty when unknown
+	Client  string    // how the tool was started (cli, claude-vscode…), latest seen
 }
 
 // Key hashes identifying parts into a record key.
@@ -81,4 +86,17 @@ func Key(parts ...string) uint64 {
 // reprices days read before it was known.
 type ModelRenamer interface {
 	RenameModel(model string) string
+}
+
+// Home is the project name of work done in the home folder itself: that is not a project, and
+// the user name would read as one.
+const Home = "~"
+
+// Project names the project of a working directory: its folder name, or Home for the home folder.
+func Project(dir string) string {
+	dir = filepath.Clean(filepath.FromSlash(dir))
+	if home, err := os.UserHomeDir(); err == nil && strings.EqualFold(dir, filepath.Clean(home)) {
+		return Home
+	}
+	return filepath.Base(dir)
 }

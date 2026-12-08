@@ -16,7 +16,7 @@ struct UsageChart: View {
     private var monthly: Bool { bars.first?.id.count == 7 }
 
     var body: some View {
-        Tile(icon: "chart.bar.fill", title: L("Spend"), chip: monthly ? L("Monthly") : L("Daily")) {
+        Tile(icon: "chart.bar.fill", title: L("Spend"), chip: monthly ? L("Monthly") : L("Daily"), style: .ocean) {
             VStack(alignment: .leading, spacing: 6) {
                 GeometryReader { geo in columns(in: geo.size) }
                     .frame(height: Self.height)
@@ -48,6 +48,13 @@ struct UsageChart: View {
             }
         }
         .frame(width: size.width, height: size.height, alignment: .bottomLeading)
+        .overlay {
+            // A line over the bar tops that draws itself after the bars have grown.
+            Sparkline(values: bars.map(\.cost), color: Theme.aqua, drawn: grown, filled: false)
+                .padding(.horizontal, width / 2)
+                .opacity(hovered == nil ? 0.9 : 0.35)
+                .allowsHitTesting(false)
+        }
         .contentShape(Rectangle())
         .onContinuousHover { phase in
             switch phase {

@@ -120,7 +120,7 @@ func (a *App) updateTrayText(now time.Time) {
 	} else {
 		m.status.SetLabel(appName)
 	}
-	m.open.SetLabel(tr(lang, "Open UsageAI Bar"))
+	m.open.SetLabel(tr(lang, "Open Burnrate"))
 	m.settings.SetLabel(tr(lang, "Settings…"))
 	m.refresh.SetLabel(tr(lang, "Refresh"))
 	m.quit.SetLabel(tr(lang, "Quit"))

@@ -1,32 +1,137 @@
 import SwiftUI
 import UsageCore
 
-// MARK: Live sessions
+// MARK: Sessions
 
-struct LiveRow: View {
+/// Open sessions, as in Claude Status Bar's "Sessions" menu: working ones first, then the ones
+/// waiting for you (listed for 10 minutes). A row opens to show the tool and its times. Only
+/// counters and names: no prompt text is read.
+struct SessionsSection: View {
     let sessions: [LiveSession]
+    @State private var open: Set<String> = []
+
+    private var sorted: [LiveSession] {
+        sessions.sorted { a, b in a.isWorking != b.isWorking ? a.isWorking : a.lastEventAt > b.lastEventAt }
+    }
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 30)) { context in
-            VStack(alignment: .leading, spacing: 5) {
-                ForEach(sessions.prefix(3)) { s in
-                    HStack(spacing: 6) {
-                        Circle().fill(Theme.providerColor(s.provider)).frame(width: 6, height: 6)
-                        Text(verbatim: Theme.providerName(s.provider)).fontWeight(.semibold)
-                        Text(verbatim: "·").foregroundStyle(Theme.tertiary)
-                        Text(verbatim: s.project).lineLimit(1).truncationMode(.middle)
-                        Spacer(minLength: 4)
-                        Text(verbatim: Format.duration(Int64(max(0, context.date.timeIntervalSince(s.startedAt))),
-                                                       hour: L("h"), minute: L("m")))
-                            .foregroundStyle(Theme.secondary)
-                        Chip(text: L("Live"), color: Theme.live)
+        Tile(icon: "terminal.fill", title: L("Sessions"), chip: String(sessions.count), style: .night) {
+            TimelineView(.periodic(from: .now, by: 30)) { context in
+                VStack(spacing: 8) {
+                    ForEach(sorted.prefix(6)) { s in
+                        SessionRow(session: s, now: context.date, open: open.contains(s.id))
+                            .contentShape(Rectangle())
+                            .onTapGesture { toggle(s.id) }
                     }
                 }
             }
-            .font(Theme.caption)
-            .padding(10)
-            .tileBackground()
         }
+    }
+
+    private func toggle(_ id: String) {
+        withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
+            if open.contains(id) { open.remove(id) } else { open.insert(id) }
+        }
+    }
+}
+
+private struct SessionRow: View {
+    let session: LiveSession
+    let now: Date
+    let open: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 7) {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 8, weight: .bold))
+                    .foregroundStyle(Theme.tertiary)
+                    .rotationEffect(.degrees(open ? 90 : 0))
+                StatusDot(working: session.isWorking, color: Theme.providerColor(session.provider))
+                HStack(spacing: 4) {
+                    Text(verbatim: session.project).font(Theme.row).lineLimit(1).truncationMode(.middle)
+                        .layoutPriority(1)
+                    if let branch = session.branch, !branch.isEmpty {
+                        Text(verbatim: "·").foregroundStyle(Theme.tertiary)
+                        Image(systemName: "arrow.triangle.branch").font(.system(size: 8.5, weight: .semibold))
+                            .foregroundStyle(Theme.secondary)
+                        Text(verbatim: branch).font(Theme.caption).foregroundStyle(Theme.secondary)
+                            .lineLimit(1).truncationMode(.middle)
+                    }
+                }
+                .layoutPriority(1)
+                Spacer(minLength: 4)
+                Chip(text: SessionRow.clientLabel(session), color: session.isWorking ? Theme.aqua : nil)
+                Text(verbatim: elapsed)
+                    .font(Theme.rowValue)
+                    .foregroundStyle(session.isWorking ? Theme.ink : Theme.secondary)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+            if open {
+                VStack(alignment: .leading, spacing: 3) {
+                    detail(L("Tool"), Theme.providerName(session.provider))
+                    detail(L("Started"), session.startedAt.formatted(date: .omitted, time: .shortened))
+                    detail(L("Last activity"), session.lastEventAt.formatted(.relative(presentation: .named)))
+                }
+                .font(Theme.small)
+                .padding(.leading, 27)
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+        }
+    }
+
+    /// Working: how long this turn has run. Waiting: how long it has been quiet.
+    private var elapsed: String {
+        let from = session.isWorking ? session.startedAt : session.lastEventAt
+        let text = Format.duration(Int64(max(0, now.timeIntervalSince(from))), hour: L("h"), minute: L("m"))
+        return session.isWorking ? text : L("idle \(text)")
+    }
+
+    private func detail(_ label: String, _ value: String) -> some View {
+        HStack(spacing: 6) {
+            Text(verbatim: label).foregroundStyle(Theme.tertiary).frame(width: 82, alignment: .leading)
+            Text(verbatim: value).foregroundStyle(Theme.secondary).lineLimit(1)
+        }
+    }
+
+    /// "CLI", "VS Code"… from how the tool was started; the tool's name when it does not say.
+    static func clientLabel(_ s: LiveSession) -> String {
+        guard let client = s.client?.lowercased(), !client.isEmpty else { return Theme.providerName(s.provider) }
+        if client == "cli" { return "CLI" }
+        if client.contains("vscode") { return "VS Code" }
+        if client.contains("jetbrains") { return "JetBrains" }
+        if client.contains("desktop") { return "Desktop" }
+        if client.contains("sdk") { return "SDK" }
+        if client.contains("web") { return "Web" }
+        return client.replacingOccurrences(of: "claude-", with: "").capitalized
+    }
+}
+
+/// A dot in the tool's colour; while working it turns aqua and sends out a pulse ring.
+private struct StatusDot: View {
+    let working: Bool
+    let color: Color
+    @State private var pulse = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ZStack {
+            if working {
+                Circle().stroke(Theme.aqua, lineWidth: 1.2)
+                    .scaleEffect(pulse ? 2.4 : 1)
+                    .opacity(pulse ? 0 : 0.8)
+            }
+            Circle().fill(working ? Theme.aqua : color.opacity(0.75))
+                .shadow(color: working ? Theme.aqua.opacity(0.9) : .clear, radius: 3)
+        }
+        .frame(width: 7, height: 7)
+        .onChange(of: working, initial: true) { _, on in
+            pulse = false
+            guard on, !reduceMotion else { return }
+            withAnimation(.easeOut(duration: 1.4).repeatForever(autoreverses: false)) { pulse = true }
+        }
+        .accessibilityLabel(working ? L("Working") : L("Idle"))
     }
 }
 

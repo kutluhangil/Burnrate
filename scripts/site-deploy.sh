@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Builds UsageAI Bar's website (site/), runs E2E tests, deploys to macmini-server
-# via Cloudflare Tunnel (usageai-site -> https://usageai.kutluhangil.dev), and checks /health.
+# Builds Burnrate's website (site/), runs E2E tests, deploys to macmini-server
+# via Cloudflare Tunnel (burnrate-site -> https://burnrate.kutluhangil.dev), and checks /health.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -17,13 +17,13 @@ npx playwright test
 echo "==> Deploying to macmini-server (Docker context: macmini)"
 docker --context macmini compose -f deploy/compose.yaml up -d --build
 
-echo "==> Checking https://usageai.kutluhangil.dev/health"
+echo "==> Checking https://burnrate.kutluhangil.dev/health"
 for _ in $(seq 1 20); do
-  if curl -fsS --max-time 5 https://usageai.kutluhangil.dev/health >/dev/null 2>&1; then
-    echo "live: https://usageai.kutluhangil.dev"
+  if curl -fsS --max-time 5 https://burnrate.kutluhangil.dev/health >/dev/null 2>&1; then
+    echo "live: https://burnrate.kutluhangil.dev"
     exit 0
   fi
   sleep 3
 done
-echo "health check failed; logs: ssh kutluhan@macmini-server 'docker logs usageai-site-cloudflared-1 2>&1 | tail'" >&2
+echo "health check failed; logs: ssh kutluhan@macmini-server 'docker logs burnrate-site-cloudflared-1 2>&1 | tail'" >&2
 exit 1

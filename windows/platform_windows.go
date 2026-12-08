@@ -40,6 +40,22 @@ func setLaunchAtLogin(on bool) error {
 	return k.SetStringValue(appName, `"`+exe+`"`)
 }
 
+// migrateLegacyAutostart replaces the Run entry the app wrote under its old name.
+func migrateLegacyAutostart() error {
+	k, err := registry.OpenKey(registry.CURRENT_USER, runKey, registry.QUERY_VALUE|registry.SET_VALUE)
+	if err != nil {
+		return nil
+	}
+	defer k.Close()
+	if _, _, err := k.GetStringValue(legacyName); err != nil {
+		return nil
+	}
+	if err := k.DeleteValue(legacyName); err != nil {
+		return err
+	}
+	return setLaunchAtLogin(true)
+}
+
 var playSound = windows.NewLazySystemDLL("winmm.dll").NewProc("PlaySoundW")
 
 // chime plays the system notification sound without waiting for it.

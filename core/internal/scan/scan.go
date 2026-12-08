@@ -7,9 +7,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/ledger"
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/model"
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/sources"
+	"github.com/kutluhangil/Burnrate/core/internal/ledger"
+	"github.com/kutluhangil/Burnrate/core/internal/model"
+	"github.com/kutluhangil/Burnrate/core/internal/sources"
 )
 
 // Progress is called after each file with the number done and the number to read.

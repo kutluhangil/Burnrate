@@ -13,7 +13,7 @@ import (
 )
 
 const (
-	releaseRepo      = "kutluhangil/UsageAI-Bar"
+	releaseRepo      = "kutluhangil/Burnrate"
 	latestReleaseURL = "https://api.github.com/repos/" + releaseRepo + "/releases/latest"
 )
 
@@ -138,7 +138,7 @@ func checkLatestRelease(ctx context.Context, current, goarch, endpoint string) U
 		return UpdateStatus{State: "failed"}
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("User-Agent", "UsageAI-Bar/"+current)
+	req.Header.Set("User-Agent", "Burnrate/"+current)
 	resp, err := updateHTTPClient.Do(req)
 	if err != nil {
 		return UpdateStatus{State: "failed"}

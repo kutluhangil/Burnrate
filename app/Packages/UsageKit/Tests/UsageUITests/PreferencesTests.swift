@@ -7,7 +7,7 @@ import Testing
 @MainActor
 struct PreferencesTests {
     func fresh() -> UserDefaults {
-        let name = "usageai-test-\(UUID().uuidString)"
+        let name = "burnrate-test-\(UUID().uuidString)"
         let d = UserDefaults(suiteName: name)!
         d.removePersistentDomain(forName: name)
         return d
@@ -92,9 +92,13 @@ struct PreferencesTests {
             #expect(clip.frames == 43 && clip.fps == 12)
             for kind in Mascot.allCases {
                 let image = MenuBarRenderer.image(kind: kind, state: SpriteState(phase: 0.3, working: working), text: nil)
-                #expect(image.size.width >= 18)
+                #expect(image.size.width >= 22 && image.size.height == 22)
             }
         }
+        // The slot is as wide as the widest clip, so the text does not move when the clip changes.
+        let idle = MenuBarRenderer.image(kind: .claude, state: SpriteState(working: false), text: "$1")
+        let busy = MenuBarRenderer.image(kind: .claude, state: SpriteState(working: true), text: "$1")
+        #expect(idle.size.width == busy.size.width)
         let withText = MenuBarRenderer.image(kind: .claude, state: SpriteState(), text: "$12.40")
         #expect(withText.size.width > 40)
     }

@@ -1,4 +1,4 @@
-# UsageAI Bar for Linux: build the core, test and package in Ubuntu (24.04 by default; the
+# Burnrate for Linux: build the core, test and package in Ubuntu (24.04 by default; the
 # tests also run on 26.04 with --build-arg UBUNTU=26.04 --target test).
 #   docker buildx build -f linux/packaging/Dockerfile --target deb --output dist/linux .
 # The containers open no ports; they only run tests and build files.
@@ -8,11 +8,11 @@ WORKDIR /src/core
 COPY core/go.mod core/go.sum ./
 RUN go mod download
 COPY core/ ./
-ARG VERSION=0.3.0
+ARG VERSION=0.5.0
 RUN go test ./... \
  && for arch in amd64 arm64; do \
       CGO_ENABLED=0 GOOS=linux GOARCH=$arch go build -trimpath -ldflags "-s -w -X main.version=$VERSION" \
-        -o /out/usageai-core-linux-$arch ./cmd/usageai-core; \
+        -o /out/burnrate-core-linux-$arch ./cmd/burnrate-core; \
     done
 
 FROM ubuntu:${UBUNTU} AS base
@@ -29,15 +29,15 @@ ARG TARGETARCH
 COPY linux/ linux/
 COPY core/testdata/ core/testdata/
 COPY --from=core /out/ /core-bin/
-ENV USAGEAI_CORE=/core-bin/usageai-core-linux-${TARGETARCH}
+ENV BURNRATE_CORE=/core-bin/burnrate-core-linux-${TARGETARCH}
 RUN cd linux && xvfb-run -a dbus-run-session -- python3 -m pytest -q tests
 
 FROM test AS build
-ARG VERSION=0.3.0
+ARG VERSION=0.5.0
 RUN for arch in amd64 arm64; do \
-      linux/packaging/build-deb.sh "$VERSION" "$arch" "/core-bin/usageai-core-linux-$arch" /out; \
+      linux/packaging/build-deb.sh "$VERSION" "$arch" "/core-bin/burnrate-core-linux-$arch" /out; \
     done \
- && cp /core-bin/usageai-core-linux-* /out/
+ && cp /core-bin/burnrate-core-linux-* /out/
 
 FROM scratch AS deb
 COPY --from=build /out/ /

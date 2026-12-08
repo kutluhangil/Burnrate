@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/pricing"
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/sources"
+	"github.com/kutluhangil/Burnrate/core/internal/pricing"
+	"github.com/kutluhangil/Burnrate/core/internal/sources"
 )
 
 func tag(no, wire uint64) []byte { return binary.AppendUvarint(nil, no<<3|wire) }
@@ -158,5 +158,51 @@ func TestFileURI(t *testing.T) {
 		if got := fileURI(in, "mode=ro"); got != want {
 			t.Errorf("fileURI(%q) = %q, want %q", in, got, want)
 		}
+	}
+}
+
+func TestSubAgentJoinsParentSession(t *testing.T) {
+	const parent = "5372b599-b6ca-4597-9b2c-6fe85fb330ac"
+	t0 := time.Date(2026, 12, 8, 14, 7, 0, 0, time.UTC)
+	for name, tc := range map[string]struct {
+		meta []byte
+		want string
+	}{
+		"sub-agent": {cat(bytesField(3, []byte("49608d13-0000-4000-8000-000000000000")), bytesField(6, []byte(parent)),
+			bytesField(7, []byte("file:///Users/k/Neural-Vault"))), parent},
+		"conversation": {bytesField(6, []byte("conv-1")), "conv-1"}, // not a UUID: the file name stays
+		"no metadata":  {nil, "conv-1"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			dir := t.TempDir()
+			path := makeDB(t, dir, gen("gemini-4-neon", "r1", 10, 0, 0, 5, t0))
+			if tc.meta != nil {
+				db, err := sql.Open("sqlite", path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if _, err := db.Exec("CREATE TABLE trajectory_metadata_blob (id text PRIMARY KEY, data blob)"); err != nil {
+					t.Fatal(err)
+				}
+				if _, err := db.Exec("INSERT INTO trajectory_metadata_blob (id, data) VALUES ('main', ?)", tc.meta); err != nil {
+					t.Fatal(err)
+				}
+				db.Close()
+			}
+			res, err := New(dir).Read(path, sources.Cursor{})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(res.Records) != 1 || res.Records[0].Session != tc.want || res.Events[0].Session != tc.want {
+				t.Fatalf("session = %+v, want %s", res.Records, tc.want)
+			}
+			if wantProject := map[string]string{"sub-agent": "Neural-Vault"}[name]; res.Project != wantProject {
+				t.Errorf("project = %q, want %q", res.Project, wantProject)
+			}
+			// The record key stays per conversation store, so two sub-agents never collide.
+			if res.Records[0].Key != sources.Key("antigravity", "conv-1", "r1") {
+				t.Errorf("key = %v", res.Records[0].Key)
+			}
+		})
 	}
 }

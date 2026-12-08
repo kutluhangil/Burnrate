@@ -81,7 +81,7 @@ export function DownloadSection({ copy, visitorOS }: Props) {
             </div>
           </div>
           <code className="shrink-0 rounded-xl bg-white/[0.08] px-4 py-2.5 font-mono text-[13px] text-[#ffb070]">
-            usageai-core summary --days 7
+            burnrate-core summary --days 7
           </code>
         </div>
 

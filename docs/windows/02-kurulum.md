@@ -1,6 +1,6 @@
 # 02 · Kurulum
 
-Sürüm sayfası: <https://github.com/kutluhangil/UsageAI-Bar/releases/tag/v0.3.0>.
+Sürüm sayfası: <https://github.com/kutluhangil/Burnrate/releases/tag/v0.5.0>.
 
 Hangi dosya:
 
@@ -13,32 +13,32 @@ $env:PROCESSOR_ARCHITECTURE      # ARM64 → *-windows-arm64-*; AMD64 → *-wind
 
 ```powershell
 # [VM]
-$V = "0.3.0"
+$V = "0.5.0"
 $A = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "arm64" } else { "amd64" }
-$base = "https://github.com/kutluhangil/UsageAI-Bar/releases/download/v$V"
+$base = "https://github.com/kutluhangil/Burnrate/releases/download/v$V"
 cd $env:USERPROFILE\Downloads
-Invoke-WebRequest "$base/UsageAI-Bar-$V-windows-$A-setup.exe" -OutFile "UsageAI-Bar-$V-windows-$A-setup.exe"
+Invoke-WebRequest "$base/Burnrate-$V-windows-$A-setup.exe" -OutFile "Burnrate-$V-windows-$A-setup.exe"
 Invoke-WebRequest "$base/SHA256SUMS" -OutFile SHA256SUMS
-(Get-FileHash "UsageAI-Bar-$V-windows-$A-setup.exe").Hash.ToLower()
+(Get-FileHash "Burnrate-$V-windows-$A-setup.exe").Hash.ToLower()
 Select-String "windows-$A-setup.exe" SHA256SUMS      # iki karma aynı olmalı
 ```
 
 ## A. Kurucu (önerilen)
 
-1. [VM] İndirilen `UsageAI-Bar-0.3.0-windows-<mimari>-setup.exe`'ye çift tıkla.
+1. [VM] İndirilen `Burnrate-0.5.0-windows-<mimari>-setup.exe`'ye çift tıkla.
 2. SmartScreen "Windows bilgisayarınızı korudu" derse: **Ek bilgi → Yine de çalıştır**
    (More info → Run anyway). Dosya henüz kod imzalı değil; bu beklenen bir durum.
-3. Dil seç (Türkçe/English) → **Yükle** → **Son** ("UsageAI Bar'ı çalıştır" işaretli kalsın).
-4. Yönetici izni istenmez. Kurulum yeri: `%LOCALAPPDATA%\Programs\UsageAI Bar`.
-   Başlat menüsünde "UsageAI Bar" kısayolu oluşur.
+3. Dil seç (Türkçe/English) → **Yükle** → **Son** ("Burnrate'i çalıştır" işaretli kalsın).
+4. Yönetici izni istenmez. Kurulum yeri: `%LOCALAPPDATA%\Programs\Burnrate`.
+   Başlat menüsünde "Burnrate" kısayolu oluşur.
 
 Komutla da olur (sessiz kurulum):
 
 ```powershell
 # [VM]
 cd $env:USERPROFILE\Downloads
-.\UsageAI-Bar-$V-windows-$A-setup.exe /S        # $V ve $A yukarıdaki indirme bloğundan
-& "$env:LOCALAPPDATA\Programs\UsageAI Bar\UsageAI Bar.exe"
+.\Burnrate-$V-windows-$A-setup.exe /S        # $V ve $A yukarıdaki indirme bloğundan
+& "$env:LOCALAPPDATA\Programs\Burnrate\Burnrate.exe"
 ```
 
 ## B. Taşınabilir zip
@@ -46,19 +46,19 @@ cd $env:USERPROFILE\Downloads
 ```powershell
 # [VM]
 cd $env:USERPROFILE\Downloads
-Invoke-WebRequest "$base/UsageAI-Bar-$V-windows-$A.zip" -OutFile "UsageAI-Bar-$V-windows-$A.zip"
-Expand-Archive ".\UsageAI-Bar-$V-windows-$A.zip" -DestinationPath C:\UsageAI -Force
-Unblock-File -Path "C:\UsageAI\UsageAI Bar\*"       # internetten gelen dosya işaretini kaldırır
-& "C:\UsageAI\UsageAI Bar\UsageAI Bar.exe"
+Invoke-WebRequest "$base/Burnrate-$V-windows-$A.zip" -OutFile "Burnrate-$V-windows-$A.zip"
+Expand-Archive ".\Burnrate-$V-windows-$A.zip" -DestinationPath C:\Burnrate -Force
+Unblock-File -Path "C:\Burnrate\Burnrate\*"       # internetten gelen dosya işaretini kaldırır
+& "C:\Burnrate\Burnrate\Burnrate.exe"
 ```
 
 ## Doğrula
 
 ```powershell
 # [VM]
-& "$env:LOCALAPPDATA\Programs\UsageAI Bar\usageai-core.exe" version     # 0.3.0 (zip ise C:\UsageAI\UsageAI Bar\)
-& "$env:LOCALAPPDATA\Programs\UsageAI Bar\usageai-core.exe" summary     # dönem tablosu (kayıt yoksa sıfırlar)
-Get-Process "UsageAI Bar"                                                # uygulama çalışıyor
+& "$env:LOCALAPPDATA\Programs\Burnrate\burnrate-core.exe" version     # 0.5.0 (zip ise C:\Burnrate\Burnrate\)
+& "$env:LOCALAPPDATA\Programs\Burnrate\burnrate-core.exe" summary     # dönem tablosu (kayıt yoksa sıfırlar)
+Get-Process "Burnrate"                                                # uygulama çalışıyor
 ```
 
 Uygulama açılınca **pencere açılmaz**: görev çubuğunun sağında, saatin solundaki bildirim
@@ -75,19 +75,19 @@ aç. Gerçek kullanıcı klasörüne dokunmaz.
 winget install -e --id Python.Python.3.13 --accept-source-agreements --accept-package-agreements
 # PowerShell'i kapatıp yeniden aç (PATH yenilensin)
 cd $env:USERPROFILE\Downloads
-Invoke-WebRequest https://github.com/kutluhangil/UsageAI-Bar/archive/refs/heads/main.zip -OutFile src.zip
+Invoke-WebRequest https://github.com/kutluhangil/Burnrate/archive/refs/heads/main.zip -OutFile src.zip
 Expand-Archive .\src.zip -DestinationPath . -Force
 
 # 2) Deneme kayıtları
-python .\UsageAI-Bar-main\scripts\demo-logs.py C:\usageai-demo
+python .\Burnrate-main\scripts\demo-logs.py C:\burnrate-demo
 
 # 3) Açık uygulamayı kapat (tepsi simgesi → sağ tık → Çık), sonra deneme verisiyle aç
-$env:USERPROFILE       = "C:\usageai-demo"
-$env:CLAUDE_CONFIG_DIR = "C:\usageai-demo\.claude"
-$env:CODEX_HOME        = "C:\usageai-demo\.codex"
-$env:USAGEAI_DATA_DIR  = "C:\usageai-demo\data"
-$env:USAGEAI_CONFIG_DIR = "C:\usageai-demo\config"
-& "$env:LOCALAPPDATA\Programs\UsageAI Bar\UsageAI Bar.exe"
+$env:USERPROFILE       = "C:\burnrate-demo"
+$env:CLAUDE_CONFIG_DIR = "C:\burnrate-demo\.claude"
+$env:CODEX_HOME        = "C:\burnrate-demo\.codex"
+$env:BURNRATE_DATA_DIR  = "C:\burnrate-demo\data"
+$env:BURNRATE_CONFIG_DIR = "C:\burnrate-demo\config"
+& "$env:LOCALAPPDATA\Programs\Burnrate\Burnrate.exe"
 ```
 
 Not: bu değişkenler yalnız o PowerShell penceresinde geçerlidir. Uygulama tek örnek çalışır;
@@ -95,12 +95,12 @@ başka bir kopya açıksa yeni komut yalnız onun panelini açar, bu yüzden ön
 
 ## Kaldırma
 
-**Ayarlar → Uygulamalar → Yüklü uygulamalar → UsageAI Bar → Kaldır**, ya da:
+**Ayarlar → Uygulamalar → Yüklü uygulamalar → Burnrate → Kaldır**, ya da:
 
 ```powershell
 # [VM]
-& "$env:LOCALAPPDATA\Programs\UsageAI Bar\Uninstall.exe" /S
-Remove-Item -Recurse -Force "$env:APPDATA\UsageAI-Bar", "$env:LOCALAPPDATA\UsageAI-Bar" -ErrorAction SilentlyContinue
+& "$env:LOCALAPPDATA\Programs\Burnrate\Uninstall.exe" /S
+Remove-Item -Recurse -Force "$env:APPDATA\Burnrate", "$env:LOCALAPPDATA\Burnrate" -ErrorAction SilentlyContinue
 ```
 
 (Kaldırıcı ayarları ve defteri bilerek bırakır; ikinci satır onları da siler.)

@@ -5,7 +5,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/model"
+	"github.com/kutluhangil/Burnrate/core/internal/model"
 )
 
 var periodLabels = map[string]string{

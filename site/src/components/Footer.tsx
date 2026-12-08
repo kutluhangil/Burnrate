@@ -10,7 +10,7 @@ export function Footer({ copy }: { copy: SiteCopy["footer"] }) {
           <div className="flex items-center gap-2.5">
             <img src="/favicon.png" alt="" width={24} height={24} className="rounded-md" />
             <span lang="en" className="text-[15px] font-semibold tracking-[-0.02em] text-[#151514]">
-              UsageAI Bar
+              Burnrate
             </span>
             <span className="text-xs text-[#74726d]">v{RELEASE.version}</span>
           </div>

@@ -1,4 +1,4 @@
-// Renders every UsageAI Bar icon from docs/design/icon-master.png (Token Totem).
+// Renders every Burnrate icon from docs/design/icon-master.png (Token Totem).
 // Writes the macOS AppIcon set, docs/design/icon.png and the Linux/Windows 48–512 PNGs.
 // Usage: swift scripts/make-icon.swift [repo-root]
 import AppKit

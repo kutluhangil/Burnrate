@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Syncs UsageAI Bar's real HTML/CSS/JS frontend (windows/frontend) into site/public/tour
+ * Syncs Burnrate's real HTML/CSS/JS frontend (windows/frontend) into site/public/tour
  * so the website's interactive tour never drifts from the real desktop app UI.
  *
  * Skips gracefully when ../windows/frontend is absent (e.g. inside the isolated site Docker build).
@@ -22,7 +22,7 @@ if (!fs.existsSync(srcDir)) {
 }
 
 const HOOK_ANCHOR = 'apply(await call("State"));'
-const HOOK_LINE = "window.__USAGEAI_APPLY__ = (st) => apply(st, false);"
+const HOOK_LINE = "window.__BURNRATE_APPLY__ = (st) => apply(st, false);"
 
 function transformAppJs(raw) {
   if (raw.includes(HOOK_LINE)) return raw

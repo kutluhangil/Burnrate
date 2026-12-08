@@ -1,6 +1,6 @@
-# UsageAI Bar — Tanıtım Sitesi, v0.3.0 Paketleme ve Sunucu Yayını Planı
+# Burnrate — Tanıtım Sitesi, v0.3.0 Paketleme ve Sunucu Yayını Planı
 
-> Hedef adres: `https://usageai.kutluhangil.dev` (`macmini-server` üzerinde Docker + Cloudflare Tunnel `usageai-site`)
+> Hedef adres: `https://burnrate.kutluhangil.dev` (`macmini-server` üzerinde Docker + Cloudflare Tunnel `burnrate-site`)
 > Dil: Türkçe (`/`) ve İngilizce (`/en/`) · Tema: Tek tema (Perde taş kâğıt `#ebe9e5` + mürekkep `#151514`, koyu mod anahtarı yok)
 > Etkileşim: `SplitGapHero` ilk ekran + Perde kalıbında `macOS / Windows / Linux` seçicili ve otomatik/tıklanabilir bölümlü canlı uygulama turu (`Take the tour` / `Uygulamayı dene`)
 
@@ -13,7 +13,7 @@ Yapılan ön araştırmada üç platform derlemesi ve sunucu yayını için tüm
 - **macOS derleme (Mac):** `xcodegen`, `xcodebuild`, `swiftlint` kurulu → evrensel (`arm64 + x86_64`) `.app` ve `.dmg` üretilebilir.
 - **Windows çapraz derleme (Mac):** `~/go/bin/wails3` ve `/opt/homebrew/bin/makensis` kurulu → `amd64` ve `arm64` için `.zip` ve NSIS `-setup.exe` üretilebilir.
 - **Linux derleme (`macmini-server`):** `docker --context macmini` (`29.10.1`, Intel `amd64`) aktif → sunucu üzerinde `.deb` (`amd64` + `arm64`) ve testler çalıştırılabilir (Docker Desktop kullanılmaz).
-- **Cloudflare & GitHub (Mac):** `~/.cloudflared/cert.pem` ve `gh` CLI hazır → `usageai-site` tüneli ve `v0.3.0` GitHub Release doğrudan oluşturulabilir.
+- **Cloudflare & GitHub (Mac):** `~/.cloudflared/cert.pem` ve `gh` CLI hazır → `burnrate-site` tüneli ve `v0.3.0` GitHub Release doğrudan oluşturulabilir.
 
 ---
 
@@ -27,7 +27,7 @@ Prompttaki `SplitGapHero` gereksinimleriyle sunucudaki statik `nginx` mimarisini
 - **Öz-barındırılan (self-hosted) fontlar:** `@fontsource/inter`, `@fontsource/inter-tight`, `@fontsource-variable/geist` ve `@fontsource/instrument-serif` paketleriyle tüm fontlar kendi sunucumuzdan yüklenir (Google Fonts dış isteği kaldırılır, sıkı `Content-Security-Policy` ile tam uyum sağlanır).
 
 ```text
-UsageAI-Bar/
+Burnrate/
 ├─ site/
 │  ├─ components.json                 # shadcn yapılandırması (@/components/ui)
 │  ├─ index.html                      # Türkçe kök giriş (/)
@@ -41,7 +41,7 @@ UsageAI-Bar/
 │  │  ├─ og-cover.png                 # 1200×630 sosyal paylaşım görseli
 │  │  ├─ hero-panel-tr.webp           # SplitGapHero için şeffaf kesim dikey ürün görseli (TR)
 │  │  ├─ hero-panel-en.webp           # SplitGapHero için şeffaf kesim dikey ürün görseli (EN)
-│  │  └─ tour/                        # İframe içi canlı etkileşimli UsageAI Bar sahnesi
+│  │  └─ tour/                        # İframe içi canlı etkileşimli Burnrate sahnesi
 │  ├─ src/
 │  │  ├─ components/
 │  │  │  ├─ ui/
@@ -77,11 +77,11 @@ UsageAI-Bar/
 - **Tek tema:** Koyu/açık anahtarı yok. `SplitGapHero`'nun alt ufuk alanı (`field: "#ebe9e5"`) doğrudan Perde'nin taş kâğıt zeminine (`#ebe9e5`, kartlar `#f5f4f1`, mürekkep `#151514`) bağlanır.
 - **Gökyüzü ve ürün kesimi (`SplitGapHero`):**
   - Gökyüzü: açık atmosferik mavi-taş geçişi (`["#3f8ec4", "#84c0e2", "#e2ecef"]`) → ufukta `#ebe9e5` taş zemine kavuşur.
-  - Ortadaki ürün (`product`): stok görsel yerine **UsageAI Bar'ın gerçek dikey ember paneli + üstte yürüyen Bit menü çubuğu hapı + Token Totem rozeti** (şeffaf zeminli `.webp`, ~`558×880` oranında). İmleçle 3B eğilir, birkaç saniyede bir üzerinden ışık parlaması (`sgh-glint`) geçer.
+  - Ortadaki ürün (`product`): stok görsel yerine **Burnrate'in gerçek dikey ember paneli + üstte yürüyen Bit menü çubuğu hapı + Token Totem rozeti** (şeffaf zeminli `.webp`, ~`558×880` oranında). İmleçle 3B eğilir, birkaç saniyede bir üzerinden ışık parlaması (`sgh-glint`) geçer.
   - Başlık ikiye ayrılır:
     - TR: `left="Tokenlarını gör."` · `right="Maliyeti bil."`
     - EN: `left="Every token."` · `right="Priced live."`
-  - Üst menüde `UsageAI Bar` (Token Totem ikonuyla), bölüm bağlantıları (`Tur`, `Özellikler`, `Kurallar`, `İndir`, `SSS`), `GitHub` ve `TR / EN` dil geçişi yer alır. Ana CTA ziyaretçinin işletim sistemini algılayıp doğrudan uygun indiriciye/bölüme götürür.
+  - Üst menüde `Burnrate` (Token Totem ikonuyla), bölüm bağlantıları (`Tur`, `Özellikler`, `Kurallar`, `İndir`, `SSS`), `GitHub` ve `TR / EN` dil geçişi yer alır. Ana CTA ziyaretçinin işletim sistemini algılayıp doğrudan uygun indiriciye/bölüme götürür.
   - Türkçe büyük harf kuralı: `Windows`, `Linux`, `macOS`, `Claude Code`, `Codex`, `Antigravity`, `Gemini CLI` adları `<span lang="en">` ile korunur (`WİNDOWS` hatası önlenir).
 
 ### 1.3 `01 — Tur` Canlı Uygulama Önizlemesi (`perde.kutluhangil.dev` Kalıbı)
@@ -89,9 +89,9 @@ Görseldeki `Take the tour.` bölümüyle birebir aynı sahne ve kontrol mimaris
 - **Üst başlık:** Solda `— 01 — TUR` + `Uygulamayı *dene.*` (`Take the *tour.*`), sağda açıklama (*"Bu sahne gerçek uygulamanın birebir kopyasıdır. Bölümler kendiliğinden ilerler; içeride istediğin yere tıklayabilirsin."*).
 - **1200×750 Karanlık Sahne (`frame`):**
   - Seçili işletim sistemine göre masaüstü çerçevesi canlı değişir:
-    - **macOS:** Üstte macOS menü çubuğu (sağda yürüyen piksel **Bit** + `~$6.79`), altından sarkan buzlu cam ember **UsageAI Bar** paneli.
+    - **macOS:** Üstte macOS menü çubuğu (sağda yürüyen piksel **Bit** + `~$6.79`), altından sarkan buzlu cam ember **Burnrate** paneli.
     - **Windows:** Altta Windows 11 görev çubuğu ve sistem tepsisi (saatin yanında **Bit**), tepsinin üstünde açılan çerçevesiz Wails ember paneli.
-    - **Linux:** Üstte Ubuntu GNOME barı (`Etkinlikler`, saat, sağda AppIndicator **Bit** + `$6.79`), ortada `Adw.HeaderBar`'lı GTK 4 **UsageAI Bar** penceresi.
+    - **Linux:** Üstte Ubuntu GNOME barı (`Etkinlikler`, saat, sağda AppIndicator **Bit** + `$6.79`), ortada `Adw.HeaderBar`'lı GTK 4 **Burnrate** penceresi.
   - Sahne içindeki uygulama `windows/frontend` kod tabanından uyarlanan gerçek etkileşimli arayüzdür:
     - Dönem geçişleri (`Bugün · Hafta · Ay · 30g · Yıl · Tümü`), sayarak değişen tutar ve alttan yaylanarak büyüyen yığılı grafik çubukları (üzerine gelince gün/tutar/token okunur).
     - Araç satırlarına tıklayınca açılan ayrıntılar, Projeler kartı, Abonelik Limitleri kartı.
@@ -118,7 +118,7 @@ Görseldeki `Take the tour.` bölümüyle birebir aynı sahne ve kontrol mimaris
 3. Gerçek uygulamadan şeffaf zeminli dikey ürün görsellerinin (`hero-panel-tr.webp`, `hero-panel-en.webp`) ve yeni **Token Totem** favicon / OG görsellerinin üretilmesi.
 
 ### Faz 2 — Canlı Uygulama Turu (`01 — Tur`) ve Sayfa Bölümleri
-1. `public/tour/` altında gerçek UsageAI Bar panel/ayarlar kodunu kullanan, `postMessage` köprüsüyle dış bölüm çubuğu ve `macOS | Windows | Linux` çerçeve seçicisiyle haberleşen canlı önizleme sahnesinin kurulması.
+1. `public/tour/` altında gerçek Burnrate panel/ayarlar kodunu kullanan, `postMessage` köprüsüyle dış bölüm çubuğu ve `macOS | Windows | Linux` çerçeve seçicisiyle haberleşen canlı önizleme sahnesinin kurulması.
 2. Perde kalıbındaki cam bölüm çubuğu (`<`, `⏸/▷`, `1 / 6`, ilerleme çizgisi, `>`) ve işletim sistemi seçici kapsülün (`InteractiveTour.tsx`) yazılması.
 3. Kalan bölümlerin TR ve EN içeriklerle tamamlanması:
    - `02 — Özellikler` (`FeaturesSection.tsx`)
@@ -128,30 +128,30 @@ Görseldeki `Take the tour.` bölümüyle birebir aynı sahne ve kontrol mimaris
 4. Playwright ile masaüstü + mobil kırılım, TR/EN geçişi, tıklanabilirlik (`elementFromPoint`), konsol hatası = 0 ve canlı tur etkileşimi testlerinin yazılıp geçirilmesi.
 
 ### Faz 3 — `v0.3.0` Sürüm Artışı, `README.md` Revizyonu ve Üç Platform Derlemesi
-1. Sürüm numarasının tüm hedeflerde `0.3.0` yapılması (`app/project.yml`, `linux/usageai_bar/__init__.py`, `metainfo.xml`, `linux/packaging/Dockerfile`, `PKGBUILD`, `site/src/data/release.ts`).
+1. Sürüm numarasının tüm hedeflerde `0.3.0` yapılması (`app/project.yml`, `linux/burnrate/__init__.py`, `metainfo.xml`, `linux/packaging/Dockerfile`, `PKGBUILD`, `site/src/data/release.ts`).
 2. Uygulamanın yeni görsellerinin (Token Totem ikonu + Güncellemeler kartı açık Ayarlar + Panel) ekransız (offscreen) 2× çözünürlükte yeniden üretilip `docs/media/` altına konması.
 3. `README.md` dosyasının `readme-tema` standardına sadık kalarak güncellenmesi:
-   - Canlı site bağlantısı (`https://usageai.kutluhangil.dev`), `0.3.0` indirme komutları, "Check for updates" özelliği ve güncel ekran görüntüleri.
+   - Canlı site bağlantısı (`https://burnrate.kutluhangil.dev`), `0.3.0` indirme komutları, "Check for updates" özelliği ve güncel ekran görüntüleri.
 4. Üç platform paketlerinin üretilmesi ve `SHA256SUMS` hazırlanması:
-   - **Mac'te:** `./scripts/release-macos.sh --install` → `dist/UsageAI-Bar-0.3.0.dmg`
-   - **Mac'te:** `./scripts/build-windows.sh 0.3.0` → `dist/windows/UsageAI-Bar-0.3.0-windows-{amd64,arm64}-{setup.exe,zip}`
-   - **`macmini-server` Docker'da (Mac'ten `--context macmini` ile):** `dist/linux/usageai-bar_0.3.0_{amd64,arm64}.deb`
-   - **Mac'te:** 6 adet tekil `usageai-core-*` ikilisi + `PKGBUILD` + `SHA256SUMS`.
+   - **Mac'te:** `./scripts/release-macos.sh --install` → `dist/Burnrate-0.3.0.dmg`
+   - **Mac'te:** `./scripts/build-windows.sh 0.3.0` → `dist/windows/Burnrate-0.3.0-windows-{amd64,arm64}-{setup.exe,zip}`
+   - **`macmini-server` Docker'da (Mac'ten `--context macmini` ile):** `dist/linux/burnrate_0.3.0_{amd64,arm64}.deb`
+   - **Mac'te:** 6 adet tekil `burnrate-core-*` ikilisi + `PKGBUILD` + `SHA256SUMS`.
 5. *(Kutluhan'ın git/release onayıyla)* `main` commit/push (AI imzasız, `git log -1` denetimli), `v0.3.0` etiketi, 15 dosyalı GitHub Release yüklemesi (`gh release create v0.3.0`) ve GitHub `About` homepage güncellemesi.
 
 ### Faz 4 — `macmini-server` Üzerine Yayın (`sunucu-yayin`)
 1. `site/deploy/` dosyalarının hazırlanması (`Dockerfile`, `nginx.conf`, `compose.yaml`) ve `.gitignore`'a `site/deploy/tunnel.env`, `site/node_modules`, `site/dist` eklenip `git check-ignore` ile doğrulanması.
 2. **Mac'te** Cloudflare Tunnel kurulumu (token ekrana yazdırılmaz):
    ```bash
-   cloudflared tunnel create usageai-site
-   cloudflared tunnel route dns usageai-site usageai.kutluhangil.dev
-   (umask 077; printf 'TUNNEL_TOKEN=%s\n' "$(cloudflared tunnel token usageai-site)" > site/deploy/tunnel.env)
+   cloudflared tunnel create burnrate-site
+   cloudflared tunnel route dns burnrate-site burnrate.kutluhangil.dev
+   (umask 077; printf 'TUNNEL_TOKEN=%s\n' "$(cloudflared tunnel token burnrate-site)" > site/deploy/tunnel.env)
    ```
 3. **Mac'ten `macmini-server`'a** yayın (`scripts/site-deploy.sh`):
    ```bash
    docker --context macmini compose -f site/deploy/compose.yaml up -d --build
    ```
 4. Doğrulama ve kayıt:
-   - `usageai-site-cloudflared-1` günlüğünde 4 `Registered tunnel connection` satırı.
-   - `https://usageai.kutluhangil.dev/health`, `/` ve `/en/` üzerinde HTTP 200 kontrolü.
-   - `~/.config/agents/macmini-server.md` ve `~/Neural-Vault/Projects/UsageAI-Bar/UsageAI-Bar.md` güncellemesi.
+   - `burnrate-site-cloudflared-1` günlüğünde 4 `Registered tunnel connection` satırı.
+   - `https://burnrate.kutluhangil.dev/health`, `/` ve `/en/` üzerinde HTTP 200 kontrolü.
+   - `~/.config/agents/macmini-server.md` ve `~/Neural-Vault/Projects/Burnrate/Burnrate.md` güncellemesi.

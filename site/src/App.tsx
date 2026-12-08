@@ -35,7 +35,7 @@ export function App({ lang }: { lang: Lang }) {
   return (
     <div className="min-h-screen bg-[#ebe9e5] text-[#151514]">
       <SplitGapHero
-        brand="UsageAI Bar"
+        brand="Burnrate"
         brandIcon="/favicon.png"
         links={copy.nav}
         navRight={navRight}

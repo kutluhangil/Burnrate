@@ -6,9 +6,9 @@ import (
 	"sort"
 	"time"
 
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/ledger"
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/model"
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/pricing"
+	"github.com/kutluhangil/Burnrate/core/internal/ledger"
+	"github.com/kutluhangil/Burnrate/core/internal/model"
+	"github.com/kutluhangil/Burnrate/core/internal/pricing"
 )
 
 // Starts returns the first day of each period for the local date of now. "all" maps to "".
@@ -28,6 +28,24 @@ func Starts(now time.Time) map[string]string {
 	}
 }
 
+// ForecastAfter is how much of the month must have passed before Forecast gives a figure:
+// earlier, one busy or quiet day would swing it wildly.
+const ForecastAfter = 2 * 24 * time.Hour
+
+// Forecast carries the month's cost so far at the same pace to the month's end. Nil before
+// ForecastAfter or without a cost.
+func Forecast(cost float64, now time.Time) *float64 {
+	y, m, _ := now.Date()
+	start := time.Date(y, m, 1, 0, 0, 0, 0, now.Location())
+	end := start.AddDate(0, 1, 0)
+	elapsed := now.Sub(start)
+	if cost <= 0 || elapsed < ForecastAfter {
+		return nil
+	}
+	f := cost * float64(end.Sub(start)) / float64(elapsed)
+	return &f
+}
+
 // Build makes a full snapshot.
 func Build(l *ledger.Ledger, cat *pricing.Catalog, now time.Time, disabled ...string) model.Snapshot {
 	now = now.In(l.Location())
@@ -35,6 +53,10 @@ func Build(l *ledger.Ledger, cat *pricing.Catalog, now time.Time, disabled ...st
 	today := now.Format(time.DateOnly)
 	for id, start := range Starts(now) {
 		s.Periods[id] = Range(l, cat, start, today, disabled...)
+	}
+	if m, ok := s.Periods["month"]; ok {
+		m.Forecast = Forecast(m.Cost, now)
+		s.Periods["month"] = m
 	}
 	skip := disabledSet(disabled)
 	s.Daily = daily(l, cat, skip)

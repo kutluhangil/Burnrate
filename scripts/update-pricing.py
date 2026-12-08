@@ -19,7 +19,7 @@ OUT = Path(__file__).resolve().parent.parent / "core" / "internal" / "pricing" /
 def load(argv):
     if len(argv) > 1:
         return json.loads(Path(argv[1]).read_text())
-    req = urllib.request.Request("https://models.dev/api.json", headers={"User-Agent": "usageai-bar"})
+    req = urllib.request.Request("https://models.dev/api.json", headers={"User-Agent": "burnrate"})
     with urllib.request.urlopen(req, timeout=60) as resp:
         return json.load(resp)
 

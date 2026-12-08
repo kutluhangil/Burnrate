@@ -8,14 +8,14 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/fx"
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/ledger"
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/model"
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/pricing"
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/quota"
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/report"
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/scan"
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/sources"
+	"github.com/kutluhangil/Burnrate/core/internal/fx"
+	"github.com/kutluhangil/Burnrate/core/internal/ledger"
+	"github.com/kutluhangil/Burnrate/core/internal/model"
+	"github.com/kutluhangil/Burnrate/core/internal/pricing"
+	"github.com/kutluhangil/Burnrate/core/internal/quota"
+	"github.com/kutluhangil/Burnrate/core/internal/report"
+	"github.com/kutluhangil/Burnrate/core/internal/scan"
+	"github.com/kutluhangil/Burnrate/core/internal/sources"
 )
 
 type Options struct {

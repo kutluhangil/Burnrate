@@ -5,20 +5,20 @@ import Testing
 @Suite("UpdateCheck")
 struct UpdateCheckTests {
     @Test func parsesReleaseAndSelectsDMG() throws {
-        let base = "https://github.com/kutluhangil/UsageAI-Bar/releases/download/v0.3.0"
+        let base = "https://github.com/kutluhangil/Burnrate/releases/download/v0.3.0"
         let json = """
         {
           "tag_name": "v0.3.0",
-          "html_url": "https://github.com/kutluhangil/UsageAI-Bar/releases/tag/v0.3.0",
+          "html_url": "https://github.com/kutluhangil/Burnrate/releases/tag/v0.3.0",
           "assets": [
-            {"name": "usageai-bar_0.3.0_amd64.deb", "browser_download_url": "\(base)/usageai-bar_0.3.0_amd64.deb"},
-            {"name": "UsageAI-Bar-0.3.0.dmg", "browser_download_url": "\(base)/UsageAI-Bar-0.3.0.dmg"}
+            {"name": "burnrate_0.3.0_amd64.deb", "browser_download_url": "\(base)/burnrate_0.3.0_amd64.deb"},
+            {"name": "Burnrate-0.3.0.dmg", "browser_download_url": "\(base)/Burnrate-0.3.0.dmg"}
           ]
         }
         """
         let release = try #require(UpdateCheck.parse(Data(json.utf8)))
         #expect(release.version == "0.3.0")
-        #expect(UpdateCheck.download(release).lastPathComponent == "UsageAI-Bar-0.3.0.dmg")
+        #expect(UpdateCheck.download(release).lastPathComponent == "Burnrate-0.3.0.dmg")
         #expect(UpdateCheck.download(release, suffixes: [".exe"]) == release.page)
     }
 
@@ -43,9 +43,9 @@ struct UpdateCheckTests {
         let mixedAsset = """
         {
           "tag_name": "v0.3.0",
-          "html_url": "https://github.com/kutluhangil/UsageAI-Bar/releases/tag/v0.3.0",
+          "html_url": "https://github.com/kutluhangil/Burnrate/releases/tag/v0.3.0",
           "assets": [
-            {"name": "UsageAI-Bar-0.3.0.dmg", "browser_download_url": "https://evil.example/app.dmg"}
+            {"name": "Burnrate-0.3.0.dmg", "browser_download_url": "https://evil.example/app.dmg"}
           ]
         }
         """

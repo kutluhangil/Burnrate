@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/quota"
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/sources"
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/sources/claude"
+	"github.com/kutluhangil/Burnrate/core/internal/quota"
+	"github.com/kutluhangil/Burnrate/core/internal/sources"
+	"github.com/kutluhangil/Burnrate/core/internal/sources/claude"
 )
 
 func line(ts time.Time, stop string) string {

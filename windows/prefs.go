@@ -9,7 +9,7 @@ import (
 )
 
 // Preferences are the same choices as the macOS and Linux apps, kept in
-// %APPDATA%\UsageAI-Bar\settings.json. Amounts are in USD.
+// %APPDATA%\Burnrate\settings.json. Amounts are in USD.
 type Preferences struct {
 	TrayText         string             `json:"tray_text"`
 	DefaultPeriod    string             `json:"default_period"`
@@ -52,7 +52,7 @@ func defaultPreferences() Preferences {
 }
 
 func configDir() string {
-	if d := os.Getenv("USAGEAI_CONFIG_DIR"); d != "" {
+	if d := os.Getenv("BURNRATE_CONFIG_DIR"); d != "" {
 		return d
 	}
 	base, err := os.UserConfigDir()
@@ -60,7 +60,7 @@ func configDir() string {
 		home, _ := os.UserHomeDir()
 		base = home
 	}
-	return filepath.Join(base, "UsageAI-Bar")
+	return filepath.Join(base, "Burnrate")
 }
 
 func loadPreferences(path string) Preferences {

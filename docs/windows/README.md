@@ -1,6 +1,6 @@
-# UsageAI Bar · Windows: sanal makinede kurulum ve test (Gemini için)
+# Burnrate · Windows: sanal makinede kurulum ve test (Gemini için)
 
-Bu klasör, UsageAI Bar'ın Windows sürümünü bir Windows 11 sanal makinesinde kurup denemek için
+Bu klasör, Burnrate'in Windows sürümünü bir Windows 11 sanal makinesinde kurup denemek için
 hazırlandı. Okuyan bir yapay zekâ ajanı (Gemini) ya da Kutluhan adım adım izleyebilir.
 Ubuntu belgeleri `docs/linux/`, Arch belgeleri `docs/arch/` klasöründe; bunlara bakma.
 
@@ -16,7 +16,7 @@ Ubuntu belgeleri `docs/linux/`, Arch belgeleri `docs/arch/` klasöründe; bunlar
 
 ## Uygulama nerede durur?
 
-UsageAI Bar'ın **görev çubuğunda düğmesi ve masaüstünde penceresi yoktur.** Görev çubuğunun
+Burnrate'in **görev çubuğunda düğmesi ve masaüstünde penceresi yoktur.** Görev çubuğunun
 **sağ ucunda, saatin hemen solundaki bildirim alanında** (sistem tepsisi) piksel bir robot
 simgesi olarak yaşar:
 
@@ -24,13 +24,13 @@ simgesi olarak yaşar:
  ┌──────────────────────────────────────────────────────────────────────┐
  │   ⊞  🔍  📁  ...  (ortadaki uygulamalar)        ^  🤖  🔊 📶   14:05 │
  └──────────────────────────────────────────────────────────────────────┘
-                                                    │   └ UsageAI Bar simgesi
+                                                    │   └ Burnrate simgesi
                                                     └ gizli simgeler oku
 ```
 
 - Windows 11 yeni simgeleri önce **`^` okunun altına gizler.** Simge görünmüyorsa `^`'a tıkla;
   robotu oradan görev çubuğuna sürükleyerek kalıcı yap. Ya da **Ayarlar → Kişiselleştirme →
-  Görev çubuğu → Diğer sistem tepsisi simgeleri → UsageAI Bar: Açık**.
+  Görev çubuğu → Diğer sistem tepsisi simgeleri → Burnrate: Açık**.
 - **Sol tık:** turuncu-siyah panel simgenin hemen üstünde açılır; başka yere tıklayınca kapanır.
 - **Sağ tık:** menü (Aç, Ayarlar…, Yenile, Çık).
 - **Fareyle üstünde dur:** ipucu, ör. `Bugün ~$12,40 · 34M token`.
@@ -39,13 +39,13 @@ simgesi olarak yaşar:
 ## Kısa harita
 
 - **Uygulama:** `windows/` klasöründeki Go + Wails v3 tepsi uygulaması. Panel, Windows'un kendi
-  WebView2 bileşeninde çizilir (Windows 11'de hazır gelir). Verileri `usageai-core.exe` okur,
+  WebView2 bileşeninde çizilir (Windows 11'de hazır gelir). Verileri `burnrate-core.exe` okur,
   uygulamanın yanında gelir. Yalnız yerel kayıtlar okunur.
-- **Dosyalar** (<https://github.com/kutluhangil/UsageAI-Bar/releases/tag/v0.3.0>):
-  - `UsageAI-Bar-<sürüm>-windows-arm64-setup.exe` ve `…-arm64.zip`: ARM (Apple Silicon'daki VM).
-  - `UsageAI-Bar-<sürüm>-windows-amd64-setup.exe` ve `…-amd64.zip`: Intel/AMD (Kutluhan'ın arkadaşı).
-- **Kurulum yeri:** yönetici izni istemez, `%LOCALAPPDATA%\Programs\UsageAI Bar`. Ayarlar
-  `%APPDATA%\UsageAI-Bar`, defter `%LOCALAPPDATA%\UsageAI-Bar`.
+- **Dosyalar** (<https://github.com/kutluhangil/Burnrate/releases/tag/v0.5.0>):
+  - `Burnrate-<sürüm>-windows-arm64-setup.exe` ve `…-arm64.zip`: ARM (Apple Silicon'daki VM).
+  - `Burnrate-<sürüm>-windows-amd64-setup.exe` ve `…-amd64.zip`: Intel/AMD (Kutluhan'ın arkadaşı).
+- **Kurulum yeri:** yönetici izni istemez, `%LOCALAPPDATA%\Programs\Burnrate`. Ayarlar
+  `%APPDATA%\Burnrate`, defter `%LOCALAPPDATA%\Burnrate`.
 - **İmza:** dosyalar henüz kod imzalı değil, Windows SmartScreen uyarı verir. Bu beklenen bir
   durum; nasıl geçileceği 02'de.
 
@@ -66,7 +66,7 @@ simgesi olarak yaşar:
    kaldığını ve hiçbir tarayıcı açmadığını doğrular (bkz. 03).
 4. Bir adım tutmazsa durma: [04-sorun-giderme.md](04-sorun-giderme.md)'ye bak, olmazsa rapora
    hata çıktısıyla yaz ve sonraki adıma geç.
-5. Ekran görüntülerini `%USERPROFILE%\usageai-test\` klasörüne kaydet (`Win+Shift+S`, sonra
+5. Ekran görüntülerini `%USERPROFILE%\burnrate-test\` klasörüne kaydet (`Win+Shift+S`, sonra
    Paint'e yapıştırıp kaydet ya da Ekran Alıntısı Aracı'nın kaydet düğmesi). Raporu
-   `%USERPROFILE%\usageai-test\rapor.md` olarak yaz.
+   `%USERPROFILE%\burnrate-test\rapor.md` olarak yaz.
 6. Depoda hiçbir dosyayı değiştirme, commit atma. Sadece kur, dene, raporla.

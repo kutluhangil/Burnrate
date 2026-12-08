@@ -28,11 +28,11 @@ jobs:
       - run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
       - name: Cross-compile
         run: |
-          GOOS=darwin GOARCH=arm64 go build -o /dev/null ./cmd/usageai-core
-          GOOS=linux GOARCH=amd64 go build -o /dev/null ./cmd/usageai-core
-          GOOS=linux GOARCH=arm64 go build -o /dev/null ./cmd/usageai-core
-          GOOS=windows GOARCH=amd64 go build -o /dev/null ./cmd/usageai-core
-          GOOS=windows GOARCH=arm64 go build -o /dev/null ./cmd/usageai-core
+          GOOS=darwin GOARCH=arm64 go build -o /dev/null ./cmd/burnrate-core
+          GOOS=linux GOARCH=amd64 go build -o /dev/null ./cmd/burnrate-core
+          GOOS=linux GOARCH=arm64 go build -o /dev/null ./cmd/burnrate-core
+          GOOS=windows GOARCH=amd64 go build -o /dev/null ./cmd/burnrate-core
+          GOOS=windows GOARCH=arm64 go build -o /dev/null ./cmd/burnrate-core
 
   windows:
     name: Windows app (Go, Wails)
@@ -46,12 +46,21 @@ jobs:
       - name: Core tests on Windows
         working-directory: core
         run: go test ./...
-      - name: App vet and tests
+      - name: App vet and tests (race detector, needs cgo: the runner ships MinGW gcc)
         working-directory: windows
+        env:
+          CGO_ENABLED: "1"
         run: |
           go vet ./...
-          go test ./...
-          go build -ldflags "-H windowsgui" -o usageai-bar.exe .
+          go test -race ./...
+      - name: Build amd64 and arm64
+        working-directory: windows
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          go build -ldflags "-H windowsgui" -o burnrate.exe .
+          $env:GOARCH = "arm64"; go build -ldflags "-H windowsgui" -o burnrate-arm64.exe .
+          $env:GOARCH = "arm64"; Set-Location ../core; go build -o burnrate-core-arm64.exe ./cmd/burnrate-core
 
   app:
     name: App (Swift)
@@ -75,7 +84,7 @@ jobs:
         working-directory: app
         run: |
           xcodegen generate
-          xcodebuild -project UsageAIBar.xcodeproj -scheme UsageAIBar -configuration Release -derivedDataPath build/DerivedData -quiet build
+          xcodebuild -project Burnrate.xcodeproj -scheme Burnrate -configuration Release -derivedDataPath build/DerivedData -quiet build
 
   linux:
     name: Linux app (Python)
@@ -104,3 +113,7 @@ jobs:
       - run: npm rebuild esbuild
       - run: node scripts/sync-tour.mjs --check
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+        env:
+          CI: "1"

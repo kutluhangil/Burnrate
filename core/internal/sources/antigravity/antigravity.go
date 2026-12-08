@@ -15,9 +15,9 @@ import (
 
 	_ "modernc.org/sqlite" // pure-Go SQLite driver
 
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/model"
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/pricing"
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/sources"
+	"github.com/kutluhangil/Burnrate/core/internal/model"
+	"github.com/kutluhangil/Burnrate/core/internal/pricing"
+	"github.com/kutluhangil/Burnrate/core/internal/sources"
 )
 
 type Source struct {
@@ -77,12 +77,22 @@ func (s *Source) Read(path string, from sources.Cursor) (sources.Result, error) 
 	if err != nil {
 		return sources.Result{Cursor: from}, err
 	}
-	rows, steps, err := readStore(path)
+	st, err := readStore(path)
 	if err != nil {
 		return sources.Result{Cursor: from}, err
 	}
-	session := strings.TrimSuffix(filepath.Base(path), ".db")
+	rows, steps := st.rows, st.steps
+	conversation := strings.TrimSuffix(filepath.Base(path), ".db")
+	// A sub-agent runs in a conversation store of its own; its session is the conversation that
+	// started it, as a Claude Code sub-agent belongs to its parent session.
+	session := conversation
+	if st.root != "" {
+		session = st.root
+	}
 	var res sources.Result
+	if st.workspace != "" {
+		res.Project = sources.Project(strings.TrimRight(st.workspace, "/"))
+	}
 	for _, ts := range steps { // every step (prompt, tool call, reply) is activity
 		res.Events = append(res.Events, sources.Event{At: time.Unix(ts.sec, ts.nanos).UTC(), Session: session})
 	}
@@ -114,7 +124,7 @@ func (s *Source) Read(path string, from sources.Cursor) (sources.Result, error) 
 			m = "antigravity-unknown"
 		}
 		res.Records = append(res.Records, sources.Record{
-			Key:     sources.Key(model.Antigravity, session, id),
+			Key:     sources.Key(model.Antigravity, conversation, id),
 			At:      at,
 			Session: session,
 			Model:   PriceModel(m),
@@ -144,14 +154,21 @@ type row struct {
 
 type stamp struct{ sec, nanos int64 }
 
+type store struct {
+	rows      []row
+	steps     map[string]stamp
+	root      string // conversation that started this one; "" if unknown
+	workspace string // folder the conversation worked in; "" if unknown
+}
+
 // readStore opens the store read-only. A live store is read with its write-ahead log; if that
 // is not possible without writing (no shared-memory file), the database file alone is read.
-func readStore(path string) ([]row, map[string]stamp, error) {
-	rows, steps, err := query(path, "mode=ro&_pragma=query_only(1)&_pragma=busy_timeout(2000)")
+func readStore(path string) (store, error) {
+	st, err := query(path, "mode=ro&_pragma=query_only(1)&_pragma=busy_timeout(2000)")
 	if err != nil {
-		rows, steps, err = query(path, "immutable=1")
+		st, err = query(path, "immutable=1")
 	}
-	return rows, steps, err
+	return st, err
 }
 
 // fileURI builds the SQLite URI for a path. Windows paths become file:///C:/dir/x.db: SQLite
@@ -165,29 +182,32 @@ func fileURI(path, params string) string {
 	return u.String()
 }
 
-func query(path, params string) ([]row, map[string]stamp, error) {
+func query(path, params string) (store, error) {
 	db, err := sql.Open("sqlite", fileURI(path, params))
 	if err != nil {
-		return nil, nil, err
+		return store{}, err
 	}
 	defer db.Close()
 	db.SetMaxOpenConns(1)
 
-	var rows []row
+	st := store{steps: map[string]stamp{}}
 	err = each(db, `SELECT idx, data FROM gen_metadata WHERE typeof(data) = 'blob' ORDER BY idx`, func(idx int64, b []byte) {
-		rows = append(rows, row{idx: idx, data: b})
+		st.rows = append(st.rows, row{idx: idx, data: b})
 	})
 	if err != nil {
-		return nil, nil, fmt.Errorf("antigravity: %s: %w", filepath.Base(path), err)
+		return store{}, fmt.Errorf("antigravity: %s: %w", filepath.Base(path), err)
 	}
-	steps := map[string]stamp{}
 	// Older stores have no steps table; their turns carry their own time.
 	_ = each(db, `SELECT idx, metadata FROM steps WHERE typeof(metadata) = 'blob'`, func(_ int64, b []byte) {
 		if id, sec, nanos := parseStep(b); id != "" && sec > 0 {
-			steps[id] = stamp{sec, nanos}
+			st.steps[id] = stamp{sec, nanos}
 		}
 	})
-	return rows, steps, nil
+	// Older stores have no trajectory table either; they count as conversations of their own.
+	_ = each(db, `SELECT 0, data FROM trajectory_metadata_blob WHERE id = 'main' AND typeof(data) = 'blob'`, func(_ int64, b []byte) {
+		st.root, st.workspace = parseTrajectory(b)
+	})
+	return st, nil
 }
 
 func each(db *sql.DB, q string, fn func(idx int64, b []byte)) error {

@@ -99,7 +99,7 @@ const CLOUDS = [
 ]
 
 export default function SplitGapHero({
-  brand = "UsageAI Bar",
+  brand = "Burnrate",
   brandIcon,
   links = [
     { label: "Tour", href: "#tour" },
@@ -117,7 +117,7 @@ export default function SplitGapHero({
   secondaryCta,
   meta,
   product = "/hero-panel-en.webp",
-  productAlt = "UsageAI Bar panel",
+  productAlt = "Burnrate panel",
   sky = ["#3f8ec4", "#84c0e2", "#e2ecef"],
   field = "#ebe9e5",
   ink = "#151514",

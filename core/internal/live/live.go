@@ -6,7 +6,7 @@ import (
 	"sort"
 	"time"
 
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/model"
+	"github.com/kutluhangil/Burnrate/core/internal/model"
 )
 
 const (
@@ -21,6 +21,8 @@ const (
 type session struct {
 	provider string
 	project  string
+	branch   string
+	client   string
 	started  time.Time // start of the current turn
 	last     time.Time // last growth
 	ended    time.Time // last finished turn
@@ -68,6 +70,21 @@ func (t *Tracker) Grew(path, provider, project string, now, lastEvent, turnEnd t
 	return d
 }
 
+// Describe records the git branch and client a read of the file at path found; empty values
+// keep what was known.
+func (t *Tracker) Describe(path, branch, client string) {
+	s := t.sessions[path]
+	if s == nil {
+		return
+	}
+	if branch != "" {
+		s.branch = branch
+	}
+	if client != "" {
+		s.client = client
+	}
+}
+
 // Sessions lists live sessions at now, working first, then by last activity.
 func (t *Tracker) Sessions(now time.Time) []model.Session {
 	out := []model.Session{}
@@ -82,7 +99,7 @@ func (t *Tracker) Sessions(now time.Time) []model.Session {
 			state = model.StateWorking
 		}
 		out = append(out, model.Session{Provider: s.provider, Project: s.project, State: state,
-			StartedAt: s.started, LastEventAt: s.last})
+			StartedAt: s.started, LastEventAt: s.last, Branch: s.branch, Client: s.client})
 	}
 	sort.Slice(out, func(i, j int) bool {
 		if out[i].State != out[j].State {
@@ -103,7 +120,8 @@ func (t *Tracker) Changed(now time.Time) ([]model.Session, bool) {
 	same := len(cur) == len(t.last)
 	for i := 0; same && i < len(cur); i++ {
 		a, b := cur[i], t.last[i]
-		same = a.Provider == b.Provider && a.Project == b.Project && a.State == b.State && a.StartedAt.Equal(b.StartedAt)
+		same = a.Provider == b.Provider && a.Project == b.Project && a.State == b.State && a.StartedAt.Equal(b.StartedAt) &&
+			a.Branch == b.Branch && a.Client == b.Client
 	}
 	if same {
 		return cur, false

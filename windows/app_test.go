@@ -130,11 +130,14 @@ func TestMoneyTokensAndCurrency(t *testing.T) {
 }
 
 func TestReadEventsSkipsNoise(t *testing.T) {
-	in := "warning: not json\n{\"type\":\"activity\",\"sessions\":[{\"provider\":\"claude\",\"project\":\"x\",\"state\":\"working\",\"started_at\":\"2026-12-03T10:00:00Z\"}]}\n{}\n{\"type\":\"done\",\"provider\":\"codex\",\"duration_s\":130}\n"
+	in := "warning: not json\n{\"type\":\"activity\",\"sessions\":[{\"provider\":\"claude\",\"project\":\"x\",\"state\":\"working\",\"started_at\":\"2026-12-03T10:00:00Z\",\"branch\":\"main\",\"client\":\"cli\"}]}\n{}\n{\"type\":\"done\",\"provider\":\"codex\",\"duration_s\":130}\n"
 	var got []event
 	readEvents(strings.NewReader(in), func(e event) { got = append(got, e) })
 	if len(got) != 2 || got[0].Type != "activity" || got[0].Sessions[0].State != "working" || got[1].DurationS != 130 {
 		t.Fatalf("events = %+v", got)
+	}
+	if s := got[0].Sessions[0]; s.Branch != "main" || s.Client != "cli" {
+		t.Fatalf("branch/client = %q/%q", s.Branch, s.Client)
 	}
 	if !json.Valid(got[1].raw) {
 		t.Fatal("raw line not kept")
@@ -258,9 +261,9 @@ func TestWorkingStatusAndClock(t *testing.T) {
 }
 
 func TestUpdateCheck(t *testing.T) {
-	body := `{"tag_name":"v0.3.0","html_url":"https://github.com/kutluhangil/UsageAI-Bar/releases/tag/v0.3.0","assets":[` +
-		`{"name":"UsageAI-Bar-0.3.0-windows-amd64-setup.exe","browser_download_url":"https://github.com/kutluhangil/UsageAI-Bar/releases/download/v0.3.0/UsageAI-Bar-0.3.0-windows-amd64-setup.exe"},` +
-		`{"name":"UsageAI-Bar-0.3.0-windows-arm64-setup.exe","browser_download_url":"https://github.com/kutluhangil/UsageAI-Bar/releases/download/v0.3.0/UsageAI-Bar-0.3.0-windows-arm64-setup.exe"}]}`
+	body := `{"tag_name":"v0.3.0","html_url":"https://github.com/kutluhangil/Burnrate/releases/tag/v0.3.0","assets":[` +
+		`{"name":"Burnrate-0.3.0-windows-amd64-setup.exe","browser_download_url":"https://github.com/kutluhangil/Burnrate/releases/download/v0.3.0/Burnrate-0.3.0-windows-amd64-setup.exe"},` +
+		`{"name":"Burnrate-0.3.0-windows-arm64-setup.exe","browser_download_url":"https://github.com/kutluhangil/Burnrate/releases/download/v0.3.0/Burnrate-0.3.0-windows-arm64-setup.exe"}]}`
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write([]byte(body))
 	}))
@@ -287,7 +290,7 @@ func TestUpdateCheck(t *testing.T) {
 	if _, ok := parseRelease([]byte(`{"tag_name":"v1.0","html_url":"https://evil.example/rel"}`)); ok {
 		t.Fatal("accepted non-github release")
 	}
-	mixed, ok := parseRelease([]byte(`{"tag_name":"v1.0","html_url":"https://github.com/kutluhangil/UsageAI-Bar/releases/tag/v1.0","assets":[{"name":"x.exe","browser_download_url":"https://evil.example/x.exe"}]}`))
+	mixed, ok := parseRelease([]byte(`{"tag_name":"v1.0","html_url":"https://github.com/kutluhangil/Burnrate/releases/tag/v1.0","assets":[{"name":"x.exe","browser_download_url":"https://evil.example/x.exe"}]}`))
 	if !ok || len(mixed.Assets) != 0 {
 		t.Fatalf("evil asset not filtered: ok=%v assets=%+v", ok, mixed.Assets)
 	}

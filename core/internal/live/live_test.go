@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/model"
+	"github.com/kutluhangil/Burnrate/core/internal/model"
 )
 
 var t0 = time.Date(2026, 12, 3, 10, 0, 0, 0, time.UTC)
@@ -63,5 +63,25 @@ func TestOldMarkerDuringNewWorkIsIgnored(t *testing.T) {
 	tr := New()
 	if d := tr.Grew("a", "claude", "", sec(50), sec(50), sec(10)); d != nil {
 		t.Fatal("an end marker older than the latest activity is not a finished turn")
+	}
+}
+
+func TestDescribeKeepsBranchAndClient(t *testing.T) {
+	tr := New()
+	now := time.Now()
+	tr.Grew("a.jsonl", "claude", "Burnrate", now, time.Time{}, time.Time{})
+	tr.Describe("a.jsonl", "main", "cli")
+	tr.Describe("a.jsonl", "", "")
+	tr.Describe("missing.jsonl", "x", "y")
+	got := tr.Sessions(now)
+	if len(got) != 1 || got[0].Branch != "main" || got[0].Client != "cli" {
+		t.Fatalf("sessions = %+v", got)
+	}
+	if _, changed := tr.Changed(now); !changed {
+		t.Fatal("first Changed should report a change")
+	}
+	tr.Describe("a.jsonl", "feature", "")
+	if _, changed := tr.Changed(now); !changed {
+		t.Fatal("a new branch should count as a change")
 	}
 }

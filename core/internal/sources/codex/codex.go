@@ -15,9 +15,9 @@ import (
 
 	"github.com/klauspost/compress/zstd"
 
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/model"
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/pricing"
-	"github.com/kutluhangil/UsageAI-Bar/core/internal/sources"
+	"github.com/kutluhangil/Burnrate/core/internal/model"
+	"github.com/kutluhangil/Burnrate/core/internal/pricing"
+	"github.com/kutluhangil/Burnrate/core/internal/sources"
 )
 
 type Source struct {
@@ -163,14 +163,15 @@ func (s *Source) Read(path string, from sources.Cursor) (sources.Result, error) 
 				st.Session = p.ID
 			}
 			if p.Cwd != "" {
-				res.Project = filepath.Base(p.Cwd)
+				res.Project = sources.Project(p.Cwd)
 			}
+			return // opening Codex is not work: a session never prompted adds no active time or session
 		case l.Type == "turn_context":
 			if p.Model != "" {
 				st.Model = p.Model
 			}
 			if p.Cwd != "" && res.Project == "" {
-				res.Project = filepath.Base(p.Cwd)
+				res.Project = sources.Project(p.Cwd)
 			}
 		case l.Type == "event_msg" && p.Type == "task_complete":
 			res.TurnEnd = at

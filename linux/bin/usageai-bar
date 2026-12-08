@@ -1,8 +1,0 @@
-#!/usr/bin/python3
-# UsageAI Bar for Linux launcher, installed as /usr/bin/usageai-bar by the .deb.
-import sys
-
-sys.path.insert(0, "/usr/lib/usageai-bar")
-from usageai_bar.ui.app import main  # noqa: E402
-
-sys.exit(main())

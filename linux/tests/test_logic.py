@@ -5,11 +5,11 @@ import unittest
 from datetime import date
 from pathlib import Path
 
-from usageai_bar import fmt
-from usageai_bar.config import Preferences
-from usageai_bar.model import Day, DayEntry
+from burnrate import fmt
+from burnrate.config import Preferences
+from burnrate.model import Day, DayEntry
 
-PKG = Path(__file__).resolve().parents[1] / "usageai_bar"
+PKG = Path(__file__).resolve().parents[1] / "burnrate"
 
 
 def day(d: str, cost: float) -> Day:
@@ -99,7 +99,7 @@ class PreferencesTest(unittest.TestCase):
             self.assertEqual(q.periods, ["today", "week", "month", "last30", "year", "all"])
 
     def test_currency(self):
-        from usageai_bar.model import Rates
+        from burnrate.model import Rates
         p = Preferences(currency="TRY")
         fx = Rates("2026-12-03", {"EUR": 0.92, "TRY": 50.0})
         self.assertEqual(p.display(None), fmt.USD)  # no rate yet: stays in dollars
@@ -110,8 +110,8 @@ class PreferencesTest(unittest.TestCase):
         self.assertEqual(fmt.money(10, ".", p.display(fx)), "€9.20")
 
     def test_budget_alerts_once_per_level(self):
-        from usageai_bar.budget import BudgetWatcher
-        from usageai_bar.model import Snapshot
+        from burnrate.budget import BudgetWatcher
+        from burnrate.model import Snapshot
         snap = json.loads((PKG.parents[1] / "core" / "testdata" / "snapshot-v1.json").read_text())
         s = Snapshot.from_json(snap)
         with tempfile.TemporaryDirectory() as tmp:
@@ -124,8 +124,8 @@ class PreferencesTest(unittest.TestCase):
         self.assertEqual((fmt.budget_level(5, 0), fmt.budget_level(7, 10), fmt.budget_level(10, 10)), (0, 0, 100))
 
     def test_export_csv(self):
-        from usageai_bar.export import daily_csv
-        from usageai_bar.model import Snapshot
+        from burnrate.export import daily_csv
+        from burnrate.model import Snapshot
         s = Snapshot.from_json(json.loads((PKG.parents[1] / "core" / "testdata" / "snapshot-v1.json").read_text()))
         lines = daily_csv(s).splitlines()
         self.assertEqual(lines[0], "date,tool,cost_usd,tokens,active_minutes")
@@ -143,17 +143,17 @@ class PreferencesTest(unittest.TestCase):
 
 class UpdateCheckTest(unittest.TestCase):
     def test_parse_compare_and_download(self):
-        from usageai_bar import update_check
+        from burnrate import update_check
         raw = json.dumps({
             "tag_name": "v0.3.0",
-            "html_url": "https://github.com/kutluhangil/UsageAI-Bar/releases/tag/v0.3.0",
+            "html_url": "https://github.com/kutluhangil/Burnrate/releases/tag/v0.3.0",
             "assets": [
-                {"name": "usageai-bar_0.3.0_amd64.deb",
-                 "browser_download_url": "https://github.com/kutluhangil/UsageAI-Bar/releases/download/v0.3.0/usageai-bar_0.3.0_amd64.deb"},
-                {"name": "usageai-bar_0.3.0_arm64.deb",
-                 "browser_download_url": "https://github.com/kutluhangil/UsageAI-Bar/releases/download/v0.3.0/usageai-bar_0.3.0_arm64.deb"},
+                {"name": "burnrate_0.3.0_amd64.deb",
+                 "browser_download_url": "https://github.com/kutluhangil/Burnrate/releases/download/v0.3.0/burnrate_0.3.0_amd64.deb"},
+                {"name": "burnrate_0.3.0_arm64.deb",
+                 "browser_download_url": "https://github.com/kutluhangil/Burnrate/releases/download/v0.3.0/burnrate_0.3.0_arm64.deb"},
                 {"name": "PKGBUILD",
-                 "browser_download_url": "https://github.com/kutluhangil/UsageAI-Bar/releases/download/v0.3.0/PKGBUILD"},
+                 "browser_download_url": "https://github.com/kutluhangil/Burnrate/releases/download/v0.3.0/PKGBUILD"},
             ],
         })
         rel = update_check.parse(raw)
@@ -171,7 +171,7 @@ class UpdateCheckTest(unittest.TestCase):
         self.assertIsNone(update_check.parse(json.dumps({"tag_name": "v1.0", "html_url": "https://evil.example/rel"})))
         evil_asset = update_check.parse(json.dumps({
             "tag_name": "v1.0",
-            "html_url": "https://github.com/kutluhangil/UsageAI-Bar/releases/tag/v1.0",
+            "html_url": "https://github.com/kutluhangil/Burnrate/releases/tag/v1.0",
             "assets": [{"name": "a.deb", "browser_download_url": "https://evil.example/a.deb"}],
         }))
         self.assertIsNotNone(evil_asset)

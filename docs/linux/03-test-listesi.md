@@ -6,13 +6,13 @@ olarak yaz. "Kaldı" ise ne gördüğünü, hata çıktısını ve ekran görün
 Hazırlık: uygulama [02-kurulum.md](02-kurulum.md)'deki deneme kayıtlarıyla açık olsun
 (gerçek araç kullanıyorsan onlarla). Ekran görüntüsü: `PrtSc` (Kutluhan alır).
 Görsel maddelerde (simge, animasyon, renk) ajan Kutluhan'a ne yapacağını söyler ve gördüğünü sorar.
-Hepsini `~/usageai-test/` klasörüne kaydet.
+Hepsini `~/burnrate-test/` klasörüne kaydet.
 
 ## A. Açılış ve tepsi
 
 | # | Adım | Beklenen |
 |---|---|---|
-| A1 | Uygulamalar menüsünden **UsageAI Bar**'ı aç | Turuncu-siyah pencere açılır; içerik yukarıdan hafifçe kayarak sırayla belirir |
+| A1 | Uygulamalar menüsünden **Burnrate**'ı aç | Turuncu-siyah pencere açılır; içerik yukarıdan hafifçe kayarak sırayla belirir |
 | A2 | Üst çubuğun sağına bak (saatin, ses/ağ simgelerinin yanı) | Piksel bir robot simgesi ve yanında bugünün tutarı (ör. `$12.40`) |
 | A3 | Simgeye sol tıkla | Pencere açılır/kapanır |
 | A4 | Simgeye sağ tıkla | Menü: durum satırı, Aç, Tercihler, Çık |
@@ -53,7 +53,7 @@ Hepsini `~/usageai-test/` klasörüne kaydet.
 |---|---|---|
 | D1 | Panel → Limitler → "Abonelik limitlerini göster" aç | Pencerede **Limitler kartı görünmez** (bu VM'de Claude/Codex/Antigravity oturumu yok) |
 | D2 | 1 dakika bekle, tarayıcıya bak | **Hiçbir tarayıcı sekmesi ya da giriş sayfası açılmamış olmalı** |
-| D3 | `usageai-core quota` | Her sağlayıcı için `"state": "missing"` |
+| D3 | `burnrate-core quota` | Her sağlayıcı için `"state": "missing"` |
 
 Bir tarayıcı açıldıysa ya da bir giriş penceresi çıktıysa bu ciddi bir hatadır: raporda en üste yaz.
 
@@ -76,5 +76,5 @@ Bir tarayıcı açıldıysa ya da bir giriş penceresi çıktıysa bu ciddi bir 
 
 | # | Adım | Beklenen |
 |---|---|---|
-| G1 | Uygulamayı deneme değişkenleri **olmadan** aç (Çık, sonra Etkinlikler → UsageAI Bar) | Araçlar kartında ajanın kendi oturumu görünür (Gemini CLI ya da Antigravity satırı, sıfırdan büyük token) |
+| G1 | Uygulamayı deneme değişkenleri **olmadan** aç (Çık, sonra Etkinlikler → Burnrate) | Araçlar kartında ajanın kendi oturumu görünür (Gemini CLI ya da Antigravity satırı, sıfırdan büyük token) |
 | G2 | Ajan çalışırken tepsi simgesine bak | Robot yürür; ajanın turu bitince bir kez zıplar |

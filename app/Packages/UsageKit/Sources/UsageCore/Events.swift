@@ -7,16 +7,23 @@ public struct LiveSession: Decodable, Sendable, Equatable, Identifiable {
     public let state: String
     public let startedAt: Date
     public let lastEventAt: Date
+    /// Git branch, when the tool logs it.
+    public let branch: String?
+    /// How the tool was started (`cli`, `claude-vscode`…), when the tool logs it.
+    public let client: String?
 
     public var id: String { "\(provider)/\(project)/\(startedAt.timeIntervalSince1970)" }
     public var isWorking: Bool { state == "working" }
 
-    public init(provider: String, project: String, state: String, startedAt: Date, lastEventAt: Date) {
+    public init(provider: String, project: String, state: String, startedAt: Date, lastEventAt: Date,
+                branch: String? = nil, client: String? = nil) {
         self.provider = provider
         self.project = project
         self.state = state
         self.startedAt = startedAt
         self.lastEventAt = lastEventAt
+        self.branch = branch
+        self.client = client
     }
 }
 
@@ -79,7 +86,7 @@ private enum ProviderCodingKeys: String, CodingKey {
     case id, state, error, plan, windows
 }
 
-/// Everything `usageai-core watch` writes, one JSON object per line.
+/// Everything `burnrate-core watch` writes, one JSON object per line.
 public enum CoreEvent: Sendable, Equatable {
     case snapshot(Snapshot)
     case activity([LiveSession])

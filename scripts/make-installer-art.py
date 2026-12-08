@@ -13,8 +13,8 @@ Outputs:
   windows/build/wizard.bmp                   164x314   (24-bit BMP for MUI_WELCOMEFINISHPAGE_BITMAP)
   windows/build/header.bmp                   150x57    (24-bit BMP for MUI_HEADERIMAGE_BITMAP)
   docs/design/installer-linux.png            1200x540  (Linux Adwaita welcome banner master)
-  linux/usageai_bar/assets/installer-linux.png  960x432 (bundled inside .deb & PKGBUILD)
-  linux/usageai_bar/assets/icon-256.png         256x256 (bundled app icon for Welcome overlay)
+  linux/burnrate/assets/installer-linux.png  960x432 (bundled inside .deb & PKGBUILD)
+  linux/burnrate/assets/icon-256.png         256x256 (bundled app icon for Welcome overlay)
 
 Run via: uv run --with pillow python3 scripts/make-installer-art.py
 """
@@ -99,7 +99,7 @@ def build_macos() -> None:
     src = Image.open(RAW / "installer-macos-raw.jpg").convert("RGBA")
     bg = ImageOps.fit(src, (1320, 880), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
 
-    # Finder places UsageAI Bar.app @ (185, 222) pt -> (370, 444) 2x
+    # Finder places Burnrate.app @ (185, 222) pt -> (370, 444) 2x
     # and Applications @ (475, 222) pt -> (950, 444) 2x
     draw_curved_arrow(
         bg,
@@ -150,7 +150,7 @@ def build_linux() -> None:
     out_doc = ROOT / "docs" / "design" / "installer-linux.png"
     banner.convert("RGB").save(out_doc, optimize=True)
 
-    assets = ROOT / "linux" / "usageai_bar" / "assets"
+    assets = ROOT / "linux" / "burnrate" / "assets"
     assets.mkdir(parents=True, exist_ok=True)
     out_app = assets / "installer-linux.png"
     banner.convert("RGB").resize((960, 432), Image.Resampling.LANCZOS).save(out_app, optimize=True)

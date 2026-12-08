@@ -8,9 +8,9 @@
 			"FileVersion": "@VERSION@",
 			"ProductVersion": "@VERSION@",
 			"CompanyName": "kutluhangil",
-			"FileDescription": "UsageAI Bar",
+			"FileDescription": "Burnrate",
 			"LegalCopyright": "kutluhangil",
-			"ProductName": "UsageAI Bar",
+			"ProductName": "Burnrate",
 			"Comments": "AI coding usage in the tray"
 		}
 	}

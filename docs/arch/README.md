@@ -1,6 +1,6 @@
-# UsageAI Bar · Arch Linux: fork, kurulum ve test (arkadaş için)
+# Burnrate · Arch Linux: fork, kurulum ve test (arkadaş için)
 
-Selam! UsageAI Bar, Claude Code, Codex, Antigravity ve Gemini CLI'ın diskteki kayıtlarını okuyup
+Selam! Burnrate, Claude Code, Codex, Antigravity ve Gemini CLI'ın diskteki kayıtlarını okuyup
 kullanılan token'ı, API fiyatıyla tutarını ve harcanan süreyi sistem tepsisinde gösteren küçük bir
 uygulama. macOS ve Ubuntu'da denendi; **Arch Linux'ta henüz kimse denemedi.** Bu klasör onun için.
 Kendi bilgisayarında (ya da bir sanal makinede) kur, dene, sonucu bildir. Kod değiştirmen gerekmez;
@@ -20,14 +20,14 @@ Diğer klasörler (`docs/linux/` Ubuntu, `docs/windows/` Windows) seni ilgilendi
 
 ## 0. Fork
 
-1. GitHub'da <https://github.com/kutluhangil/UsageAI-Bar> → sağ üstte **Fork** → **Create fork**.
+1. GitHub'da <https://github.com/kutluhangil/Burnrate> → sağ üstte **Fork** → **Create fork**.
 2. Arch'ta:
 
    ```bash
    sudo pacman -S --needed git base-devel go
-   git clone https://github.com/<senin-kullanici-adin>/UsageAI-Bar.git ~/UsageAI-Bar
-   cd ~/UsageAI-Bar
-   git remote add upstream https://github.com/kutluhangil/UsageAI-Bar.git
+   git clone https://github.com/<senin-kullanici-adin>/Burnrate.git ~/Burnrate
+   cd ~/Burnrate
+   git remote add upstream https://github.com/kutluhangil/Burnrate.git
    ```
 
    Kutluhan bir düzeltme gönderirse güncellemek için: `git pull upstream main`.
@@ -40,7 +40,7 @@ yanında) piksel bir robot simgesi olarak durur. Sol tık turuncu-siyah pencerey
 ## Sonucu bildirme
 
 - **Rapor:** [rapor-sablonu.md](rapor-sablonu.md)'yi doldur. Ana depoda bir **issue** aç
-  (<https://github.com/kutluhangil/UsageAI-Bar/issues/new>, başlık: `Arch test raporu 0.3.0`) ve
+  (<https://github.com/kutluhangil/Burnrate/issues/new>, başlık: `Arch test raporu 0.5.0`) ve
   raporu yapıştır, ekran görüntülerini sürükle. Ya da dosyayı doğrudan Kutluhan'a gönder.
 - **Düzeltme (isteğe bağlı):** fork'unda bir dal aç, düzelt, `cd core && go test ./...` geçsin,
   ana depoya pull request aç. Açıklamaya hangi test maddesini düzelttiğini yaz.
@@ -54,4 +54,4 @@ yanında) piksel bir robot simgesi olarak durur. Sol tık turuncu-siyah pencerey
    (02) test et; ekran görüntüleri de onlardan olsun.
 4. Bir adım tutmazsa [04-sorun-giderme.md](04-sorun-giderme.md)'ye bak; olmazsa hata çıktısıyla
    rapora yaz, sonraki adıma geç.
-5. Ekran görüntüleri `~/usageai-test/` klasörüne.
+5. Ekran görüntüleri `~/burnrate-test/` klasörüne.

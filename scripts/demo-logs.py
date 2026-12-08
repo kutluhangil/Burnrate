@@ -2,8 +2,8 @@
 """Writes made-up Claude Code, Codex and Gemini CLI logs for screenshots and demos.
 
     python3 scripts/demo-logs.py <dir>
-    HOME=<dir> CLAUDE_CONFIG_DIR=<dir>/.claude CODEX_HOME=<dir>/.codex USAGEAI_DATA_DIR=<dir>/data \
-      USAGEAI_CACHE_DIR=<dir>/cache "/Applications/UsageAI Bar.app/Contents/MacOS/UsageAI Bar" --show-panel
+    HOME=<dir> CLAUDE_CONFIG_DIR=<dir>/.claude CODEX_HOME=<dir>/.codex BURNRATE_DATA_DIR=<dir>/data \
+      BURNRATE_CACHE_DIR=<dir>/cache "/Applications/Burnrate.app/Contents/MacOS/Burnrate" --show-panel
 
 Project names, sizes and times are invented; the last 40 days end at the current hour.
 """

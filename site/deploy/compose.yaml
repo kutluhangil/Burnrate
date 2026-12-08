@@ -1,12 +1,12 @@
-# UsageAI Bar site on macmini-server. No exposed host ports; public only via Cloudflare Tunnel
-# (usageai-site -> https://usageai.kutluhangil.dev).
-name: usageai-site
+# Burnrate site on macmini-server. No exposed host ports; public only via Cloudflare Tunnel
+# (burnrate-site -> https://burnrate.kutluhangil.dev).
+name: burnrate-site
 services:
   site:
     build:
       context: ..
       dockerfile: deploy/Dockerfile
-    image: usageai-site:latest
+    image: burnrate-site:latest
     restart: unless-stopped
     read_only: true
     tmpfs: [/tmp]

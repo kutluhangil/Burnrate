@@ -17,7 +17,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/services/notifications"
 )
 
-const appName = "UsageAI Bar"
+const appName = "Burnrate"
 
 // version is set at build time with -ldflags "-X main.version=…".
 var version = "dev"
@@ -156,7 +156,7 @@ func (a *App) Export(kind string) (string, error) {
 	} else {
 		kind = "csv"
 	}
-	name := "usageai-" + time.Now().Format("2006-01-02") + "." + kind
+	name := "burnrate-" + time.Now().Format("2006-01-02") + "." + kind
 	path, err := a.app.Dialog.SaveFile().SetFilename(name).
 		AddFilter(strings.ToUpper(kind), "*."+kind).PromptForSingleSelection()
 	if err != nil || path == "" {
@@ -233,9 +233,9 @@ func (a *App) coreFailed(err error) {
 	a.mu.Lock()
 	lang := language(a.prefs.Language)
 	a.mu.Unlock()
-	msg := tr(lang, "usageai-core was not found.")
+	msg := tr(lang, "burnrate-core was not found.")
 	if err != errNoCore {
-		msg = tr(lang, "usageai-core stopped:") + " " + err.Error()
+		msg = tr(lang, "burnrate-core stopped:") + " " + err.Error()
 	}
 	a.problem("core", msg)
 }

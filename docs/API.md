@@ -1,8 +1,8 @@
-# usageai-core NDJSON contract (v1)
+# burnrate-core NDJSON contract (v1)
 
-`usageai-core watch` writes one JSON object per line to stdout. The apps run it as a child process,
+`burnrate-core watch` writes one JSON object per line to stdout. The apps run it as a child process,
 read lines, and restart it with exponential backoff if it exits. Every object has a `type`.
-`usageai-core json` prints a single `snapshot` object and exits.
+`burnrate-core json` prints a single `snapshot` object and exits.
 
 Times are RFC 3339 with offset. Money is USD at API list prices. Days and periods use the local
 time zone; the week starts on Monday.
@@ -49,6 +49,7 @@ USD; the apps multiply for display only.
 | `sessions` | integer | Sessions with usage in the period |
 | `by_provider` | ProviderTotal[] | Sorted by cost, then tokens |
 | `by_project` | ProjectTotal[] | Top 8 project folders by cost, then tokens |
+| `forecast` | number, optional | `month` only: `cost` carried to the month's end at the pace so far; absent before the third day or without a cost |
 
 `Tokens`: `input`, `output`, `cache_read`, `cache_write`, `reasoning`, `total` (integers).
 `total = input + output + cache_read + cache_write`. `reasoning` is a subset of `output`.
@@ -57,10 +58,11 @@ USD; the apps multiply for display only.
 `tokens`, `active_s` (provider's own sessions merged), `sessions`, `share` (0…1 of the period's
 cost, or of tokens when the period cost is 0), `top_model` (string or `null`).
 
-`ProjectTotal`: `name` (folder name of the session's working directory), `cost`,
-`unpriced_tokens`, `tokens` (integer total), `providers` (ids, sorted). Antigravity logs carry no
-working directory, so its usage is not in projects. Ledgers kept before v0.2 are filled in once
-from the logs still on disk.
+`ProjectTotal`: `name` (folder name of the session's working directory, `~` for the home folder
+itself), `cost`, `unpriced_tokens`, `tokens` (integer total), `providers` (ids, sorted). Antigravity
+takes the workspace of its conversation store; a sub-agent counts toward the conversation that
+started it, for projects and sessions alike. Ledgers kept before v0.2 are filled in once from the
+logs still on disk.
 
 `Day`: `date` (`YYYY-MM-DD`) and `providers`, a map from provider id to
 `{ "cost": number, "tokens": integer, "active_s": integer }`.
@@ -70,7 +72,7 @@ machine), `error` (could not read), `disabled` (turned off in settings).
 
 ## Running
 
-`usageai-core watch --exit-on-eof [--offline] [--no-fx] [--quotas] [--disable codex,gemini]`
+`burnrate-core watch --exit-on-eof [--offline] [--no-fx] [--quotas] [--disable codex,gemini]`
 
 `--offline` turns off every download (price list and exchange rates); `--no-fx` only the rates.
 `--quotas` adds `quota` events; without it nothing below the `quota` heading happens.
@@ -101,6 +103,8 @@ Sent whenever the set of live sessions or their state changes.
 ```
 
 `state`: `working` (log grew in the last 8 s) or `idle` (open session, waiting for the user).
+Optional `branch` (git branch) and `client` (how the tool was started: `cli`, `claude-vscode`…) appear
+when the tool logs them (Claude Code today). Readers that do not know them ignore them.
 An empty list means nothing is running.
 
 ## `done`
@@ -144,6 +148,6 @@ could not be read keeps its last windows in the event, with its `state` saying w
   `api.anthropic.com/api/oauth/usage`; Codex's `auth.json` sent only to
   `chatgpt.com/backend-api/wham/usage`; Antigravity through `agy -p /usage --output-format json`,
   run only when a Google sign-in is saved in `~/.gemini` and never again after it fails once.
-- `usageai-core quota` prints one report and exits.
+- `burnrate-core quota` prints one report and exits.
 
 The shared fixture is `core/testdata/snapshot-v1.json`; the Go, Swift and Python tests all decode it.

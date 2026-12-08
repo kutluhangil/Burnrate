@@ -1,5 +1,10 @@
 # UsageAI-Bar — v0.4.0 Uygulama Planı (Yeni Animasyonlar, Çalışma Yazısı ve Hata Düzeltmeleri)
 
+> **Durum (2026-12-08):** Uygulandı; özet ve kontrol sonucu `docs/RAPOR-v0.4.0.md`. **Faz 1 geçersiz:**
+> `unicode`, `helix`, `levitate`, `spark` animasyonları commit `0fd654f` ile kaldırıldı, yerine Lottie'den
+> basılmış Claude maskotu geldi. Uygulama sonra **Burnrate** adını aldı; devamı `docs/PLAN-v0.5.0-burnrate.md`.
+> Bu belge geçmiş kaydı olarak olduğu gibi bırakıldı (eski adlar ve yollar burada güncellenmedi).
+
 > Bu belge Claude Code veya başka bir geliştirme ajanının `UsageAI-Bar` üzerinde faz faz doğrudan uygulayabilmesi için hazırlanmıştır. Her faz bağımsız doğrulanabilir ve mevcut testleri bozmadan ilerler.
 
 ---

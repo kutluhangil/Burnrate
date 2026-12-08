@@ -16,6 +16,8 @@ func hideConsole(*exec.Cmd) {}
 
 func setLaunchAtLogin(bool) error { return nil }
 
+func migrateLegacyAutostart() error { return nil }
+
 func chime() {}
 
 func systemLanguage() string { return strings.ToLower(os.Getenv("LANG")) }

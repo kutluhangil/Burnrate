@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "linux"))
 
-from usageai_bar.model import PERIOD_IDS, Snapshot  # noqa: E402
+from burnrate.model import PERIOD_IDS, Snapshot  # noqa: E402
 
 FIXTURE = ROOT / "core" / "testdata" / "snapshot-v1.json"
 
@@ -23,6 +23,7 @@ class SnapshotTest(unittest.TestCase):
         self.assertEqual(s.daily[0].providers["claude"].cost, 107.98)
         self.assertEqual(s.sources["gemini"], "missing")
         self.assertEqual(today.projects[0].providers, ("claude", "codex"))
+        self.assertEqual((s.periods["month"].forecast, today.forecast), (2450.67, None))
         self.assertEqual((s.files["claude"], s.skipped["antigravity"]), (120, 2))
         self.assertEqual(s.fx.rates["TRY"], 50.883)
 
@@ -39,13 +40,18 @@ if __name__ == "__main__":
 
 class EventTest(unittest.TestCase):
     def test_every_event_type(self):
-        from usageai_bar.model import LiveSession, Problem, TurnDone, parse_event
+        from burnrate.model import LiveSession, Problem, TurnDone, parse_event
         s = parse_event(json.dumps(json.loads(FIXTURE.read_text())))
         self.assertIsInstance(s, Snapshot)
         sessions = parse_event('{"type":"activity","sessions":[{"provider":"claude","project":"Demo","state":"working",'
                                '"started_at":"2026-12-03T10:04:12.123456789+03:00","last_event_at":"2026-12-03T10:15:02+03:00"}]}')
         self.assertIsInstance(sessions[0], LiveSession)
         self.assertTrue(sessions[0].working)
+        self.assertIsNone(sessions[0].branch)
+        meta = parse_event('{"type":"activity","sessions":[{"provider":"claude","project":"Demo","state":"idle",'
+                           '"started_at":"2026-12-03T10:04:12+03:00","last_event_at":"2026-12-03T10:15:02+03:00",'
+                           '"branch":"main","client":"claude-vscode"}]}')
+        self.assertEqual((meta[0].branch, meta[0].client), ("main", "claude-vscode"))
         self.assertEqual(parse_event('{"type":"done","provider":"codex","project":"X","duration_s":690}'),
                          TurnDone("codex", "X", 690))
         self.assertEqual(parse_event('{"type":"error","source":"antigravity","message":"boom"}'),
@@ -64,7 +70,7 @@ class EventTest(unittest.TestCase):
 
     def test_parses_z_and_nanoseconds_for_python_310(self):
         from datetime import timezone
-        from usageai_bar.model import _parse_ts
+        from burnrate.model import _parse_ts
         dt = _parse_ts("2026-12-03T15:00:00.123456789Z")
         self.assertEqual((dt.year, dt.month, dt.day, dt.hour, dt.microsecond, dt.tzinfo),
                          (2026, 12, 3, 15, 123456, timezone.utc))

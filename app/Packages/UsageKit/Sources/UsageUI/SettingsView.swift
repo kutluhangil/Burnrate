@@ -41,14 +41,7 @@ public struct SettingsView: View {
         .frame(width: 540, height: 520)
         .foregroundStyle(Theme.ink)
         .tint(Theme.accent)
-        .background {
-            ZStack {
-                FrostedBackground()
-                LinearGradient(stops: [.init(color: Theme.tintTop, location: 0), .init(color: Theme.tintMid, location: 0.4),
-                                       .init(color: Theme.tintBottom, location: 1)], startPoint: .top, endPoint: .bottom)
-            }
-            .ignoresSafeArea()
-        }
+        .background { Theme.surface.ignoresSafeArea() }
         .environment(\.colorScheme, .dark)
         .animation(Theme.openSpring, value: tab)
         .task { shown = true }

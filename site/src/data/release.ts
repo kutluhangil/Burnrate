@@ -1,10 +1,13 @@
 export const RELEASE = {
-  version: "0.3.0",
-  tag: "v0.3.0",
-  date: "2026-12-03",
-  repo: "kutluhangil/UsageAI-Bar",
-  repoUrl: "https://github.com/kutluhangil/UsageAI-Bar",
-  releasesUrl: "https://github.com/kutluhangil/UsageAI-Bar/releases/latest",
+  version: "0.5.0",
+  tag: "v0.5.0",
+  date: "2026-12-08",
+  // Asset names: Burnrate-<v>.dmg, Burnrate-<v>-windows-<arch>-setup.exe, burnrate_<v>_<arch>.deb.
+  fileName: "Burnrate",
+  packageName: "burnrate",
+  repo: "kutluhangil/Burnrate",
+  repoUrl: "https://github.com/kutluhangil/Burnrate",
+  releasesUrl: "https://github.com/kutluhangil/Burnrate/releases/latest",
 } as const
 
 export function assetUrl(filename: string): string {

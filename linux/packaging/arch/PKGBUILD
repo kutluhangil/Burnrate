@@ -1,11 +1,11 @@
 # Maintainer: Kutluhan Gül <kutluhangil at github>
 # Arch Linux and Arch Linux ARM: makepkg -si (x86_64 and aarch64 build the same way).
-pkgname=usageai-bar
-pkgver=0.3.0
+pkgname=burnrate
+pkgver=0.5.0
 pkgrel=1
 pkgdesc="AI token usage, API-equivalent cost and active time for Claude Code, Codex, Antigravity and Gemini CLI in the tray"
 arch=('x86_64' 'aarch64')
-url="https://github.com/kutluhangil/UsageAI-Bar"
+url="https://github.com/kutluhangil/Burnrate"
 license=('MIT')
 depends=('python' 'python-gobject' 'python-cairo' 'gtk4' 'libadwaita')
 makedepends=('go')
@@ -13,30 +13,30 @@ options=('!debug')  # the core is built stripped
 optdepends=('gnome-shell-extension-appindicator: tray icon on GNOME'
             'libcanberra: sound when a turn ends')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('40055c31a7df10fe9de987b6e233e74f2a17214e4bbb4e219642f357a002a881')
+sha256sums=('SKIP')  # scripts/pkgbuild-sum.sh fills this once the tag is pushed
 
-_id=io.github.kutluhangil.UsageAIBar
+_id=io.github.kutluhangil.Burnrate
 
 build() {
-  cd "UsageAI-Bar-$pkgver/core"
+  cd "Burnrate-$pkgver/core"
   export CGO_ENABLED=0 GOFLAGS="-trimpath -mod=readonly -modcacherw"
-  go build -ldflags "-s -w -X main.version=$pkgver" -o usageai-core ./cmd/usageai-core
+  go build -ldflags "-s -w -X main.version=$pkgver" -o burnrate-core ./cmd/burnrate-core
 }
 
 check() {
-  cd "UsageAI-Bar-$pkgver/core"
+  cd "Burnrate-$pkgver/core"
   go test ./...
 }
 
 package() {
-  cd "UsageAI-Bar-$pkgver"
+  cd "Burnrate-$pkgver"
   install -d "$pkgdir/usr/lib/$pkgname"
-  cp -R linux/usageai_bar "$pkgdir/usr/lib/$pkgname/"
+  cp -R linux/burnrate "$pkgdir/usr/lib/$pkgname/"
   find "$pkgdir/usr/lib/$pkgname" -name __pycache__ -prune -exec rm -rf {} +
-  sed -i "s/^__version__ = .*/__version__ = \"$pkgver\"/" "$pkgdir/usr/lib/$pkgname/usageai_bar/__init__.py"
-  install -Dm755 core/usageai-core "$pkgdir/usr/lib/$pkgname/usageai-core"
-  install -Dm755 linux/bin/usageai-bar "$pkgdir/usr/bin/usageai-bar"
-  ln -s "../lib/$pkgname/usageai-core" "$pkgdir/usr/bin/usageai-core"
+  sed -i "s/^__version__ = .*/__version__ = \"$pkgver\"/" "$pkgdir/usr/lib/$pkgname/burnrate/__init__.py"
+  install -Dm755 core/burnrate-core "$pkgdir/usr/lib/$pkgname/burnrate-core"
+  install -Dm755 linux/bin/burnrate "$pkgdir/usr/bin/burnrate"
+  ln -s "../lib/$pkgname/burnrate-core" "$pkgdir/usr/bin/burnrate-core"
   install -Dm644 "linux/data/$_id.desktop" "$pkgdir/usr/share/applications/$_id.desktop"
   install -Dm644 "linux/data/$_id.metainfo.xml" "$pkgdir/usr/share/metainfo/$_id.metainfo.xml"
   for s in 48 64 128 256 512; do

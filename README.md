@@ -1,17 +1,17 @@
 <div align="center">
 
-<img src="docs/media/hero.svg" width="100%" alt="UsageAI Bar: tokens, API-equivalent cost and active time for Claude Code, Codex, Antigravity and Gemini CLI in the menu bar">
+<img src="docs/media/hero.svg" width="100%" alt="Burnrate: tokens, API-equivalent cost and active time for Claude Code, Codex, Antigravity and Gemini CLI in the menu bar">
 
-[![Website](https://img.shields.io/badge/site-usageai.kutluhangil.dev-d97757?style=for-the-badge&labelColor=0e0b09)](https://usageai.kutluhangil.dev)
-[![macOS 26](https://img.shields.io/badge/macOS-26-d97757?style=for-the-badge&labelColor=0e0b09&logo=apple&logoColor=white)](https://github.com/kutluhangil/UsageAI-Bar/releases)
-[![Linux](https://img.shields.io/badge/Linux-GTK%204%20tray-7a8cff?style=for-the-badge&labelColor=0e0b09&logo=linux&logoColor=white)](https://github.com/kutluhangil/UsageAI-Bar/releases)
-[![Windows 11](https://img.shields.io/badge/Windows%2011-tray-7a8cff?style=for-the-badge&labelColor=0e0b09&logo=windows11&logoColor=white)](https://github.com/kutluhangil/UsageAI-Bar/releases)
+[![Website](https://img.shields.io/badge/site-burnrate.kutluhangil.dev-d97757?style=for-the-badge&labelColor=0e0b09)](https://burnrate.kutluhangil.dev)
+[![macOS 26](https://img.shields.io/badge/macOS-26-d97757?style=for-the-badge&labelColor=0e0b09&logo=apple&logoColor=white)](https://github.com/kutluhangil/Burnrate/releases)
+[![Linux](https://img.shields.io/badge/Linux-GTK%204%20tray-7a8cff?style=for-the-badge&labelColor=0e0b09&logo=linux&logoColor=white)](https://github.com/kutluhangil/Burnrate/releases)
+[![Windows 11](https://img.shields.io/badge/Windows%2011-tray-7a8cff?style=for-the-badge&labelColor=0e0b09&logo=windows11&logoColor=white)](https://github.com/kutluhangil/Burnrate/releases)
 [![Go core](https://img.shields.io/badge/core-Go-5fbf7a?style=for-the-badge&labelColor=0e0b09&logo=go&logoColor=white)](core)
 [![License](https://img.shields.io/badge/license-MIT-d97757?style=for-the-badge&labelColor=0e0b09)](LICENSE)
 
 *A small menu bar meter for AI coding tools: tokens, what they would cost at API list prices, and the time spent.*<br>
 *It reads the logs already on your disk, so it needs no account and no key, and everything that goes online can be turned off.*<br>
-**[Interactive live tour & downloads → usageai.kutluhangil.dev](https://usageai.kutluhangil.dev/en/)**
+**[Interactive live tour & downloads → burnrate.kutluhangil.dev](https://burnrate.kutluhangil.dev/en/)**
 
 <table>
 <tr>
@@ -33,7 +33,7 @@
 ## What would my AI coding cost at API prices?
 
 Subscriptions hide the meter. Claude Code, Codex, Antigravity and Gemini CLI each write session logs
-with exact token counts, but nothing adds them up. UsageAI Bar does: it reads those logs, prices every
+with exact token counts, but nothing adds them up. Burnrate does: it reads those logs, prices every
 request at the model's public API rate (input, output, cache reads and cache writes, with long-context
 tiers), and shows the total for today, this week, this month, this year and all the history it has.
 
@@ -102,7 +102,7 @@ subscription limits are extras: each is one switch in Settings, and all are off 
 
 ## How it works
 
-One Go binary, `usageai-core`, knows every log format and every price. All three apps run it as a child
+One Go binary, `burnrate-core`, knows every log format and every price. All three apps run it as a child
 process (`watch --exit-on-eof`) and draw what it streams. When the app quits, the pipe closes and the
 core exits.
 
@@ -113,7 +113,7 @@ flowchart LR
     G["~/.gemini/antigravity*/conversations<br/>*.db"] --> C
     H["~/.gemini/tmp/*/chats<br/>session-*.jsonl"] --> C
     P["models.dev prices · frankfurter rates<br/>daily, optional"] --> C
-    C["usageai-core watch"] <--> L[("ledger.gob<br/>daily totals, cursors")]
+    C["burnrate-core watch"] <--> L[("ledger.gob<br/>daily totals, cursors")]
     C -- "NDJSON: snapshot · activity · done · error · quota" --> M["macOS app<br/>SwiftUI menu bar"]
     C -- "NDJSON" --> X["Linux app<br/>GTK 4 + tray"]
     C -- "NDJSON" --> W["Windows app<br/>Wails + WebView2 tray"]
@@ -156,18 +156,18 @@ about 25 MB of memory for the core while it watches.
 
 ## Install
 
-**macOS 26** (Apple silicon and Intel): download `UsageAI-Bar-0.3.0.dmg` from
-[Releases](https://github.com/kutluhangil/UsageAI-Bar/releases) and drag the app to Applications.
+**macOS 26** (Apple silicon and Intel): download `Burnrate-0.5.0.dmg` from
+[Releases](https://github.com/kutluhangil/Burnrate/releases) and drag the app to Applications.
 The app is ad-hoc signed, so the first launch needs a right-click → **Open**, or:
 
 ```sh
-xattr -dr com.apple.quarantine "/Applications/UsageAI Bar.app"
+xattr -dr com.apple.quarantine "/Applications/Burnrate.app"
 ```
 
 **Linux** (Ubuntu 24.04 or newer, amd64 and arm64): download the `.deb` for your machine and install it.
 
 ```sh
-sudo apt install ./usageai-bar_0.3.0_amd64.deb
+sudo apt install ./burnrate_0.5.0_amd64.deb
 ```
 
 **Arch Linux and Arch Linux ARM** (x86_64 and aarch64): download `PKGBUILD` from the release into an
@@ -181,24 +181,24 @@ The tray needs a StatusNotifierItem host: Ubuntu's AppIndicator extension (on by
 or `gnome-shell-extension-appindicator` on other GNOME desktops. Menu bar text shows where the host
 supports labels.
 
-**Windows 11** (x64 and ARM64): run `UsageAI-Bar-0.3.0-windows-<arch>-setup.exe`. It installs for the
+**Windows 11** (x64 and ARM64): run `Burnrate-0.5.0-windows-<arch>-setup.exe`. It installs for the
 current user only, so it needs no administrator rights; a portable `.zip` is there too. The files are
 not code-signed yet, so SmartScreen asks once: **More info → Run anyway**. The panel uses WebView2,
 which Windows 11 already has.
 
 ### Command line
 
-The core works on its own too. In the app bundle it is `Contents/MacOS/usageai-core`; the Linux
-package installs it at `/usr/lib/usageai-bar/usageai-core`, and on Windows it sits next to
-`UsageAI Bar.exe` as `usageai-core.exe`.
+The core works on its own too. In the app bundle it is `Contents/MacOS/burnrate-core`; the Linux
+package installs it at `/usr/lib/burnrate/burnrate-core`, and on Windows it sits next to
+`Burnrate.exe` as `burnrate-core.exe`.
 
 | Command | Does |
 |---|---|
-| `usageai-core summary` | Prints a table of today, week, month, year and all, then each tool's total. |
-| `usageai-core json` | Prints one snapshot as JSON. |
-| `usageai-core watch` | Streams snapshot, activity, done and error events as NDJSON. |
-| `usageai-core quota` | Prints the subscription limits once and exits. |
-| `usageai-core version` | Prints the version. |
+| `burnrate-core summary` | Prints a table of today, week, month, year and all, then each tool's total. |
+| `burnrate-core json` | Prints one snapshot as JSON. |
+| `burnrate-core watch` | Streams snapshot, activity, done and error events as NDJSON. |
+| `burnrate-core quota` | Prints the subscription limits once and exits. |
+| `burnrate-core version` | Prints the version. |
 
 | Flag | Effect |
 |---|---|
@@ -214,10 +214,10 @@ package installs it at `/usr/lib/usageai-bar/usageai-core`, and on Windows it si
 
 ## Türkçe özet
 
-UsageAI Bar, Claude Code, Codex, Antigravity ve Gemini CLI'ın diskteki kayıtlarını okuyup bugün, bu
+Burnrate, Claude Code, Codex, Antigravity ve Gemini CLI'ın diskteki kayıtlarını okuyup bugün, bu
 hafta, bu ay, bu yıl ve tüm geçmiş için kullanılan token'ı, bunun API liste fiyatıyla tutarını ve
 harcanan aktif süreyi menü çubuğunda gösteren küçük bir uygulama. macOS'ta SwiftUI, Linux'ta GTK 4,
-Windows 11'de Wails ile sistem tepsisinde çalışır; üçü de aynı Go çekirdeğini (`usageai-core`) kullanır.
+Windows 11'de Wails ile sistem tepsisinde çalışır; üçü de aynı Go çekirdeğini (`burnrate-core`) kullanır.
 Panel bilerek sade: araç ayrıntıları, projeler, 30 günlük dönem, kayıt dosyaları ve abonelik limitleri
 Ayarlar'da tek tek açılan eklerdir, hepsi kapalı başlar. Tutarlar USD, EUR ya da TRY gösterilir (kurlar
 günlük frankfurter.dev'den ya da elle); günlük/aylık bütçe uyarısı ve CSV/JSON dışa aktarma vardır.
@@ -225,7 +225,7 @@ Kayıtlar salt okunur açılır, istem ve yanıt metinleri okunmaz; fiyat ve kur
 limitler yalnız açılınca giriş bilgisini salt okur, güncelleme denetimi yalnız Ayarlar'da tıklanınca çalışır.
 Fiyatı bilinmeyen model sıfır sayılmaz, `+` ile işaretlenir. Bir yapay zekâ çalışırken Bit adlı piksel robot
 yürür, tur bitince zıplar. Arayüz Türkçe ve İngilizcedir. Canlı önizleme ve indirmeler:
-[usageai.kutluhangil.dev](https://usageai.kutluhangil.dev).
+[burnrate.kutluhangil.dev](https://burnrate.kutluhangil.dev).
 
 <img src="docs/media/divider.svg" width="100%" alt="">
 
@@ -234,12 +234,12 @@ yürür, tur bitince zıplar. Arayüz Türkçe ve İngilizcedir. Canlı önizlem
 ```sh
 # Core: format, vet, race tests (45), then a summary of your own logs
 cd core && gofmt -l . && go vet ./... && go test -race ./...
-go run ./cmd/usageai-core summary --days 7
+go run ./cmd/burnrate-core summary --days 7
 
 # macOS app: UsageKit tests (12), lint, Xcode project, build
 cd app/Packages/UsageKit && swift test
 cd app && swiftlint lint --strict && xcodegen generate
-xcodebuild -project UsageAIBar.xcodeproj -scheme UsageAIBar -configuration Debug build
+xcodebuild -project Burnrate.xcodeproj -scheme Burnrate -configuration Debug build
 
 # Release: string check, tests, universal Release build, DMG (add --install to replace the app)
 ./scripts/release-macos.sh
@@ -250,7 +250,7 @@ docker buildx build -f linux/packaging/Dockerfile --target deb --output dist/lin
 
 # Windows: tests (9) on any machine, then cross-build zip + installer for x64 and ARM64 from the Mac
 cd windows && go vet ./... && go test ./... && GOOS=windows go vet ./...
-scripts/build-windows.sh 0.3.0   # needs wails3 (go install …/wails/v3/cmd/wails3@v3.1.0) and makensis
+scripts/build-windows.sh 0.5.0   # needs wails3 (go install …/wails/v3/cmd/wails3@v3.1.0) and makensis
 
 # Strings: regenerate the macOS catalogs from app/l10n/tr.json
 python3 scripts/l10n.py
@@ -260,17 +260,17 @@ python3 scripts/l10n.py
 |---|---|
 | `CLAUDE_CONFIG_DIR` | Claude Code folders to read (comma-separated). |
 | `CODEX_HOME` | Codex folder (default `~/.codex`). |
-| `USAGEAI_DATA_DIR` | Ledger folder (default `~/Library/Application Support/UsageAI-Bar`, `$XDG_DATA_HOME/usageai-bar`, or `%LOCALAPPDATA%\UsageAI-Bar`). |
-| `USAGEAI_CACHE_DIR` | Price and rate cache folder. |
-| `USAGEAI_CONFIG_DIR` | Windows app: settings folder (default `%APPDATA%\UsageAI-Bar`). |
-| `USAGEAI_CORE` | Linux and Windows apps: a core binary to run instead of the packaged one. |
+| `BURNRATE_DATA_DIR` | Ledger folder (default `~/Library/Application Support/Burnrate`, `$XDG_DATA_HOME/burnrate`, or `%LOCALAPPDATA%\Burnrate`). |
+| `BURNRATE_CACHE_DIR` | Price and rate cache folder. |
+| `BURNRATE_CONFIG_DIR` | Windows app: settings folder (default `%APPDATA%\Burnrate`). |
+| `BURNRATE_CORE` | Linux and Windows apps: a core binary to run instead of the packaged one. |
 
 `scripts/demo-logs.py` writes invented logs for screenshots; point the variables above at its folder.
 
 ```
-core/      Go: cmd/usageai-core, internal/{sources,pricing,ledger,live,engine,report,model}
+core/      Go: cmd/burnrate-core, internal/{sources,pricing,ledger,live,engine,report,model}
 app/       macOS: XcodeGen project, App/ (status item, panel window), Packages/UsageKit (UsageCore, UsageUI)
-linux/     Python + GTK 4 / libadwaita: usageai_bar/{ui,tray}, packaging/ (Dockerfile, .deb, arch/PKGBUILD)
+linux/     Python + GTK 4 / libadwaita: burnrate/{ui,tray}, packaging/ (Dockerfile, .deb, arch/PKGBUILD)
 windows/   Go + Wails v3: tray, core process, settings; frontend/ (HTML, CSS, JS), build/ (manifest, NSIS)
 site/      React 19 + TypeScript + Tailwind v4 landing page (TR/EN, SplitGapHero, live tour) + deploy/
 scripts/   release, core build, Windows build, site deploy, icon, string catalogs, price catalog, demo logs

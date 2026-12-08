@@ -50,7 +50,7 @@ struct ProjectsTile: View {
     @Environment(\.currency) private var currency
 
     var body: some View {
-        Tile(icon: "folder.fill", title: L("Projects")) {
+        Tile(icon: "folder.fill", title: L("Projects"), style: .mint) {
             VStack(spacing: 7) {
                 ForEach(projects.prefix(5), id: \.name) { p in
                     HStack(spacing: 8) {
@@ -99,7 +99,7 @@ struct CoverageLine: View {
     }
 }
 
-/// The panel's share picture: total, chart-free summary and providers on the ember wash.
+/// The panel's share picture: total, chart-free summary and providers on a Vice City sunset.
 struct ShareCard: View {
     let periodTitle: String
     let period: Snapshot.Period
@@ -108,11 +108,12 @@ struct ShareCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text(verbatim: "UsageAI Bar").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.accent)
+                Text(verbatim: "Burnrate").font(.system(size: 13, weight: .bold, design: .rounded)).foregroundStyle(Theme.brand)
                 Spacer()
                 Text(verbatim: periodTitle).font(Theme.chip).foregroundStyle(Theme.secondary)
             }
             Text(verbatim: "~" + Format.money(period.cost, in: currency)).font(Theme.bigNumber)
+                .shadow(color: Theme.neonPink.opacity(0.5), radius: 10)
             Text(verbatim: L("\(Format.tokens(period.tokens.total)) tokens") + " · "
                 + Format.duration(period.activeS, hour: L("h"), minute: L("m")))
                 .font(Theme.caption).foregroundStyle(Theme.secondary)
@@ -127,14 +128,19 @@ struct ShareCard: View {
                 }
             }
             .padding(10)
-            .background(Theme.tileFill, in: .rect(cornerRadius: Theme.tileRadius, style: .continuous))
+            .background(.black.opacity(0.22), in: .rect(cornerRadius: Theme.tileRadius, style: .continuous))
             Text(L("Estimated from list prices, not a bill.")).font(Theme.small).foregroundStyle(Theme.tertiary)
         }
         .padding(18)
         .frame(width: 320)
         .foregroundStyle(Theme.ink)
-        .background(LinearGradient(colors: [Color(red: 0.36, green: 0.19, blue: 0.09), Color(red: 0.07, green: 0.05, blue: 0.04)],
-                                   startPoint: .top, endPoint: .bottom))
+        .background {
+            ZStack {
+                LinearGradient(colors: [Color(hex: 0xC2306E), Color(hex: 0x4A1D5E), Theme.nightBlue],
+                               startPoint: .top, endPoint: .bottom)
+                RadialGradient(colors: [Theme.sunset.opacity(0.45), .clear], center: .topTrailing, startRadius: 0, endRadius: 220)
+            }
+        }
         .environment(\.colorScheme, .dark)
     }
 
