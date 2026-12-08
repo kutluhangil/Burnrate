@@ -46,7 +46,7 @@ jobs:
       - name: Core tests on Windows
         working-directory: core
         run: go test ./...
-      - name: App vet and tests (race detector, needs cgo: the runner ships MinGW gcc)
+      - name: App vet and tests (race detector; cgo uses the MinGW gcc on the runner)
         working-directory: windows
         env:
           CGO_ENABLED: "1"
