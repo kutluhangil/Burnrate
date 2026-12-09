@@ -32,8 +32,8 @@ struct MoneyTab: View {
         .animation(.smooth(duration: 0.25), value: prefs.currency)
 
         SettingsCard(icon: "gauge.with.dots.needle.67percent", title: L("Budget"), footer: Self.budgetNote) {
-            SettingsRow(label: L("Daily limit")) { amountField(usd: $prefs.dailyBudget) }
-            SettingsRow(label: L("Monthly limit"), last: true) { amountField(usd: $prefs.monthlyBudget) }
+            SettingsRow(label: L("Daily limit")) { AmountField(usd: $prefs.dailyBudget, display: display) }
+            SettingsRow(label: L("Monthly limit"), last: true) { AmountField(usd: $prefs.monthlyBudget, display: display) }
         }
         .reveal(2, shown: shown)
 
@@ -41,8 +41,9 @@ struct MoneyTab: View {
                      footer: L("Monthly fees you pay. The panel compares them with the API value of your usage.")) {
             ForEach(plans, id: \.id) { plan in
                 SettingsRow(label: plan.name, last: plan.id == plans.last?.id) {
-                    amountField(usd: Binding(get: { prefs.subscriptions[plan.id] ?? 0 },
-                                             set: { prefs.subscriptions[plan.id] = $0 > 0 ? $0 : nil }))
+                    AmountField(usd: Binding(get: { prefs.subscriptions[plan.id] ?? 0 },
+                                             set: { prefs.subscriptions[plan.id] = $0 > 0 ? $0 : nil }),
+                                display: display)
                 }
             }
         }
@@ -68,14 +69,19 @@ struct MoneyTab: View {
         }
         return L("No rate yet: costs stay in USD")
     }
+}
 
-    /// A field showing a USD amount in the chosen currency.
-    private func amountField(usd: Binding<Double>) -> some View {
+/// A field showing a USD amount in the chosen currency.
+struct AmountField: View {
+    @Binding var usd: Double
+    let display: CurrencyDisplay
+
+    var body: some View {
         let rate = display.rate
-        let shown = Binding<Double?>(get: { usd.wrappedValue > 0 ? usd.wrappedValue * rate : nil },
-                                     set: { usd.wrappedValue = max(0, ($0 ?? 0) / rate) })
-        return TextField(display.code, value: shown, format: .currency(code: display.code).precision(.fractionLength(0...2)),
-                         prompt: Text(verbatim: "—"))
+        let shown = Binding<Double?>(get: { usd > 0 ? usd * rate : nil },
+                                     set: { usd = max(0, ($0 ?? 0) / rate) })
+        TextField(display.code, value: shown, format: .currency(code: display.code).precision(.fractionLength(0...2)),
+                  prompt: Text(verbatim: "—"))
             .multilineTextAlignment(.trailing)
             .frame(width: 110)
     }

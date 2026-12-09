@@ -30,6 +30,7 @@ show_pathbar = False
 show_sidebar = False
 
 icon_size = 112
+hide_extension = [app_name]
 text_size = 13
 icon_locations = {
     app_name: (185, 222),

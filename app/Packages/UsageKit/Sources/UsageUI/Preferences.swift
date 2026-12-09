@@ -58,6 +58,8 @@ public final class Preferences {
     public var showCoverage: Bool { didSet { defaults.set(showCoverage, forKey: "showCoverage") } }
     /// Subscription limits: reads the tools' stored sign-in and calls their usage endpoints.
     public var showQuotas: Bool { didSet { defaults.set(showQuotas, forKey: "showQuotas") } }
+    /// The first-run welcome was finished.
+    public var welcomeDone: Bool { didSet { defaults.set(welcomeDone, forKey: "welcomeDone") } }
     /// ⌥⌘U opens the panel from anywhere.
     public var panelHotkey: Bool { didSet { defaults.set(panelHotkey, forKey: "panelHotkey") } }
     public var language: AppLanguage {
@@ -94,6 +96,7 @@ public final class Preferences {
         showCoverage = defaults.bool(forKey: "showCoverage")
         panelHotkey = defaults.bool(forKey: "panelHotkey")
         showQuotas = defaults.bool(forKey: "showQuotas")
+        welcomeDone = defaults.bool(forKey: "welcomeDone")
     }
 
     /// Periods offered in the panel's picker.

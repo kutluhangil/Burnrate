@@ -51,6 +51,10 @@ struct PanelSnapshotTests {
         }
         try await render(SettingsView(prefs: prefs, store: store, rescan: {}),
                          to: URL(fileURLWithPath: dir).appendingPathComponent("settings.png"))
+        for step in 0..<WelcomeView.stepCount {
+            try await render(WelcomeView(prefs: prefs, store: store, step: step, finish: {}),
+                             to: URL(fileURLWithPath: dir).appendingPathComponent("welcome-\(step + 1).png"))
+        }
     }
 
     /// Limits a few hours into a Claude window, a Codex week and an Antigravity group.

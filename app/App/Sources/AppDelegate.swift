@@ -15,6 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var hotKey: HotKey?
     private var coreURL: URL?
     private var settingsWindow: NSWindow?
+    private var welcomeWindow: NSWindow?
     private var runningFlags: [String] = []
     private var coreStarted = false
 
@@ -51,6 +52,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { item.openPanel() }
         } else if CommandLine.arguments.contains("--show-settings") {
             openSettings()
+        } else if !prefs.welcomeDone || CommandLine.arguments.contains("--show-welcome") {
+            openWelcome()
         }
     }
 
@@ -113,21 +116,44 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func openSettings() {
         statusItem?.closePanel()
         if settingsWindow == nil {
-            let host = NSHostingController(rootView: SettingsView(prefs: prefs, store: store) { [weak self] in self?.rescan() })
-            host.sizingOptions = .preferredContentSize
-            let window = NSWindow(contentViewController: host)
-            window.title = String(localized: "Burnrate Settings")
-            window.styleMask = [.titled, .closable, .fullSizeContentView]
-            window.titlebarAppearsTransparent = true
-            window.titleVisibility = .hidden
-            window.isMovableByWindowBackground = true
-            window.isOpaque = false
-            window.backgroundColor = .clear
-            window.isReleasedWhenClosed = false
-            window.center()
-            settingsWindow = window
+            settingsWindow = Self.sandWindow(SettingsView(prefs: prefs, store: store) { [weak self] in self?.rescan() },
+                                             title: String(localized: "Burnrate Settings"))
         }
         NSApp.activate()
         settingsWindow?.makeKeyAndOrderFront(nil)
+    }
+
+    /// The first-run welcome; finishing it opens the panel so the menu bar item is easy to find.
+    private func openWelcome() {
+        if welcomeWindow == nil {
+            welcomeWindow = Self.sandWindow(WelcomeView(prefs: prefs, store: store) { [weak self] in self?.finishWelcome() },
+                                            title: String(localized: "Welcome to Burnrate"))
+        }
+        NSApp.activate()
+        welcomeWindow?.makeKeyAndOrderFront(nil)
+    }
+
+    private func finishWelcome() {
+        prefs.welcomeDone = true
+        welcomeWindow?.close()
+        welcomeWindow = nil
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in self?.statusItem?.openPanel() }
+    }
+
+    /// A window whose SwiftUI content draws its own sand ground under a hidden title bar.
+    private static func sandWindow(_ view: some View, title: String) -> NSWindow {
+        let host = NSHostingController(rootView: view)
+        host.sizingOptions = .preferredContentSize
+        let window = NSWindow(contentViewController: host)
+        window.title = title
+        window.styleMask = [.titled, .closable, .fullSizeContentView]
+        window.titlebarAppearsTransparent = true
+        window.titleVisibility = .hidden
+        window.isMovableByWindowBackground = true
+        window.isOpaque = false
+        window.backgroundColor = .clear
+        window.isReleasedWhenClosed = false
+        window.center()
+        return window
     }
 }

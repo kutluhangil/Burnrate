@@ -120,6 +120,16 @@
           }
         }
       }
+    },
+    "Welcome to Burnrate": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burnrate'e hoş geldin"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

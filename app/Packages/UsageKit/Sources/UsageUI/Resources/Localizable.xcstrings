@@ -1,6 +1,16 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ sessions · %@ tokens": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ oturum · %2$@ token"
+          }
+        }
+      }
+    },
     "%@ tokens": {
       "localizations": {
         "tr": {
@@ -169,6 +179,16 @@
         }
       }
     },
+    "Asks Anthropic, OpenAI and Google with the sign-in your tools already keep. Off by default.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Araçlarının zaten tuttuğu oturumla Anthropic, OpenAI ve Google'a sorar. Varsayılan olarak kapalı."
+          }
+        }
+      }
+    },
     "At this pace ≈ %@ by month end": {
       "localizations": {
         "tr": {
@@ -179,12 +199,32 @@
         }
       }
     },
+    "Back": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geri"
+          }
+        }
+      }
+    },
     "Budget": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Bütçe"
+          }
+        }
+      }
+    },
+    "Burnrate reads these logs. It never reads prompts or replies.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burnrate bu kayıtları okur. İstemleri ve yanıtları asla okumaz."
           }
         }
       }
@@ -279,6 +319,16 @@
         }
       }
     },
+    "Continue": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devam"
+          }
+        }
+      }
+    },
     "Copy as Image": {
       "localizations": {
         "tr": {
@@ -295,6 +345,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Maliyet · tüm araçlar"
+          }
+        }
+      }
+    },
+    "Cost, limits and your Mac, read from the logs your AI tools already write. Nothing leaves this Mac.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maliyet, limitler ve Mac'in; yapay zekâ araçlarının zaten yazdığı kayıtlardan okunur. Hiçbir şey bu Mac'ten çıkmaz."
           }
         }
       }
@@ -325,6 +385,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Günlük"
+          }
+        }
+      }
+    },
+    "Daily budget": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Günlük bütçe"
           }
         }
       }
@@ -429,6 +499,16 @@
         }
       }
     },
+    "Found on this Mac": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Mac'te bulunanlar"
+          }
+        }
+      }
+    },
     "Found, some records skipped": {
       "localizations": {
         "tr": {
@@ -445,6 +525,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Genel"
+          }
+        }
+      }
+    },
+    "How close you are to your plan's limits.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planının limitlerine ne kadar yakın olduğun."
           }
         }
       }
@@ -549,6 +639,16 @@
         }
       }
     },
+    "Live quota over the network": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ağ üzerinden canlı kota"
+          }
+        }
+      }
+    },
     "Live turn timer while an AI is working": {
       "localizations": {
         "tr": {
@@ -585,6 +685,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kayıtlar yalnız bu Mac'te okunur. Tek indirmeler fiyat listesi ve döviz kurlarıdır; ikisi de kapatılabilir."
+          }
+        }
+      }
+    },
+    "Looking…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aranıyor…"
           }
         }
       }
@@ -739,6 +849,26 @@
         }
       }
     },
+    "Open Burnrate": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burnrate'i aç"
+          }
+        }
+      }
+    },
+    "Open at login": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Girişte aç"
+          }
+        }
+      }
+    },
     "Open the panel with ⌥⌘U": {
       "localizations": {
         "tr": {
@@ -825,6 +955,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Menü çubuğu metninin yanında eğlenceli düşünme yazıları"
+          }
+        }
+      }
+    },
+    "Preferences": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tercihler"
           }
         }
       }
@@ -1069,6 +1209,16 @@
         }
       }
     },
+    "Step %@ of %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adım %1$@ / %2$@"
+          }
+        }
+      }
+    },
     "System": {
       "localizations": {
         "tr": {
@@ -1309,6 +1459,16 @@
         }
       }
     },
+    "Welcome to Burnrate": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burnrate'e hoş geldin"
+          }
+        }
+      }
+    },
     "While working": {
       "localizations": {
         "tr": {
@@ -1335,6 +1495,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yıl"
+          }
+        }
+      }
+    },
+    "You can change these in Settings later.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunları sonra Ayarlar'dan değiştirebilirsin."
           }
         }
       }
@@ -1379,12 +1549,42 @@
         }
       }
     },
+    "how close to limits": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "limitlere ne kadar yakınsın"
+          }
+        }
+      }
+    },
+    "how your Mac is doing": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac'in nasıl"
+          }
+        }
+      }
+    },
     "idle %@": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ boşta"
+          }
+        }
+      }
+    },
+    "logs found": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kayıtlar bulundu"
           }
         }
       }
@@ -1405,6 +1605,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "fiyat yok"
+          }
+        }
+      }
+    },
+    "not installed": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kurulu değil"
           }
         }
       }
@@ -1445,6 +1655,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "oturum süresi doldu; aracı kullanınca yenilenir"
+          }
+        }
+      }
+    },
+    "turned off in Settings": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayarlar'da kapalı"
+          }
+        }
+      }
+    },
+    "what you spend": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ne harcadığın"
           }
         }
       }
