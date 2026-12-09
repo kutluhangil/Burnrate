@@ -20,9 +20,9 @@ struct PanelSnapshotTests {
         guard let dir = ProcessInfo.processInfo.environment["BURNRATE_SNAPSHOT_DIR"] else { return }
         _ = NSApplication.shared
         let snapshot = try Self.snapshotWithRecentDays()
-        let name = "burnrate-snapshot-\(UUID().uuidString)"
+        let name = UserDefaults.testSuiteName("burnrate-snapshot")
         let defaults = UserDefaults(suiteName: name)!
-        defer { defaults.removePersistentDomain(forName: name) }
+        defer { defaults.removeTestSuite(name) }
         let prefs = Preferences(defaults: defaults)
         prefs.dailyBudget = 60
 
@@ -71,9 +71,9 @@ struct PanelSnapshotTests {
     @Test func rendersMacSection() async throws {
         guard let dir = ProcessInfo.processInfo.environment["BURNRATE_SNAPSHOT_DIR"] else { return }
         _ = NSApplication.shared
-        let name = "burnrate-snapshot-\(UUID().uuidString)"
+        let name = UserDefaults.testSuiteName("burnrate-snapshot")
         let defaults = UserDefaults(suiteName: name)!
-        defer { defaults.removePersistentDomain(forName: name) }
+        defer { defaults.removeTestSuite(name) }
         let store = UsageStore()
         store.handle(.snapshot(try Self.snapshotWithRecentDays()))
         let panel = PanelView(store: store, prefs: Preferences(defaults: defaults), actions: PanelActions(openSettings: {}, quit: {}),
@@ -85,9 +85,9 @@ struct PanelSnapshotTests {
     @Test func rendersDockerSection() async throws {
         guard let dir = ProcessInfo.processInfo.environment["BURNRATE_SNAPSHOT_DIR"] else { return }
         _ = NSApplication.shared
-        let name = "burnrate-snapshot-\(UUID().uuidString)"
+        let name = UserDefaults.testSuiteName("burnrate-snapshot")
         let defaults = UserDefaults(suiteName: name)!
-        defer { defaults.removePersistentDomain(forName: name) }
+        defer { defaults.removeTestSuite(name) }
         let prefs = Preferences(defaults: defaults)
         prefs.showMac = false
         let store = UsageStore()

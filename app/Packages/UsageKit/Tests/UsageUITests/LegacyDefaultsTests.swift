@@ -2,18 +2,23 @@ import Foundation
 import Testing
 @testable import UsageUI
 
-struct LegacyDefaultsTests {
+final class LegacyDefaultsTests {
+    private var suites: [String] = []
+
+    deinit { suites.forEach(UserDefaults.removeTestSuite) }
+
     func fresh() -> UserDefaults {
-        let name = "burnrate-test-\(UUID().uuidString)"
+        let name = UserDefaults.testSuiteName("burnrate-test")
+        suites.append(name)
         let d = UserDefaults(suiteName: name)!
-        d.removePersistentDomain(forName: name)
+        d.removeTestSuite(name)
         return d
     }
 
     @Test func copiesOldSettingsOnceWithoutOverwriting() {
         let target = fresh()
-        let legacy = "legacy-test-\(UUID().uuidString)"
-        defer { target.removePersistentDomain(forName: legacy) }
+        let legacy = UserDefaults.testSuiteName("legacy-test")
+        defer { target.removeTestSuite(legacy) }
         target.set("time", forKey: "menuText")
         target.setPersistentDomain(["currency": "TRY", "menuText": "todayCost",
                                     "NSStatusItem Preferred Position UsageAIBarStatusItem": 320.0],

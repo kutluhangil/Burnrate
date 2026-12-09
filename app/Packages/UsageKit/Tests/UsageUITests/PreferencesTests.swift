@@ -5,11 +5,16 @@ import Testing
 @testable import UsageUI
 
 @MainActor
-struct PreferencesTests {
+final class PreferencesTests {
+    private var suites: [String] = []
+
+    deinit { suites.forEach(UserDefaults.removeTestSuite) }
+
     func fresh() -> UserDefaults {
-        let name = "burnrate-test-\(UUID().uuidString)"
+        let name = UserDefaults.testSuiteName("burnrate-test")
+        suites.append(name)
         let d = UserDefaults(suiteName: name)!
-        d.removePersistentDomain(forName: name)
+        d.removeTestSuite(name)
         return d
     }
 

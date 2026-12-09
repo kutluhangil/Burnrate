@@ -25,9 +25,9 @@ struct DashboardTests {
     }
 
     @Test func anAlertRepeatsAtMostEveryThirtyMinutes() throws {
-        let name = "burnrate-alerts-\(UUID().uuidString)"
+        let name = UserDefaults.testSuiteName("burnrate-alerts")
         let defaults = try #require(UserDefaults(suiteName: name))
-        defer { defaults.removePersistentDomain(forName: name) }
+        defer { defaults.removeTestSuite(name) }
         let throttle = AlertThrottle(defaults: defaults)
         let alert = SystemAlert(id: "hotCPU", kind: .hotCPU, title: "", body: "")
         let start = Date(timeIntervalSince1970: 1_800_000_000)
@@ -51,9 +51,9 @@ struct DashboardTests {
     @Test func rendersDashboardTabs() async throws {
         guard let dir = ProcessInfo.processInfo.environment["BURNRATE_SNAPSHOT_DIR"] else { return }
         _ = NSApplication.shared
-        let name = "burnrate-snapshot-\(UUID().uuidString)"
+        let name = UserDefaults.testSuiteName("burnrate-snapshot")
         let defaults = try #require(UserDefaults(suiteName: name))
-        defer { defaults.removePersistentDomain(forName: name) }
+        defer { defaults.removeTestSuite(name) }
         let prefs = Preferences(defaults: defaults)
         let store = UsageStore()
         store.handle(.snapshot(try PanelSnapshotTests.snapshotWithRecentDays()))
