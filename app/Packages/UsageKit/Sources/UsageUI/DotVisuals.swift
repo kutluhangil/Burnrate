@@ -36,6 +36,8 @@ struct TickSlider: View, @preconcurrency Animatable {
 struct StepBars: View, @preconcurrency Animatable {
     let values: [Double]
     var height: CGFloat = 26
+    /// The bar drawn at full white; the last one when nil.
+    var lit: Int?
     var progress: Double = 1
 
     var animatableData: Double {
@@ -51,8 +53,8 @@ struct StepBars: View, @preconcurrency Animatable {
             for (i, v) in values.enumerated() {
                 let h = max(size.height * CGFloat(v / top) * progress, v > 0 ? 3 : 1.5)
                 let rect = CGRect(x: CGFloat(i) * w, y: size.height - h, width: w + 0.5, height: h)
-                let last = i == values.count - 1
-                ctx.fill(Path(roundedRect: rect, cornerRadius: 2), with: .color(Dot.ink.opacity(last ? 1 : (v > 0 ? 0.62 : 0.18))))
+                let on = i == (lit ?? values.count - 1)
+                ctx.fill(Path(roundedRect: rect, cornerRadius: 2), with: .color(Dot.ink.opacity(on ? 1 : (v > 0 ? 0.62 : 0.18))))
             }
         }
         .frame(height: height)

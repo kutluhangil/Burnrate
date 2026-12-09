@@ -25,10 +25,12 @@ struct PanelSnapshotTests {
         let prefs = Preferences(defaults: defaults)
         prefs.dailyBudget = 60
 
+        prefs.showQuotas = true
         for (file, sessions) in [("panel-idle", Self.idleSessions), ("panel-working", Self.workingSessions)] {
             let store = UsageStore()
             store.handle(.snapshot(snapshot))
             store.handle(.activity(sessions))
+            if let quota = Self.quota() { store.handle(quota) }
             let root = PanelRoot(panel: PanelView(store: store, prefs: prefs,
                                                   actions: PanelActions(openSettings: {}, quit: {})))
             try await render(root, to: URL(fileURLWithPath: dir).appendingPathComponent("\(file).png"))
@@ -49,6 +51,23 @@ struct PanelSnapshotTests {
         }
         try await render(SettingsView(prefs: prefs, store: store, rescan: {}),
                          to: URL(fileURLWithPath: dir).appendingPathComponent("settings.png"))
+    }
+
+    /// Limits a few hours into a Claude window, a Codex week and an Antigravity group.
+    static func quota() -> CoreEvent? {
+        let soon = Date.now.addingTimeInterval(3 * 3600 + 720).formatted(.iso8601)
+        let week = Date.now.addingTimeInterval(4 * 86400).formatted(.iso8601)
+        let line = """
+            {"type":"quota","fetched_at":"\(Date.now.formatted(.iso8601))","providers":[\
+            {"id":"claude","state":"ok","plan":"max","windows":[\
+            {"id":"session","label":"5-hour session","used_percent":64,"resets_at":"\(soon)"},\
+            {"id":"weekly","label":"Week","used_percent":31,"resets_at":"\(week)"}]},\
+            {"id":"codex","state":"ok","plan":"plus","windows":[\
+            {"id":"session","label":"5-hour session","used_percent":18,"resets_at":"\(soon)"}]},\
+            {"id":"antigravity","state":"ok","windows":[\
+            {"id":"3p-weekly","label":"Claude and GPT, week","used_percent":93,"resets_at":"\(week)"}]}]}
+            """
+        return CoreEvent.decode(Data(line.utf8))
     }
 
     /// The shared fixture, with two weeks of made-up days ending today so the chart has bars.

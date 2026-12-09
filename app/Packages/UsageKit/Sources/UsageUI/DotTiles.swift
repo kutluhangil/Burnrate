@@ -132,3 +132,35 @@ struct DotBadge: View {
             .fixedSize()
     }
 }
+
+/// A segmented control on the sand: a pale track, the chosen option on black glass.
+struct SandPicker<Value: Hashable>: View {
+    @Binding var selection: Value
+    let options: [(value: Value, label: String)]
+    @Namespace private var ns
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(options, id: \.value) { option in
+                let on = selection == option.value
+                Button {
+                    withAnimation(.spring(duration: 0.3)) { selection = option.value }
+                } label: {
+                    Text(verbatim: option.label)
+                        .font(.system(size: 11.5))
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity, minHeight: 24)
+                        .foregroundStyle(on ? Dot.ink : Dot.sandInk)
+                        .background {
+                            if on { Capsule().fill(Dot.glass).matchedGeometryEffect(id: "sel", in: ns) }
+                        }
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        .padding(3)
+        .background(Capsule().fill(Color.white.opacity(0.45)))
+    }
+}

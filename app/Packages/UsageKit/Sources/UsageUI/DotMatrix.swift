@@ -46,6 +46,14 @@ enum DotFont {
     static func dotGap(_ dot: CGFloat) -> CGFloat { max(1, (dot * 0.35).rounded()) }
     static func glyphGap(_ dot: CGFloat) -> CGFloat { (dot * 1.2).rounded() }
 
+    /// The largest dot size, at most `dot`, at which `text` fits `width`.
+    static func fit(_ text: String, dot: CGFloat, width: CGFloat?) -> CGFloat {
+        guard let width else { return dot }
+        var d = dot
+        while d > 2, size(of: text, dot: d).width > width { d -= 0.5 }
+        return d
+    }
+
     static func size(of text: String, dot: CGFloat) -> CGSize {
         let gap = dotGap(dot)
         let widths = text.map { CGFloat(glyph($0)[0].count) }
@@ -93,12 +101,15 @@ struct DotNumber: View {
     let format: (Double) -> String
     var dot: CGFloat = 5
     var color: Color = Dot.ink
+    /// Shrinks the dots so the final text fits this width.
+    var maxWidth: CGFloat?
 
     @State private var shown: Double = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        CountingDots(value: reduceMotion ? value : shown, format: format, dot: dot, color: color)
+        let size = DotFont.fit(format(value), dot: dot, width: maxWidth)
+        CountingDots(value: reduceMotion ? value : shown, format: format, dot: size, color: color)
             .onAppear { withAnimation(.easeOut(duration: 1.1)) { shown = value } }
             .onChange(of: value) { _, new in withAnimation(.easeOut(duration: 0.6)) { shown = new } }
     }

@@ -59,6 +59,16 @@
         }
       }
     },
+    "30 d": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 g"
+          }
+        }
+      }
+    },
     "30 days": {
       "localizations": {
         "tr": {
@@ -79,12 +89,22 @@
         }
       }
     },
-    "5-hour session": {
+    "5 h": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "5 saatlik oturum"
+            "value": "5 sa"
+          }
+        }
+      }
+    },
+    "7 d": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 g"
           }
         }
       }
@@ -105,6 +125,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "API karşılığı"
+          }
+        }
+      }
+    },
+    "Active time": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktif süre"
           }
         }
       }
@@ -239,26 +269,6 @@
         }
       }
     },
-    "Claude and GPT, 5 hours": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude ve GPT, 5 saat"
-          }
-        }
-      }
-    },
-    "Claude and GPT, week": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude ve GPT, hafta"
-          }
-        }
-      }
-    },
     "Click a tool to see its tokens, sessions, top model and 30 days.": {
       "localizations": {
         "tr": {
@@ -275,6 +285,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Görsel olarak kopyala"
+          }
+        }
+      }
+    },
+    "Cost · all tools": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maliyet · tüm araçlar"
           }
         }
       }
@@ -415,26 +435,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bulundu, bazı kayıtlar atlandı"
-          }
-        }
-      }
-    },
-    "Gemini, 5 hours": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gemini, 5 saat"
-          }
-        }
-      }
-    },
-    "Gemini, week": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gemini, hafta"
           }
         }
       }
@@ -749,6 +749,16 @@
         }
       }
     },
+    "Opus 7 d": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opus 7 g"
+          }
+        }
+      }
+    },
     "Output": {
       "localizations": {
         "tr": {
@@ -1019,6 +1029,16 @@
         }
       }
     },
+    "Sonnet 7 d": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonnet 7 g"
+          }
+        }
+      }
+    },
     "Sound when a turn ends": {
       "localizations": {
         "tr": {
@@ -1285,26 +1305,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hafta"
-          }
-        }
-      }
-    },
-    "Week, Opus": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hafta, Opus"
-          }
-        }
-      }
-    },
-    "Week, Sonnet": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hafta, Sonnet"
           }
         }
       }

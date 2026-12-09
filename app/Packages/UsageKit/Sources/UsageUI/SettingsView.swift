@@ -2,7 +2,7 @@ import ServiceManagement
 import SwiftUI
 import UsageCore
 
-/// Settings window in the panel's ember look: a sliding tab pill over cards of settings.
+/// Settings window in the panel's look: a tab picker on the sand over glass cards of settings.
 public struct SettingsView: View {
     @Bindable var prefs: Preferences
     let store: UsageStore
@@ -18,7 +18,7 @@ public struct SettingsView: View {
 
     public var body: some View {
         VStack(spacing: 14) {
-            SettingsTabBar(selection: $tab).reveal(0, shown: shown)
+            SandPicker(selection: $tab, options: SettingsTab.allCases.map { ($0, $0.title) }).reveal(0, shown: shown)
             ScrollView {
                 VStack(spacing: Theme.gap) {
                     switch tab {
@@ -41,8 +41,7 @@ public struct SettingsView: View {
         .frame(width: 540, height: 520)
         .foregroundStyle(Theme.ink)
         .tint(Theme.accent)
-        .background { Theme.surface.ignoresSafeArea() }
-        .environment(\.colorScheme, .dark)
+        .background { SandBackground().ignoresSafeArea() }
         .animation(Theme.openSpring, value: tab)
         .task { shown = true }
     }
@@ -59,58 +58,6 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .money: L("Money")
         case .providers: L("Providers")
         case .character: L("Character")
-        }
-    }
-
-    var icon: String {
-        switch self {
-        case .general: "gearshape.fill"
-        case .panel: "rectangle.stack.fill"
-        case .money: "creditcard.fill"
-        case .providers: "square.stack.3d.up.fill"
-        case .character: "figure.walk"
-        }
-    }
-}
-
-private struct SettingsTabBar: View {
-    @Binding var selection: SettingsTab
-    @Namespace private var ns
-
-    var body: some View {
-        HStack(spacing: 2) {
-            ForEach(SettingsTab.allCases) { tab in
-                Button {
-                    selection = tab
-                } label: {
-                    Label(tab.title, systemImage: tab.icon)
-                        .font(.system(size: 12, weight: .semibold))
-                        .labelStyle(TabLabelStyle(active: selection == tab))
-                        .frame(maxWidth: .infinity, minHeight: 30)
-                        .foregroundStyle(selection == tab ? Theme.ink : Theme.secondary)
-                        .background {
-                            if selection == tab {
-                                Capsule().fill(Theme.chipFill).matchedGeometryEffect(id: "tab", in: ns)
-                            }
-                        }
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .padding(3)
-        .background(Capsule().fill(Theme.tileFill))
-        .overlay(Capsule().strokeBorder(Theme.tileStroke, lineWidth: 0.5))
-    }
-}
-
-private struct TabLabelStyle: LabelStyle {
-    let active: Bool
-
-    func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 5) {
-            configuration.icon.foregroundStyle(active ? Theme.accent : Theme.tertiary)
-            configuration.title
         }
     }
 }
@@ -132,7 +79,7 @@ struct SettingsCard<Content: View>: View {
             if let footer {
                 Text(verbatim: footer)
                     .font(Theme.small)
-                    .foregroundStyle(Theme.tertiary)
+                    .foregroundStyle(Dot.sandInk2)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 10)
             }
@@ -195,7 +142,7 @@ struct PillPicker<Value: Hashable>: View {
             }
         }
         .padding(2)
-        .background(Capsule().fill(Theme.tileFill))
+        .background(Capsule().fill(Color.white.opacity(0.07)))
     }
 }
 

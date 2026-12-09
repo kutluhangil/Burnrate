@@ -15,9 +15,9 @@ struct SessionsSection: View {
     }
 
     var body: some View {
-        Tile(icon: "terminal.fill", title: L("Sessions"), chip: String(sessions.count), style: .night) {
+        Tile(title: L("Sessions"), chip: String(sessions.count)) {
             TimelineView(.periodic(from: .now, by: 30)) { context in
-                VStack(spacing: 8) {
+                VStack(spacing: 9) {
                     ForEach(sorted.prefix(6)) { s in
                         SessionRow(session: s, now: context.date, open: open.contains(s.id))
                             .contentShape(Rectangle())
@@ -43,25 +43,19 @@ private struct SessionRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 7) {
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 8, weight: .bold))
-                    .foregroundStyle(Theme.tertiary)
-                    .rotationEffect(.degrees(open ? 90 : 0))
                 StatusDot(working: session.isWorking, color: Theme.providerColor(session.provider))
                 HStack(spacing: 4) {
                     Text(verbatim: session.project).font(Theme.row).lineLimit(1).truncationMode(.middle)
                         .layoutPriority(1)
                     if let branch = session.branch, !branch.isEmpty {
-                        Text(verbatim: "·").foregroundStyle(Theme.tertiary)
-                        Image(systemName: "arrow.triangle.branch").font(.system(size: 8.5, weight: .semibold))
-                            .foregroundStyle(Theme.secondary)
-                        Text(verbatim: branch).font(Theme.caption).foregroundStyle(Theme.secondary)
+                        Text(verbatim: "· " + branch).font(Theme.row).foregroundStyle(Theme.secondary)
                             .lineLimit(1).truncationMode(.middle)
                     }
                 }
                 .layoutPriority(1)
                 Spacer(minLength: 4)
-                Chip(text: SessionRow.clientLabel(session), color: session.isWorking ? Theme.aqua : nil)
+                Text(verbatim: SessionRow.clientLabel(session)).font(Theme.row).foregroundStyle(Theme.secondary)
+                    .lineLimit(1).fixedSize()
                 Text(verbatim: elapsed)
                     .font(Theme.rowValue)
                     .foregroundStyle(session.isWorking ? Theme.ink : Theme.secondary)
@@ -75,7 +69,7 @@ private struct SessionRow: View {
                     detail(L("Last activity"), session.lastEventAt.formatted(.relative(presentation: .named)))
                 }
                 .font(Theme.small)
-                .padding(.leading, 27)
+                .padding(.leading, 15)
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }
@@ -108,7 +102,7 @@ private struct SessionRow: View {
     }
 }
 
-/// A dot in the tool's colour; while working it turns aqua and sends out a pulse ring.
+/// A dot in the tool's colour; while working it glows and sends out a pulse ring.
 private struct StatusDot: View {
     let working: Bool
     let color: Color
@@ -118,14 +112,14 @@ private struct StatusDot: View {
     var body: some View {
         ZStack {
             if working {
-                Circle().stroke(Theme.aqua, lineWidth: 1.2)
+                Circle().stroke(color, lineWidth: 1.2)
                     .scaleEffect(pulse ? 2.4 : 1)
                     .opacity(pulse ? 0 : 0.8)
             }
-            Circle().fill(working ? Theme.aqua : color.opacity(0.75))
-                .shadow(color: working ? Theme.aqua.opacity(0.9) : .clear, radius: 3)
+            Circle().fill(working ? color : color.opacity(0.7))
+                .shadow(color: working ? color.opacity(0.9) : .clear, radius: 3)
         }
-        .frame(width: 7, height: 7)
+        .frame(width: 6, height: 6)
         .onChange(of: working, initial: true) { _, on in
             pulse = false
             guard on, !reduceMotion else { return }
@@ -144,12 +138,12 @@ struct Placeholder: View {
     var body: some View {
         VStack(spacing: 8) {
             if let problem, !scanning {
-                Image(systemName: "exclamationmark.triangle").font(.title2).foregroundStyle(Theme.secondary)
-                Text(verbatim: problem).font(Theme.caption).foregroundStyle(Theme.secondary)
+                Image(systemName: "exclamationmark.triangle").font(.title2).foregroundStyle(Dot.sandInk2)
+                Text(verbatim: problem).font(Theme.caption).foregroundStyle(Dot.sandInk2)
                     .multilineTextAlignment(.center)
             } else {
                 ProgressView().controlSize(.small)
-                Text(L("Reading your logs…")).font(Theme.caption).foregroundStyle(Theme.secondary)
+                Text(L("Reading your logs…")).font(Theme.caption).foregroundStyle(Dot.sandInk2)
             }
         }
         .frame(maxWidth: .infinity, minHeight: 160)
@@ -168,7 +162,7 @@ struct Footer: View {
                     Label(last.formatted(.relative(presentation: .named)), systemImage: "arrow.clockwise")
                 }
                 .font(Theme.small)
-                .foregroundStyle(Theme.tertiary)
+                .foregroundStyle(Dot.sandInk2)
             }
             Spacer()
             Menu {
@@ -184,7 +178,7 @@ struct Footer: View {
             .menuStyle(.button)
             .buttonStyle(.plain)
             .menuIndicator(.hidden)
-            .foregroundStyle(Theme.secondary)
+            .foregroundStyle(Dot.sandInk2)
             .frame(width: 26, height: 22)
             .help(L("More"))
             FooterButton(icon: "gearshape", label: L("Settings"), action: actions.openSettings)
@@ -206,8 +200,8 @@ struct FooterButton: View {
             Image(systemName: icon)
                 .font(.system(size: 12, weight: .semibold))
                 .frame(width: 26, height: 22)
-                .foregroundStyle(hover ? Theme.ink : Theme.secondary)
-                .background(Theme.chipFill.opacity(hover ? 1 : 0), in: .rect(cornerRadius: 6))
+                .foregroundStyle(hover ? Dot.sandInk : Dot.sandInk2)
+                .background(Color.black.opacity(hover ? 0.08 : 0), in: .rect(cornerRadius: 6))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
