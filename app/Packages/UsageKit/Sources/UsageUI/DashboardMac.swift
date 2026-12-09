@@ -3,7 +3,7 @@ import MacMonitor
 import SwiftUI
 
 /// This Mac in detail: CPU per core, memory, temperatures, disks, network, power, the 7-day history
-/// and the busiest processes. The dashboard samples every second while this window is open.
+/// and the busiest processes. The dashboard samples every 2 seconds, with processes while this tab shows.
 struct MacTab: View {
     let mac: MacMonitor?
     @State private var byMemory = false
@@ -14,7 +14,7 @@ struct MacTab: View {
                 HStack(alignment: .top, spacing: Theme.gap) {
                     CPUDetail(cpu: s.cpu, machine: s.machine, health: s.health)
                     MemoryDetail(memory: s.memory)
-                    ThermalDetail(thermal: s.thermal, fans: s.fans, power: s.power, gpu: s.gpuUsage)
+                    ThermalDetail(thermal: s.thermal, smart: s.smart, fans: s.fans, power: s.power, gpu: s.gpuUsage)
                 }
                 HStack(alignment: .top, spacing: Theme.gap) {
                     StorageDetail(snapshot: s)
@@ -23,6 +23,8 @@ struct MacTab: View {
                 SectionTitle(text: L("Last 7 days"))
                 HistoryCharts(history: mac.history)
             }
+            .onAppear { mac.want(.processes, true) }
+            .onDisappear { mac.want(.processes, false) }
         } else {
             Text(L("Reading this Mac…")).font(.system(size: 13)).foregroundStyle(Dot.sandInk2).padding(.top, 40)
                 .frame(maxWidth: .infinity)
@@ -39,7 +41,7 @@ private struct CPUDetail: View {
         Tile(icon: "cpu", title: MacText.chipName(machine.chip) ?? "CPU", chip: MacText.health(health)) {
             if let cpu {
                 VStack(alignment: .leading, spacing: 10) {
-                    DotNumber(value: cpu.usage, format: { MacText.percent($0) }, dot: 4)
+                    DotNumber(value: cpu.usage, format: { MacText.percent($0) }, dot: 4, live: true)
                     ForEach(cpu.clusters, id: \.name) { cluster in
                         VStack(alignment: .leading, spacing: 4) {
                             DetailRow(label: L("\(cluster.name) × \(cluster.cores.count)"), value: MacText.percent(cluster.usage))
@@ -72,7 +74,7 @@ private struct MemoryDetail: View {
         Tile(icon: "memorychip", title: L("Memory"), chip: memory.map { MacText.pressure($0.pressure) }) {
             if let m = memory {
                 VStack(alignment: .leading, spacing: 8) {
-                    DotNumber(value: m.usedPercent, format: { MacText.percent($0) }, dot: 4)
+                    DotNumber(value: m.usedPercent, format: { MacText.percent($0) }, dot: 4, live: true)
                     ShareBar(percent: m.usedPercent, color: m.pressure == .normal ? Dot.ink : Theme.over)
                     DetailRow(label: L("Used"), value: "\(MacText.bytes(m.usedBytes)) / \(MacText.bytes(m.totalBytes))")
                     DetailRow(label: L("App memory"), value: MacText.bytes(m.appBytes))
@@ -88,6 +90,7 @@ private struct MemoryDetail: View {
 
 private struct ThermalDetail: View {
     let thermal: Thermal
+    let smart: Smart?
     let fans: [Fan]
     let power: Power
     let gpu: Double?
@@ -100,7 +103,11 @@ private struct ThermalDetail: View {
                 row(L("Efficiency cores"), thermal.cpuEfficiency)
                 row(L("GPU"), thermal.gpu)
                 row(L("SoC"), thermal.soc)
-                row(L("SSD"), thermal.ssd)
+                row(L("Internal SSD"), thermal.ssd)
+                if let smart, smart.builtIn != true, let celsius = smart.celsius {
+                    DetailRow(label: smart.name ?? L("Startup disk"), value: MacText.degrees(celsius),
+                              valueColor: celsius > SystemAlerts.hotCelsius ? Theme.over : Dot.ink)
+                }
                 row(L("Memory"), thermal.memory)
                 if let peak = thermal.peak { DetailRow(label: L("Peak, 5 min"), value: MacText.degrees(peak)) }
                 ForEach(fans, id: \.index) { fan in
@@ -139,7 +146,7 @@ private struct StorageDetail: View {
                     DetailRow(label: L("Disk read / write"), value: "\(MacText.rate(io.readBytesPerSec))/s · \(MacText.rate(io.writeBytesPerSec))/s")
                 }
                 if let smart = snapshot.smart {
-                    DetailRow(label: L("SSD health"), value: smart.failing ? L("Failing") : L("\(Int(smart.percentUsed))% worn"),
+                    DetailRow(label: L("Startup disk health"), value: smart.failing ? L("Failing") : L("\(Int(smart.percentUsed))% worn"),
                               valueColor: smart.failing ? Theme.over : Dot.ink)
                 }
                 if let net = snapshot.network {

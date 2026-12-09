@@ -69,7 +69,8 @@ struct DashboardTests {
         mac.processes = [RunningProcess(pid: 1, name: "Xcode", cpu: 84.2, memoryBytes: 3 << 30, powerWatts: 4.1),
                          RunningProcess(pid: 2, name: "Safari", cpu: 12.5, memoryBytes: 1 << 30, powerWatts: 0.8),
                          RunningProcess(pid: 3, name: "burnrate-core", cpu: 0.4, memoryBytes: 40 << 20, powerWatts: 0)]
-        let monitor = MacMonitor(preview: mac, cpuHistory: PanelSnapshotTests.cpuHistory, history: history)
+        let monitor = MacMonitor(preview: mac, cpuHistory: PanelSnapshotTests.cpuHistory,
+                                 gpuHistory: PanelSnapshotTests.gpuHistory, history: history)
         let docker = DockerMonitor(preview: try Self.dockerReport())
         for tab in DashboardView.Tab.allCases {
             let view = DashboardView(store: store, prefs: prefs, mac: monitor, docker: docker, keepAwake: nil,

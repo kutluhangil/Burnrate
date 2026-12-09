@@ -78,7 +78,7 @@ struct LiveSamplerTests {
             "power system \(snapshot.power.systemWatts.map(Self.f) ?? "-") W cpu \(snapshot.power.cpuWatts.map(Self.f) ?? "-") W "
                 + "gpu \(snapshot.power.gpuWatts.map(Self.f) ?? "-") W",
             "gpu \(snapshot.gpuUsage.map(Self.f) ?? "-")%",
-            "smart \(snapshot.smart.map { "failing \($0.failing) used \($0.percentUsed)% \($0.celsius.map(Self.f) ?? "-")°C" } ?? "missing")",
+            "smart \(snapshot.smart.map { "\($0.name ?? "?") built-in \($0.builtIn.map(String.init) ?? "?") failing \($0.failing) used \($0.percentUsed)% \($0.celsius.map(Self.f) ?? "-")°C" } ?? "missing")",
             "health \(snapshot.health.score) \(snapshot.health.grade)",
             "tick cpu time \(Self.f(tickMs)) ms · with processes \(Self.f(processesMs)) ms",
         ]

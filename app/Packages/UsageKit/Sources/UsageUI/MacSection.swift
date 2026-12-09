@@ -2,13 +2,16 @@ import MacMonitor
 import SwiftUI
 import UsageCore
 
-/// This Mac at a glance: a "Mac" title with the health score that folds the section, then CPU,
-/// memory, temperature and disk tiles and one line of network, fan, power and GPU. A sensor this Mac
-/// does not have shows as "—", never a guess.
+/// This Mac at a glance: a "Mac" title with the health score that folds the section, then CPU, GPU,
+/// memory and disk tiles, each with its own temperature in the corner, and small boxes for network,
+/// disk activity, fan and power. A sensor this Mac does not have shows as "—" or not at all, never a guess.
 struct MacSection: View {
     let snapshot: MacSnapshot
     let cpuHistory: [Double]
+    var gpuHistory: [Double] = []
     @Binding var open: Bool
+    /// Two in the panel, four across in the dashboard.
+    var columns = 2
 
     var body: some View {
         VStack(alignment: .leading, spacing: Dot.gap) {
@@ -30,68 +33,156 @@ struct MacSection: View {
             .buttonStyle(.plain)
             .help(MacText.healthNote(snapshot.health))
             if open {
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: Dot.gap), GridItem(.flexible())], spacing: Dot.gap) {
-                    CPUTile(cpu: snapshot.cpu, chip: snapshot.machine.chip, history: cpuHistory)
-                    MemoryTile(memory: snapshot.memory)
-                    TemperatureTile(thermal: snapshot.thermal)
+                LazyVGrid(columns: grid, spacing: Dot.gap) {
+                    CPUTile(cpu: snapshot.cpu, chip: snapshot.machine.chip, thermal: snapshot.thermal, history: cpuHistory)
+                    GPUTile(usage: snapshot.gpuUsage, celsius: snapshot.thermal.gpu?.max,
+                            watts: snapshot.power.gpuWatts, history: gpuHistory)
+                    MemoryTile(memory: snapshot.memory, celsius: snapshot.thermal.memory?.max)
                     DiskTile(volume: snapshot.startup, smart: snapshot.smart)
                 }
                 .transition(.opacity.combined(with: .move(edge: .top)))
-                MacLine(snapshot: snapshot).transition(.opacity)
+                LazyVGrid(columns: grid, spacing: Dot.gap) {
+                    MacStats(snapshot: snapshot)
+                }
+                .transition(.opacity)
             }
         }
     }
+
+    private var grid: [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: Dot.gap), count: columns)
+    }
 }
 
-/// One small Mac tile: a label, a dot-matrix value and a footer.
+/// One small Mac tile: a label with an optional note and temperature, a dot-matrix value and a footer.
 private struct MacTile<Footer: View>: View {
     let label: String
     var trailing: String?
+    var celsius: Double?
     let value: String
     var color: Color = Dot.ink
     @ViewBuilder var footer: Footer
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            DotLabel(text: label, trailing: trailing)
+            HStack(spacing: 6) {
+                Text(verbatim: label).lineLimit(1)
+                Spacer(minLength: 4)
+                if let trailing { Text(verbatim: trailing).lineLimit(1) }
+                if let celsius { TempBadge(celsius: celsius) }
+            }
+            .font(Dot.label)
+            .foregroundStyle(Dot.ink2)
+            .frame(height: 18)
             DotMatrixText(text: value, dot: 3, color: color)
-                .padding(.top, 10).padding(.bottom, 9)
+                .padding(.top, 8).padding(.bottom, 9)
             footer
         }
         .padding(Dot.padding)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .dotTile()
         .accessibilityElement(children: .combine)
     }
 }
 
+/// A sensor's temperature in a tile's corner: "59°C", orange from 80 °C, red from 90 °C.
+struct TempBadge: View {
+    let celsius: Double
+
+    var body: some View {
+        Text(verbatim: MacText.celsius(celsius))
+            .font(.system(size: 10.5, weight: .medium).monospacedDigit())
+            .foregroundStyle(color ?? Dot.unit)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background((color ?? .white).opacity(color == nil ? 0.10 : 0.18), in: .rect(cornerRadius: 5, style: .continuous))
+            .fixedSize()
+    }
+
+    private var color: Color? {
+        if celsius >= SystemAlerts.hotCelsius { return Theme.over }
+        return celsius >= 80 ? Dot.orange : nil
+    }
+}
+
+/// The last 16 readings as a three-row dot strip, empty columns first until there are 16.
+private func activity(_ history: [Double]) -> some View {
+    let levels = history.suffix(16).map { min(Int(($0 / 100 * 3).rounded(.up)), 3) }
+    return DotActivity(levels: Array(repeating: 0, count: 16 - levels.count) + levels, rows: 3)
+}
+
+private func footerText(_ text: String) -> some View {
+    Text(verbatim: text.isEmpty ? " " : text)
+        .font(Dot.small).foregroundStyle(Dot.ink2).lineLimit(1).minimumScaleFactor(0.85)
+        .padding(.top, 6)
+}
+
 private struct CPUTile: View {
     let cpu: CPU?
     let chip: String
+    let thermal: Thermal
     let history: [Double]
 
     var body: some View {
-        MacTile(label: L("CPU"), trailing: MacText.chipName(chip), value: cpu.map { MacText.percent($0.usage) } ?? "—",
-                color: (cpu?.usage ?? 0) >= 90 ? Theme.over : Dot.ink) {
-            DotActivity(levels: history.suffix(16).map { min(Int(($0 / 100 * 3).rounded(.up)), 3) }, rows: 3)
-            Text(verbatim: cpu.map { L("load \(MacText.load($0.load))") } ?? " ")
-                .font(Dot.small).foregroundStyle(Dot.ink2).lineLimit(1).minimumScaleFactor(0.85)
-                .padding(.top, 6)
+        MacTile(label: L("CPU"), trailing: MacText.chipName(chip), celsius: thermal.cpu?.max,
+                value: cpu.map { MacText.percent($0.usage) } ?? "—", color: color) {
+            activity(history)
+            footerText(footer)
         }
-        .help(cpu.map { $0.clusters.map { "\($0.name) \(MacText.percent($0.usage))" }.joined(separator: " · ") } ?? "")
+        .help(help)
+    }
+
+    private var footer: String {
+        let load = cpu.map { L("load \(MacText.load($0.load))") } ?? ""
+        guard thermal.state != .nominal else { return load }
+        return [MacText.thermalState(thermal.state), load].filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
+    private var color: Color {
+        if (cpu?.usage ?? 0) >= 90 || thermal.state == .serious || thermal.state == .critical { return Theme.over }
+        return thermal.state == .fair ? Dot.orange : Dot.ink
+    }
+
+    private var help: String {
+        var lines = cpu.map { [$0.clusters.map { "\($0.name) \(MacText.percent($0.usage))" }.joined(separator: " · ")] } ?? []
+        if thermal.cpu == nil {
+            lines.append(L("This Mac does not report a CPU temperature."))
+        } else {
+            lines.append(L("Hottest CPU sensor. Peak in the last 5 minutes: \(thermal.peak.map(MacText.degrees) ?? "—")"))
+        }
+        return lines.joined(separator: "\n")
+    }
+}
+
+private struct GPUTile: View {
+    let usage: Double?
+    let celsius: Double?
+    let watts: Double?
+    let history: [Double]
+
+    var body: some View {
+        MacTile(label: L("GPU"), celsius: celsius, value: usage.map(MacText.percent) ?? "—",
+                color: (usage ?? 0) >= 90 ? Theme.over : Dot.ink) {
+            activity(history)
+            footerText(footer)
+        }
+        .help(usage == nil ? L("This Mac does not report GPU usage.") : L("GPU busy share, from the graphics driver"))
+    }
+
+    private var footer: String {
+        [usage.map { $0 < 5 ? L("idle") : L("busy") }, watts.map(MacText.watts)].compactMap { $0 }.joined(separator: " · ")
     }
 }
 
 private struct MemoryTile: View {
     let memory: Memory?
+    let celsius: Double?
 
     var body: some View {
-        MacTile(label: L("Memory"), trailing: memory.map { MacText.pressure($0.pressure) },
-                value: memory.map { MacText.percent($0.usedPercent) } ?? "—", color: color) {
+        MacTile(label: L("Memory"), trailing: memory.flatMap { $0.pressure == .normal ? nil : MacText.pressure($0.pressure) },
+                celsius: celsius, value: memory.map { MacText.percent($0.usedPercent) } ?? "—", color: color) {
             DrawIn { TickSlider(fraction: (memory?.usedPercent ?? 0) / 100, progress: $0) }
-            Text(verbatim: memory.map { L("\(MacText.bytes($0.usedBytes)) of \(MacText.bytes($0.totalBytes))") } ?? " ")
-                .font(Dot.small).foregroundStyle(Dot.ink2).lineLimit(1).minimumScaleFactor(0.85)
-                .padding(.top, 6)
+            footerText(memory.map { L("\(MacText.bytes($0.usedBytes)) of \(MacText.bytes($0.totalBytes))") } ?? "")
         }
         .help(memory.map { m in
             L("App \(MacText.bytes(m.appBytes)) · wired \(MacText.bytes(m.wiredBytes)) · compressed \(MacText.bytes(m.compressedBytes)) · swap \(MacText.bytes(m.swapUsedBytes))")
@@ -107,47 +198,25 @@ private struct MemoryTile: View {
     }
 }
 
-private struct TemperatureTile: View {
-    let thermal: Thermal
-
-    var body: some View {
-        MacTile(label: L("Temperature"), trailing: thermal.state == .nominal ? nil : MacText.thermalState(thermal.state),
-                value: thermal.cpu.map { MacText.degrees($0.max) } ?? "—", color: color) {
-            DrawIn { TickSlider(fraction: ((thermal.cpu?.max ?? 0) - 30) / 70, progress: $0) }
-            Text(verbatim: detail).font(Dot.small).foregroundStyle(Dot.ink2).lineLimit(1).minimumScaleFactor(0.85)
-                .padding(.top, 6)
-        }
-        .help(thermal.cpu == nil ? L("This Mac does not report a CPU temperature.")
-                                 : L("Hottest CPU sensor. Peak in the last 5 minutes: \(thermal.peak.map(MacText.degrees) ?? "—")"))
-    }
-
-    private var detail: String {
-        var parts: [String] = []
-        if let gpu = thermal.gpu { parts.append(L("GPU \(MacText.degrees(gpu.max))")) }
-        if let ssd = thermal.ssd { parts.append(L("SSD \(MacText.degrees(ssd.max))")) }
-        return parts.isEmpty ? L("no sensors") : parts.joined(separator: " · ")
-    }
-
-    private var color: Color {
-        let celsius = thermal.cpu?.max ?? 0
-        if celsius >= 90 || thermal.state == .critical || thermal.state == .serious { return Theme.over }
-        return celsius >= 80 || thermal.state == .fair ? Dot.orange : Dot.ink
-    }
-}
-
+/// The startup disk: its fill, and the temperature and wear of the drive it sits on, which can be an
+/// external enclosure rather than the Mac's own SSD.
 private struct DiskTile: View {
     let volume: Volume?
     let smart: Smart?
 
     var body: some View {
-        MacTile(label: L("Disk"), trailing: smart?.failing == true ? L("failing") : nil,
+        MacTile(label: L("Disk"), trailing: smart?.failing == true ? L("failing") : nil, celsius: smart?.celsius,
                 value: volume.map { MacText.percent($0.usedPercent) } ?? "—", color: color) {
             DrawIn { TickSlider(fraction: (volume?.usedPercent ?? 0) / 100, progress: $0) }
-            Text(verbatim: volume.map { L("\(MacText.bytes($0.availableBytes)) free") } ?? " ")
-                .font(Dot.small).foregroundStyle(Dot.ink2).lineLimit(1).minimumScaleFactor(0.85)
-                .padding(.top, 6)
+            footerText(volume.map { L("\(MacText.bytes($0.availableBytes)) free") } ?? "")
         }
-        .help(smart.map { L("SSD health: \(Int($0.percentUsed))% of its rated wear used.") } ?? L("The SSD does not report SMART health."))
+        .help(help)
+    }
+
+    private var help: String {
+        guard let smart else { return L("The startup disk does not report SMART health.") }
+        let wear = L("SSD health: \(Int(smart.percentUsed))% of its rated wear used.")
+        return smart.name.map { "\($0)\n\(wear)" } ?? wear
     }
 
     private var color: Color {
@@ -156,37 +225,55 @@ private struct DiskTile: View {
     }
 }
 
-/// Network, fan, power and GPU on one line.
-private struct MacLine: View {
+/// Network, disk activity, fan and power as small boxes; a Mac without a fan has no fan box.
+private struct MacStats: View {
     let snapshot: MacSnapshot
 
     var body: some View {
-        HStack(spacing: 10) {
-            item("arrow.down.arrow.up", snapshot.network.map { "↓\(MacText.rate($0.downBytesPerSec)) ↑\(MacText.rate($0.upBytesPerSec))" })
-                .help(L("Network per second, without loopback and VPN tunnels"))
-            if let fan = snapshot.fans.first { item("fan", L("\(Int(fan.rpm.rounded())) rpm")) }
-            item("bolt", snapshot.power.systemWatts.map { String(format: "%.0f W", $0) })
-            item("cube", snapshot.gpuUsage.map { L("GPU \(MacText.percent($0))") })
-            Spacer(minLength: 0)
+        StatBox(icon: "network", label: L("Network"),
+                value: snapshot.network.map { "↓\(MacText.rate($0.downBytesPerSec))  ↑\(MacText.rate($0.upBytesPerSec))" })
+            .help(L("Network per second, without loopback and VPN tunnels"))
+        StatBox(icon: "internaldrive", label: L("Disk activity"),
+                value: snapshot.diskIO.map { "R \(MacText.rate($0.readBytesPerSec))  W \(MacText.rate($0.writeBytesPerSec))" })
+            .help(L("Reads and writes per second on every disk"))
+        if let fan = snapshot.fans.first {
+            StatBox(icon: "fan", label: L("Fan"), value: L("\(Int(fan.rpm.rounded())) rpm"),
+                    note: MacText.percent(fan.percent))
         }
-        .font(Dot.small)
-        .foregroundStyle(Dot.ink2)
-        .lineLimit(1)
-        .minimumScaleFactor(0.8)
-        .padding(.horizontal, Dot.padding)
-        .padding(.vertical, 11)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .dotTile()
+        StatBox(icon: "bolt", label: L("Power"), value: snapshot.power.systemWatts.map(MacText.watts),
+                note: snapshot.power.cpuWatts.map { L("CPU \(MacText.watts($0))") })
+            .help(L("What the whole Mac draws, from the power controller"))
     }
+}
 
-    @ViewBuilder
-    private func item(_ icon: String, _ text: String?) -> some View {
-        if let text {
-            HStack(spacing: 4) {
-                Image(systemName: icon).font(.system(size: 9))
-                Text(verbatim: text)
+/// A small boxed reading: an icon and label above one line of numbers.
+private struct StatBox: View {
+    let icon: String
+    let label: String
+    let value: String?
+    var note: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 5) {
+                Image(systemName: icon).font(.system(size: 9, weight: .medium)).frame(width: 11)
+                Text(verbatim: label).lineLimit(1)
+                Spacer(minLength: 2)
+                if let note { Text(verbatim: note).lineLimit(1) }
             }
+            .font(Dot.small)
+            .foregroundStyle(Dot.ink2)
+            Text(verbatim: value ?? "—")
+                .font(Dot.rowValue)
+                .foregroundStyle(Dot.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
         }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .dotTile(radius: 14)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -198,6 +285,12 @@ public enum MacText {
     static func percent(_ value: Double) -> String { "\(Int(value.rounded()))%" }
 
     public static func degrees(_ celsius: Double) -> String { "\(Int(celsius.rounded()))°" }
+
+    static func celsius(_ celsius: Double) -> String { "\(Int(celsius.rounded()))°C" }
+
+    static func watts(_ watts: Double) -> String {
+        watts < 10 ? String(format: "%.1f W", watts) : String(format: "%.0f W", watts)
+    }
 
     static func load(_ load: [Double]) -> String { load.map { String(format: "%.1f", $0) }.joined(separator: " ") }
 

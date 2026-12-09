@@ -103,6 +103,8 @@ struct DotNumber: View {
     var color: Color = Dot.ink
     /// Shrinks the dots so the final text fits this width.
     var maxWidth: CGFloat?
+    /// A reading that changes every second or two: counts up once, then jumps to new values.
+    var live = false
 
     @State private var shown: Double = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -111,7 +113,9 @@ struct DotNumber: View {
         let size = DotFont.fit(format(value), dot: dot, width: maxWidth)
         CountingDots(value: reduceMotion ? value : shown, format: format, dot: size, color: color)
             .onAppear { withAnimation(.easeOut(duration: 1.1)) { shown = value } }
-            .onChange(of: value) { _, new in withAnimation(.easeOut(duration: 0.6)) { shown = new } }
+            .onChange(of: value) { _, new in
+                if live { shown = new } else { withAnimation(.easeOut(duration: 0.6)) { shown = new } }
+            }
     }
 }
 

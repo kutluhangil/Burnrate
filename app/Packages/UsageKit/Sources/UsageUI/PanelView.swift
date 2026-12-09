@@ -111,7 +111,8 @@ public struct PanelView: View {
                     .transition(.blurReplace.combined(with: .move(edge: .top)))
             }
             if prefs.showMac, let mac, let snapshot = mac.snapshot {
-                MacSection(snapshot: snapshot, cpuHistory: mac.cpuHistory, open: $prefs.macOpen).reveal(9, shown: shown)
+                MacSection(snapshot: snapshot, cpuHistory: mac.cpuHistory, gpuHistory: mac.gpuHistory, open: $prefs.macOpen)
+                    .reveal(9, shown: shown)
             }
             if prefs.showDocker, let report = docker?.report, report.state != "not_installed" {
                 DockerSection(report: report).reveal(9, shown: shown)

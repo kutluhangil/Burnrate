@@ -4,7 +4,7 @@ import SwiftUI
 import UsageCore
 import UsageUI
 
-/// The dashboard window. While it is open the Mac is sampled every second (with processes) and
+/// The dashboard window. While it is open the Mac is sampled every 2 seconds (with processes on the Mac tab) and
 /// Docker every 5 seconds; closing it drops back to whatever the panel and menu bar need.
 @MainActor
 final class DashboardWindow: NSObject, NSWindowDelegate {

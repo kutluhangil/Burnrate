@@ -209,6 +209,16 @@
         }
       }
     },
+    "%lld sessions · %@ active": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld oturum · %@ etkin"
+          }
+        }
+      }
+    },
     "%lld%% of budget": {
       "localizations": {
         "tr": {
@@ -879,6 +889,16 @@
         }
       }
     },
+    "Costliest day: %@ · %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En pahalı gün: %@ · %@"
+          }
+        }
+      }
+    },
     "Could not check for updates.": {
       "localizations": {
         "tr": {
@@ -1189,6 +1209,16 @@
         }
       }
     },
+    "Fan": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fan"
+          }
+        }
+      }
+    },
     "Fan %@": {
       "localizations": {
         "tr": {
@@ -1249,22 +1279,22 @@
         }
       }
     },
-    "GPU %@": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GPU %@"
-          }
-        }
-      }
-    },
     "GPU busy": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "GPU meşgul"
+          }
+        }
+      }
+    },
+    "GPU busy share, from the graphics driver": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPU doluluk payı, grafik sürücüsünden"
           }
         }
       }
@@ -1315,6 +1345,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sağlık: %@"
+          }
+        }
+      }
+    },
+    "High": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yüksek"
           }
         }
       }
@@ -1375,6 +1415,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Girdi"
+          }
+        }
+      }
+    },
+    "Internal SSD": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dahili SSD"
           }
         }
       }
@@ -1559,6 +1609,16 @@
         }
       }
     },
+    "Low": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Düşük"
+          }
+        }
+      }
+    },
     "Mac": {
       "localizations": {
         "tr": {
@@ -1699,6 +1759,16 @@
         }
       }
     },
+    "Network": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ağ"
+          }
+        }
+      }
+    },
     "Network down / up": {
       "localizations": {
         "tr": {
@@ -1805,6 +1875,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kapalı"
+          }
+        }
+      }
+    },
+    "On pace for %@ by month end": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu hızla ay sonunda %@"
           }
         }
       }
@@ -1999,6 +2079,16 @@
         }
       }
     },
+    "Power": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Güç"
+          }
+        }
+      }
+    },
     "Preferences": {
       "localizations": {
         "tr": {
@@ -2089,12 +2179,12 @@
         }
       }
     },
-    "Read through macOS's own sensors and counters: every 2 seconds while the panel is open, every second in the dashboard, every 5 minutes for alerts and history. Read-only: no administrator rights and no fan control. A sensor this Mac does not have shows as \"—\". Docker is asked every 15 seconds while the panel is open.": {
+    "Read through macOS's own sensors and counters: every 2 seconds while the panel or the dashboard is open, every 5 minutes for alerts and history. Read-only: no administrator rights and no fan control. A sensor this Mac does not have shows as \"—\". Docker is asked every 15 seconds while the panel is open.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS'un kendi sensör ve sayaçlarıyla okunur: panel açıkken 2 saniyede, panoda saniyede bir, uyarılar ve geçmiş için 5 dakikada bir. Salt okunur: yönetici izni yok, fan kontrolü yok. Bu Mac'te olmayan sensör \"—\" görünür. Docker, panel açıkken 15 saniyede bir sorulur."
+            "value": "macOS'un kendi sensör ve sayaçlarıyla okunur: panel ya da pano açıkken 2 saniyede bir, uyarılar ve geçmiş için 5 dakikada bir. Salt okunur: yönetici izni yok, fan kontrolü yok. Bu Mac'te olmayan sensör \"—\" görünür. Docker, panel açıkken 15 saniyede bir sorulur."
           }
         }
       }
@@ -2125,6 +2215,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kayıtların okunuyor…"
+          }
+        }
+      }
+    },
+    "Reads and writes per second on every disk": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm disklerde saniyelik okuma ve yazma"
           }
         }
       }
@@ -2175,36 +2275,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tüm kayıtları yeniden tara…"
-          }
-        }
-      }
-    },
-    "SSD": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SSD"
-          }
-        }
-      }
-    },
-    "SSD %@": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SSD %@"
-          }
-        }
-      }
-    },
-    "SSD health": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SSD sağlığı"
           }
         }
       }
@@ -2369,12 +2439,32 @@
         }
       }
     },
+    "Startup disk": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başlangıç diski"
+          }
+        }
+      }
+    },
     "Startup disk almost full": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Başlangıç diski neredeyse dolu"
+          }
+        }
+      }
+    },
+    "Startup disk health": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başlangıç diski sağlığı"
           }
         }
       }
@@ -2469,16 +2559,6 @@
         }
       }
     },
-    "The SSD does not report SMART health.": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SSD, SMART sağlık bilgisi vermiyor."
-          }
-        }
-      }
-    },
     "The last reading; the window has started over since.": {
       "localizations": {
         "tr": {
@@ -2509,12 +2589,42 @@
         }
       }
     },
+    "The startup disk does not report SMART health.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başlangıç diski SMART sağlığını bildirmiyor."
+          }
+        }
+      }
+    },
+    "This Mac does not report GPU usage.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Mac GPU kullanımını bildirmiyor."
+          }
+        }
+      }
+    },
     "This Mac does not report a CPU temperature.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Bu Mac CPU sıcaklığı bildirmiyor."
+          }
+        }
+      }
+    },
+    "This month by tool": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu ay araçlara göre"
           }
         }
       }
@@ -2625,6 +2735,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "En çok kullanılan model: %@"
+          }
+        }
+      }
+    },
+    "Top projects": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öne çıkan projeler"
           }
         }
       }
@@ -2759,6 +2879,16 @@
         }
       }
     },
+    "What the whole Mac draws, from the power controller": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac'in tamamının çektiği güç, güç denetleyicisinden"
+          }
+        }
+      }
+    },
     "While working": {
       "localizations": {
         "tr": {
@@ -2825,6 +2955,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "beklemesi istendi; sonra yeniden denenecek"
+          }
+        }
+      }
+    },
+    "busy": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "meşgul"
           }
         }
       }
@@ -2929,6 +3069,16 @@
         }
       }
     },
+    "idle": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "boşta"
+          }
+        }
+      }
+    },
     "idle %@": {
       "localizations": {
         "tr": {
@@ -2995,16 +3145,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "fiyat yok"
-          }
-        }
-      }
-    },
-    "no sensors": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "sensör yok"
           }
         }
       }

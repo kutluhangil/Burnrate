@@ -77,7 +77,8 @@ struct PanelSnapshotTests {
         let store = UsageStore()
         store.handle(.snapshot(try Self.snapshotWithRecentDays()))
         let panel = PanelView(store: store, prefs: Preferences(defaults: defaults), actions: PanelActions(openSettings: {}, quit: {}),
-                              mac: MacMonitor(preview: try Self.macSnapshot(), cpuHistory: Self.cpuHistory))
+                              mac: MacMonitor(preview: try Self.macSnapshot(), cpuHistory: Self.cpuHistory,
+                                                gpuHistory: Self.gpuHistory))
         try await render(PanelRoot(panel: panel), to: URL(fileURLWithPath: dir).appendingPathComponent("panel-mac.png"))
     }
 
@@ -100,6 +101,7 @@ struct PanelSnapshotTests {
     }
 
     static let cpuHistory: [Double] = [12, 18, 9, 22, 40, 64, 71, 55, 38, 25, 19, 30, 47, 52, 33, 25]
+    static let gpuHistory: [Double] = [4, 6, 3, 12, 28, 35, 22, 9, 5, 4, 18, 26, 14, 7, 5, 4]
 
     static func macSnapshot() throws -> MacSnapshot {
         let json = #"""

@@ -1,8 +1,10 @@
 import Foundation
 import IOKit
 
-/// NVMe SMART health of the internal SSD, through Apple's `NVMeSMARTLib` plug-in (the way Stats
-/// reads it, MIT). Read-only: only the SMART log page is requested, once a minute.
+/// NVMe SMART health of the drive holding the startup volume, internal or an external NVMe enclosure,
+/// through Apple's `NVMeSMARTLib` plug-in (the way Stats reads it, MIT). Read-only: only the SMART log
+/// page is requested, once a minute. A startup drive that does not answer (USB, SATA) gives nil, never
+/// another drive's reading.
 final class SmartReader {
     /// SMART data changes slowly and the plug-in is not free to load.
     static let refresh: TimeInterval = 60
@@ -11,11 +13,39 @@ final class SmartReader {
 
     func sample(now: Date = Date()) -> Smart? {
         if let last, now.timeIntervalSince(last.at) < Self.refresh { return last.smart }
-        let smart = IOKitHelper.withServices("IOBlockStorageDevice") { disks in
-            disks.lazy.filter { IOKitHelper.property($0, "NVMe SMART Capable") != nil }.compactMap(Self.read).first
+        let smart = Self.startupDrive().flatMap { drive in
+            defer { IOObjectRelease(drive) }
+            return Self.read(drive).map { smart in
+                var smart = smart
+                let device = IOKitHelper.property(drive, "Device Characteristics") as? NSDictionary
+                let link = IOKitHelper.property(drive, "Protocol Characteristics") as? NSDictionary
+                smart.name = (device?["Product Name"] as? String)?.trimmingCharacters(in: .whitespaces)
+                smart.builtIn = (link?["Physical Interconnect Location"] as? String).map { $0 == "Internal" }
+                return smart
+            }
         }
         last = (now, smart)
         return smart
+    }
+
+    /// The NVMe block device under "/": the startup volume's BSD media, walked up the service plane
+    /// through the APFS container to the physical store and its drive.
+    static func startupDrive() -> io_registry_entry_t? {
+        var fs = statfs()
+        guard statfs("/", &fs) == 0 else { return nil }
+        let from = withUnsafeBytes(of: fs.f_mntfromname) { String(bytes: $0.prefix { $0 != 0 }, encoding: .utf8) ?? "" }
+        let bsd = from.hasPrefix("/dev/") ? String(from.dropFirst(5)) : from
+        guard !bsd.isEmpty else { return nil }
+        var entry = IOServiceGetMatchingService(kIOMainPortDefault, IOBSDNameMatching(kIOMainPortDefault, 0, bsd))
+        for _ in 0..<32 where entry != 0 {
+            if IOKitHelper.property(entry, "NVMe SMART Capable") != nil { return entry }
+            var parent: io_registry_entry_t = 0
+            let status = IORegistryEntryGetParentEntry(entry, kIOServicePlane, &parent)
+            IOObjectRelease(entry)
+            entry = status == KERN_SUCCESS ? parent : 0
+        }
+        if entry != 0 { IOObjectRelease(entry) }
+        return nil
     }
 
     /// Decodes the 512-byte NVMe SMART / Health log page (NVMe base spec, log id 02h).

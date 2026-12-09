@@ -17,7 +17,7 @@ public struct MacSnapshot: Codable, Sendable, Equatable {
     public var fans: [Fan]
     public var power: Power
     public var gpuUsage: Double?
-    /// The internal NVMe SSD; nil when it does not answer SMART queries.
+    /// The startup volume's NVMe drive; nil when it does not answer SMART queries.
     public var smart: Smart?
     public var health: Health
 
@@ -167,6 +167,10 @@ public struct Smart: Codable, Sendable, Equatable {
     /// Share of rated endurance used. Can pass 100.
     public var percentUsed: UInt8
     public var celsius: Double?
+    /// The drive's own name, e.g. "APPLE SSD AP0256Z" or "Seagate Game Drive ZP2000GP300001".
+    public var name: String?
+    /// True for the Mac's own SSD, false for an external enclosure; nil when the drive does not say.
+    public var builtIn: Bool?
 }
 
 /// Bytes per second between two readings of a cumulative counter. A counter that went backwards

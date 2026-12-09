@@ -12,6 +12,8 @@ struct Tile<Content: View>: View {
     var icon: String?
     let title: String
     var chip: String?
+    /// Grows to the height it is offered, so tiles side by side end level.
+    var stretch = false
     @ViewBuilder var content: Content
 
     var body: some View {
@@ -28,7 +30,7 @@ struct Tile<Content: View>: View {
         }
         .padding(.horizontal, Dot.padding)
         .padding(.vertical, 13)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: stretch ? .infinity : nil, alignment: .topLeading)
         .dotTile()
     }
 }

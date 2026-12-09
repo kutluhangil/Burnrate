@@ -6,6 +6,7 @@ import UsageCore
 struct LimitsSection: View {
     let cards: [LimitCard]
     var problems: [QuotaReport.Provider] = []
+    var columns = 2
 
     static func problems(in report: QuotaReport?) -> [QuotaReport.Provider] {
         (report?.providers ?? []).filter { $0.state != "missing" && $0.state != "ok" }
@@ -15,7 +16,7 @@ struct LimitsSection: View {
         TimelineView(.periodic(from: .now, by: 60)) { context in
             VStack(alignment: .leading, spacing: Dot.gap) {
                 Text(L("Limits")).font(Dot.label).foregroundStyle(Dot.sandInk2).padding(.horizontal, 4)
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: Dot.gap), GridItem(.flexible())], spacing: Dot.gap) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Dot.gap), count: columns), spacing: Dot.gap) {
                     ForEach(cards) { LimitTile(card: $0, now: context.date) }
                 }
                 ForEach(problems, id: \.id) { p in
@@ -62,7 +63,7 @@ private struct LimitTile: View {
             }
         }
         .padding(Dot.padding)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .dotTile()
         .help(LimitText.sourceNote(card.source))
         .accessibilityElement(children: .combine)

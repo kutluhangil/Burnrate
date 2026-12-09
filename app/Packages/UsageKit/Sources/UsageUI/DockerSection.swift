@@ -62,9 +62,10 @@ public final class DockerMonitor {
 /// one row per Compose project. Hidden where Docker is not installed.
 struct DockerSection: View {
     let report: DockerReport
+    var stretch = false
 
     var body: some View {
-        Tile(icon: "shippingbox", title: L("Docker"), chip: chip) {
+        Tile(icon: "shippingbox", title: L("Docker"), chip: chip, stretch: stretch) {
             if report.isRunning {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: summary).font(Dot.small).foregroundStyle(Dot.ink2)

@@ -53,31 +53,34 @@ private actor SamplerActor {
     }
 }
 
-/// The latest Mac reading, sampled only while something on screen wants it: every second with the
-/// dashboard open, every 2 s with the panel open, every 10 s when only the menu bar shows a
-/// temperature, and not at all otherwise.
+/// The latest Mac reading, sampled only while something on screen wants it: every 2 s with the
+/// dashboard or the panel open, every 10 s when only the menu bar shows a temperature, every 5 minutes
+/// for the alerts and history, and not at all otherwise.
 @MainActor @Observable
 public final class MacMonitor {
     public enum Demand: Hashable, Sendable {
         /// `history` keeps the 7-day history and the alerts going with nothing on screen.
-        case menuBar, panel, dashboard, history
+        /// `processes` adds the process list (the dashboard's Mac tab).
+        case menuBar, panel, dashboard, processes, history
 
         var interval: Duration {
             switch self {
             case .history: .seconds(SystemHistory.spacing)
-            case .dashboard: .seconds(1)
+            case .dashboard, .processes: .seconds(2)
             case .panel: .seconds(2)
             case .menuBar: .seconds(10)
             }
         }
     }
 
-    /// How many CPU readings `cpuHistory` keeps for the panel's activity strip.
+    /// How many readings `cpuHistory` and `gpuHistory` keep for the tiles' activity strips.
     public static let historyLength = 30
 
     public private(set) var snapshot: MacSnapshot?
     /// Recent CPU usage, oldest first.
     public private(set) var cpuHistory: [Double] = []
+    /// Recent GPU usage, oldest first.
+    public private(set) var gpuHistory: [Double] = []
     /// The last 7 days, one point per 5 minutes.
     public private(set) var history = SystemHistory()
     /// Called on the main actor after each sample (the app's alerts).
@@ -98,12 +101,14 @@ public final class MacMonitor {
     }
 
     /// A monitor that never samples and always shows `snapshot` (snapshot tests, previews).
-    public init(preview snapshot: MacSnapshot, cpuHistory: [Double] = [], history: SystemHistory = SystemHistory()) {
+    public init(preview snapshot: MacSnapshot, cpuHistory: [Double] = [], gpuHistory: [Double] = [],
+                history: SystemHistory = SystemHistory()) {
         sampler = nil
         historyFile = nil
         self.history = history
         self.snapshot = snapshot
         self.cpuHistory = cpuHistory
+        self.gpuHistory = gpuHistory
     }
 
     public func want(_ demand: Demand, _ on: Bool) {
@@ -116,7 +121,7 @@ public final class MacMonitor {
         loop?.cancel()
         loop = nil
         guard let sampler, let interval = demands.map(\.interval).min() else { return }
-        let processes = demands.contains(.dashboard)
+        let processes = demands.contains(.processes)
         loop = Task { [weak self] in
             while !Task.isCancelled {
                 let snapshot = await sampler.sample(withProcesses: processes)
@@ -129,14 +134,17 @@ public final class MacMonitor {
 
     private func record(_ snapshot: MacSnapshot) {
         self.snapshot = snapshot
-        if let usage = snapshot.cpu?.usage {
-            cpuHistory.append(usage)
-            if cpuHistory.count > Self.historyLength { cpuHistory.removeFirst(cpuHistory.count - Self.historyLength) }
-        }
+        if let usage = snapshot.cpu?.usage { Self.append(usage, to: &cpuHistory) }
+        if let usage = snapshot.gpuUsage { Self.append(usage, to: &gpuHistory) }
         if recordsHistory, history.add(HistoryPoint(snapshot)), let historyFile {
             let copy = history
             Task.detached(priority: .utility) { copy.save(to: historyFile) }
         }
         onSample?(snapshot)
+    }
+
+    private static func append(_ value: Double, to list: inout [Double]) {
+        list.append(value)
+        if list.count > historyLength { list.removeFirst(list.count - historyLength) }
     }
 }
