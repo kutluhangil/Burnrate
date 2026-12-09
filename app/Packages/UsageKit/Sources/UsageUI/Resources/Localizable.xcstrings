@@ -1,12 +1,52 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ active days": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ aktif gün"
+          }
+        }
+      }
+    },
     "%@ free": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ boş"
+          }
+        }
+      }
+    },
+    "%@ free of %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ boş / %@"
+          }
+        }
+      }
+    },
+    "%@ free on %@.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@ üzerinde %1$@ boş."
+          }
+        }
+      }
+    },
+    "%@ is unhealthy": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sağlıksız"
           }
         }
       }
@@ -51,6 +91,16 @@
         }
       }
     },
+    "%@ rpm · %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ rpm · %@"
+          }
+        }
+      }
+    },
     "%@ sessions · %@ tokens": {
       "localizations": {
         "tr": {
@@ -87,6 +137,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ sağlıksız"
+          }
+        }
+      }
+    },
+    "%@ · %@ of %@ in use": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@ / %@ kullanımda"
+          }
+        }
+      }
+    },
+    "%@ · %@ reclaimable": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@ geri kazanılabilir"
+          }
+        }
+      }
+    },
+    "%@ × %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ × %@"
+          }
+        }
+      }
+    },
+    "%@%% worn": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%%%@ yıpranmış"
           }
         }
       }
@@ -179,12 +269,32 @@
         }
       }
     },
+    "7-day history": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 günlük geçmiş"
+          }
+        }
+      }
+    },
     "A notification at 80%% and when a limit fills up.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "%%80'de ve limit dolunca bildirim."
+          }
+        }
+      }
+    },
+    "A notification for a CPU above 90°, under 20 GB free, critical memory or an unhealthy container; at most every 30 minutes.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU 90°'nin üstünde, 20 GB'tan az boş alan, kritik bellek ya da sağlıksız konteyner için bildirim; en fazla 30 dakikada bir."
           }
         }
       }
@@ -199,12 +309,42 @@
         }
       }
     },
+    "AI": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI"
+          }
+        }
+      }
+    },
     "API equivalent": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "API karşılığı"
+          }
+        }
+      }
+    },
+    "Above %@° C. macOS slows the CPU down when it stays this hot.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@° C'nin üstünde. Bu kadar sıcak kalırsa macOS CPU'yu yavaşlatır."
+          }
+        }
+      }
+    },
+    "Active": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktif"
           }
         }
       }
@@ -229,12 +369,32 @@
         }
       }
     },
+    "Alerts": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uyarılar"
+          }
+        }
+      }
+    },
     "All": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Tümü"
+          }
+        }
+      }
+    },
+    "All clear: CPU temperature, disk space, memory and containers are fine.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her şey yolunda: CPU sıcaklığı, disk alanı, bellek ve konteynerler iyi."
           }
         }
       }
@@ -289,12 +449,42 @@
         }
       }
     },
+    "App memory": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uygulama belleği"
+          }
+        }
+      }
+    },
+    "Apps are being slowed down to free memory. Quitting a large app helps.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bellek açmak için uygulamalar yavaşlatılıyor. Büyük bir uygulamayı kapatmak işe yarar."
+          }
+        }
+      }
+    },
     "Asked from the service over the network.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Servise ağ üzerinden soruldu."
+          }
+        }
+      }
+    },
+    "Asking Docker…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Docker'a soruluyor…"
           }
         }
       }
@@ -349,12 +539,42 @@
         }
       }
     },
+    "Burnrate keeps one reading every 5 minutes; the charts fill in over the next hours.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burnrate 5 dakikada bir okuma saklar; grafikler önümüzdeki saatlerde dolar."
+          }
+        }
+      }
+    },
     "Burnrate reads these logs. It never reads prompts or replies.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Burnrate bu kayıtları okur. İstemleri ve yanıtları asla okumaz."
+          }
+        }
+      }
+    },
+    "By CPU": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU'ya göre"
+          }
+        }
+      }
+    },
+    "By memory": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belleğe göre"
           }
         }
       }
@@ -379,6 +599,26 @@
         }
       }
     },
+    "CPU at %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU %@"
+          }
+        }
+      }
+    },
+    "CPU temperature": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU sıcaklığı"
+          }
+        }
+      }
+    },
     "CPU temperature before the text": {
       "localizations": {
         "tr": {
@@ -399,6 +639,16 @@
         }
       }
     },
+    "Cache": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önbellek"
+          }
+        }
+      }
+    },
     "Cache read": {
       "localizations": {
         "tr": {
@@ -415,6 +665,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Önbellek yazma"
+          }
+        }
+      }
+    },
+    "Cached files": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önbellekteki dosyalar"
           }
         }
       }
@@ -539,6 +799,26 @@
         }
       }
     },
+    "Compressed": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sıkıştırılmış"
+          }
+        }
+      }
+    },
+    "Container": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konteyner"
+          }
+        }
+      }
+    },
     "Containers by Compose project, read with docker ps, stats and system df; never started or stopped.": {
       "localizations": {
         "tr": {
@@ -565,6 +845,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Görsel olarak kopyala"
+          }
+        }
+      }
+    },
+    "Cost": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maliyet"
           }
         }
       }
@@ -639,6 +929,16 @@
         }
       }
     },
+    "Dashboard": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pano"
+          }
+        }
+      }
+    },
     "Data": {
       "localizations": {
         "tr": {
@@ -669,6 +969,26 @@
         }
       }
     },
+    "Disk read / write": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disk okuma / yazma"
+          }
+        }
+      }
+    },
+    "Disks and network": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diskler ve ağ"
+          }
+        }
+      }
+    },
     "Docker": {
       "localizations": {
         "tr": {
@@ -689,12 +1009,62 @@
         }
       }
     },
+    "Docker disk use": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Docker disk kullanımı"
+          }
+        }
+      }
+    },
+    "Docker is not installed. Burnrate looks for the docker command from Docker Desktop, OrbStack, Colima or Homebrew.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Docker kurulu değil. Burnrate docker komutunu Docker Desktop, OrbStack, Colima ya da Homebrew'da arar."
+          }
+        }
+      }
+    },
     "Docker is not running.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Docker çalışmıyor."
+          }
+        }
+      }
+    },
+    "Docker is not running. Open Docker Desktop (or your engine) and this fills in.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Docker çalışmıyor. Docker Desktop'ı (ya da motorunu) açınca burası dolar."
+          }
+        }
+      }
+    },
+    "Docker · %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Docker · %@"
+          }
+        }
+      }
+    },
+    "Docker · %@ · %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Docker · %@ · %@"
           }
         }
       }
@@ -715,6 +1085,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kurları her gün indir"
+          }
+        }
+      }
+    },
+    "Efficiency cores": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verim çekirdekleri"
           }
         }
       }
@@ -789,12 +1169,32 @@
         }
       }
     },
+    "Failing": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arızalı"
+          }
+        }
+      }
+    },
     "Fair": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Orta"
+          }
+        }
+      }
+    },
+    "Fan %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fan %@"
           }
         }
       }
@@ -839,12 +1239,42 @@
         }
       }
     },
+    "GPU": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPU"
+          }
+        }
+      }
+    },
     "GPU %@": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "GPU %@"
+          }
+        }
+      }
+    },
+    "GPU busy": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPU meşgul"
+          }
+        }
+      }
+    },
+    "GPU power": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPU gücü"
           }
         }
       }
@@ -889,6 +1319,16 @@
         }
       }
     },
+    "History": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geçmiş"
+          }
+        }
+      }
+    },
     "Hottest CPU sensor. Peak in the last 5 minutes: %@": {
       "localizations": {
         "tr": {
@@ -919,12 +1359,32 @@
         }
       }
     },
+    "Image": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İmaj"
+          }
+        }
+      }
+    },
     "Input": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Girdi"
+          }
+        }
+      }
+    },
+    "Keep Awake": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uyanık Tut"
           }
         }
       }
@@ -945,6 +1405,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Son 30 gün"
+          }
+        }
+      }
+    },
+    "Last 7 days": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son 7 gün"
           }
         }
       }
@@ -1039,6 +1509,16 @@
         }
       }
     },
+    "Load": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yük"
+          }
+        }
+      }
+    },
     "Log coverage": {
       "localizations": {
         "tr": {
@@ -1115,6 +1595,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bellek"
+          }
+        }
+      }
+    },
+    "Memory pressure is critical": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bellek basıncı kritik"
           }
         }
       }
@@ -1209,6 +1699,16 @@
         }
       }
     },
+    "Network down / up": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ağ iniş / çıkış"
+          }
+        }
+      }
+    },
     "Network per second, without loopback and VPN tunnels": {
       "localizations": {
         "tr": {
@@ -1249,6 +1749,16 @@
         }
       }
     },
+    "No sessions in the last days.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son günlerde oturum yok."
+          }
+        }
+      }
+    },
     "No usage in this period.": {
       "localizations": {
         "tr": {
@@ -1279,12 +1789,32 @@
         }
       }
     },
+    "Nothing in this period.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu dönemde bir şey yok."
+          }
+        }
+      }
+    },
     "Off": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Kapalı"
+          }
+        }
+      }
+    },
+    "One reading every 5 minutes for the dashboard's charts, kept on this Mac.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panonun grafikleri için 5 dakikada bir okuma, bu Mac'te saklanır."
           }
         }
       }
@@ -1359,6 +1889,16 @@
         }
       }
     },
+    "Overview": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genel"
+          }
+        }
+      }
+    },
     "Panel": {
       "localizations": {
         "tr": {
@@ -1375,6 +1915,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Panel açılışta"
+          }
+        }
+      }
+    },
+    "Peak, 5 min": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tepe, 5 dk"
+          }
+        }
+      }
+    },
+    "Performance cores": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Performans çekirdekleri"
           }
         }
       }
@@ -1429,12 +1989,32 @@
         }
       }
     },
+    "Ports": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portlar"
+          }
+        }
+      }
+    },
     "Preferences": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Tercihler"
+          }
+        }
+      }
+    },
+    "Processes": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Süreçler"
           }
         }
       }
@@ -1509,12 +2089,32 @@
         }
       }
     },
-    "Read only while the panel is open (every 10 seconds for the menu bar temperature), through macOS's own sensors and counters. Read-only: no administrator rights and no fan control. A sensor this Mac does not have shows as \"—\". Docker is asked every 15 seconds while the panel is open.": {
+    "Read through macOS's own sensors and counters: every 2 seconds while the panel is open, every second in the dashboard, every 5 minutes for alerts and history. Read-only: no administrator rights and no fan control. A sensor this Mac does not have shows as \"—\". Docker is asked every 15 seconds while the panel is open.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yalnız panel açıkken okunur (menü çubuğu sıcaklığı için 10 saniyede bir); macOS'un kendi sensörleri ve sayaçlarıyla. Yalnız okur: yönetici izni yok, fan kontrolü yok. Bu Mac'te olmayan bir sensör \"—\" olarak görünür. Docker, panel açıkken 15 saniyede bir sorulur."
+            "value": "macOS'un kendi sensör ve sayaçlarıyla okunur: panel açıkken 2 saniyede, panoda saniyede bir, uyarılar ve geçmiş için 5 dakikada bir. Salt okunur: yönetici izni yok, fan kontrolü yok. Bu Mac'te olmayan sensör \"—\" görünür. Docker, panel açıkken 15 saniyede bir sorulur."
+          }
+        }
+      }
+    },
+    "Reading processes…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Süreçler okunuyor…"
+          }
+        }
+      }
+    },
+    "Reading this Mac…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Mac okunuyor…"
           }
         }
       }
@@ -1525,6 +2125,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kayıtların okunuyor…"
+          }
+        }
+      }
+    },
+    "Recent sessions": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son oturumlar"
           }
         }
       }
@@ -1569,12 +2179,32 @@
         }
       }
     },
+    "SSD": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSD"
+          }
+        }
+      }
+    },
     "SSD %@": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "SSD %@"
+          }
+        }
+      }
+    },
+    "SSD health": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSD sağlığı"
           }
         }
       }
@@ -1615,6 +2245,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ayarlar"
+          }
+        }
+      }
+    },
+    "Share": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pay"
           }
         }
       }
@@ -1669,6 +2309,16 @@
         }
       }
     },
+    "SoC": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SoC"
+          }
+        }
+      }
+    },
     "Sonnet 7 d": {
       "localizations": {
         "tr": {
@@ -1699,12 +2349,42 @@
         }
       }
     },
+    "Spend, last 26 weeks": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harcama, son 26 hafta"
+          }
+        }
+      }
+    },
     "Started": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Başladı"
+          }
+        }
+      }
+    },
+    "Startup disk almost full": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başlangıç diski neredeyse dolu"
+          }
+        }
+      }
+    },
+    "Status": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durum"
           }
         }
       }
@@ -1719,6 +2399,16 @@
         }
       }
     },
+    "Stops the Mac from going to sleep while idle. The display can still sleep.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac boştayken uykuya geçmesini engeller. Ekran yine uyuyabilir."
+          }
+        }
+      }
+    },
     "Sub-agent tokens since %@, against the median of your earlier agent hours.": {
       "localizations": {
         "tr": {
@@ -1729,12 +2419,32 @@
         }
       }
     },
+    "Swap": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Takas"
+          }
+        }
+      }
+    },
     "System": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Sistem"
+          }
+        }
+      }
+    },
+    "System power": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sistem gücü"
           }
         }
       }
@@ -1959,6 +2669,16 @@
         }
       }
     },
+    "Up": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Açık kalma"
+          }
+        }
+      }
+    },
     "Update prices daily from models.dev": {
       "localizations": {
         "tr": {
@@ -1985,6 +2705,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kullanım defteri"
+          }
+        }
+      }
+    },
+    "Used": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kullanılan"
           }
         }
       }
@@ -2035,6 +2765,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Çalışırken"
+          }
+        }
+      }
+    },
+    "Wired": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalıcı"
           }
         }
       }

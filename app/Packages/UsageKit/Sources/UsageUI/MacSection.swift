@@ -202,12 +202,20 @@ public enum MacText {
     static func load(_ load: [Double]) -> String { load.map { String(format: "%.1f", $0) }.joined(separator: " ") }
 
     static func bytes(_ bytes: UInt64) -> String {
-        ByteCountFormatter.string(fromByteCount: Int64(clamping: bytes), countStyle: .memory)
+        format(Int64(clamping: bytes), .memory)
     }
 
     /// "34 KB": the arrows beside it already say it is per second.
     static func rate(_ bytesPerSec: Double) -> String {
-        ByteCountFormatter.string(fromByteCount: Int64(bytesPerSec.rounded()), countStyle: .decimal)
+        format(Int64(bytesPerSec.rounded()), .decimal)
+    }
+
+    /// Always digits: "0 KB", never "Zero KB".
+    private static func format(_ count: Int64, _ style: ByteCountFormatter.CountStyle) -> String {
+        let f = ByteCountFormatter()
+        f.countStyle = style
+        f.allowsNonnumericFormatting = false
+        return f.string(fromByteCount: count)
     }
 
     /// "M6" from "Apple M6".

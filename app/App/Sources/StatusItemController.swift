@@ -54,7 +54,7 @@ final class StatusItemController: NSObject {
         withObservationTracking {
             mac.want(.menuBar, prefs.menuTemperature)
             mac.want(.panel, panel.isVisible && prefs.showMac)
-            docker.want(panel.isVisible && prefs.showDocker)
+            docker.want(.panel, panel.isVisible && prefs.showDocker)
             text = menuText
             item.button?.toolTip = panel.isVisible ? nil : tooltip
             render()
@@ -228,7 +228,7 @@ final class StatusItemController: NSObject {
         let anchor = window.convertToScreen(button.convert(button.bounds, to: nil))
         panel.show(below: anchor)
         mac.want(.panel, prefs.showMac)
-        docker.want(prefs.showDocker)
+        docker.want(.panel, prefs.showDocker)
         button.highlight(true)
         button.toolTip = nil // it would cover the panel's period picker
         outsideClickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
@@ -244,7 +244,7 @@ final class StatusItemController: NSObject {
 
     private func panelDidClose() {
         mac.want(.panel, false)
-        docker.want(false)
+        docker.want(.panel, false)
         item.button?.highlight(false)
         item.button?.toolTip = tooltip
         if let m = outsideClickMonitor {

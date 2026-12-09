@@ -66,6 +66,10 @@ public final class Preferences {
     public var showMac: Bool { didSet { defaults.set(showMac, forKey: "showMac") } }
     /// The Mac section is folded open; remembered between panel openings.
     public var macOpen: Bool { didSet { defaults.set(macOpen, forKey: "macOpen") } }
+    /// Notifications for a hot CPU, a nearly full disk, critical memory and unhealthy containers.
+    public var systemAlerts: Bool { didSet { defaults.set(systemAlerts, forKey: "systemAlerts") } }
+    /// Keeps the dashboard's 7-day system history (one reading every 5 minutes).
+    public var systemHistory: Bool { didSet { defaults.set(systemHistory, forKey: "systemHistory") } }
     /// The Docker section in the panel; shown only where Docker is installed.
     public var showDocker: Bool { didSet { defaults.set(showDocker, forKey: "showDocker") } }
     /// "48°" before the menu bar text: the hottest CPU sensor.
@@ -115,6 +119,8 @@ public final class Preferences {
         macOpen = defaults.object(forKey: "macOpen") as? Bool ?? true
         menuTemperature = defaults.bool(forKey: "menuTemperature")
         showDocker = defaults.object(forKey: "showDocker") as? Bool ?? true
+        systemAlerts = defaults.object(forKey: "systemAlerts") as? Bool ?? true
+        systemHistory = defaults.object(forKey: "systemHistory") as? Bool ?? true
     }
 
     /// Periods offered in the panel's picker.

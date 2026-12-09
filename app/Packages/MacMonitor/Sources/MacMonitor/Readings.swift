@@ -105,6 +105,14 @@ public struct RunningProcess: Codable, Sendable, Equatable {
     /// Physical footprint: Activity Monitor's "Memory" column.
     public var memoryBytes: UInt64
     public var powerWatts: Double
+
+    public init(pid: Int32, name: String, cpu: Double, memoryBytes: UInt64, powerWatts: Double) {
+        self.pid = pid
+        self.name = name
+        self.cpu = cpu
+        self.memoryBytes = memoryBytes
+        self.powerWatts = powerWatts
+    }
 }
 
 /// `ProcessInfo.thermalState`: how hard macOS is throttling.

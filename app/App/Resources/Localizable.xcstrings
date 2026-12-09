@@ -31,6 +31,16 @@
         }
       }
     },
+    "Burnrate Dashboard": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burnrate Panosu"
+          }
+        }
+      }
+    },
     "Burnrate Settings": {
       "localizations": {
         "tr": {

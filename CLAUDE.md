@@ -35,9 +35,10 @@ on only in the one-time migrations (`core/internal/paths`, `UsageUI/LegacyDefaul
   - `testdata/snapshot-v1.json`: the shared fixture. The Swift and Python tests decode it too.
     `testdata/docker-v1.json`: written by the Go docker test, decoded by the Swift tests.
 - `app/`: XcodeGen (`project.yml`). Swift package `Packages/UsageKit`: `UsageCore` (models,
-  formatting) and `UsageUI` (panel, sprites, settings). `Packages/MacMonitor`: read-only Mac
-  readings (CPU, memory, disks, network, processes, GPU, SMC temperatures and fans, IOReport power,
-  SMART, health score), sampled only while the panel (2 s) or the menu bar temperature (10 s) wants them.
+  formatting) and `UsageUI` (panel, dashboard window, sprites, settings, system alerts).
+  `Packages/MacMonitor`: read-only Mac readings (CPU, memory, disks, network, processes, GPU, SMC
+  temperatures and fans, IOReport power, SMART, health score), the 7-day history and Keep Awake;
+  sampled only on demand: dashboard 1 s, panel 2 s, menu bar temperature 10 s, alerts/history 5 min.
 - `linux/burnrate/`: `model.py`, later `ui/`, `tray/sni.py` (ported from Pulse), `tr.json`.
 - `windows/`: its own Go module; the only third-party module is `github.com/wailsapp/wails/v3`
   (pinned). `frontend/` is embedded as is (no npm, no build step); `frontend/tr.json` serves the

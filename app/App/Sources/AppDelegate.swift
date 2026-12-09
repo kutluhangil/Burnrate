@@ -12,6 +12,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let store = UsageStore()
     private let mac = MacMonitor()
     private let docker = DockerMonitor()
+    private let keepAwake = KeepAwake()
+    private var dashboard: DashboardWindow?
+    private var systemWatcher: SystemWatcher?
     private var core: CoreClient?
     private var statusItem: StatusItemController?
     private var budget: BudgetWatcher?
@@ -36,11 +39,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let actions = PanelActions(openSettings: { [weak self] in self?.openSettings() },
                                    quit: { NSApp.terminate(nil) },
                                    refresh: { [weak self] in self?.refresh() },
-                                   export: { [weak self] format in self?.export(format) })
+                                   export: { [weak self] format in self?.export(format) },
+                                   openDashboard: { [weak self] in self?.openDashboard() })
         let item = StatusItemController(store: store, prefs: prefs, actions: actions, mac: mac, docker: docker)
         statusItem = item
         budget = BudgetWatcher(store: store, prefs: prefs)
         limitWatcher = LimitWatcher(store: store, prefs: prefs)
+        systemWatcher = SystemWatcher(prefs: prefs, mac: mac, docker: docker)
         store.onDone = { [weak self] done in self?.turnFinished(done) }
 
         guard let binary = Bundle.main.url(forAuxiliaryExecutable: "burnrate-core") else {
@@ -57,6 +62,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         if CommandLine.arguments.contains("--show-panel") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { item.openPanel() }
+        } else if CommandLine.arguments.contains("--show-dashboard") {
+            openDashboard()
         } else if CommandLine.arguments.contains("--show-settings") {
             openSettings()
         } else if !prefs.welcomeDone || CommandLine.arguments.contains("--show-welcome") {
@@ -65,6 +72,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_: Notification) {
+        keepAwake.set(false)
         core?.stop()
     }
 
@@ -104,6 +112,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func export(_ format: String) {
         statusItem?.closePanel()
         Exporter.save(format: format, snapshot: store.snapshot, core: coreURL, disabled: prefs.disabledProviders)
+    }
+
+    private func openDashboard() {
+        statusItem?.closePanel()
+        if dashboard == nil {
+            dashboard = DashboardWindow(store: store, prefs: prefs, mac: mac, docker: docker, keepAwake: keepAwake,
+                                        actions: DashboardActions(export: { [weak self] format in self?.export(format) },
+                                                                  openSettings: { [weak self] in self?.openSettings() }))
+        }
+        dashboard?.show()
     }
 
     private func rescan() {

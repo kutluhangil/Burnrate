@@ -10,13 +10,16 @@ public struct PanelActions {
     public var refresh: () -> Void
     /// Saves the usage history as "csv" or "json".
     public var export: (String) -> Void
+    public var openDashboard: () -> Void
 
     public init(openSettings: @escaping () -> Void, quit: @escaping () -> Void,
-                refresh: @escaping () -> Void = {}, export: @escaping (String) -> Void = { _ in }) {
+                refresh: @escaping () -> Void = {}, export: @escaping (String) -> Void = { _ in },
+                openDashboard: @escaping () -> Void = {}) {
         self.openSettings = openSettings
         self.quit = quit
         self.refresh = refresh
         self.export = export
+        self.openDashboard = openDashboard
     }
 }
 

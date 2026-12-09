@@ -181,6 +181,8 @@ struct Footer: View {
             .foregroundStyle(Dot.sandInk2)
             .frame(width: 26, height: 22)
             .help(L("More"))
+            FooterButton(icon: "rectangle.grid.2x2", label: L("Dashboard"), action: actions.openDashboard)
+                .keyboardShortcut("d")
             FooterButton(icon: "gearshape", label: L("Settings"), action: actions.openSettings)
             FooterButton(icon: "power", label: L("Quit"), action: actions.quit)
         }

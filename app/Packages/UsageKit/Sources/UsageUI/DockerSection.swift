@@ -2,15 +2,29 @@ import Observation
 import SwiftUI
 import UsageCore
 
-/// Docker's state, asked from the core (`burnrate-core docker`) only while the panel is open: once on
-/// opening, then every 15 seconds. `docker stats` measures for about a second, so it never runs idle.
+/// Docker's state, asked from the core (`burnrate-core docker`) only while something wants it: every
+/// 5 seconds with the dashboard open, every 15 with the panel open, every 5 minutes for the alerts.
+/// `docker stats` measures for about a second, so nothing runs with no container up.
 @MainActor @Observable
 public final class DockerMonitor {
-    public static let interval: Duration = .seconds(15)
+    public enum Demand: Hashable, Sendable {
+        case dashboard, panel, alerts
+
+        var interval: Duration {
+            switch self {
+            case .dashboard: .seconds(5)
+            case .panel: .seconds(15)
+            case .alerts: .seconds(300)
+            }
+        }
+    }
 
     public private(set) var report: DockerReport?
     /// The bundled core; nil until the app found it.
-    @ObservationIgnored public var core: URL?
+    @ObservationIgnored public var core: URL? { didSet { restart() } }
+    /// Called after each report (the app's alerts).
+    @ObservationIgnored public var onReport: ((DockerReport) -> Void)?
+    @ObservationIgnored private var demands: Set<Demand> = []
     @ObservationIgnored private var loop: Task<Void, Never>?
 
     public init() {}
@@ -20,19 +34,25 @@ public final class DockerMonitor {
         self.report = report
     }
 
-    public func want(_ on: Bool) {
-        guard on else {
-            loop?.cancel()
-            loop = nil
-            return
-        }
-        guard loop == nil, let core else { return }
+    public func want(_ demand: Demand, _ on: Bool) {
+        let before = demands
+        if on { demands.insert(demand) } else { demands.remove(demand) }
+        if demands != before { restart() }
+    }
+
+    private func restart() {
+        loop?.cancel()
+        loop = nil
+        guard let core, let interval = demands.map(\.interval).min() else { return }
         loop = Task { [weak self] in
             while !Task.isCancelled {
                 let report = await DockerReport.read(core: core)
                 guard !Task.isCancelled else { return }
-                if let report { self?.report = report }
-                try? await Task.sleep(for: Self.interval)
+                if let report {
+                    self?.report = report
+                    self?.onReport?(report)
+                }
+                try? await Task.sleep(for: interval, tolerance: interval / 5)
             }
         }
     }

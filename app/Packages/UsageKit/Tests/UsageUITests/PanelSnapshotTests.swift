@@ -169,7 +169,7 @@ struct PanelSnapshotTests {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))
     }
 
-    private func render(_ view: some View, to url: URL) async throws {
+    func render(_ view: some View, to url: URL) async throws {
         let host = NSHostingView(rootView: view)
         host.frame.size = host.fittingSize
         let window = NSWindow(contentRect: NSRect(origin: NSPoint(x: -4000, y: -4000), size: host.frame.size),

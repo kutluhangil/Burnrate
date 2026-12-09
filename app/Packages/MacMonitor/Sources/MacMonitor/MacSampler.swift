@@ -59,10 +59,12 @@ private actor SamplerActor {
 @MainActor @Observable
 public final class MacMonitor {
     public enum Demand: Hashable, Sendable {
-        case menuBar, panel, dashboard
+        /// `history` keeps the 7-day history and the alerts going with nothing on screen.
+        case menuBar, panel, dashboard, history
 
         var interval: Duration {
             switch self {
+            case .history: .seconds(SystemHistory.spacing)
             case .dashboard: .seconds(1)
             case .panel: .seconds(2)
             case .menuBar: .seconds(10)
@@ -76,18 +78,30 @@ public final class MacMonitor {
     public private(set) var snapshot: MacSnapshot?
     /// Recent CPU usage, oldest first.
     public private(set) var cpuHistory: [Double] = []
+    /// The last 7 days, one point per 5 minutes.
+    public private(set) var history = SystemHistory()
+    /// Called on the main actor after each sample (the app's alerts).
+    @ObservationIgnored public var onSample: ((MacSnapshot) -> Void)?
+    /// Off: no new history points are kept or saved.
+    @ObservationIgnored public var recordsHistory = true
+    @ObservationIgnored private let historyFile: URL?
 
     @ObservationIgnored private var demands: Set<Demand> = []
     @ObservationIgnored private var loop: Task<Void, Never>?
     @ObservationIgnored private let sampler: SamplerActor?
 
-    public init() {
+    /// `historyFile` keeps the 7-day history between launches; nil keeps it in memory only.
+    public init(historyFile: URL? = SystemHistory.defaultFile) {
         sampler = SamplerActor()
+        self.historyFile = historyFile
+        if let historyFile { history = SystemHistory.load(from: historyFile) }
     }
 
     /// A monitor that never samples and always shows `snapshot` (snapshot tests, previews).
-    public init(preview snapshot: MacSnapshot, cpuHistory: [Double] = []) {
+    public init(preview snapshot: MacSnapshot, cpuHistory: [Double] = [], history: SystemHistory = SystemHistory()) {
         sampler = nil
+        historyFile = nil
+        self.history = history
         self.snapshot = snapshot
         self.cpuHistory = cpuHistory
     }
@@ -119,5 +133,10 @@ public final class MacMonitor {
             cpuHistory.append(usage)
             if cpuHistory.count > Self.historyLength { cpuHistory.removeFirst(cpuHistory.count - Self.historyLength) }
         }
+        if recordsHistory, history.add(HistoryPoint(snapshot)), let historyFile {
+            let copy = history
+            Task.detached(priority: .utility) { copy.save(to: historyFile) }
+        }
+        onSample?(snapshot)
     }
 }
