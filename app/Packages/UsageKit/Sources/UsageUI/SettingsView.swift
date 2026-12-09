@@ -175,6 +175,10 @@ private struct GeneralTab: View {
                 }
                 .fixedSize()
             }
+            SettingsRow(label: L("CPU temperature before the text"), detail: L("Like 48°. Read every 10 seconds.")) {
+                Toggle(L("CPU temperature before the text"), isOn: $prefs.menuTemperature)
+                    .toggleStyle(.switch).controlSize(.small)
+            }
             SettingsRow(label: L("Panel opens on")) {
                 Picker(L("Panel opens on"), selection: $prefs.defaultPeriod) {
                     ForEach(Snapshot.periodIDs, id: \.self) { Text(periodName($0)).tag($0) }
@@ -261,11 +265,18 @@ private struct PanelTab: View {
             }
         }
         .reveal(3, shown: shown)
+        SettingsCard(icon: "cpu", title: L("Mac"), footer: Self.macNote) {
+            toggle(L("Mac section"), L("CPU, memory, temperature, disk and a health score."), $prefs.showMac, last: true)
+        }
+        .reveal(4, shown: shown)
         SettingsCard(icon: "keyboard", title: L("Shortcut")) {
             toggle(L("Open the panel with ⌥⌘U"), nil, $prefs.panelHotkey, last: true)
         }
-        .reveal(4, shown: shown)
+        .reveal(5, shown: shown)
     }
+
+    // swiftlint:disable:next line_length
+    private static let macNote = L("Read only while the panel is open (every 10 seconds for the menu bar temperature), through macOS's own sensors and counters. Read-only: no administrator rights and no fan control. A sensor this Mac does not have shows as \"—\".")
 
     // swiftlint:disable:next line_length
     private static let planNote = L("Neither service publishes its limits in dollars, so a plan gives an estimate from the spending on this Mac, marked as one. A limit read here corrects it and replaces it.")

@@ -1,4 +1,5 @@
 import AppKit
+import MacMonitor
 import Observation
 import SwiftUI
 import UsageCore
@@ -9,6 +10,7 @@ import UsageUI
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let prefs = Preferences()
     private let store = UsageStore()
+    private let mac = MacMonitor()
     private var core: CoreClient?
     private var statusItem: StatusItemController?
     private var budget: BudgetWatcher?
@@ -34,7 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                                    quit: { NSApp.terminate(nil) },
                                    refresh: { [weak self] in self?.refresh() },
                                    export: { [weak self] format in self?.export(format) })
-        let item = StatusItemController(store: store, prefs: prefs, actions: actions)
+        let item = StatusItemController(store: store, prefs: prefs, actions: actions, mac: mac)
         statusItem = item
         budget = BudgetWatcher(store: store, prefs: prefs)
         limitWatcher = LimitWatcher(store: store, prefs: prefs)

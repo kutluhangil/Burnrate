@@ -33,7 +33,9 @@ on only in the one-time migrations (`core/internal/paths`, `UsageUI/LegacyDefaul
     ledger's 15-minute slots of the last 35 days.
   - `testdata/snapshot-v1.json`: the shared fixture. The Swift and Python tests decode it too.
 - `app/`: XcodeGen (`project.yml`). Swift package `Packages/UsageKit`: `UsageCore` (models,
-  formatting) and `UsageUI` (panel, sprites, settings).
+  formatting) and `UsageUI` (panel, sprites, settings). `Packages/MacMonitor`: read-only Mac
+  readings (CPU, memory, disks, network, processes, GPU, SMC temperatures and fans, IOReport power,
+  SMART, health score), sampled only while the panel (2 s) or the menu bar temperature (10 s) wants them.
 - `linux/burnrate/`: `model.py`, later `ui/`, `tray/sni.py` (ported from Pulse), `tr.json`.
 - `windows/`: its own Go module; the only third-party module is `github.com/wailsapp/wails/v3`
   (pinned). `frontend/` is embedded as is (no npm, no build step); `frontend/tr.json` serves the
@@ -45,7 +47,7 @@ on only in the one-time migrations (`core/internal/paths`, `UsageUI/LegacyDefaul
 |---|---|
 | Core tests | `cd core && gofmt -l . && go vet ./... && go test -race ./...` |
 | Core summary | `cd core && go run ./cmd/burnrate-core summary` |
-| Swift tests | `cd app/Packages/UsageKit && swift test` |
+| Swift tests | `cd app/Packages/UsageKit && swift test` and `cd app/Packages/MacMonitor && swift test` |
 | Lint | `cd app && swiftlint lint --strict` |
 | Build the app | `cd app && xcodegen generate && xcodebuild -project Burnrate.xcodeproj -scheme Burnrate -configuration Debug -derivedDataPath build/DerivedData -quiet build` |
 | Linux tests (Mac, no GTK) | `cd linux && python3 -m unittest discover -s tests` |

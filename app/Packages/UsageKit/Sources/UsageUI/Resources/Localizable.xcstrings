@@ -1,6 +1,36 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ free": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ boş"
+          }
+        }
+      }
+    },
+    "%@ of %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / %@"
+          }
+        }
+      }
+    },
+    "%@ rpm": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ dev/dk"
+          }
+        }
+      }
+    },
     "%@ sessions · %@ tokens": {
       "localizations": {
         "tr": {
@@ -219,6 +249,16 @@
         }
       }
     },
+    "App %@ · wired %@ · compressed %@ · swap %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uygulama %@ · kalıcı %@ · sıkıştırılmış %@ · takas %@"
+          }
+        }
+      }
+    },
     "Asked from the service over the network.": {
       "localizations": {
         "tr": {
@@ -285,6 +325,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Burnrate bu kayıtları okur. İstemleri ve yanıtları asla okumaz."
+          }
+        }
+      }
+    },
+    "CPU": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU"
+          }
+        }
+      }
+    },
+    "CPU temperature before the text": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metnin önünde CPU sıcaklığı"
+          }
+        }
+      }
+    },
+    "CPU, memory, temperature, disk and a health score.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU, bellek, sıcaklık, disk ve sağlık skoru."
           }
         }
       }
@@ -529,6 +599,26 @@
         }
       }
     },
+    "Disk": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disk"
+          }
+        }
+      }
+    },
+    "Disk activity": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disk etkinliği"
+          }
+        }
+      }
+    },
     "Download": {
       "localizations": {
         "tr": {
@@ -579,6 +669,16 @@
         }
       }
     },
+    "Excellent": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mükemmel"
+          }
+        }
+      }
+    },
     "Export CSV…": {
       "localizations": {
         "tr": {
@@ -605,6 +705,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ek bölümler"
+          }
+        }
+      }
+    },
+    "Fair": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orta"
           }
         }
       }
@@ -649,12 +759,62 @@
         }
       }
     },
+    "GPU %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPU %@"
+          }
+        }
+      }
+    },
     "General": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Genel"
+          }
+        }
+      }
+    },
+    "Good": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İyi"
+          }
+        }
+      }
+    },
+    "Health 100: nothing is under strain.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sağlık 100: zorlanan bir şey yok."
+          }
+        }
+      }
+    },
+    "Health: %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sağlık: %@"
+          }
+        }
+      }
+    },
+    "Hottest CPU sensor. Peak in the last 5 minutes: %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En sıcak CPU sensörü. Son 5 dakikanın tepesi: %@"
           }
         }
       }
@@ -735,6 +895,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Girişte başlat"
+          }
+        }
+      }
+    },
+    "Like 48°. Read every 10 seconds.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "48° gibi. 10 saniyede bir okunur."
           }
         }
       }
@@ -829,12 +999,42 @@
         }
       }
     },
+    "Mac": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac"
+          }
+        }
+      }
+    },
+    "Mac section": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac bölümü"
+          }
+        }
+      }
+    },
     "Measured on this Mac, from what your tools already write.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Bu Mac'te, araçlarının zaten yazdıklarından ölçülür."
+          }
+        }
+      }
+    },
+    "Memory": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bellek"
           }
         }
       }
@@ -925,6 +1125,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "İki servis de limitini dolar olarak yayınlamaz; plan, bu Mac'teki harcamadan bir tahmin verir ve tahmini diye işaretlenir. Burada okunan bir limit onu düzeltir ve yerine geçer."
+          }
+        }
+      }
+    },
+    "Network per second, without loopback and VPN tunnels": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saniyelik ağ trafiği; loopback ve VPN tünelleri hariç"
           }
         }
       }
@@ -1109,6 +1319,16 @@
         }
       }
     },
+    "Poor": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zayıf"
+          }
+        }
+      }
+    },
     "Preferences": {
       "localizations": {
         "tr": {
@@ -1189,6 +1409,16 @@
         }
       }
     },
+    "Read only while the panel is open (every 10 seconds for the menu bar temperature), through macOS's own sensors and counters. Read-only: no administrator rights and no fan control. A sensor this Mac does not have shows as \"—\".": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnız panel açıkken okunur (menü çubuğu sıcaklığı için 10 saniyede bir); macOS'un kendi sensörleri ve sayaçlarıyla. Yalnız okur: yönetici izni yok, fan kontrolü yok. Bu Mac'te olmayan bir sensör \"—\" olarak görünür."
+          }
+        }
+      }
+    },
     "Reading your logs…": {
       "localizations": {
         "tr": {
@@ -1235,6 +1465,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tüm kayıtları yeniden tara…"
+          }
+        }
+      }
+    },
+    "SSD %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSD %@"
+          }
+        }
+      }
+    },
+    "SSD health: %@%% of its rated wear used.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSD sağlığı: dayanım ömrünün %%%@ kadarı kullanıldı."
           }
         }
       }
@@ -1399,6 +1649,26 @@
         }
       }
     },
+    "Temperature": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sıcaklık"
+          }
+        }
+      }
+    },
+    "The SSD does not report SMART health.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSD, SMART sağlık bilgisi vermiyor."
+          }
+        }
+      }
+    },
     "The last reading; the window has started over since.": {
       "localizations": {
         "tr": {
@@ -1425,6 +1695,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dönemin en pahalı proje klasörleri."
+          }
+        }
+      }
+    },
+    "This Mac does not report a CPU temperature.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Mac CPU sıcaklığı bildirmiyor."
           }
         }
       }
@@ -1719,12 +1999,32 @@
         }
       }
     },
+    "critical": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kritik"
+          }
+        }
+      }
+    },
     "estimate": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "tahmini"
+          }
+        }
+      }
+    },
+    "failing": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "arızalı"
           }
         }
       }
@@ -1745,6 +2045,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "sa"
+          }
+        }
+      }
+    },
+    "hot": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sıcak"
           }
         }
       }
@@ -1799,6 +2109,16 @@
         }
       }
     },
+    "load %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yük %@"
+          }
+        }
+      }
+    },
     "logs found": {
       "localizations": {
         "tr": {
@@ -1825,6 +2145,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "fiyat yok"
+          }
+        }
+      }
+    },
+    "no sensors": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sensör yok"
+          }
+        }
+      }
+    },
+    "normal": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "normal"
           }
         }
       }
@@ -1889,12 +2229,42 @@
         }
       }
     },
+    "throttling": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yavaşlatılıyor"
+          }
+        }
+      }
+    },
     "turned off in Settings": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Ayarlar'da kapalı"
+          }
+        }
+      }
+    },
+    "warm": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ılık"
+          }
+        }
+      }
+    },
+    "warning": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "uyarı"
           }
         }
       }

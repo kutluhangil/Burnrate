@@ -25,6 +25,8 @@ struct PreferencesTests {
         prefs.plans = ["copilot": "pro", "claude": "max-5x"]
         #expect(prefs.coreFlags == ["--offline", "--plan", "claude=max-5x,copilot=pro"])
         #expect(prefs.limitAlerts)
+        // The Mac section is on and open; the menu bar temperature is opt-in.
+        #expect(prefs.showMac && prefs.macOpen && !prefs.menuTemperature)
         prefs.manualRates["TRY"] = 40
         #expect(prefs.display(fx: nil) == CurrencyDisplay(code: "TRY", rate: 40))
     }
@@ -38,9 +40,13 @@ struct PreferencesTests {
         a.subscriptions = ["claude": 200, "codex": 20]
         a.plans = ["claude": "pro"]
         a.limitAlerts = false
+        a.showMac = false
+        a.macOpen = false
+        a.menuTemperature = true
         let b = Preferences(defaults: d)
         #expect(b.character == .none && !b.showWorkingText && b.showWorkingTimer && b.monthlySubscription == 220)
         #expect(b.plans == ["claude": "pro"] && !b.limitAlerts)
+        #expect(!b.showMac && !b.macOpen && b.menuTemperature)
     }
 
     @Test func upgradesLegacyMascotNames() {

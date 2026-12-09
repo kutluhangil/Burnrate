@@ -1,4 +1,5 @@
 import AppKit
+import MacMonitor
 import Observation
 import UsageCore
 import UsageUI
@@ -11,6 +12,7 @@ final class StatusItemController: NSObject {
     private let store: UsageStore
     private let prefs: Preferences
     private let actions: PanelActions
+    private let mac: MacMonitor
     private let panel: PanelWindow
     private var outsideClickMonitor: Any?
     private var timer: Timer?
@@ -24,11 +26,12 @@ final class StatusItemController: NSObject {
     private static let hopDuration: TimeInterval = 0.36
     private static let hopHeight: CGFloat = 3
 
-    init(store: UsageStore, prefs: Preferences, actions: PanelActions) {
+    init(store: UsageStore, prefs: Preferences, actions: PanelActions, mac: MacMonitor) {
         self.store = store
         self.prefs = prefs
         self.actions = actions
-        panel = PanelWindow { PanelView(store: store, prefs: prefs, actions: actions) }
+        self.mac = mac
+        panel = PanelWindow { PanelView(store: store, prefs: prefs, actions: actions, mac: mac) }
         super.init()
 
         item.autosaveName = "BurnrateStatusItem"
@@ -47,6 +50,8 @@ final class StatusItemController: NSObject {
 
     private func observe() {
         withObservationTracking {
+            mac.want(.menuBar, prefs.menuTemperature)
+            mac.want(.panel, panel.isVisible && prefs.showMac)
             text = menuText
             item.button?.toolTip = panel.isVisible ? nil : tooltip
             render()
@@ -76,9 +81,16 @@ final class StatusItemController: NSObject {
         store.working.max { $0.lastEventAt < $1.lastEventAt }
     }
 
+    /// "48°" before the text: the hottest CPU sensor, when the setting is on and the Mac reports one.
+    private var temperatureText: String? {
+        guard prefs.menuTemperature, let celsius = mac.snapshot?.thermal.cpu?.max else { return nil }
+        return MacText.degrees(celsius)
+    }
+
     private var menuText: String? {
-        WorkingStatus.menuLabel(
-            base: baseMenuText,
+        let base = [temperatureText, baseMenuText].compactMap { $0 }.joined(separator: " · ")
+        return WorkingStatus.menuLabel(
+            base: base.isEmpty ? nil : base,
             startedAt: activeSession?.startedAt,
             now: Date(),
             options: WorkingStatus.Options(
@@ -212,6 +224,7 @@ final class StatusItemController: NSObject {
         }
         let anchor = window.convertToScreen(button.convert(button.bounds, to: nil))
         panel.show(below: anchor)
+        mac.want(.panel, prefs.showMac)
         button.highlight(true)
         button.toolTip = nil // it would cover the panel's period picker
         outsideClickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
@@ -226,6 +239,7 @@ final class StatusItemController: NSObject {
     }
 
     private func panelDidClose() {
+        mac.want(.panel, false)
         item.button?.highlight(false)
         item.button?.toolTip = tooltip
         if let m = outsideClickMonitor {

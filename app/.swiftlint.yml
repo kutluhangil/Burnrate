@@ -2,9 +2,12 @@ included:
   - App
   - Packages/UsageKit/Sources
   - Packages/UsageKit/Tests
+  - Packages/MacMonitor/Sources
+  - Packages/MacMonitor/Tests
 excluded:
   - build
   - Packages/UsageKit/.build
+  - Packages/MacMonitor/.build
 disabled_rules:
   - trailing_comma              # trailing commas keep diffs small
 identifier_name:

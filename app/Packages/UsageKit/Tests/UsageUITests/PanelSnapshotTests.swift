@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import MacMonitor
 import SwiftUI
 import Testing
 @testable import UsageCore
@@ -64,6 +65,46 @@ struct PanelSnapshotTests {
         allowed.handle(.snapshot(snapshot))
         try await render(WelcomeView(prefs: prefs, store: allowed, step: 2, finish: {}),
                          to: URL(fileURLWithPath: dir).appendingPathComponent("welcome-3-allowed.png"))
+    }
+
+    /// The panel with the Mac section, read from a Mac mini M6 under some load.
+    @Test func rendersMacSection() async throws {
+        guard let dir = ProcessInfo.processInfo.environment["BURNRATE_SNAPSHOT_DIR"] else { return }
+        _ = NSApplication.shared
+        let name = "burnrate-snapshot-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: name)!
+        defer { defaults.removePersistentDomain(forName: name) }
+        let store = UsageStore()
+        store.handle(.snapshot(try Self.snapshotWithRecentDays()))
+        let panel = PanelView(store: store, prefs: Preferences(defaults: defaults), actions: PanelActions(openSettings: {}, quit: {}),
+                              mac: MacMonitor(preview: try Self.macSnapshot(), cpuHistory: Self.cpuHistory))
+        try await render(PanelRoot(panel: panel), to: URL(fileURLWithPath: dir).appendingPathComponent("panel-mac.png"))
+    }
+
+    static let cpuHistory: [Double] = [12, 18, 9, 22, 40, 64, 71, 55, 38, 25, 19, 30, 47, 52, 33, 25]
+
+    static func macSnapshot() throws -> MacSnapshot {
+        let json = #"""
+        {"takenAt":"2026-12-09T21:30:00Z","machine":{"chip":"Apple M6","osVersion":"27.2"},
+         "cpu":{"usage":25.1,"load":[2.9,3.8,4.2],"uptime":86400,"clusters":[
+           {"name":"Efficiency","usage":34.2,"cores":[30,40,35,31,36,33]},{"name":"Super","usage":40.7,"cores":[45,36]},
+           {"name":"Performance","usage":3.8,"cores":[2,5,4,4]}]},
+         "memory":{"totalBytes":34359738368,"usedBytes":28345565184,"appBytes":11854151680,"wiredBytes":5002756096,
+           "compressedBytes":11488657408,"cachedBytes":3221225472,"swapUsedBytes":0,"swapTotalBytes":0,"pressure":"normal"},
+         "volumes":[{"mountPoint":"/","fileSystem":"apfs","startup":true,"totalBytes":1999307276288,"availableBytes":1428076298240}],
+         "diskIO":{"readBytesPerSec":1252352,"writeBytesPerSec":7246848},
+         "network":{"downBytesPerSec":33792,"upBytesPerSec":7168},"processes":[],
+         "thermal":{"cpu":{"average":65.0,"max":72.7},"cpuPerformance":{"average":66,"max":72.7},
+           "cpuEfficiency":{"average":61,"max":64},"gpu":{"average":60,"max":62.8},"soc":{"average":58,"max":61},
+           "ssd":{"average":54,"max":55.5},"peak":74.1,"state":"nominal"},
+         "fans":[{"index":0,"rpm":1001,"minRPM":1000,"maxRPM":4900,"percent":20.4}],
+         "power":{"systemWatts":38.7,"gpuWatts":0.4},"gpuUsage":27,
+         "smart":{"failing":false,"criticalWarning":0,"percentUsed":0,"celsius":53.9},
+         "health":{"score":83,"grade":"good","penalties":{"cpu":0,"memory":20.4,"disk":0,"thermal":7.7,"io":0}}}
+        """#
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return try decoder.decode(MacSnapshot.self, from: Data(json.utf8))
     }
 
     /// Limits a few hours into a Claude window, a Codex week and an Antigravity group.

@@ -236,8 +236,9 @@ yürür, tur bitince zıplar. Arayüz Türkçe ve İngilizcedir. Canlı önizlem
 cd core && gofmt -l . && go vet ./... && go test -race ./...
 go run ./cmd/burnrate-core summary --days 7
 
-# macOS app: UsageKit tests (12), lint, Xcode project, build
+# macOS app: UsageKit and MacMonitor tests, lint, Xcode project, build
 cd app/Packages/UsageKit && swift test
+cd app/Packages/MacMonitor && swift test
 cd app && swiftlint lint --strict && xcodegen generate
 xcodebuild -project Burnrate.xcodeproj -scheme Burnrate -configuration Debug build
 
@@ -269,7 +270,7 @@ python3 scripts/l10n.py
 
 ```
 core/      Go: cmd/burnrate-core, internal/{sources,pricing,ledger,live,engine,report,model}
-app/       macOS: XcodeGen project, App/ (status item, panel window), Packages/UsageKit (UsageCore, UsageUI)
+app/       macOS: XcodeGen project, App/ (status item, panel window), Packages/UsageKit (UsageCore, UsageUI), Packages/MacMonitor
 linux/     Python + GTK 4 / libadwaita: burnrate/{ui,tray}, packaging/ (Dockerfile, .deb, arch/PKGBUILD)
 windows/   Go + Wails v3: tray, core process, settings; frontend/ (HTML, CSS, JS), build/ (manifest, NSIS)
 site/      React 19 + TypeScript + Tailwind v4 landing page (TR/EN, SplitGapHero, live tour) + deploy/

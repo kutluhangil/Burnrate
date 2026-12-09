@@ -62,6 +62,12 @@ public final class Preferences {
     public var plans: [String: String] { didSet { defaults.set(plans, forKey: "plans") } }
     /// A notification when a limit read on this Mac or over the network passes 80 % and 100 %.
     public var limitAlerts: Bool { didSet { defaults.set(limitAlerts, forKey: "limitAlerts") } }
+    /// The Mac section in the panel (CPU, memory, temperature, disk, health).
+    public var showMac: Bool { didSet { defaults.set(showMac, forKey: "showMac") } }
+    /// The Mac section is folded open; remembered between panel openings.
+    public var macOpen: Bool { didSet { defaults.set(macOpen, forKey: "macOpen") } }
+    /// "48°" before the menu bar text: the hottest CPU sensor.
+    public var menuTemperature: Bool { didSet { defaults.set(menuTemperature, forKey: "menuTemperature") } }
     /// The first-run welcome was finished.
     public var welcomeDone: Bool { didSet { defaults.set(welcomeDone, forKey: "welcomeDone") } }
     /// ⌥⌘U opens the panel from anywhere.
@@ -103,6 +109,9 @@ public final class Preferences {
         plans = defaults.dictionary(forKey: "plans") as? [String: String] ?? [:]
         limitAlerts = defaults.object(forKey: "limitAlerts") as? Bool ?? true
         welcomeDone = defaults.bool(forKey: "welcomeDone")
+        showMac = defaults.object(forKey: "showMac") as? Bool ?? true
+        macOpen = defaults.object(forKey: "macOpen") as? Bool ?? true
+        menuTemperature = defaults.bool(forKey: "menuTemperature")
     }
 
     /// Periods offered in the panel's picker.

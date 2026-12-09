@@ -1,3 +1,4 @@
+import MacMonitor
 import SwiftUI
 import UsageCore
 
@@ -41,18 +42,21 @@ public struct PanelRoot: View {
 }
 
 /// The drop-down panel, top to bottom: header, period picker, cost, limits, tokens and time,
-/// spend, tools, sessions, footer.
+/// spend, tools, sessions, this Mac, footer.
 public struct PanelView: View {
     let store: UsageStore
-    let prefs: Preferences
+    @Bindable var prefs: Preferences
     let actions: PanelActions
+    /// The Mac readings; nil where there is no Mac monitor.
+    let mac: MacMonitor?
     @State private var period: String
     @State private var shown = false
 
-    public init(store: UsageStore, prefs: Preferences, actions: PanelActions) {
+    public init(store: UsageStore, prefs: Preferences, actions: PanelActions, mac: MacMonitor? = nil) {
         self.store = store
         self.prefs = prefs
         self.actions = actions
+        self.mac = mac
         _period = State(initialValue: prefs.defaultPeriod)
     }
 
@@ -99,6 +103,9 @@ public struct PanelView: View {
                 SessionsSection(sessions: store.sessions)
                     .reveal(8, shown: shown)
                     .transition(.blurReplace.combined(with: .move(edge: .top)))
+            }
+            if prefs.showMac, let mac, let snapshot = mac.snapshot {
+                MacSection(snapshot: snapshot, cpuHistory: mac.cpuHistory, open: $prefs.macOpen).reveal(9, shown: shown)
             }
             if prefs.showCoverage, let coverage = store.snapshot?.coverage {
                 CoverageLine(coverage: coverage).reveal(9, shown: shown)

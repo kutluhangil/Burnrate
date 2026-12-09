@@ -80,6 +80,9 @@ jobs:
       - name: Test UsageKit
         working-directory: app/Packages/UsageKit
         run: swift test
+      - name: Test MacMonitor
+        working-directory: app/Packages/MacMonitor
+        run: swift test
       - name: Build app
         working-directory: app
         run: |

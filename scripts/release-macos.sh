@@ -17,9 +17,10 @@ DMG="$ROOT/dist/Burnrate-$VERSION.dmg"
 echo "==> Checking string catalogs"
 python3 scripts/l10n.py --check
 
-echo "==> Testing core and UsageKit"
+echo "==> Testing core, UsageKit and MacMonitor"
 (cd core && go test ./... >/dev/null)
 (cd app/Packages/UsageKit && swift test --quiet)
+(cd app/Packages/MacMonitor && swift test --quiet)
 
 echo "==> Building Burnrate $VERSION (Release, arm64 + x86_64)"
 (cd app && xcodegen generate --quiet)
