@@ -40,7 +40,7 @@ var (
 	sounds     = []string{"off", "every_turn", "long_turns"}
 	currencies = []string{"USD", "EUR", "TRY"}
 	periodIDs  = []string{"today", "week", "month", "year", "all"}
-	providers  = []string{"claude", "codex", "gemini", "antigravity"}
+	providers  = []string{"claude", "codex", "gemini", "antigravity", "copilot"}
 )
 
 func defaultPreferences() Preferences {

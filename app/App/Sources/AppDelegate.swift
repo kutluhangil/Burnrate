@@ -43,6 +43,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
         coreURL = binary
+        store.claudeHook.core = binary
         followHotKey()
         let client = CoreClient(executable: binary) { [weak self] event in self?.store.handle(event) }
         core = client

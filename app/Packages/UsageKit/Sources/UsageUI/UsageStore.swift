@@ -14,10 +14,15 @@ public final class UsageStore {
     public private(set) var doneCount = 0
     public private(set) var lastDone: TurnDone?
 
+    /// Claude Code's status line hook: the one limit source that needs the user's Allow.
+    public let claudeHook: ClaudeHook
+
     /// Called for every finished turn (sound, hop).
     public var onDone: (@MainActor (TurnDone) -> Void)?
 
-    public init() {}
+    public init(claudeHook: ClaudeHook = ClaudeHook()) {
+        self.claudeHook = claudeHook
+    }
 
     public func handle(_ event: CoreEvent) {
         switch event {

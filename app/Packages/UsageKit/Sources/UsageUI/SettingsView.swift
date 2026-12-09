@@ -24,7 +24,7 @@ public struct SettingsView: View {
                     switch tab {
                     case .general: GeneralTab(prefs: prefs, rescan: rescan, shown: shown)
                     case .money: MoneyTab(prefs: prefs, fx: store.snapshot?.fx, shown: shown)
-                    case .panel: PanelTab(prefs: prefs, shown: shown)
+                    case .panel: PanelTab(prefs: prefs, shown: shown, hook: store.claudeHook)
                     case .providers: ProvidersTab(prefs: prefs, store: store, shown: shown)
                     case .character: CharacterTab(prefs: prefs, shown: shown)
                     }
@@ -219,8 +219,10 @@ private struct PanelTab: View {
     @Bindable var prefs: Preferences
     let shown: Bool
 
+    let hook: ClaudeHook
+
     // swiftlint:disable:next line_length
-    private static let quotaNote = L("Limits are not in the logs, so this is the one part that goes online. It reads the sign-in Claude Code (Keychain) and Codex (auth.json) saved, without changing or keeping it, and sends it only to their own usage endpoints, api.anthropic.com and chatgpt.com. Antigravity is asked through its CLI (agy /usage). macOS may ask once to allow reading the Claude item.")
+    private static let quotaNote = L("Codex, Antigravity and Copilot limits come from their logs. Claude's come from its status line once you allow it; Undo restores your settings exactly. Live quota is the one part that goes online: it reads the sign-in Claude Code (Keychain) and Codex (auth.json) saved, without changing or keeping it, and sends it only to api.anthropic.com and chatgpt.com; Antigravity is asked through its CLI (agy /usage).")
 
     var body: some View {
         SettingsCard(icon: "rectangle.stack.fill", title: L("Extra sections"),
@@ -232,9 +234,14 @@ private struct PanelTab: View {
         }
         .reveal(1, shown: shown)
         SettingsCard(icon: "gauge.with.dots.needle.67percent", title: L("Limits"), footer: Self.quotaNote) {
-            toggle(L("Show subscription limits"), L("Session, week and month windows, every 15 minutes."), $prefs.showQuotas, last: true)
+            SettingsRow(label: L("Claude, from its status line"), detail: ClaudeHookControl.detail(hook)) {
+                ClaudeHookControl(hook: hook)
+            }
+            toggle(L("Live quota over the network"), L("Asks the services every 15 minutes. Off by default."),
+                   $prefs.showQuotas, last: true)
         }
         .reveal(2, shown: shown)
+        .task { hook.refresh() }
         SettingsCard(icon: "keyboard", title: L("Shortcut")) {
             toggle(L("Open the panel with ⌥⌘U"), nil, $prefs.panelHotkey, last: true)
         }

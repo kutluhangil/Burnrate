@@ -38,8 +38,8 @@ const t = (s, vars) => {
 // --- Formatting -----------------------------------------------------------------------------
 
 const SYMBOLS = { USD: "$", EUR: "€", TRY: "₺" };
-const NAMES = { claude: "Claude", codex: "Codex", gemini: "Gemini CLI", antigravity: "Antigravity" };
-const COLORS = { claude: "#ff8a5c", codex: "#9d8cff", antigravity: "#4fe3b8", gemini: "#6fb6ff" };
+const NAMES = { claude: "Claude", codex: "Codex", gemini: "Gemini CLI", antigravity: "Antigravity", copilot: "Copilot" };
+const COLORS = { claude: "#ff8a5c", codex: "#9d8cff", antigravity: "#4fe3b8", gemini: "#6fb6ff", copilot: "#f2c14e" };
 const PERIODS = { today: "Today", week: "Week", month: "Month", last30: "30d", year: "Year", all: "All" };
 const WINDOW_NAMES = {
   session: "5-hour session", weekly: "Week", weekly_opus: "Week, Opus", weekly_sonnet: "Week, Sonnet",
@@ -569,7 +569,7 @@ function chart(list) {
     if (total > 0 && peak > 0) {
       const height = Math.max(3, (total / peak) * 100);
       bar.style.height = `${height}%`;
-      for (const id of ["claude", "codex", "gemini", "antigravity"]) {
+      for (const id of ["claude", "codex", "gemini", "antigravity", "copilot"]) {
         const c = b.costs[id] || 0;
         if (c > 0) bar.append(h("span", { style: `height:${(c / total) * 100}%;background:${COLORS[id]}` }));
       }
@@ -752,7 +752,7 @@ function sessionsTile() {
 }
 
 function coverageLine(c) {
-  const parts = ["claude", "codex", "gemini", "antigravity"].flatMap((id) => {
+  const parts = ["claude", "codex", "gemini", "antigravity", "copilot"].flatMap((id) => {
     const n = c.files?.[id] || 0;
     if (!n) return [];
     const skipped = c.skipped?.[id] || 0;
@@ -983,7 +983,7 @@ function moneyTab(p) {
 
 function providersTab(p) {
   const sources = S.snapshot?.coverage?.sources || {};
-  const rows = [["claude", "Claude Code"], ["codex", "Codex"], ["gemini", "Gemini CLI"], ["antigravity", "Antigravity"]].map(([id, name]) => {
+  const rows = [["claude", "Claude Code"], ["codex", "Codex"], ["gemini", "Gemini CLI"], ["antigravity", "Antigravity"], ["copilot", "Copilot"]].map(([id, name]) => {
     const state = sources[id];
     const problem = S.problems?.[id];
     const detail = problem ? h("span", { class: "status-bad" }, problem)

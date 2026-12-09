@@ -136,9 +136,20 @@
   ],
   "coverage": {
     "unpriced_models": ["opus"],
-    "sources": { "claude": "ok", "codex": "ok", "antigravity": "partial", "gemini": "missing" },
-    "files": { "claude": 120, "codex": 14, "antigravity": 30, "gemini": 0 },
-    "skipped": { "claude": 0, "codex": 0, "antigravity": 2, "gemini": 0 }
+    "sources": { "claude": "ok", "codex": "ok", "antigravity": "partial", "gemini": "missing", "copilot": "ok" },
+    "files": { "claude": 120, "codex": 14, "antigravity": 30, "gemini": 0, "copilot": 3 },
+    "skipped": { "claude": 0, "codex": 0, "antigravity": 2, "gemini": 0, "copilot": 0 }
   },
-  "fx": { "date": "2026-12-03", "rates": { "EUR": 0.92362, "TRY": 50.883 } }
+  "fx": { "date": "2026-12-03", "rates": { "EUR": 0.92362, "TRY": 50.883 } },
+  "limits": [
+    { "id": "claude", "source": "statusline", "observed_at": "2026-12-03T10:14:40+03:00", "windows": [
+      { "id": "session", "label": "5 hours", "minutes": 300, "used_percent": 44, "resets_at": "2026-12-03T12:30:00+03:00", "confidence": "measured" },
+      { "id": "weekly", "label": "7 days", "minutes": 10080, "used_percent": 95, "resets_at": "2026-12-06T12:00:00+03:00", "confidence": "measured" } ] },
+    { "id": "codex", "source": "logs", "plan": "plus", "observed_at": "2026-12-02T18:13:12Z", "windows": [
+      { "id": "weekly", "label": "7 days", "minutes": 10080, "used_percent": 68, "resets_at": "2026-12-08T09:00:00Z", "confidence": "measured" } ] },
+    { "id": "antigravity", "source": "logs", "observed_at": "2026-12-03T09:10:00+03:00", "windows": [
+      { "id": "model:gemini-3.8-pro-high", "label": "gemini-3.8-pro-high", "used_percent": 100, "resets_at": "2026-12-03T11:10:00+03:00", "confidence": "measured" } ] },
+    { "id": "copilot", "source": "logs", "observed_at": "2026-11-12T19:02:47Z", "windows": [
+      { "id": "monthly", "label": "Month", "minutes": 43200, "used_percent": 100, "resets_at": "2026-12-01T00:00:00Z", "confidence": "stale" } ] }
+  ]
 }

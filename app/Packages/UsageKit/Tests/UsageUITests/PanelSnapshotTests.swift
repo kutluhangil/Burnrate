@@ -43,7 +43,7 @@ struct PanelSnapshotTests {
         try await render(PanelRoot(panel: PanelView(store: monthStore, prefs: prefs,
                                                     actions: PanelActions(openSettings: {}, quit: {}))),
                          to: URL(fileURLWithPath: dir).appendingPathComponent("panel-month.png"))
-        let store = UsageStore()
+        let store = UsageStore(claudeHook: ClaudeHook(status: StatusLineStatus(installed: false, otherCommand: true)))
         store.handle(.snapshot(snapshot))
         if let today = snapshot.periods["today"] {
             try await render(ShareCard(periodTitle: "Today", period: today, currency: .usd),
@@ -55,6 +55,12 @@ struct PanelSnapshotTests {
             try await render(WelcomeView(prefs: prefs, store: store, step: step, finish: {}),
                              to: URL(fileURLWithPath: dir).appendingPathComponent("welcome-\(step + 1).png"))
         }
+        // The limits step once the hook is allowed and has a reading.
+        let allowed = UsageStore(claudeHook: ClaudeHook(status: StatusLineStatus(
+            installed: true, chained: true, readingAt: .now.addingTimeInterval(-180))))
+        allowed.handle(.snapshot(snapshot))
+        try await render(WelcomeView(prefs: prefs, store: allowed, step: 2, finish: {}),
+                         to: URL(fileURLWithPath: dir).appendingPathComponent("welcome-3-allowed.png"))
     }
 
     /// Limits a few hours into a Claude window, a Codex week and an Antigravity group.

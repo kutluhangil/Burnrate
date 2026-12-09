@@ -25,11 +25,12 @@ Sent at start-up (after the first scan), whenever totals change, and at least on
   "daily": [ Day, ... ],                               // oldest first, every day with usage
   "coverage": {
     "unpriced_models": ["some-model"],
-    "sources": { "claude": "ok", "codex": "ok", "antigravity": "partial", "gemini": "missing" },
-    "files": { "claude": 835, "codex": 68, "antigravity": 702, "gemini": 0 },     // log files found
-    "skipped": { "claude": 0, "codex": 0, "antigravity": 0, "gemini": 0 }        // unreadable lines
+    "sources": { "claude": "ok", "codex": "ok", "antigravity": "partial", "gemini": "missing", "copilot": "ok" },
+    "files": { "claude": 835, "codex": 68, "antigravity": 702, "gemini": 0, "copilot": 3 },     // log files found
+    "skipped": { "claude": 0, "codex": 0, "antigravity": 0, "gemini": 0, "copilot": 0 }        // unreadable lines
   },
-  "fx": { "date": "2026-12-03", "rates": { "EUR": 0.92362, "TRY": 50.883 } }   // optional
+  "fx": { "date": "2026-12-03", "rates": { "EUR": 0.92362, "TRY": 50.883 } },  // optional
+  "limits": [ Limit, ... ]                             // since 0.6; absent from older cores
 }
 ```
 
@@ -54,7 +55,7 @@ USD; the apps multiply for display only.
 `Tokens`: `input`, `output`, `cache_read`, `cache_write`, `reasoning`, `total` (integers).
 `total = input + output + cache_read + cache_write`. `reasoning` is a subset of `output`.
 
-`ProviderTotal`: `id` (`claude` · `codex` · `antigravity` · `gemini`), `cost`, `unpriced_tokens`,
+`ProviderTotal`: `id` (`claude` · `codex` · `antigravity` · `gemini` · `copilot`), `cost`, `unpriced_tokens`,
 `tokens`, `active_s` (provider's own sessions merged), `sessions`, `share` (0…1 of the period's
 cost, or of tokens when the period cost is 0), `top_model` (string or `null`).
 
@@ -70,9 +71,67 @@ logs still on disk.
 Source states: `ok` (read), `partial` (read with skipped records), `missing` (no data on this
 machine), `error` (could not read), `disabled` (turned off in settings).
 
+Copilot CLI writes its token counts once per session, in the `session.shutdown` record, so a running
+session shows up when it ends; a session killed before that is never counted. Its tokens are priced
+at API list prices like every other tool's.
+
+### `Limit`
+
+Subscription limits measured on this machine, without the network: one entry per tool that has a
+reading, in the order Claude, Codex, Antigravity, Copilot. A tool without a reading is left out.
+
+```json
+{ "id": "codex", "source": "logs", "plan": "plus", "observed_at": "2026-12-02T18:13:12Z", "windows": [
+  { "id": "weekly", "label": "7 days", "minutes": 10080, "used_percent": 68,
+    "resets_at": "2026-12-08T09:00:00Z", "confidence": "measured" } ] }
+```
+
+| Field | Meaning |
+|---|---|
+| `source` | `statusline` (Claude Code's status line, through Burnrate's hook) or `logs` (the tool's own logs) |
+| `plan` | The plan the tool names (Codex: `plus`, `go`, …), optional |
+| `observed_at` | When the reading was taken |
+| `windows[].id` | `session` (up to 6 hours), `weekly`, `monthly`, decided by the window's length, never by the slot the tool used; `m<minutes>` for other lengths; `model:<name>` for a model that ran out |
+| `windows[].minutes` | Window length, absent for a per-model exhaustion |
+| `windows[].used_percent` | 0–100 |
+| `windows[].resets_at` | When the window starts over, or `null` |
+| `windows[].confidence` | `measured`, or `stale` once `resets_at` has passed: the reading belongs to a window that has started over |
+
+Where each comes from:
+
+- **Claude**: the status line hook (below) keeps the `rate_limits` Claude Code sends its status line:
+  `five_hour` → `session`, `seven_day` → `weekly`. Nothing until the user allows the hook.
+- **Codex**: the newest `rate_limits` in a `token_count` record of a rollout from the last 31 days
+  that names a window (`primary` or `secondary` with `window_minutes`).
+- **Antigravity**: a `QUOTA_EXHAUSTED` reply in a CLI log (`~/.gemini/antigravity*/log/cli-*.log`)
+  from the last 8 days: the model at 100 % until its `quotaResetTimeStamp`, then dropped.
+- **Copilot**: a `quota_exceeded` error in this calendar month's session events: `monthly` at 100 %
+  until the 1st at 00:00 UTC, then dropped. (Copilot CLI does not see what the editor or the web
+  spend from the same allowance, so this is the only measured reading it gives.)
+
+## The Claude Code status line hook
+
+`burnrate-core statusline` with no argument is the hook: Claude Code runs it as its status line
+command and pipes it a JSON payload. It keeps the `rate_limits` windows it knows (in
+`statusline.json` in the data folder; a window the payload leaves out keeps its last reading) and
+nothing else: no cwd, session id, transcript path or model. Then it runs the command the user had
+before with the same input and passes its output through, so their own status line keeps working.
+
+- `burnrate-core statusline install` (only after the user clicks Allow): backs up
+  `settings.json` (in `$CLAUDE_CONFIG_DIR`, else `~/.claude`), sets only its `statusLine` key to the
+  hook and records the previous value.
+- `burnrate-core statusline uninstall`: if `settings.json` is still exactly what install wrote, the
+  backup comes back byte for byte; otherwise only `statusLine` is put back, and only if it is still
+  the hook. The kept readings are deleted.
+- `burnrate-core statusline status`, and both commands above, print:
+  `{ "installed": bool, "settings": path, "chained": bool, "other_command": bool, "reading_at": time|null }`
+  (`chained`: the user's previous command runs behind the hook; `other_command`: another status line
+  is set and would be chained).
+- `burnrate-core limits` prints the current `limits` list once.
+
 ## Running
 
-`burnrate-core watch --exit-on-eof [--offline] [--no-fx] [--quotas] [--disable codex,gemini]`
+`burnrate-core watch --exit-on-eof [--offline] [--no-fx] [--quotas] [--disable codex,gemini,copilot]`
 
 `--offline` turns off every download (price list and exchange rates); `--no-fx` only the rates.
 `--quotas` adds `quota` events; without it nothing below the `quota` heading happens.
@@ -125,7 +184,8 @@ Non-fatal problem worth showing in settings.
 
 ## `quota`
 
-Subscription limits, only with `--quotas` (the apps pass it when the user turns limits on). Sent a
+Live subscription limits over the network, only with `--quotas` (the apps pass it when the user turns
+on "Live quota over the network", off by default; the measured `limits` above need no network). Sent a
 few seconds after start, then every 15 minutes; hourly while a service answers 429. A provider that
 could not be read keeps its last windows in the event, with its `state` saying why.
 

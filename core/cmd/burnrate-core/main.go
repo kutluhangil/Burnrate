@@ -1,4 +1,4 @@
-// burnrate-core parses local Claude Code, Codex, Antigravity and Gemini CLI logs and reports
+// burnrate-core parses local Claude Code, Codex, Antigravity, Gemini CLI and Copilot CLI logs and reports
 // token usage, estimated API cost and active time. See docs/API.md.
 package main
 
@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/kutluhangil/Burnrate/core/internal/engine"
+	"github.com/kutluhangil/Burnrate/core/internal/limits"
 	"github.com/kutluhangil/Burnrate/core/internal/paths"
 	"github.com/kutluhangil/Burnrate/core/internal/quota"
 	"github.com/kutluhangil/Burnrate/core/internal/report"
@@ -23,7 +24,9 @@ import (
 	"github.com/kutluhangil/Burnrate/core/internal/sources/antigravity"
 	"github.com/kutluhangil/Burnrate/core/internal/sources/claude"
 	"github.com/kutluhangil/Burnrate/core/internal/sources/codex"
+	"github.com/kutluhangil/Burnrate/core/internal/sources/copilot"
 	"github.com/kutluhangil/Burnrate/core/internal/sources/gemini"
+	"github.com/kutluhangil/Burnrate/core/internal/statusline"
 )
 
 // version is set at build time with -ldflags "-X main.version=…".
@@ -36,6 +39,12 @@ commands:
   summary   print a table of today, week, month, year and all
   watch     stream snapshot, activity, done and error events as NDJSON
   quota     print the subscription limits once (see --quotas) and exit
+  limits    print the limits measured on this machine once and exit
+  statusline [install|uninstall|status]
+            with no argument: the Claude Code status line hook (reads the payload on
+            standard input). install points Claude Code's status line at this binary,
+            keeping the previous command running behind it; uninstall puts it back;
+            status prints whether it is installed, as JSON
   version   print the version
 
 flags:
@@ -44,7 +53,7 @@ flags:
   --quotas           watch: also report subscription limits every 15 minutes (reads the
                      sign-in Claude Code and Codex stored, read-only; runs "agy -p /usage")
   --rescan           forget the ledger and read every log again
-  --disable a,b      skip providers (claude, codex, antigravity, gemini)
+  --disable a,b      skip providers (claude, codex, antigravity, gemini, copilot)
   --days N           summary only: add a row for the last N days
   --exit-on-eof      watch only: stop when standard input closes (the app's pipe)
 `
@@ -72,6 +81,16 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	switch cmd {
 	case "version":
 		fmt.Fprintln(stdout, version)
+		return 0
+	case "statusline":
+		return runStatusLine(args[1:], stdin, stdout, stderr)
+	case "limits":
+		if err := fs.Parse(args[1:]); err != nil {
+			return 2
+		}
+		enc := json.NewEncoder(stdout)
+		enc.SetIndent("", "  ")
+		_ = enc.Encode(limits.New(limits.Default(statusline.StateFile())).Read(time.Now(), splitList(*disable)...))
 		return 0
 	case "quota":
 		if err := fs.Parse(args[1:]); err != nil {
@@ -106,7 +125,9 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		Rates:      !*noFX,
 		Rescan:     *rescan,
 		Disabled:   splitList(*disable),
-		Sources:    []sources.Source{claude.Default(), codex.Default(), antigravity.Default(), gemini.Default()},
+		Sources: []sources.Source{claude.Default(), codex.Default(), antigravity.Default(), gemini.Default(),
+			copilot.Default()},
+		Limits: limits.New(limits.Default(statusline.StateFile())),
 	}
 	if *quotas && cmd == "watch" && !*offline {
 		opt.QuotaFetchers = filterFetchers(quota.Default(), opt.Disabled)
@@ -158,6 +179,36 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		rows = append(rows, report.Row{Label: fmt.Sprintf("Last %dd", *days), Period: e.LastDays(*days)})
 	}
 	report.WriteSummary(stdout, rows, snap)
+	return 0
+}
+
+// runStatusLine is the status line hook and its install, uninstall and status commands.
+func runStatusLine(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	p := statusline.DefaultPaths()
+	if len(args) == 0 {
+		return statusline.Hook(p, stdin, stdout, stderr, time.Now())
+	}
+	var err error
+	switch args[0] {
+	case "install":
+		var exe string
+		if exe, err = os.Executable(); err == nil {
+			err = statusline.Install(p, statusline.Command(exe))
+		}
+	case "uninstall":
+		err = statusline.Uninstall(p)
+	case "status":
+	default:
+		fmt.Fprint(stderr, usage)
+		return 2
+	}
+	if err != nil {
+		fmt.Fprintln(stderr, "burnrate-core:", err)
+		return 1
+	}
+	enc := json.NewEncoder(stdout)
+	enc.SetIndent("", "  ")
+	_ = enc.Encode(statusline.Check(p))
 	return 0
 }
 

@@ -46,6 +46,7 @@ public enum Theme {
         case "codex": NSColor(hex: 0x9D8CFF)       // violet
         case "antigravity": NSColor(hex: 0x4FE3B8) // mint
         case "gemini": NSColor(hex: 0x6FB6FF)      // sky
+        case "copilot": NSColor(hex: 0xF2C14E)     // gold
         default: .secondaryLabelColor
         }
     }
@@ -56,11 +57,12 @@ public enum Theme {
         case "codex": "Codex"
         case "antigravity": "Antigravity"
         case "gemini": "Gemini CLI"
+        case "copilot": "Copilot"
         default: id.capitalized
         }
     }
 
-    public static let providerIDs = ["claude", "codex", "antigravity", "gemini"]
+    public static let providerIDs = ["claude", "codex", "antigravity", "gemini", "copilot"]
 }
 
 extension Color {

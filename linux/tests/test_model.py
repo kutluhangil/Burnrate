@@ -26,6 +26,11 @@ class SnapshotTest(unittest.TestCase):
         self.assertEqual((s.periods["month"].forecast, today.forecast), (2450.67, None))
         self.assertEqual((s.files["claude"], s.skipped["antigravity"]), (120, 2))
         self.assertEqual(s.fx.rates["TRY"], 50.883)
+        self.assertEqual([x.id for x in s.limits], ["claude", "codex", "antigravity", "copilot"])
+        self.assertEqual(s.limits[0].source, "statusline")
+        self.assertEqual(s.limits[1].plan, "plus")
+        self.assertIsNone(s.limits[2].windows[0].minutes)
+        self.assertTrue(s.limits[3].windows[0].stale)
 
     def test_rejects_unknown_version(self):
         data = json.loads(FIXTURE.read_text())

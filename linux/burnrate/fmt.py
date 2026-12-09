@@ -7,13 +7,14 @@ from datetime import date, timedelta
 
 from .model import Day
 
-PROVIDERS = ("claude", "codex", "antigravity", "gemini")
-NAMES = {"claude": "Claude", "codex": "Codex", "antigravity": "Antigravity", "gemini": "Gemini CLI"}
+PROVIDERS = ("claude", "codex", "antigravity", "gemini", "copilot")
+NAMES = {"claude": "Claude", "codex": "Codex", "antigravity": "Antigravity", "gemini": "Gemini CLI", "copilot": "Copilot"}
 COLORS = {                                   # same as the macOS app (Vice City neon)
     "claude": (1.0, 0.541, 0.361),           # #FF8A5C
     "codex": (0.616, 0.549, 1.0),            # #9D8CFF
     "antigravity": (0.310, 0.890, 0.722),    # #4FE3B8
     "gemini": (0.435, 0.714, 1.0),           # #6FB6FF
+    "copilot": (0.949, 0.757, 0.306),        # #F2C14E
 }
 
 

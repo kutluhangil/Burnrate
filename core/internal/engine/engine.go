@@ -10,6 +10,7 @@ import (
 
 	"github.com/kutluhangil/Burnrate/core/internal/fx"
 	"github.com/kutluhangil/Burnrate/core/internal/ledger"
+	"github.com/kutluhangil/Burnrate/core/internal/limits"
 	"github.com/kutluhangil/Burnrate/core/internal/model"
 	"github.com/kutluhangil/Burnrate/core/internal/pricing"
 	"github.com/kutluhangil/Burnrate/core/internal/quota"
@@ -31,6 +32,8 @@ type Options struct {
 	Progress   scan.Progress    // full-scan progress, may be nil
 	// QuotaFetchers read subscription limits during Watch; nil leaves quotas off.
 	QuotaFetchers []quota.Fetcher
+	// Limits reads the limits measured on this machine into every snapshot; nil leaves them out.
+	Limits *limits.Reader
 }
 
 type Engine struct {
@@ -145,7 +148,11 @@ func (e *Engine) saveLocked() error {
 func (e *Engine) Snapshot() model.Snapshot {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	s := report.Build(e.l, e.cat, e.opt.Now(), e.opt.Disabled...)
+	now := e.opt.Now()
+	s := report.Build(e.l, e.cat, now, e.opt.Disabled...)
+	if e.opt.Limits != nil {
+		s.Limits = e.opt.Limits.Read(now, e.opt.Disabled...)
+	}
 	if e.fx != nil {
 		s.FX = &model.FX{Date: e.fx.Date, Rates: e.fx.Rates}
 	}

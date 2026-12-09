@@ -14,6 +14,7 @@ const (
 	Codex       = "codex"
 	Antigravity = "antigravity"
 	Gemini      = "gemini"
+	Copilot     = "copilot"
 )
 
 // PeriodIDs lists the periods in display order.
@@ -48,6 +49,41 @@ type Snapshot struct {
 	Daily       []Day             `json:"daily"`
 	Coverage    Coverage          `json:"coverage"`
 	FX          *FX               `json:"fx,omitempty"` // nil until rates were ever fetched
+	Limits      []Limit           `json:"limits"`       // subscription limits measured on this machine
+}
+
+// Limit sources: Claude Code's status line (through Burnrate's hook) or the tool's own logs.
+const (
+	LimitStatusLine = "statusline"
+	LimitLogs       = "logs"
+)
+
+// Window confidence: measured is a reading of the window that is running now; stale is the last
+// reading of a window that has since started over, so its percentage no longer holds.
+const (
+	Measured = "measured"
+	Stale    = "stale"
+)
+
+// Limit is one tool's subscription limits as measured on this machine, without the network.
+type Limit struct {
+	ID         string        `json:"id"`
+	Source     string        `json:"source"`
+	Plan       string        `json:"plan,omitempty"`
+	ObservedAt time.Time     `json:"observed_at"`
+	Windows    []LimitWindow `json:"windows"`
+}
+
+// LimitWindow is one limit: how much of it is used and when it starts over. ID is session,
+// weekly or monthly when the length says so, m<minutes> for other lengths, and model:<name> for
+// a per-model exhaustion (Antigravity).
+type LimitWindow struct {
+	ID          string     `json:"id"`
+	Label       string     `json:"label"`
+	Minutes     int        `json:"minutes,omitempty"`
+	UsedPercent float64    `json:"used_percent"`
+	ResetsAt    *time.Time `json:"resets_at"`
+	Confidence  string     `json:"confidence"`
 }
 
 // FX holds units of each currency per US dollar, for display only.
@@ -167,5 +203,6 @@ func EmptySnapshot(now time.Time) Snapshot {
 		Periods:     periods,
 		Daily:       []Day{},
 		Coverage:    Coverage{UnpricedModels: []string{}, Sources: map[string]string{}, Files: map[string]int{}, Skipped: map[string]int{}},
+		Limits:      []Limit{},
 	}
 }

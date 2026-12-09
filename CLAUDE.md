@@ -22,10 +22,13 @@ on only in the one-time migrations (`core/internal/paths`, `UsageUI/LegacyDefaul
 - `core/`: Go 1.26+. Allowed third-party modules: `github.com/klauspost/compress` (zstd for Codex
   `.jsonl.zst`) and `modernc.org/sqlite` (pure Go, no CGO; Antigravity databases and the ledger).
   Nothing else without asking.
-  - `cmd/burnrate-core`: `watch`, `summary`, `json`, `version`.
+  - `cmd/burnrate-core`: `watch`, `summary`, `json`, `quota`, `limits`, `statusline`, `version`.
   - `internal/model`: the snapshot schema.
-  - `internal/sources/{claude,codex,antigravity,gemini}`, `internal/pricing`, `internal/ledger`,
+  - `internal/sources/{claude,codex,antigravity,gemini,copilot}`, `internal/pricing`, `internal/ledger`,
     `internal/activity`, `internal/report`.
+  - `internal/limits`: limits measured on the device (Codex rollouts, Antigravity CLI logs, Copilot
+    errors, the status line hook's state); `internal/statusline`: the Claude Code hook and its
+    install / uninstall; `internal/quota`: the opt-in network quota.
   - `testdata/snapshot-v1.json`: the shared fixture. The Swift and Python tests decode it too.
 - `app/`: XcodeGen (`project.yml`). Swift package `Packages/UsageKit`: `UsageCore` (models,
   formatting) and `UsageUI` (panel, sprites, settings).

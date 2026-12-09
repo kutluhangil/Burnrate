@@ -179,12 +179,52 @@
         }
       }
     },
+    "Allow": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İzin ver"
+          }
+        }
+      }
+    },
+    "Allowed": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İzin verildi"
+          }
+        }
+      }
+    },
+    "Allowed. Limits arrive with Claude's next reply.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İzin verildi. Limitler Claude'un bir sonraki yanıtıyla gelir."
+          }
+        }
+      }
+    },
     "Asks Anthropic, OpenAI and Google with the sign-in your tools already keep. Off by default.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Araçlarının zaten tuttuğu oturumla Anthropic, OpenAI ve Google'a sorar. Varsayılan olarak kapalı."
+          }
+        }
+      }
+    },
+    "Asks the services every 15 minutes. Off by default.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servislere 15 dakikada bir sorar. Varsayılan olarak kapalı."
           }
         }
       }
@@ -309,12 +349,62 @@
         }
       }
     },
+    "Claude Code sends its limits to the status line. Allow adds Burnrate there; Undo puts it back.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code limitlerini durum satırına gönderir. İzin ver Burnrate'i oraya ekler; Geri al eski hâline getirir."
+          }
+        }
+      }
+    },
+    "Claude Code sends its limits to the status line. Your current status line keeps running behind Burnrate.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code limitlerini durum satırına gönderir. Mevcut durum satırın Burnrate'in arkasında çalışmaya devam eder."
+          }
+        }
+      }
+    },
+    "Claude, from its status line": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude, durum satırından"
+          }
+        }
+      }
+    },
     "Click a tool to see its tokens, sessions, top model and 30 days.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Bir araca tıkla: token, oturum, en çok model ve 30 gün."
+          }
+        }
+      }
+    },
+    "Codex, Antigravity and Copilot": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex, Antigravity ve Copilot"
+          }
+        }
+      }
+    },
+    "Codex, Antigravity and Copilot limits come from their logs. Claude's come from its status line once you allow it; Undo restores your settings exactly. Live quota is the one part that goes online: it reads the sign-in Claude Code (Keychain) and Codex (auth.json) saved, without changing or keeping it, and sends it only to api.anthropic.com and chatgpt.com; Antigravity is asked through its CLI (agy /usage).": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex, Antigravity ve Copilot limitleri kendi kayıtlarından gelir. Claude'unkiler, izin verdiğinde durum satırından gelir; Geri al ayarlarını birebir eski hâline getirir. Canlı kota internete çıkan tek kısımdır: Claude Code'un (Anahtar Zinciri) ve Codex'in (auth.json) kaydettiği oturumu değiştirmeden ve saklamadan okur, yalnız api.anthropic.com ve chatgpt.com'a gönderir; Antigravity'ye kendi CLI'ı üzerinden sorulur (agy /usage)."
           }
         }
       }
@@ -529,16 +619,6 @@
         }
       }
     },
-    "How close you are to your plan's limits.": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Planının limitlerine ne kadar yakın olduğun."
-          }
-        }
-      }
-    },
     "How many log files each tool has here.": {
       "localizations": {
         "tr": {
@@ -599,6 +679,16 @@
         }
       }
     },
+    "Last reading %@.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son okuma %@."
+          }
+        }
+      }
+    },
     "Launch at login": {
       "localizations": {
         "tr": {
@@ -625,16 +715,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Limitler"
-          }
-        }
-      }
-    },
-    "Limits are not in the logs, so this is the one part that goes online. It reads the sign-in Claude Code (Keychain) and Codex (auth.json) saved, without changing or keeping it, and sends it only to their own usage endpoints, api.anthropic.com and chatgpt.com. Antigravity is asked through its CLI (agy /usage). macOS may ask once to allow reading the Claude item.": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Limitler kayıtlarda yok; internete çıkan tek bölüm bu. Claude Code'un (Anahtar Zinciri) ve Codex'in (auth.json) kaydettiği oturumu değiştirmeden ve saklamadan okur, yalnız kendi kullanım uç noktalarına (api.anthropic.com, chatgpt.com) gönderir. Antigravity'ye kendi CLI'si üzerinden sorulur (agy /usage). macOS Claude öğesini okumak için bir kez izin isteyebilir."
           }
         }
       }
@@ -695,6 +775,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aranıyor…"
+          }
+        }
+      }
+    },
+    "Measured on this Mac, from what your tools already write.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Mac'te, araçlarının zaten yazdıklarından ölçülür."
           }
         }
       }
@@ -1019,6 +1109,16 @@
         }
       }
     },
+    "Read from their own logs, automatically. Nothing to set up.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kendi kayıtlarından kendiliğinden okunur. Kurulacak bir şey yok."
+          }
+        }
+      }
+    },
     "Reading your logs…": {
       "localizations": {
         "tr": {
@@ -1075,16 +1175,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Taranıyor %%%lld"
-          }
-        }
-      }
-    },
-    "Session, week and month windows, every 15 minutes.": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oturum, hafta ve ay pencereleri, 15 dakikada bir."
           }
         }
       }
@@ -1155,16 +1245,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Durum yazılarını göster"
-          }
-        }
-      }
-    },
-    "Show subscription limits": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abonelik limitlerini göster"
           }
         }
       }
@@ -1395,6 +1475,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Elle girildi"
+          }
+        }
+      }
+    },
+    "Undo": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geri al"
           }
         }
       }

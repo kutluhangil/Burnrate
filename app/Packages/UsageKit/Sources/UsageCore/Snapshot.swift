@@ -17,6 +17,32 @@ public struct Snapshot: Decodable, Sendable, Equatable {
     public let coverage: Coverage
     /// Units of each currency per US dollar; nil until rates were ever downloaded.
     public let fx: ExchangeRates?
+    let limits: [Limit]?
+    /// Subscription limits measured on this machine; empty from cores before 0.6.
+    public var measuredLimits: [Limit] { limits ?? [] }
+
+    /// One tool's limits, read from Claude Code's status line (Burnrate's hook) or the tool's logs.
+    public struct Limit: Decodable, Sendable, Equatable, Identifiable {
+        public let id: String
+        /// statusline or logs.
+        public let source: String
+        public let plan: String?
+        public let observedAt: Date
+        public let windows: [LimitWindow]
+    }
+
+    /// One limit. `id` is session, weekly or monthly by length, m<minutes> for other lengths and
+    /// model:<name> for a model that ran out (Antigravity).
+    public struct LimitWindow: Decodable, Sendable, Equatable, Identifiable {
+        public let id: String
+        public let label: String
+        public let minutes: Int?
+        public let usedPercent: Double
+        public let resetsAt: Date?
+        /// measured, or stale once the window started over after the reading.
+        public let confidence: String
+        public var isStale: Bool { confidence == "stale" }
+    }
 
     public struct ExchangeRates: Decodable, Sendable, Equatable {
         public let date: String

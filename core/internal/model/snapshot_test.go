@@ -38,6 +38,9 @@ func TestFixtureDecodesStrictly(t *testing.T) {
 	if got := today.ByProvider[0].TopModel; got == nil || *got != "claude-opus-5-5" {
 		t.Errorf("top model = %v", got)
 	}
+	if len(s.Limits) != 4 || s.Limits[0].Source != LimitStatusLine || s.Limits[3].Windows[0].Confidence != Stale {
+		t.Errorf("limits = %+v", s.Limits)
+	}
 }
 
 func TestEmptySnapshotRoundTrips(t *testing.T) {
@@ -53,7 +56,8 @@ func TestEmptySnapshotRoundTrips(t *testing.T) {
 	if len(back.Periods) != len(PeriodIDs)+1 { // plus Last30
 		t.Fatalf("got %d periods", len(back.Periods))
 	}
-	if !bytes.Contains(raw, []byte(`"by_provider":[]`)) || !bytes.Contains(raw, []byte(`"daily":[]`)) {
+	if !bytes.Contains(raw, []byte(`"by_provider":[]`)) || !bytes.Contains(raw, []byte(`"daily":[]`)) ||
+		!bytes.Contains(raw, []byte(`"limits":[]`)) {
 		t.Fatalf("empty lists must encode as [] not null: %s", raw)
 	}
 }

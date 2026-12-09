@@ -116,6 +116,38 @@ class Rates:
 
 
 @dataclass(frozen=True)
+class LimitWindow:
+    """One limit: session, weekly or monthly by length, m<minutes>, or model:<name> (Antigravity)."""
+    id: str
+    label: str
+    minutes: int | None
+    used_percent: float
+    resets_at: datetime | None
+    confidence: str  # measured, or stale once the window started over after the reading
+
+    @property
+    def stale(self) -> bool:
+        return self.confidence == "stale"
+
+
+@dataclass(frozen=True)
+class Limit:
+    """One tool's limits measured on this machine (status line hook or the tool's logs)."""
+    id: str
+    source: str  # statusline or logs
+    plan: str | None
+    observed_at: datetime
+    windows: tuple[LimitWindow, ...]
+
+    @classmethod
+    def from_json(cls, d: dict) -> Limit:
+        return cls(d["id"], d["source"], d.get("plan"), _parse_ts(d["observed_at"]), tuple(
+            LimitWindow(w["id"], w["label"], w.get("minutes"), float(w["used_percent"]),
+                        _parse_ts(w["resets_at"]) if w.get("resets_at") else None, w["confidence"])
+            for w in d.get("windows") or ()))
+
+
+@dataclass(frozen=True)
 class Snapshot:
     v: int
     generated_at: datetime
@@ -129,6 +161,7 @@ class Snapshot:
     files: dict[str, int] = field(default_factory=dict)
     skipped: dict[str, int] = field(default_factory=dict)
     fx: Rates | None = None
+    limits: tuple[Limit, ...] = ()
 
     @classmethod
     def from_json(cls, d: dict) -> Snapshot:
@@ -147,6 +180,7 @@ class Snapshot:
             files=dict(d["coverage"].get("files") or {}),
             skipped=dict(d["coverage"].get("skipped") or {}),
             fx=Rates(d["fx"]["date"], dict(d["fx"]["rates"])) if d.get("fx") else None,
+            limits=tuple(Limit.from_json(x) for x in d.get("limits") or ()),
         )
 
 

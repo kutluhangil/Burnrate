@@ -31,7 +31,7 @@ public struct WelcomeView: View {
                 switch step {
                 case 0: IntroStep()
                 case 1: ToolsStep(snapshot: store.snapshot)
-                case 2: LimitsStep(prefs: prefs)
+                case 2: LimitsStep(prefs: prefs, hook: store.claudeHook)
                 default: PreferencesStep(prefs: prefs, fx: store.snapshot?.fx)
                 }
             }
@@ -119,16 +119,24 @@ private struct StepTitle: View {
     }
 }
 
-/// A glass row: the tool's dot, a title with a line under it, and something on the right.
+/// A glass row: the tools' dots, a title with a line under it, and something on the right.
 private struct GlassLine<Trailing: View>: View {
-    var dot: Color?
+    var dots: [Color] = []
     let title: String
     let detail: String
     @ViewBuilder var trailing: Trailing
 
     var body: some View {
         HStack(spacing: 11) {
-            if let dot { Circle().fill(dot).frame(width: 8, height: 8) }
+            if !dots.isEmpty {
+                HStack(spacing: -3) {
+                    ForEach(dots.indices, id: \.self) { i in
+                        Circle().fill(dots[i]).frame(width: 8, height: 8)
+                            .overlay(Circle().stroke(Dot.glass, lineWidth: dots.count > 1 ? 1.5 : 0))
+                    }
+                }
+                .frame(width: 18, alignment: .leading)
+            }
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: title).font(.system(size: 13.5))
                 Text(verbatim: detail).font(Dot.small).foregroundStyle(Dot.ink2).fixedSize(horizontal: false, vertical: true)
@@ -195,7 +203,7 @@ private struct ToolsStep: View {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: Dot.gap), GridItem(.flexible())], spacing: Dot.gap) {
                 ForEach(Theme.providerIDs, id: \.self) { id in
                     let found = Self.found(snapshot, id)
-                    GlassLine(dot: found ? Theme.providerColor(id) : Dot.ink2, title: Theme.providerName(id), detail: detail(id)) {
+                    GlassLine(dots: [found ? Theme.providerColor(id) : Dot.ink2], title: Theme.providerName(id), detail: detail(id)) {
                         Text(verbatim: found ? "✓" : "—").font(Dot.small).foregroundStyle(Dot.ink2)
                     }
                     .opacity(found || snapshot == nil ? 1 : 0.6)
@@ -226,11 +234,21 @@ private struct ToolsStep: View {
 
 private struct LimitsStep: View {
     @Bindable var prefs: Preferences
+    let hook: ClaudeHook
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: Dot.gap) {
             Spacer(minLength: 0)
-            StepTitle(title: L("Limits"), subtitle: L("How close you are to your plan's limits."))
+            StepTitle(title: L("Limits"), subtitle: L("Measured on this Mac, from what your tools already write."))
+                .padding(.bottom, 18 - Dot.gap)
+            GlassLine(dots: [Theme.providerColor("claude")], title: L("Claude, from its status line"),
+                      detail: ClaudeHookControl.detail(hook)) {
+                ClaudeHookControl(hook: hook)
+            }
+            GlassLine(dots: ["codex", "antigravity", "copilot"].map(Theme.providerColor), title: L("Codex, Antigravity and Copilot"),
+                      detail: L("Read from their own logs, automatically. Nothing to set up.")) {
+                Text(verbatim: "✓").font(Dot.small).foregroundStyle(Dot.ink2)
+            }
             GlassLine(title: L("Live quota over the network"),
                       detail: L("Asks Anthropic, OpenAI and Google with the sign-in your tools already keep. Off by default.")) {
                 Toggle(L("Live quota over the network"), isOn: $prefs.showQuotas)
@@ -238,6 +256,7 @@ private struct LimitsStep: View {
             }
             Spacer(minLength: 0)
         }
+        .task { hook.refresh() }
     }
 }
 
