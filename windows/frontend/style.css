@@ -173,10 +173,9 @@ button { cursor: pointer; }
   overflow: hidden;
   padding: 12px;
   border-radius: var(--radius);
-  background:
-    radial-gradient(190px 160px at 100% 0%, color-mix(in srgb, var(--glow) 30%, transparent), transparent 70%),
-    var(--bg);
-  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 0.6px rgba(255, 255, 255, 0.07);
+  /* Opaque colour lit from the upper left, as in glow-widgets: no white haze, so it never reads as glass. */
+  background: var(--bg);
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
   transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--s, 1));
   transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -199,16 +198,16 @@ button { cursor: pointer; }
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(200px 150px at 100% 0%, color-mix(in srgb, var(--glow) 22%, transparent), transparent 70%);
+  background: radial-gradient(180px 140px at 20% 0%, color-mix(in srgb, var(--glow) 22%, transparent), transparent 70%);
   animation: breathe 3.6s ease-in-out infinite;
 }
 @keyframes breathe { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
-.sunset { --bg: linear-gradient(180deg, #ff4f8b, #b0305f 55%, #3a1747); --glow: var(--yellow); }
-.ocean { --bg: linear-gradient(180deg, #0e6f84, #123a63 55%, #101a40); --glow: var(--aqua); }
-.dusk { --bg: linear-gradient(180deg, #6b3fa0, #3a2470 55%, #1a1440); --glow: var(--lilac); }
-.night { --bg: linear-gradient(180deg, #23306e, #17204f 55%, #0f1435); --glow: var(--aqua); }
-.coral { --bg: linear-gradient(180deg, #d9573f, #82304a 55%, #2e1538); --glow: var(--sunset); }
-.mint { --bg: linear-gradient(180deg, #16897a, #15545e 55%, #102538); --glow: #7cf5d2; }
+.sunset { --bg: radial-gradient(circle 330px at 20% 0%, #e8417e, #8e2457 45%, #2a1035); --glow: var(--yellow); }
+.ocean { --bg: radial-gradient(circle 330px at 20% 0%, #0f8fa3, #0f4f73 45%, #0b1633); --glow: var(--aqua); }
+.dusk { --bg: radial-gradient(circle 330px at 20% 0%, #7a45c4, #3f2380 45%, #150f35); --glow: var(--lilac); }
+.night { --bg: radial-gradient(circle 330px at 20% 0%, #2f45a8, #1a2463 45%, #0b1030); --glow: var(--aqua); }
+.coral { --bg: radial-gradient(circle 330px at 20% 0%, #e0603e, #8a2e3e 45%, #24112e); --glow: var(--sunset); }
+.mint { --bg: radial-gradient(circle 330px at 20% 0%, #14a08c, #0f5a5e 45%, #0a1f2c); --glow: #7cf5d2; }
 
 /* Header: the wordmark, and a tiny editor typing code while an AI works. */
 .head { display: flex; align-items: center; gap: 10px; padding: 0 4px; }

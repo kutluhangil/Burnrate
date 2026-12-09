@@ -89,17 +89,20 @@ public enum Theme {
 enum CardStyle {
     case sunset, ocean, dusk, night, coral, mint
 
-    /// Top-to-bottom gradient behind the card.
-    var gradient: LinearGradient {
-        let stops: [Color] = switch self {
-        case .sunset: [Color(hex: 0xFF4F8B), Color(hex: 0xB0305F), Color(hex: 0x3A1747)]
-        case .ocean: [Color(hex: 0x0E6F84), Color(hex: 0x123A63), Color(hex: 0x101A40)]
-        case .dusk: [Color(hex: 0x6B3FA0), Color(hex: 0x3A2470), Color(hex: 0x1A1440)]
-        case .night: [Color(hex: 0x23306E), Color(hex: 0x17204F), Color(hex: 0x0F1435)]
-        case .coral: [Color(hex: 0xD9573F), Color(hex: 0x82304A), Color(hex: 0x2E1538)]
-        case .mint: [Color(hex: 0x16897A), Color(hex: 0x15545E), Color(hex: 0x102538)]
+    /// The card's surface, as in glow-widgets: an opaque colour that glows from the upper left
+    /// and deepens to a dark edge. No white haze, so it reads as lit colour rather than glass.
+    var fill: RadialGradient {
+        let hex: [UInt32] = switch self { // core, middle, edge
+        case .sunset: [0xE8417E, 0x8E2457, 0x2A1035]
+        case .ocean: [0x0F8FA3, 0x0F4F73, 0x0B1633]
+        case .dusk: [0x7A45C4, 0x3F2380, 0x150F35]
+        case .night: [0x2F45A8, 0x1A2463, 0x0B1030]
+        case .coral: [0xE0603E, 0x8A2E3E, 0x24112E]
+        case .mint: [0x14A08C, 0x0F5A5E, 0x0A1F2C]
         }
-        return LinearGradient(colors: stops, startPoint: .top, endPoint: .bottom)
+        return RadialGradient(stops: [.init(color: Color(hex: hex[0]), location: 0), .init(color: Color(hex: hex[1]), location: 0.45),
+                                      .init(color: Color(hex: hex[2]), location: 1)],
+                              center: UnitPoint(x: 0.2, y: 0), startRadius: 0, endRadius: 330)
     }
 
     /// The card's light: icons, the breathing glow and the line that draws itself.

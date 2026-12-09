@@ -23,7 +23,8 @@ import (
 // Version changes whenever the stored layout or what a source counts changes; an older file is
 // rebuilt by rescanning. 2: an unprompted Codex session no longer adds active time. 3: an
 // Antigravity sub-agent counts toward the conversation that started it, not as a session of its own.
-const Version = 3
+// 4: a session keeps the project it started in (a mid-session `cd` no longer moves it).
+const Version = 4
 
 // Gap is the longest pause inside a session that still counts as active time.
 const Gap = 5 * time.Minute
@@ -165,8 +166,10 @@ func (l *Ledger) Location() *time.Location { return l.loc }
 
 // Apply adds one read of one file. Records whose key was already counted are dropped.
 func (l *Ledger) Apply(provider, path string, res sources.Result) {
+	// A session belongs to the project it started in: Claude logs the current folder on every
+	// line, and a `cd` mid-session must not move the session's later work elsewhere.
 	project := res.Project
-	if prev, ok := l.Files[path]; ok && project == "" {
+	if prev, ok := l.Files[path]; ok && prev.Project != "" {
 		project = prev.Project
 	}
 	for _, r := range res.Records {

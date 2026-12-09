@@ -100,10 +100,10 @@ struct GlowCard: ViewModifier {
         content
             .background {
                 ZStack {
-                    style.gradient
-                    RadialGradient(colors: [style.glow.opacity(0.30), .clear], center: .topTrailing,
-                                   startRadius: 0, endRadius: 190)
-                        .opacity(breathes ? (bright ? 1 : 0.62) : 0.7)
+                    style.fill
+                    RadialGradient(colors: [style.glow.opacity(0.22), .clear], center: UnitPoint(x: 0.2, y: 0),
+                                   startRadius: 0, endRadius: 160)
+                        .opacity(breathes ? (bright ? 1 : 0.4) : 0)
                 }
             }
             .overlay {
@@ -113,9 +113,10 @@ struct GlowCard: ViewModifier {
                     .allowsHitTesting(false)
             }
             .clipShape(shape)
-            .overlay(shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.24), .white.opacity(0.05)],
-                                                       startPoint: .top, endPoint: .bottom), lineWidth: 0.6))
-            .shadow(color: .black.opacity(0.32), radius: 10, y: 6)
+            .overlay(shape.strokeBorder(LinearGradient(stops: [.init(color: .white.opacity(0.14), location: 0),
+                                                              .init(color: .white.opacity(0.05), location: 0.25)],
+                                                       startPoint: .top, endPoint: .bottom), lineWidth: 0.5))
+            .shadow(color: .black.opacity(0.5), radius: 14, y: 9)
             .rotation3DEffect(.degrees(tracking ? (0.5 - (pointer?.y ?? 0.5)) * 6 : 0), axis: (1, 0, 0), perspective: 0.5)
             .rotation3DEffect(.degrees(tracking ? ((pointer?.x ?? 0.5) - 0.5) * 6 : 0), axis: (0, 1, 0), perspective: 0.5)
             .scaleEffect(tracking ? 1.012 : 1)

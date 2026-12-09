@@ -106,3 +106,9 @@ macOS paneli (Faz 4–6) iki platforma taşındı; Kutluhan "tüm fazları bitir
   açıldığından liste şimdilik büyük ölçüde `~`.
 - [x] Yayın (8 Aralık 2026): `v0.5.0` etiketi + GitHub sürümü, `PKGBUILD` sha256, site deploy,
   eski `usageai-site` sunucu öğeleri silindi, `release-macos.sh` artık temiz derliyor (imza mührü).
+
+## Faz 9 — Kartlar camsı değil, ışıklı renk (2026-12-09)
+- [x] Kart yüzeyi glow-widgets gibi: opak renk sol üstten ışır, kenara doğru koyulaşır; üstteki süt beyazı
+      bant, beyaz parlak kenar ve köşedeki pastel hale kalktı (macOS, Windows, Linux, site turu).
+- [x] Araçlar satırında uzun ad ("Antigravity") artık iki satıra bölünmüyor.
+- [x] Oturum başladığı projede kalır: oturum ortasındaki `cd` projeyi değiştirmez (defter sürümü 4).

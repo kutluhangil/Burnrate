@@ -192,3 +192,12 @@ func TestReloadRepairsEmptyGobMaps(t *testing.T) {
 		t.Fatalf("after reload apply failed: %+v", got)
 	}
 }
+
+func TestApplyKeepsTheProjectASessionStartedIn(t *testing.T) {
+	l := New(utc)
+	l.Apply("claude", "a.jsonl", sources.Result{Project: "~", Records: []sources.Record{rec(1, "2026-12-02T10:00:00Z", "m", 5)}})
+	l.Apply("claude", "a.jsonl", sources.Result{Project: "elsewhere", Records: []sources.Record{rec(2, "2026-12-02T10:05:00Z", "m", 5)}})
+	if got := l.Files["a.jsonl"].Project; got != "~" {
+		t.Fatalf("project = %q, want the first one", got)
+	}
+}

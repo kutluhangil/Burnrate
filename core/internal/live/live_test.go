@@ -85,3 +85,12 @@ func TestDescribeKeepsBranchAndClient(t *testing.T) {
 		t.Fatal("a new branch should count as a change")
 	}
 }
+
+func TestSessionKeepsItsFirstProject(t *testing.T) {
+	tr := New()
+	tr.Grew("a", "claude", "~", sec(0), sec(0), time.Time{})
+	tr.Grew("a", "claude", "-Users-me", sec(1), sec(1), time.Time{})
+	if s := tr.Sessions(sec(2)); s[0].Project != "~" {
+		t.Fatalf("project = %q, want ~", s[0].Project)
+	}
+}

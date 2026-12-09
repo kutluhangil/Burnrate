@@ -46,8 +46,8 @@ func (t *Tracker) Grew(path, provider, project string, now, lastEvent, turnEnd t
 		s = &session{provider: provider, started: now}
 		t.sessions[path] = s
 	}
-	if project != "" {
-		s.project = project
+	if s.project == "" {
+		s.project = project // the project the session started in; a later `cd` does not move it
 	}
 	if s.between && now.Sub(s.ended) > turnEndSlack {
 		s.started, s.between = now, false // first growth after a finished turn

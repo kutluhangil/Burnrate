@@ -14,14 +14,15 @@ YELLOW = (1.0, 0.914, 0.541)       # #FFE98A
 MINT = (0.486, 0.961, 0.824)       # #7CF5D2
 OVER = (1.0, 0.302, 0.427)         # #FF4D6D
 
-# Each card style: its gradient (top, middle, bottom) and the colour of its corner light.
+# Each card style: its colour lit from the upper left (core, middle, edge), as in glow-widgets, and
+# the colour of its icons.
 STYLES = {
-    "sunset": (("#ff4f8b", "#b0305f", "#3a1747"), "#ffe98a"),
-    "ocean": (("#0e6f84", "#123a63", "#101a40"), "#5ce1e6"),
-    "dusk": (("#6b3fa0", "#3a2470", "#1a1440"), "#c3a6ff"),
-    "night": (("#23306e", "#17204f", "#0f1435"), "#5ce1e6"),
-    "coral": (("#d9573f", "#82304a", "#2e1538"), "#ff7a2f"),
-    "mint": (("#16897a", "#15545e", "#102538"), "#7cf5d2"),
+    "sunset": (("#e8417e", "#8e2457", "#2a1035"), "#ffe98a"),
+    "ocean": (("#0f8fa3", "#0f4f73", "#0b1633"), "#5ce1e6"),
+    "dusk": (("#7a45c4", "#3f2380", "#150f35"), "#c3a6ff"),
+    "night": (("#2f45a8", "#1a2463", "#0b1030"), "#5ce1e6"),
+    "coral": (("#e0603e", "#8a2e3e", "#24112e"), "#ff7a2f"),
+    "mint": (("#14a08c", "#0f5a5e", "#0a1f2c"), "#7cf5d2"),
 }
 
 
@@ -29,8 +30,8 @@ def _card_css() -> str:
     rules = []
     for name, ((top, mid, bottom), glow) in STYLES.items():
         rules.append(
-            f".glow.{name} {{ background-image: radial-gradient(circle farthest-corner at 100% 0%, "
-            f"alpha({glow}, 0.30), transparent 55%), linear-gradient(180deg, {top}, {mid} 55%, {bottom}); }}\n"
+            f".glow.{name} {{ background-color: {bottom}; background-image: radial-gradient(circle farthest-corner "
+            f"at 20% 0%, {top}, {mid} 45%, {bottom}); }}\n"
             f".glow.{name} .tile-title image, .glow.{name} .stat-label image {{ color: {glow}; }}")
     return "\n".join(rules)
 
@@ -48,14 +49,14 @@ window.vice headerbar { background: transparent; box-shadow: none; }
 .glow {
   padding: 12px;
   border-radius: 16px;
-  box-shadow: 0 8px 20px -10px rgba(0,0,0,0.55), inset 0 1px rgba(255,255,255,0.20),
-    inset 0 0 0 1px rgba(255,255,255,0.07);
+  box-shadow: 0 14px 30px -14px rgba(0,0,0,0.6), inset 0 1px rgba(255,255,255,0.14),
+    inset 0 0 0 1px rgba(255,255,255,0.05);
   transition: box-shadow 400ms ease, transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .glow:hover {
   transform: scale(1.012);
-  box-shadow: 0 12px 26px -10px rgba(0,0,0,0.6), inset 0 1px rgba(255,255,255,0.28),
-    inset 0 0 0 1px rgba(255,255,255,0.12);
+  box-shadow: 0 16px 34px -14px rgba(0,0,0,0.65), inset 0 1px rgba(255,255,255,0.20),
+    inset 0 0 0 1px rgba(255,255,255,0.08);
 }
 .tile-title { font-size: 0.85em; font-weight: 700; color: rgba(255,255,255,0.66); }
 .chip {

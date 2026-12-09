@@ -257,6 +257,7 @@ private struct ProviderRow: View {
             HStack(spacing: 8) {
                 Circle().fill(Theme.providerColor(total.id)).frame(width: 7, height: 7)
                 Text(verbatim: Theme.providerName(total.id)).font(Theme.row)
+                    .lineLimit(1).fixedSize()
                 if expandable {
                     Image(systemName: "chevron.right")
                         .font(.system(size: 8, weight: .bold))
@@ -265,6 +266,7 @@ private struct ProviderRow: View {
                 }
                 Spacer(minLength: 4)
                 Text(verbatim: costText).font(Theme.rowValue).contentTransition(.numericText())
+                    .lineLimit(1).minimumScaleFactor(0.75)
                 Text(verbatim: Format.tokens(total.tokens.total))
                     .font(Theme.rowValue).foregroundStyle(Theme.secondary)
                     .frame(width: 46, alignment: .trailing)
