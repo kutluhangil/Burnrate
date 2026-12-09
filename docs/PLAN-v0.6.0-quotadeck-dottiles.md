@@ -216,3 +216,4 @@ API'ler). Her faz sonunda ekran görüntüsü ve rapor.
 | Faz | Durum |
 |---|---|
 | 0 | Bitti: fixture'lar `core/testdata/quotadeck/`, QuotaDeck notları `docs/quotadeck/`, `CLAUDE.md` kuralları |
+| 1 | Bitti: `DotTiles.swift` (tokenlar, kum + leke zemini, cam karo, etiket, rozet), `DotMatrix.swift` (7 satırlık nokta fontu, sayarak gelen sayı), `DotVisuals.swift` (slider, steps, dots, blocks, rise; kendini çizer). Lekeler blur yerine radyal gradyan (snapshot'ta da aynı, daha ucuz). Sürekli jitter yok: panel açıkken boş CPU'yu korumak için yalnız sayma animasyonu. Galeri: `DotTilesTests.rendersGallery` |
