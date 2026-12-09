@@ -48,21 +48,27 @@ type Snapshot struct {
 	Periods     map[string]Period `json:"periods"`
 	Daily       []Day             `json:"daily"`
 	Coverage    Coverage          `json:"coverage"`
-	FX          *FX               `json:"fx,omitempty"` // nil until rates were ever fetched
-	Limits      []Limit           `json:"limits"`       // subscription limits measured on this machine
+	FX          *FX               `json:"fx,omitempty"`    // nil until rates were ever fetched
+	Limits      []Limit           `json:"limits"`          // subscription limits measured on this machine
+	Burst       *Burst            `json:"burst,omitempty"` // an out-of-character hour of sub-agent work
+	Recent      []RecentSession   `json:"recent_sessions"` // the most recently active sessions
 }
 
-// Limit sources: Claude Code's status line (through Burnrate's hook) or the tool's own logs.
+// Limit sources: Claude Code's status line (through Burnrate's hook), the tool's own logs, or
+// the plan the user picked, which is an estimate.
 const (
 	LimitStatusLine = "statusline"
 	LimitLogs       = "logs"
+	LimitPlan       = "plan"
 )
 
 // Window confidence: measured is a reading of the window that is running now; stale is the last
 // reading of a window that has since started over, so its percentage no longer holds.
+// Derived is a plan-based estimate: spending measured here against a ceiling nobody publishes.
 const (
 	Measured = "measured"
 	Stale    = "stale"
+	Derived  = "derived"
 )
 
 // Limit is one tool's subscription limits as measured on this machine, without the network.
@@ -84,6 +90,38 @@ type LimitWindow struct {
 	UsedPercent float64    `json:"used_percent"`
 	ResetsAt    *time.Time `json:"resets_at"`
 	Confidence  string     `json:"confidence"`
+	Pace        *Pace      `json:"pace,omitempty"` // where the window is heading by its reset
+}
+
+// Pace is a projection, never a reading: the window's peak percentage before it resets, its risk
+// band (healthy, at_risk, over) and when it would reach 100% if it does.
+type Pace struct {
+	ProjectedPercent float64    `json:"projected_percent"`
+	Risk             string     `json:"risk"`
+	ExhaustsAt       *time.Time `json:"exhausts_at"`
+}
+
+// Burst is the last hour of one tool's sub-agent work when it is Factor times this user's median
+// agent hour.
+type Burst struct {
+	Provider       string    `json:"provider"`
+	Since          time.Time `json:"since"`
+	Tokens         int64     `json:"tokens"`
+	Cost           float64   `json:"cost"`
+	UnpricedTokens int64     `json:"unpriced_tokens"`
+	Factor         float64   `json:"factor"`
+}
+
+// RecentSession is one recent session folded to a row. Model is the one that used the most tokens.
+type RecentSession struct {
+	Provider       string    `json:"provider"`
+	Project        string    `json:"project,omitempty"`
+	Model          string    `json:"model,omitempty"`
+	StartedAt      time.Time `json:"started_at"`
+	LastAt         time.Time `json:"last_at"`
+	Tokens         int64     `json:"tokens"`
+	Cost           float64   `json:"cost"`
+	UnpricedTokens int64     `json:"unpriced_tokens"`
 }
 
 // FX holds units of each currency per US dollar, for display only.
@@ -204,5 +242,6 @@ func EmptySnapshot(now time.Time) Snapshot {
 		Daily:       []Day{},
 		Coverage:    Coverage{UnpricedModels: []string{}, Sources: map[string]string{}, Files: map[string]int{}, Skipped: map[string]int{}},
 		Limits:      []Limit{},
+		Recent:      []RecentSession{},
 	}
 }

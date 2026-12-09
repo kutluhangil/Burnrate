@@ -54,6 +54,8 @@ flags:
                      sign-in Claude Code and Codex stored, read-only; runs "agy -p /usage")
   --rescan           forget the ledger and read every log again
   --disable a,b      skip providers (claude, codex, antigravity, gemini, copilot)
+  --plan p=id,...    estimate limits from a plan: claude=pro|max-5x|max-20x,
+                     copilot=pro|pro-plus|max|business|enterprise
   --days N           summary only: add a row for the last N days
   --exit-on-eof      watch only: stop when standard input closes (the app's pipe)
 `
@@ -76,6 +78,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	quotas := fs.Bool("quotas", false, "")
 	rescan := fs.Bool("rescan", false, "")
 	disable := fs.String("disable", "", "")
+	plan := fs.String("plan", "", "")
 	days := fs.Int("days", 0, "")
 	exitOnEOF := fs.Bool("exit-on-eof", false, "")
 	switch cmd {
@@ -128,6 +131,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		Sources: []sources.Source{claude.Default(), codex.Default(), antigravity.Default(), gemini.Default(),
 			copilot.Default()},
 		Limits: limits.New(limits.Default(statusline.StateFile())),
+		Plans:  splitPlans(*plan),
 	}
 	if *quotas && cmd == "watch" && !*offline {
 		opt.QuotaFetchers = filterFetchers(quota.Default(), opt.Disabled)
@@ -217,6 +221,17 @@ func splitList(s string) []string {
 	for _, p := range strings.Split(s, ",") {
 		if p = strings.TrimSpace(p); p != "" {
 			out = append(out, p)
+		}
+	}
+	return out
+}
+
+// splitPlans reads "claude=max-5x,copilot=pro" into provider → plan id.
+func splitPlans(s string) map[string]string {
+	out := map[string]string{}
+	for _, p := range splitList(s) {
+		if provider, id, ok := strings.Cut(p, "="); ok && provider != "" && id != "" {
+			out[strings.TrimSpace(provider)] = strings.TrimSpace(id)
 		}
 	}
 	return out

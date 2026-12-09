@@ -30,7 +30,9 @@ Sent at start-up (after the first scan), whenever totals change, and at least on
     "skipped": { "claude": 0, "codex": 0, "antigravity": 0, "gemini": 0, "copilot": 0 }        // unreadable lines
   },
   "fx": { "date": "2026-12-03", "rates": { "EUR": 0.92362, "TRY": 50.883 } },  // optional
-  "limits": [ Limit, ... ]                             // since 0.6; absent from older cores
+  "limits": [ Limit, ... ],                            // since 0.6; absent from older cores
+  "burst": { ... },                                    // since 0.6; optional
+  "recent_sessions": [ RecentSession, ... ]            // since 0.6; absent from older cores
 }
 ```
 
@@ -79,6 +81,7 @@ at API list prices like every other tool's.
 
 Subscription limits measured on this machine, without the network: one entry per tool that has a
 reading, in the order Claude, Codex, Antigravity, Copilot. A tool without a reading is left out.
+Plan estimates (`source: "plan"`, below) follow, so a tool can appear twice.
 
 ```json
 { "id": "codex", "source": "logs", "plan": "plus", "observed_at": "2026-12-02T18:13:12Z", "windows": [
@@ -88,14 +91,15 @@ reading, in the order Claude, Codex, Antigravity, Copilot. A tool without a read
 
 | Field | Meaning |
 |---|---|
-| `source` | `statusline` (Claude Code's status line, through Burnrate's hook) or `logs` (the tool's own logs) |
-| `plan` | The plan the tool names (Codex: `plus`, `go`, …), optional |
+| `source` | `statusline` (Claude Code's status line, through Burnrate's hook), `logs` (the tool's own logs) or `plan` (an estimate from the plan the user picked) |
+| `plan` | The plan the tool names (Codex: `plus`, `go`, …) or the user picked, optional |
 | `observed_at` | When the reading was taken |
 | `windows[].id` | `session` (up to 6 hours), `weekly`, `monthly`, decided by the window's length, never by the slot the tool used; `m<minutes>` for other lengths; `model:<name>` for a model that ran out |
 | `windows[].minutes` | Window length, absent for a per-model exhaustion |
-| `windows[].used_percent` | 0–100 |
-| `windows[].resets_at` | When the window starts over, or `null` |
-| `windows[].confidence` | `measured`, or `stale` once `resets_at` has passed: the reading belongs to a window that has started over |
+| `windows[].used_percent` | 0–100 for a reading; a plan estimate can pass 100 (capped at 999) |
+| `windows[].resets_at` | When the window starts over, or `null` (a rolling window) |
+| `windows[].confidence` | `measured`; `stale` once `resets_at` has passed (the reading belongs to a window that has started over); `derived` for a plan estimate |
+| `windows[].pace` | Optional projection: `{ "projected_percent": number, "risk": "healthy"\|"at_risk"\|"over", "exhausts_at": time\|null }` |
 
 Where each comes from:
 
@@ -108,6 +112,43 @@ Where each comes from:
 - **Copilot**: a `quota_exceeded` error in this calendar month's session events: `monthly` at 100 %
   until the 1st at 00:00 UTC, then dropped. (Copilot CLI does not see what the editor or the web
   spend from the same allowance, so this is the only measured reading it gives.)
+
+**Pace.** Where a window is heading by its reset, never a reading. The reading fixes the
+window's ceiling (what was spent in the window when it was taken ÷ its percentage, in API dollars,
+or in tokens when part of it has no price); the projection walks to the reset (or one window
+length for a rolling window, where old usage falls off) in 48 steps. Windows up to 6 hours follow
+the recent burn rate (a weighted mean of the last four hours, recent slots weighing most); longer
+ones follow the user's own hour-of-week profile once two weeks of history exist, scaled by how
+heavily this window has run against it. The peak is reported: under 90 % `healthy`, up to 100 %
+`at_risk`, beyond `over`, with `exhausts_at` when it would reach 100 %. No pace for a reading
+under 5 %, older than 30 minutes, `stale`, without a length, or with nothing counted against it.
+
+**Plan estimates.** Only for a tool the user named a plan for (`--plan`). Seeds, in API dollars:
+Claude Pro $5 a session (5 hours) and $35 a week, Max 5x and Max 20x five and twenty times that
+(Anthropic publishes only the scaling); Copilot one credit = $0.01 a calendar month, resetting on
+the 1st at 00:00 UTC: Pro 1500, Pro+ 7000, Max 20000, Business 1900, Enterprise 3900. A window
+the tool measures is left out. A measured window between 15 % and 99 % corrects the seeds of the
+others by the ratio of the ceiling it implies (kept only between 0.1× and 10×); eight days of
+history raise a rolling seed to the 90th percentile of fully covered window sums, never lower it.
+A window whose spending is not fully priced is left out. Always `derived`.
+
+### `burst`
+
+Optional: the last hour of one tool's sub-agent work (Claude Code sidechains) when it is at least
+4× the user's own median agent hour (hours without agent work left out, at least 6 of them, the
+current hour not among them) and at least 200 000 tokens. Main-thread work is never reported.
+
+```json
+{ "provider": "claude", "since": "2026-12-03T09:14:40+03:00", "tokens": 2400000, "cost": 3.62,
+  "unpriced_tokens": 0, "factor": 6.5 }
+```
+
+### `recent_sessions`
+
+The 20 most recently active sessions of the last 35 days, newest first: `provider`, `project`
+(optional), `model` (the one with the most tokens, optional), `started_at`, `last_at`, `tokens`,
+`cost`, `unpriced_tokens`. Session ids are not included. Ledgers kept before v0.6 fill these, and
+the recent usage paces are computed from, once from the logs still on disk.
 
 ## The Claude Code status line hook
 
@@ -131,10 +172,11 @@ before with the same input and passes its output through, so their own status li
 
 ## Running
 
-`burnrate-core watch --exit-on-eof [--offline] [--no-fx] [--quotas] [--disable codex,gemini,copilot]`
+`burnrate-core watch --exit-on-eof [--offline] [--no-fx] [--quotas] [--disable codex,gemini,copilot] [--plan claude=max-5x,copilot=pro]`
 
 `--offline` turns off every download (price list and exchange rates); `--no-fx` only the rates.
-`--quotas` adds `quota` events; without it nothing below the `quota` heading happens.
+`--quotas` adds `quota` events; without it nothing below the `quota` heading happens. `--plan`
+adds plan estimates: `claude=pro|max-5x|max-20x`, `copilot=pro|pro-plus|max|business|enterprise`.
 
 The apps start the core as a child process with a pipe on standard input; `--exit-on-eof` makes it
 save the ledger and exit when the app goes away. Events are written one JSON object per line:

@@ -38,8 +38,17 @@ func TestFixtureDecodesStrictly(t *testing.T) {
 	if got := today.ByProvider[0].TopModel; got == nil || *got != "claude-opus-5-5" {
 		t.Errorf("top model = %v", got)
 	}
-	if len(s.Limits) != 4 || s.Limits[0].Source != LimitStatusLine || s.Limits[3].Windows[0].Confidence != Stale {
+	if len(s.Limits) != 5 || s.Limits[0].Source != LimitStatusLine || s.Limits[3].Windows[0].Confidence != Stale {
 		t.Errorf("limits = %+v", s.Limits)
+	}
+	if p := s.Limits[0].Windows[1].Pace; p == nil || p.Risk != "over" || p.ExhaustsAt == nil {
+		t.Errorf("weekly pace = %+v", p)
+	}
+	if est := s.Limits[4]; est.Source != LimitPlan || est.Windows[0].Confidence != Derived {
+		t.Errorf("plan estimate = %+v", est)
+	}
+	if s.Burst == nil || s.Burst.Factor != 6.5 || len(s.Recent) != 2 || s.Recent[1].Model != "" {
+		t.Errorf("burst %+v, recent %+v", s.Burst, s.Recent)
 	}
 }
 
@@ -57,7 +66,8 @@ func TestEmptySnapshotRoundTrips(t *testing.T) {
 		t.Fatalf("got %d periods", len(back.Periods))
 	}
 	if !bytes.Contains(raw, []byte(`"by_provider":[]`)) || !bytes.Contains(raw, []byte(`"daily":[]`)) ||
-		!bytes.Contains(raw, []byte(`"limits":[]`)) {
+		!bytes.Contains(raw, []byte(`"limits":[]`)) || !bytes.Contains(raw, []byte(`"recent_sessions":[]`)) ||
+		bytes.Contains(raw, []byte(`"burst"`)) {
 		t.Fatalf("empty lists must encode as [] not null: %s", raw)
 	}
 }

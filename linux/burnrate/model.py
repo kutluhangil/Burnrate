@@ -116,6 +116,21 @@ class Rates:
 
 
 @dataclass(frozen=True)
+class Pace:
+    """A projection, never a reading: the peak before the reset and its band."""
+    projected_percent: float
+    risk: str  # healthy, at_risk or over
+    exhausts_at: datetime | None
+
+    @classmethod
+    def from_json(cls, d: dict | None) -> Pace | None:
+        if not d:
+            return None
+        return cls(float(d["projected_percent"]), d["risk"],
+                   _parse_ts(d["exhausts_at"]) if d.get("exhausts_at") else None)
+
+
+@dataclass(frozen=True)
 class LimitWindow:
     """One limit: session, weekly or monthly by length, m<minutes>, or model:<name> (Antigravity)."""
     id: str
@@ -123,7 +138,8 @@ class LimitWindow:
     minutes: int | None
     used_percent: float
     resets_at: datetime | None
-    confidence: str  # measured, or stale once the window started over after the reading
+    confidence: str  # measured; stale once the window started over; derived for a plan estimate
+    pace: Pace | None = None
 
     @property
     def stale(self) -> bool:
@@ -132,9 +148,10 @@ class LimitWindow:
 
 @dataclass(frozen=True)
 class Limit:
-    """One tool's limits measured on this machine (status line hook or the tool's logs)."""
+    """One tool's limits measured on this machine (status line hook or the tool's logs) or
+    estimated from the plan the user picked (source "plan")."""
     id: str
-    source: str  # statusline or logs
+    source: str  # statusline, logs or plan
     plan: str | None
     observed_at: datetime
     windows: tuple[LimitWindow, ...]
@@ -143,8 +160,43 @@ class Limit:
     def from_json(cls, d: dict) -> Limit:
         return cls(d["id"], d["source"], d.get("plan"), _parse_ts(d["observed_at"]), tuple(
             LimitWindow(w["id"], w["label"], w.get("minutes"), float(w["used_percent"]),
-                        _parse_ts(w["resets_at"]) if w.get("resets_at") else None, w["confidence"])
+                        _parse_ts(w["resets_at"]) if w.get("resets_at") else None, w["confidence"],
+                        Pace.from_json(w.get("pace")))
             for w in d.get("windows") or ()))
+
+
+@dataclass(frozen=True)
+class Burst:
+    """The last hour of one tool's sub-agent work, factor times the user's median agent hour."""
+    provider: str
+    since: datetime
+    tokens: int
+    cost: float
+    unpriced_tokens: int
+    factor: float
+
+    @classmethod
+    def from_json(cls, d: dict) -> Burst:
+        return cls(d["provider"], _parse_ts(d["since"]), int(d["tokens"]), float(d["cost"]),
+                   int(d["unpriced_tokens"]), float(d["factor"]))
+
+
+@dataclass(frozen=True)
+class RecentSession:
+    """One recent session folded to a row; model is the one that used the most tokens."""
+    provider: str
+    project: str | None
+    model: str | None
+    started_at: datetime
+    last_at: datetime
+    tokens: int
+    cost: float
+    unpriced_tokens: int
+
+    @classmethod
+    def from_json(cls, d: dict) -> RecentSession:
+        return cls(d["provider"], d.get("project"), d.get("model"), _parse_ts(d["started_at"]),
+                   _parse_ts(d["last_at"]), int(d["tokens"]), float(d["cost"]), int(d["unpriced_tokens"]))
 
 
 @dataclass(frozen=True)
@@ -162,6 +214,8 @@ class Snapshot:
     skipped: dict[str, int] = field(default_factory=dict)
     fx: Rates | None = None
     limits: tuple[Limit, ...] = ()
+    burst: Burst | None = None
+    recent: tuple[RecentSession, ...] = ()
 
     @classmethod
     def from_json(cls, d: dict) -> Snapshot:
@@ -181,6 +235,8 @@ class Snapshot:
             skipped=dict(d["coverage"].get("skipped") or {}),
             fx=Rates(d["fx"]["date"], dict(d["fx"]["rates"])) if d.get("fx") else None,
             limits=tuple(Limit.from_json(x) for x in d.get("limits") or ()),
+            burst=Burst.from_json(d["burst"]) if d.get("burst") else None,
+            recent=tuple(RecentSession.from_json(x) for x in d.get("recent_sessions") or ()),
         )
 
 

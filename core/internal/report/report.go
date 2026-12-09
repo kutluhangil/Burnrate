@@ -108,12 +108,12 @@ func Range(l *ledger.Ledger, cat *pricing.Catalog, start, end string, disabled .
 				name, bucket := ledger.SplitModelKey(key)
 				addTokens(&a.Tokens, t.Usage)
 				n := pricing.Normalize(name)
-				a.modelTok[n] += total(t.Usage)
+				a.modelTok[n] += t.Usage.Total()
 				if usd, ok := cat.Cost(name, bucket, t.Usage); ok {
 					a.Cost += usd
 					a.modelCost[n] += usd
 				} else {
-					a.UnpricedTokens += total(t.Usage)
+					a.UnpricedTokens += t.Usage.Total()
 				}
 			}
 			for name, models := range pd.Projects {
@@ -178,11 +178,11 @@ func (pa *projectAcc) add(provider string, models map[string]*ledger.Tokens, cat
 	pa.providers[provider] = true
 	for key, t := range models {
 		name, bucket := ledger.SplitModelKey(key)
-		pa.Tokens += total(t.Usage)
+		pa.Tokens += t.Usage.Total()
 		if usd, ok := cat.Cost(name, bucket, t.Usage); ok {
 			pa.Cost += usd
 		} else {
-			pa.UnpricedTokens += total(t.Usage)
+			pa.UnpricedTokens += t.Usage.Total()
 		}
 	}
 }
@@ -226,7 +226,7 @@ func daily(l *ledger.Ledger, cat *pricing.Catalog, skip map[string]bool) []model
 			var e model.DayEntry
 			for key, t := range pd.Models {
 				name, bucket := ledger.SplitModelKey(key)
-				e.Tokens += total(t.Usage)
+				e.Tokens += t.Usage.Total()
 				if usd, ok := cat.Cost(name, bucket, t.Usage); ok {
 					e.Cost += usd
 				}
@@ -266,17 +266,13 @@ func coverage(l *ledger.Ledger, cat *pricing.Catalog, skip map[string]bool) mode
 	return c
 }
 
-func total(u pricing.Usage) int64 {
-	return u.Input + u.Output + u.CacheRead + u.CacheWrite5m + u.CacheWrite1h
-}
-
 func addTokens(t *model.Tokens, u pricing.Usage) {
 	t.Input += u.Input
 	t.Output += u.Output
 	t.CacheRead += u.CacheRead
 	t.CacheWrite += u.CacheWrite5m + u.CacheWrite1h
 	t.Reasoning += u.Reasoning
-	t.Total += total(u)
+	t.Total += u.Total()
 }
 
 func sumTokens(t *model.Tokens, o model.Tokens) {

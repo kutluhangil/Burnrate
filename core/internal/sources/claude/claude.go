@@ -87,6 +87,7 @@ type line struct {
 	GitBranch string `json:"gitBranch"`
 	Client    string `json:"entrypoint"`
 	RequestID string `json:"requestId"`
+	Sidechain bool   `json:"isSidechain"`
 	Message   *struct {
 		ID         string  `json:"id"`
 		Model      string  `json:"model"`
@@ -199,5 +200,6 @@ func record(l line, at time.Time, raw []byte) (sources.Record, bool) {
 			Reasoning:    max(reasoning, 0),
 		},
 		Prompt: max(u.Input, 0) + max(u.CacheRead, 0) + max(u.CacheCreate, 0),
+		Agent:  l.Sidechain,
 	}, true
 }

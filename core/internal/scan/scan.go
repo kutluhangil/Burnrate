@@ -110,6 +110,32 @@ func FillProjects(l *ledger.Ledger, srcs []sources.Source) {
 	l.ProjectsFilled = true
 }
 
+// FillSeries reads every known file of the given sources from the start once and files its
+// recent records in the series and the sessions list, for a ledger kept before either was.
+// Files untouched since the retention window began cannot hold a recent record and are skipped.
+func FillSeries(l *ledger.Ledger, srcs []sources.Source, now time.Time) {
+	var jobs []job
+	for _, src := range srcs {
+		paths, err := src.Files()
+		if err != nil {
+			continue
+		}
+		for _, p := range paths {
+			f, known := l.Files[p]
+			if known && now.Sub(f.Cursor.ModTime) <= ledger.Retention {
+				jobs = append(jobs, job{src: src, path: p})
+			}
+		}
+	}
+	seen := map[uint64]struct{}{}
+	for o := range read(jobs) {
+		if o.err == nil || len(o.res.Records) > 0 {
+			l.FillSeries(o.src.ID(), o.path, o.res, seen, now)
+		}
+	}
+	l.SeriesFilled = true
+}
+
 // read parses the jobs in parallel and delivers the results one at a time.
 func read(jobs []job) <-chan outcome {
 	results := make(chan outcome)

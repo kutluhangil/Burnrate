@@ -18,17 +18,28 @@ public struct Snapshot: Decodable, Sendable, Equatable {
     /// Units of each currency per US dollar; nil until rates were ever downloaded.
     public let fx: ExchangeRates?
     let limits: [Limit]?
-    /// Subscription limits measured on this machine; empty from cores before 0.6.
+    let burst: Burst?
+    let recentSessions: [RecentSession]?
+    /// Subscription limits measured on this machine, then plan estimates; empty from cores before 0.6.
     public var measuredLimits: [Limit] { limits ?? [] }
+    /// The last hour of one tool's sub-agent work, when it is far past this user's usual agent hour.
+    public var agentBurst: Burst? { burst }
+    /// The most recently active sessions, newest first; empty from cores before 0.6.
+    public var recent: [RecentSession] { recentSessions ?? [] }
 
-    /// One tool's limits, read from Claude Code's status line (Burnrate's hook) or the tool's logs.
-    public struct Limit: Decodable, Sendable, Equatable, Identifiable {
+    /// One tool's limits, read from Claude Code's status line (Burnrate's hook) or the tool's logs,
+    /// or estimated from the plan the user picked (source "plan"). A tool can have both, so list
+    /// them by `key` (provider and source), not by `id`.
+    public struct Limit: Decodable, Sendable, Equatable {
+        /// The provider id.
         public let id: String
-        /// statusline or logs.
+        /// statusline, logs or plan.
         public let source: String
         public let plan: String?
         public let observedAt: Date
         public let windows: [LimitWindow]
+        public var key: String { "\(id):\(source)" }
+        public var isEstimate: Bool { source == "plan" }
     }
 
     /// One limit. `id` is session, weekly or monthly by length, m<minutes> for other lengths and
@@ -39,9 +50,41 @@ public struct Snapshot: Decodable, Sendable, Equatable {
         public let minutes: Int?
         public let usedPercent: Double
         public let resetsAt: Date?
-        /// measured, or stale once the window started over after the reading.
+        /// measured; stale once the window started over after the reading; derived for a plan estimate.
         public let confidence: String
+        /// Where the window is heading by its reset; nil when there is too little to project from.
+        public let pace: Pace?
         public var isStale: Bool { confidence == "stale" }
+    }
+
+    /// A projection, never a reading. `risk` is healthy, at_risk or over.
+    public struct Pace: Decodable, Sendable, Equatable {
+        public let projectedPercent: Double
+        public let risk: String
+        public let exhaustsAt: Date?
+    }
+
+    public struct Burst: Decodable, Sendable, Equatable {
+        public let provider: String
+        public let since: Date
+        public let tokens: Int64
+        public let cost: Double
+        public let unpricedTokens: Int64
+        /// How many times this user's median agent hour.
+        public let factor: Double
+    }
+
+    /// One recent session folded to a row; `model` is the one that used the most tokens.
+    public struct RecentSession: Decodable, Sendable, Equatable, Identifiable {
+        public let provider: String
+        public let project: String?
+        public let model: String?
+        public let startedAt: Date
+        public let lastAt: Date
+        public let tokens: Int64
+        public let cost: Double
+        public let unpricedTokens: Int64
+        public var id: String { "\(provider):\(startedAt.timeIntervalSince1970)" }
     }
 
     public struct ExchangeRates: Decodable, Sendable, Equatable {

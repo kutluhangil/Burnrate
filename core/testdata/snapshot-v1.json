@@ -143,13 +143,23 @@
   "fx": { "date": "2026-12-03", "rates": { "EUR": 0.92362, "TRY": 50.883 } },
   "limits": [
     { "id": "claude", "source": "statusline", "observed_at": "2026-12-03T10:14:40+03:00", "windows": [
-      { "id": "session", "label": "5 hours", "minutes": 300, "used_percent": 44, "resets_at": "2026-12-03T12:30:00+03:00", "confidence": "measured" },
-      { "id": "weekly", "label": "7 days", "minutes": 10080, "used_percent": 95, "resets_at": "2026-12-06T12:00:00+03:00", "confidence": "measured" } ] },
+      { "id": "session", "label": "5 hours", "minutes": 300, "used_percent": 44, "resets_at": "2026-12-03T12:30:00+03:00", "confidence": "measured",
+        "pace": { "projected_percent": 78.4, "risk": "healthy", "exhausts_at": null } },
+      { "id": "weekly", "label": "7 days", "minutes": 10080, "used_percent": 95, "resets_at": "2026-12-06T12:00:00+03:00", "confidence": "measured",
+        "pace": { "projected_percent": 112, "risk": "over", "exhausts_at": "2026-12-05T18:45:00+03:00" } } ] },
     { "id": "codex", "source": "logs", "plan": "plus", "observed_at": "2026-12-02T18:13:12Z", "windows": [
       { "id": "weekly", "label": "7 days", "minutes": 10080, "used_percent": 68, "resets_at": "2026-12-08T09:00:00Z", "confidence": "measured" } ] },
     { "id": "antigravity", "source": "logs", "observed_at": "2026-12-03T09:10:00+03:00", "windows": [
       { "id": "model:gemini-3.8-pro-high", "label": "gemini-3.8-pro-high", "used_percent": 100, "resets_at": "2026-12-03T11:10:00+03:00", "confidence": "measured" } ] },
     { "id": "copilot", "source": "logs", "observed_at": "2026-11-12T19:02:47Z", "windows": [
-      { "id": "monthly", "label": "Month", "minutes": 43200, "used_percent": 100, "resets_at": "2026-12-01T00:00:00Z", "confidence": "stale" } ] }
+      { "id": "monthly", "label": "Month", "minutes": 43200, "used_percent": 100, "resets_at": "2026-12-01T00:00:00Z", "confidence": "stale" } ] },
+    { "id": "copilot", "source": "plan", "plan": "pro", "observed_at": "2026-12-03T10:14:40+03:00", "windows": [
+      { "id": "monthly", "label": "Month", "minutes": 43200, "used_percent": 20, "resets_at": "2027-01-01T00:00:00Z", "confidence": "derived",
+        "pace": { "projected_percent": 64.5, "risk": "healthy", "exhausts_at": null } } ] }
+  ],
+  "burst": { "provider": "claude", "since": "2026-12-03T09:14:40+03:00", "tokens": 2400000, "cost": 3.62, "unpriced_tokens": 0, "factor": 6.5 },
+  "recent_sessions": [
+    { "provider": "claude", "project": "Burnrate", "model": "claude-opus-5-5", "started_at": "2026-12-03T08:02:11+03:00", "last_at": "2026-12-03T10:13:55+03:00", "tokens": 18250000, "cost": 21.4, "unpriced_tokens": 0 },
+    { "provider": "codex", "project": "Lunula", "started_at": "2026-12-02T21:40:00+03:00", "last_at": "2026-12-02T23:05:12+03:00", "tokens": 3100000, "cost": 0, "unpriced_tokens": 3100000 }
   ]
 }

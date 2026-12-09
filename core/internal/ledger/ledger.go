@@ -38,8 +38,14 @@ type Ledger struct {
 	// ProjectsFilled is set once every record is also filed by project. Ledgers written before
 	// projects were kept lack it; scan.FillProjects reads the logs again once to catch up.
 	ProjectsFilled bool
+	Series         map[int64]*Slot     // recent usage by slot start (Unix seconds)
+	Sessions       map[string]*Session // recent sessions by provider and id
+	// SeriesFilled is set once recent records are also in Series and Sessions; ledgers written
+	// before 0.6 lack it and scan.FillSeries catches up the same way.
+	SeriesFilled bool
 
 	loc *time.Location
+	now func() time.Time
 }
 
 type File struct {
@@ -75,16 +81,23 @@ type SourceState struct {
 // New returns an empty ledger that files days in loc.
 func New(loc *time.Location) *Ledger {
 	return &Ledger{
-		Version: Version,
-		Files:   map[string]File{},
-		Seen:    map[uint64]struct{}{},
-		Days:    map[string]*Day{},
-		Sources: map[string]SourceState{},
+		Version:  Version,
+		Files:    map[string]File{},
+		Seen:     map[uint64]struct{}{},
+		Days:     map[string]*Day{},
+		Sources:  map[string]SourceState{},
+		Series:   map[int64]*Slot{},
+		Sessions: map[string]*Session{},
 
 		ProjectsFilled: true,
+		SeriesFilled:   true,
 		loc:            loc,
+		now:            time.Now,
 	}
 }
+
+// SetClock sets what "now" is for keeping recent usage (tests).
+func (l *Ledger) SetClock(now func() time.Time) { l.now = now }
 
 // Load reads a ledger from path. A missing, unreadable or outdated file gives an empty ledger;
 // rebuilt reports that, so the caller knows a full scan follows.
@@ -102,6 +115,7 @@ func Load(path string, loc *time.Location) (l *Ledger, rebuilt bool, err error) 
 		return New(loc), true, nil
 	}
 	stored.loc = loc
+	stored.now = time.Now
 	stored.repairMaps()
 	return &stored, false, nil
 }
@@ -119,6 +133,27 @@ func (l *Ledger) repairMaps() {
 	}
 	if l.Sources == nil {
 		l.Sources = map[string]SourceState{}
+	}
+	if l.Series == nil {
+		l.Series = map[int64]*Slot{}
+	}
+	if l.Sessions == nil {
+		l.Sessions = map[string]*Session{}
+	}
+	for _, slot := range l.Series {
+		if slot != nil && slot.Providers == nil {
+			slot.Providers = map[string]*SlotUsage{}
+		}
+		for _, su := range slot.Providers {
+			if su != nil && su.Models == nil {
+				su.Models = map[string]*Tokens{}
+			}
+		}
+	}
+	for _, s := range l.Sessions {
+		if s != nil && s.Models == nil {
+			s.Models = map[string]*Tokens{}
+		}
 	}
 	for _, d := range l.Days {
 		if d == nil {
@@ -185,12 +220,18 @@ func (l *Ledger) Apply(provider, path string, res sources.Result) {
 		if l.ProjectsFilled {
 			pd.addProject(project, key, r.Usage)
 		}
+		if l.SeriesFilled {
+			l.addRecent(provider, project, r, key, l.now())
+		}
 	}
 
 	last := res.Cursor.LastEvent
 	for _, e := range res.Events {
 		if e.Session != "" {
 			l.providerDay(provider, l.date(e.At)).Sessions[e.Session] = struct{}{}
+			if l.SeriesFilled {
+				l.touchSession(provider, e.Session, project, e.At, l.now())
+			}
 		}
 		from := e.At
 		if !last.IsZero() && !e.At.Before(last) && e.At.Sub(last) <= Gap {

@@ -48,6 +48,7 @@ type Record struct {
 	Model   string
 	Usage   pricing.Usage
 	Prompt  int64 // input + cache read + cache write of the request, for long-context tiers
+	Agent   bool  // made by a sub-agent the user did not start by hand (Claude Code sidechains)
 }
 
 // Event is any user or assistant activity, used for active time.

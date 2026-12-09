@@ -51,6 +51,11 @@ type Usage struct {
 	Reasoning    int64
 }
 
+// Total is every token of the usage; reasoning is already inside Output.
+func (u Usage) Total() int64 {
+	return u.Input + u.Output + u.CacheRead + u.CacheWrite5m + u.CacheWrite1h
+}
+
 // Embedded returns the catalog compiled into the binary.
 func Embedded() *Catalog {
 	c, err := parseCatalog(embedded)

@@ -28,7 +28,9 @@ on only in the one-time migrations (`core/internal/paths`, `UsageUI/LegacyDefaul
     `internal/activity`, `internal/report`.
   - `internal/limits`: limits measured on the device (Codex rollouts, Antigravity CLI logs, Copilot
     errors, the status line hook's state); `internal/statusline`: the Claude Code hook and its
-    install / uninstall; `internal/quota`: the opt-in network quota.
+    install / uninstall; `internal/quota`: the opt-in network quota; `internal/forecast`: pace of
+    each window, plan estimates (`--plan`), the sub-agent burst and the recent sessions, from the
+    ledger's 15-minute slots of the last 35 days.
   - `testdata/snapshot-v1.json`: the shared fixture. The Swift and Python tests decode it too.
 - `app/`: XcodeGen (`project.yml`). Swift package `Packages/UsageKit`: `UsageCore` (models,
   formatting) and `UsageUI` (panel, sprites, settings).

@@ -8,6 +8,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/kutluhangil/Burnrate/core/internal/forecast"
 	"github.com/kutluhangil/Burnrate/core/internal/fx"
 	"github.com/kutluhangil/Burnrate/core/internal/ledger"
 	"github.com/kutluhangil/Burnrate/core/internal/limits"
@@ -34,6 +35,8 @@ type Options struct {
 	QuotaFetchers []quota.Fetcher
 	// Limits reads the limits measured on this machine into every snapshot; nil leaves them out.
 	Limits *limits.Reader
+	// Plans maps provider ids to the plan the user picked, for plan-based limit estimates.
+	Plans map[string]string
 }
 
 type Engine struct {
@@ -63,6 +66,7 @@ func Open(opt Options) (*Engine, []error) {
 	if opt.Rescan {
 		l = ledger.New(opt.Location)
 	}
+	l.SetClock(opt.Now)
 	e := &Engine{opt: opt, l: l}
 	for _, src := range opt.Sources {
 		if r, ok := src.(sources.ModelRenamer); ok && l.RenameModels(src.ID(), r.RenameModel) {
@@ -120,6 +124,10 @@ func (e *Engine) ScanAll() error {
 		scan.FillProjects(e.l, e.enabled())
 		e.dirty = true
 	}
+	if !e.l.SeriesFilled {
+		scan.FillSeries(e.l, e.enabled(), e.opt.Now())
+		e.dirty = true
+	}
 	for _, id := range e.opt.Disabled {
 		e.l.Sources[id] = ledger.SourceState{State: model.SourceDisabled}
 	}
@@ -137,6 +145,7 @@ func (e *Engine) saveLocked() error {
 	if !e.dirty {
 		return nil
 	}
+	e.l.Prune(e.opt.Now())
 	if err := e.l.Save(e.opt.LedgerPath); err != nil {
 		return err
 	}
@@ -153,6 +162,7 @@ func (e *Engine) Snapshot() model.Snapshot {
 	if e.opt.Limits != nil {
 		s.Limits = e.opt.Limits.Read(now, e.opt.Disabled...)
 	}
+	forecast.Apply(&s, e.l, e.cat, e.opt.Plans, now, e.opt.Disabled...)
 	if e.fx != nil {
 		s.FX = &model.FX{Date: e.fx.Date, Rates: e.fx.Rates}
 	}
