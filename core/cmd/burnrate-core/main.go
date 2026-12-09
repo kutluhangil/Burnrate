@@ -15,6 +15,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/kutluhangil/Burnrate/core/internal/docker"
 	"github.com/kutluhangil/Burnrate/core/internal/engine"
 	"github.com/kutluhangil/Burnrate/core/internal/limits"
 	"github.com/kutluhangil/Burnrate/core/internal/paths"
@@ -40,6 +41,8 @@ commands:
   watch     stream snapshot, activity, done and error events as NDJSON
   quota     print the subscription limits once (see --quotas) and exit
   limits    print the limits measured on this machine once and exit
+  docker    print Docker's containers, Compose projects and disk use once and exit (read-only
+            docker info, ps, stats --no-stream and system df; never starts or stops anything)
   statusline [install|uninstall|status]
             with no argument: the Claude Code status line hook (reads the payload on
             standard input). install points Claude Code's status line at this binary,
@@ -94,6 +97,14 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		enc := json.NewEncoder(stdout)
 		enc.SetIndent("", "  ")
 		_ = enc.Encode(limits.New(limits.Default(statusline.StateFile())).Read(time.Now(), splitList(*disable)...))
+		return 0
+	case "docker":
+		if err := fs.Parse(args[1:]); err != nil {
+			return 2
+		}
+		enc := json.NewEncoder(stdout)
+		enc.SetIndent("", "  ")
+		_ = enc.Encode(docker.New().Read(context.Background(), time.Now()))
 		return 0
 	case "quota":
 		if err := fs.Parse(args[1:]); err != nil {

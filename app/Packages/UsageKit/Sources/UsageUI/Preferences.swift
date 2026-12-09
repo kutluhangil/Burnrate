@@ -66,6 +66,8 @@ public final class Preferences {
     public var showMac: Bool { didSet { defaults.set(showMac, forKey: "showMac") } }
     /// The Mac section is folded open; remembered between panel openings.
     public var macOpen: Bool { didSet { defaults.set(macOpen, forKey: "macOpen") } }
+    /// The Docker section in the panel; shown only where Docker is installed.
+    public var showDocker: Bool { didSet { defaults.set(showDocker, forKey: "showDocker") } }
     /// "48°" before the menu bar text: the hottest CPU sensor.
     public var menuTemperature: Bool { didSet { defaults.set(menuTemperature, forKey: "menuTemperature") } }
     /// The first-run welcome was finished.
@@ -112,6 +114,7 @@ public final class Preferences {
         showMac = defaults.object(forKey: "showMac") as? Bool ?? true
         macOpen = defaults.object(forKey: "macOpen") as? Bool ?? true
         menuTemperature = defaults.bool(forKey: "menuTemperature")
+        showDocker = defaults.object(forKey: "showDocker") as? Bool ?? true
     }
 
     /// Periods offered in the panel's picker.

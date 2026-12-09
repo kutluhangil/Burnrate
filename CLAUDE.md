@@ -30,8 +30,10 @@ on only in the one-time migrations (`core/internal/paths`, `UsageUI/LegacyDefaul
     errors, the status line hook's state); `internal/statusline`: the Claude Code hook and its
     install / uninstall; `internal/quota`: the opt-in network quota; `internal/forecast`: pace of
     each window, plan estimates (`--plan`), the sub-agent burst and the recent sessions, from the
-    ledger's 15-minute slots of the last 35 days.
+    ledger's 15-minute slots of the last 35 days. `internal/docker`: `burnrate-core docker`,
+    read-only docker CLI, grouped by Compose project.
   - `testdata/snapshot-v1.json`: the shared fixture. The Swift and Python tests decode it too.
+    `testdata/docker-v1.json`: written by the Go docker test, decoded by the Swift tests.
 - `app/`: XcodeGen (`project.yml`). Swift package `Packages/UsageKit`: `UsageCore` (models,
   formatting) and `UsageUI` (panel, sprites, settings). `Packages/MacMonitor`: read-only Mac
   readings (CPU, memory, disks, network, processes, GPU, SMC temperatures and fans, IOReport power,

@@ -81,6 +81,24 @@ struct PanelSnapshotTests {
         try await render(PanelRoot(panel: panel), to: URL(fileURLWithPath: dir).appendingPathComponent("panel-mac.png"))
     }
 
+    @Test func rendersDockerSection() async throws {
+        guard let dir = ProcessInfo.processInfo.environment["BURNRATE_SNAPSHOT_DIR"] else { return }
+        _ = NSApplication.shared
+        let name = "burnrate-snapshot-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: name)!
+        defer { defaults.removePersistentDomain(forName: name) }
+        let prefs = Preferences(defaults: defaults)
+        prefs.showMac = false
+        let store = UsageStore()
+        store.handle(.snapshot(try Self.snapshotWithRecentDays()))
+        let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .appendingPathComponent("../../../../../core/testdata/docker-v1.json").standardizedFileURL
+        let report = try Snapshot.decoder().decode(DockerReport.self, from: Data(contentsOf: fixture))
+        let panel = PanelView(store: store, prefs: prefs, actions: PanelActions(openSettings: {}, quit: {}),
+                              docker: DockerMonitor(preview: report))
+        try await render(PanelRoot(panel: panel), to: URL(fileURLWithPath: dir).appendingPathComponent("panel-docker.png"))
+    }
+
     static let cpuHistory: [Double] = [12, 18, 9, 22, 40, 64, 71, 55, 38, 25, 19, 30, 47, 52, 33, 25]
 
     static func macSnapshot() throws -> MacSnapshot {

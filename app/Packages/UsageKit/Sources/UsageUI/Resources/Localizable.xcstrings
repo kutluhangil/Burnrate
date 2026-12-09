@@ -11,12 +11,32 @@
         }
       }
     },
+    "%@ more projects": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ proje daha"
+          }
+        }
+      }
+    },
     "%@ of %@": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ / %@"
+          }
+        }
+      }
+    },
+    "%@ of %@ running": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / %@ çalışıyor"
           }
         }
       }
@@ -57,6 +77,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ token"
+          }
+        }
+      }
+    },
+    "%@ unhealthy": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sağlıksız"
           }
         }
       }
@@ -339,6 +369,16 @@
         }
       }
     },
+    "CPU %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU %@"
+          }
+        }
+      }
+    },
     "CPU temperature before the text": {
       "localizations": {
         "tr": {
@@ -499,6 +539,16 @@
         }
       }
     },
+    "Containers by Compose project, read with docker ps, stats and system df; never started or stopped.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konteynerler Compose projesine göre; docker ps, stats ve system df ile okunur, hiçbir şey başlatılmaz ya da durdurulmaz."
+          }
+        }
+      }
+    },
     "Continue": {
       "localizations": {
         "tr": {
@@ -615,6 +665,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Disk etkinliği"
+          }
+        }
+      }
+    },
+    "Docker": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Docker"
+          }
+        }
+      }
+    },
+    "Docker %@ · read-only: info, ps, stats and system df": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Docker %@ · salt okunur: info, ps, stats ve system df"
+          }
+        }
+      }
+    },
+    "Docker is not running.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Docker çalışmıyor."
           }
         }
       }
@@ -1139,6 +1219,16 @@
         }
       }
     },
+    "No containers.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konteyner yok."
+          }
+        }
+      }
+    },
     "No price yet for %@; counted as tokens only.": {
       "localizations": {
         "tr": {
@@ -1245,6 +1335,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Opus 7 g"
+          }
+        }
+      }
+    },
+    "Other containers": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diğer konteynerler"
           }
         }
       }
@@ -1409,12 +1509,12 @@
         }
       }
     },
-    "Read only while the panel is open (every 10 seconds for the menu bar temperature), through macOS's own sensors and counters. Read-only: no administrator rights and no fan control. A sensor this Mac does not have shows as \"—\".": {
+    "Read only while the panel is open (every 10 seconds for the menu bar temperature), through macOS's own sensors and counters. Read-only: no administrator rights and no fan control. A sensor this Mac does not have shows as \"—\". Docker is asked every 15 seconds while the panel is open.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yalnız panel açıkken okunur (menü çubuğu sıcaklığı için 10 saniyede bir); macOS'un kendi sensörleri ve sayaçlarıyla. Yalnız okur: yönetici izni yok, fan kontrolü yok. Bu Mac'te olmayan bir sensör \"—\" olarak görünür."
+            "value": "Yalnız panel açıkken okunur (menü çubuğu sıcaklığı için 10 saniyede bir); macOS'un kendi sensörleri ve sayaçlarıyla. Yalnız okur: yönetici izni yok, fan kontrolü yok. Bu Mac'te olmayan bir sensör \"—\" olarak görünür. Docker, panel açıkken 15 saniyede bir sorulur."
           }
         }
       }
@@ -2005,6 +2105,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "kritik"
+          }
+        }
+      }
+    },
+    "disk %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "disk %@"
           }
         }
       }

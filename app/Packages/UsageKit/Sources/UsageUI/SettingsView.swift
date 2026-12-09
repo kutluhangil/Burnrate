@@ -266,7 +266,9 @@ private struct PanelTab: View {
         }
         .reveal(3, shown: shown)
         SettingsCard(icon: "cpu", title: L("Mac"), footer: Self.macNote) {
-            toggle(L("Mac section"), L("CPU, memory, temperature, disk and a health score."), $prefs.showMac, last: true)
+            toggle(L("Mac section"), L("CPU, memory, temperature, disk and a health score."), $prefs.showMac)
+            toggle(L("Docker"), L("Containers by Compose project, read with docker ps, stats and system df; never started or stopped."),
+                   $prefs.showDocker, last: true)
         }
         .reveal(4, shown: shown)
         SettingsCard(icon: "keyboard", title: L("Shortcut")) {
@@ -276,7 +278,7 @@ private struct PanelTab: View {
     }
 
     // swiftlint:disable:next line_length
-    private static let macNote = L("Read only while the panel is open (every 10 seconds for the menu bar temperature), through macOS's own sensors and counters. Read-only: no administrator rights and no fan control. A sensor this Mac does not have shows as \"—\".")
+    private static let macNote = L("Read only while the panel is open (every 10 seconds for the menu bar temperature), through macOS's own sensors and counters. Read-only: no administrator rights and no fan control. A sensor this Mac does not have shows as \"—\". Docker is asked every 15 seconds while the panel is open.")
 
     // swiftlint:disable:next line_length
     private static let planNote = L("Neither service publishes its limits in dollars, so a plan gives an estimate from the spending on this Mac, marked as one. A limit read here corrects it and replaces it.")

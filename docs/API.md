@@ -169,6 +169,7 @@ before with the same input and passes its output through, so their own status li
   (`chained`: the user's previous command runs behind the hook; `other_command`: another status line
   is set and would be chained).
 - `burnrate-core limits` prints the current `limits` list once.
+- `burnrate-core docker` prints Docker's state once (see `docker` below).
 
 ## Running
 
@@ -251,5 +252,31 @@ could not be read keeps its last windows in the event, with its `state` saying w
   `chatgpt.com/backend-api/wham/usage`; Antigravity through `agy -p /usage --output-format json`,
   run only when a Google sign-in is saved in `~/.gemini` and never again after it fails once.
 - `burnrate-core quota` prints one report and exits.
+
+## `docker`
+
+`burnrate-core docker` prints one report and exits. It runs only read-only docker commands: `info`,
+`ps -a`, `stats --no-stream` (only when a container is running; it measures for about a second) and
+`system df`, each with `--format '{{json .}}'`. Nothing is started, stopped or removed.
+
+```json
+{"type": "docker", "read_at": "2026-12-09T21:00:00Z", "state": "running", "server_version": "29.0.0",
+ "containers": [{"id": "b2c3d4e5f6a1", "name": "shop-web-1", "image": "shop-web", "state": "running",
+   "status": "Up 2 minutes (unhealthy)", "health": "unhealthy", "compose_project": "shop",
+   "ports": "127.0.0.1:3000->3000/tcp", "cpu_percent": 112.4, "memory_bytes": 503316480,
+   "memory_limit_bytes": 16675210527}],
+ "projects": [{"name": "shop", "containers": 2, "running": 2, "unhealthy": 1},
+   {"name": "", "containers": 2, "running": 1, "unhealthy": 0}],
+ "disk": [{"kind": "Images", "total": 9, "active": 0, "size_bytes": 8515000000, "reclaimable_bytes": 8515000000}]}
+```
+
+- `state`: `running`, `not_running` (the CLI or Docker Desktop is installed but the daemon does not
+  answer; the lists are empty) or `not_installed`.
+- `health` is missing without a health check; `compose_project` is missing outside Compose.
+- `cpu_percent` (share of one core), `memory_bytes` and `memory_limit_bytes` exist only for running
+  containers that `docker stats` reported.
+- `projects` groups containers by Compose project, named projects first by name; containers outside
+  Compose are the entry with `name: ""`.
+- The fixture is `core/testdata/docker-v1.json`; the Go test writes it and the Swift tests decode it.
 
 The shared fixture is `core/testdata/snapshot-v1.json`; the Go, Swift and Python tests all decode it.

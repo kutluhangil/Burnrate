@@ -13,6 +13,7 @@ final class StatusItemController: NSObject {
     private let prefs: Preferences
     private let actions: PanelActions
     private let mac: MacMonitor
+    private let docker: DockerMonitor
     private let panel: PanelWindow
     private var outsideClickMonitor: Any?
     private var timer: Timer?
@@ -26,12 +27,13 @@ final class StatusItemController: NSObject {
     private static let hopDuration: TimeInterval = 0.36
     private static let hopHeight: CGFloat = 3
 
-    init(store: UsageStore, prefs: Preferences, actions: PanelActions, mac: MacMonitor) {
+    init(store: UsageStore, prefs: Preferences, actions: PanelActions, mac: MacMonitor, docker: DockerMonitor) {
         self.store = store
         self.prefs = prefs
         self.actions = actions
         self.mac = mac
-        panel = PanelWindow { PanelView(store: store, prefs: prefs, actions: actions, mac: mac) }
+        self.docker = docker
+        panel = PanelWindow { PanelView(store: store, prefs: prefs, actions: actions, mac: mac, docker: docker) }
         super.init()
 
         item.autosaveName = "BurnrateStatusItem"
@@ -52,6 +54,7 @@ final class StatusItemController: NSObject {
         withObservationTracking {
             mac.want(.menuBar, prefs.menuTemperature)
             mac.want(.panel, panel.isVisible && prefs.showMac)
+            docker.want(panel.isVisible && prefs.showDocker)
             text = menuText
             item.button?.toolTip = panel.isVisible ? nil : tooltip
             render()
@@ -225,6 +228,7 @@ final class StatusItemController: NSObject {
         let anchor = window.convertToScreen(button.convert(button.bounds, to: nil))
         panel.show(below: anchor)
         mac.want(.panel, prefs.showMac)
+        docker.want(prefs.showDocker)
         button.highlight(true)
         button.toolTip = nil // it would cover the panel's period picker
         outsideClickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
@@ -240,6 +244,7 @@ final class StatusItemController: NSObject {
 
     private func panelDidClose() {
         mac.want(.panel, false)
+        docker.want(false)
         item.button?.highlight(false)
         item.button?.toolTip = tooltip
         if let m = outsideClickMonitor {

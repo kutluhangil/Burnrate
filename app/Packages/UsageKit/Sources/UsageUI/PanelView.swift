@@ -49,14 +49,17 @@ public struct PanelView: View {
     let actions: PanelActions
     /// The Mac readings; nil where there is no Mac monitor.
     let mac: MacMonitor?
+    let docker: DockerMonitor?
     @State private var period: String
     @State private var shown = false
 
-    public init(store: UsageStore, prefs: Preferences, actions: PanelActions, mac: MacMonitor? = nil) {
+    public init(store: UsageStore, prefs: Preferences, actions: PanelActions, mac: MacMonitor? = nil,
+                docker: DockerMonitor? = nil) {
         self.store = store
         self.prefs = prefs
         self.actions = actions
         self.mac = mac
+        self.docker = docker
         _period = State(initialValue: prefs.defaultPeriod)
     }
 
@@ -106,6 +109,9 @@ public struct PanelView: View {
             }
             if prefs.showMac, let mac, let snapshot = mac.snapshot {
                 MacSection(snapshot: snapshot, cpuHistory: mac.cpuHistory, open: $prefs.macOpen).reveal(9, shown: shown)
+            }
+            if prefs.showDocker, let report = docker?.report, report.state != "not_installed" {
+                DockerSection(report: report).reveal(9, shown: shown)
             }
             if prefs.showCoverage, let coverage = store.snapshot?.coverage {
                 CoverageLine(coverage: coverage).reveal(9, shown: shown)
