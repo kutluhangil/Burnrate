@@ -1,7 +1,7 @@
 # Burnrate 0.6.0 — QuotaDeck birleşmesi, DotTiles tasarımı, kurulum ekranı
 
-Tarih: 2026-12-09 · Durum: **kararlar verildi (2026-12-09)**, sırada mockup onayı (bkz. "Kararlar").
-Her faz tek başına biter, test edilir, raporlanır. Commit/push yalnız Kutluhan isteyince.
+Tarih: 2026-12-09 · Durum: **uygulamada** (bkz. "İlerleme").
+Her faz tek başına biter, test edilir, raporlanır; faz sonunda commit + push.
 
 ---
 
@@ -207,5 +207,12 @@ API'ler). Her faz sonunda ekran görüntüsü ve rapor.
    (fixture'lar, lisans atfı, belgeler) silmeden önce Burnrate'e alınmış olmalı.
 9. **Maskot:** menü çubuğu karakterleri bugünkü renkleriyle kalır.
 10. **Sürüm:** yanıt verilmedi; varsayılan **0.6.0**.
+11. **Mockup (2026-12-09):** panel düzeni **B** (ekran 6 sırası + DotTiles; listeler okunur yazı, nokta matrisi
+    yalnız büyük sayılarda). DMG penceresi ve ilk açılış karşılaması mockup'taki gibi onaylandı.
+12. **Çalışma şekli:** faz faz; her faz sonunda commit + push (Kutluhan'ın onayı, 2026-12-09).
 
-Sıradaki adım: `docs/design/mockup-v0.6.0.html` mockup'ının onayı, sonra Faz 0.
+## 7. İlerleme
+
+| Faz | Durum |
+|---|---|
+| 0 | Bitti: fixture'lar `core/testdata/quotadeck/`, QuotaDeck notları `docs/quotadeck/`, `CLAUDE.md` kuralları |

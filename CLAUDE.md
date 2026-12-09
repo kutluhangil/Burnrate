@@ -11,8 +11,10 @@ pixel character walks in the menu bar while any of them is working. It has five 
 - `site/`: bilingual (TR / EN) Vite + React 19 + TypeScript + Tailwind v4 landing page and live
   interactive app tour at `https://burnrate.kutluhangil.dev` (`macmini-server` + Cloudflare Tunnel).
 
-The app was called **UsageAI Bar** until v0.5.0. The current plan is `docs/PLAN-v0.5.0-burnrate.md`
-(Turkish; the original plan is `docs/PLAN.md`), the NDJSON contract `docs/API.md`. The old name lives
+The app was called **UsageAI Bar** until v0.5.0. The current plan is
+`docs/PLAN-v0.6.0-quotadeck-dottiles.md` (Turkish): QuotaDeck merges in (measured subscription limits,
+Mac monitor, Docker) and every platform moves to the DotTiles design. QuotaDeck's notes live in
+`docs/quotadeck/`, its quota fixtures in `core/testdata/quotadeck/`. Older plans: `docs/PLAN-v0.5.0-burnrate.md`, `docs/PLAN.md`, the NDJSON contract `docs/API.md`. The old name lives
 on only in the one-time migrations (`core/internal/paths`, `UsageUI/LegacyDefaults.swift`,
 `linux/burnrate/legacy.py`, `windows/legacy.go`, the NSIS installer) and in historical docs.
 
@@ -49,14 +51,29 @@ on only in the one-time migrations (`core/internal/paths`, `UsageUI/LegacyDefaul
 | Website deploy | `./scripts/site-deploy.sh` (`docker --context macmini`, `burnrate-site` tunnel) |
 
 ## Rules
-- Logs are opened read-only (SQLite `mode=ro`). Read only usage counters, model, timestamps, `cwd`
-  and session ids; never prompt or response text. Never touch credentials (`oauth_creds.json`,
-  `auth.json`) or `~/.claude/settings.json`.
+- Logs are opened read-only (SQLite `mode=ro`). Read only usage counters, model, timestamps, `cwd`,
+  session ids and limit readings; never prompt or response text (so never Antigravity's
+  `history.jsonl`). Never touch credentials (`oauth_creds.json`, `auth.json`).
+- `~/.claude/settings.json` is written in one case only: the user clicks Allow for the Claude limits
+  status line hook. Back the file up first, keep any existing `statusLine` command running behind
+  ours, change nothing else, and make Undo restore it exactly. The hook keeps only `rate_limits`
+  (and the allow-listed counters), never cwd, session id, transcript path or model.
 - No data leaves the machine. The network requests are the daily `models.dev` price catalog and the
   daily frankfurter.dev exchange rates (both can be turned off), the manual click-only GitHub Releases
   update check in Settings, and, only when the user turns on subscription limits, the read-only quota
   calls: the saved Claude Code / Codex sign-in sent to api.anthropic.com / chatgpt.com, never
-  refreshed or written, and `agy /usage` only when a Google sign-in is saved.
+  refreshed or written, and `agy /usage` only when a Google sign-in is saved. Since 0.6.0 limits are
+  measured on the device by default (status line hook, Codex and Antigravity logs); the network
+  calls are the opt-in "Live quota over the network", off by default.
+- Docker is read through the `docker` CLI with read-only commands only (`info`, `ps`,
+  `stats --no-stream`, `system df`); never start, stop or remove anything.
+- The Mac monitor (macOS only, Swift, `app/Packages/MacMonitor`) may use IOKit, AppleSMC, the HID
+  event system and IOReport, read-only, no root and no helper. No fan control. An unreadable sensor
+  shows as missing, never estimated. The Go core stays `CGO_ENABLED=0`.
+- Design language since 0.6.0: DotTiles. Sand panel (`#efe4d4`) with blurred teal, pink,
+  yellow-green and orange blooms; black glass tiles (84 %) with white ink; dot-matrix numerals that
+  count up (static under Reduce Motion); providers told apart by a colour dot. One theme, no dark
+  variant. Languages: English (default) and Turkish.
 - Unknown prices stay unknown: count the tokens, report them as unpriced, never price them as zero.
 - "All" means the available logs plus the ledger, never "lifetime".
 - Change the schema in `core/internal/model`, `UsageCore/Snapshot.swift`, `linux/burnrate/model.py`,
