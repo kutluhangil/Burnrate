@@ -14,7 +14,7 @@ pixel character walks in the menu bar while any of them is working. It has five 
 The app was called **UsageAI Bar** until v0.5.0. The current plan is
 `docs/PLAN-v0.6.0-quotadeck-dottiles.md` (Turkish): QuotaDeck merges in (measured subscription limits,
 Mac monitor, Docker) and every platform moves to the DotTiles design. QuotaDeck's notes live in
-`docs/quotadeck/`, its quota fixtures in `core/testdata/quotadeck/`. Older plans: `docs/PLAN-v0.5.0-burnrate.md`, `docs/PLAN.md`, the NDJSON contract `docs/API.md`. The old name lives
+`docs/quotadeck/`, its quota fixtures in `core/testdata/quotadeck/`. The original plan and research: `docs/PLAN.md`; the NDJSON contract: `docs/API.md`. The old name lives
 on only in the one-time migrations (`core/internal/paths`, `UsageUI/LegacyDefaults.swift`,
 `linux/burnrate/legacy.py`, `windows/legacy.go`, the NSIS installer) and in historical docs.
 
