@@ -237,6 +237,8 @@ private struct PanelTab: View {
     var body: some View {
         SettingsCard(icon: "rectangle.stack.fill", title: L("Extra sections"),
                      footer: L("All off by default, to keep the panel simple. Everything comes from the logs on this Mac.")) {
+            toggle(L("Open on the tool at work"), L("The panel opens on the page of the tool that is working, instead of Overview."),
+                   $prefs.followActiveTool)
             toggle(L("Tool details"), L("Click a tool to see its tokens, sessions, top model and 30 days."), $prefs.showProviderDetails)
             toggle(L("Projects"), L("The most expensive project folders of the period."), $prefs.showProjects)
             toggle(L("Last 30 days"), L("Adds a rolling 30-day period to the picker."), $prefs.showLast30)

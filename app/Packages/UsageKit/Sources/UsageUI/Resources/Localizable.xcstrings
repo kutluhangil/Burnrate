@@ -51,6 +51,16 @@
         }
       }
     },
+    "%@ limited": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sınırlı"
+          }
+        }
+      }
+    },
     "%@ more projects": {
       "localizations": {
         "tr": {
@@ -101,6 +111,16 @@
         }
       }
     },
+    "%@ runs out ~%@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ~%@ civarı bitiyor"
+          }
+        }
+      }
+    },
     "%@ sessions · %@ tokens": {
       "localizations": {
         "tr": {
@@ -141,6 +161,16 @@
         }
       }
     },
+    "%@ windows ago": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pencere önce"
+          }
+        }
+      }
+    },
     "%@ · %@ of %@ in use": {
       "localizations": {
         "tr": {
@@ -171,12 +201,102 @@
         }
       }
     },
+    "%@%% ahead of pace": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tempodan %%%@ önde"
+          }
+        }
+      }
+    },
+    "%@%% in reserve": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%%%@ yedekte"
+          }
+        }
+      }
+    },
+    "%@%% left": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%%%@ kaldı"
+          }
+        }
+      }
+    },
+    "%@%% left · lasts to the reset": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%%%@ kaldı · sıfırlanmaya yetiyor"
+          }
+        }
+      }
+    },
+    "%@%% left · plenty of room": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%%%@ kaldı · bol yer var"
+          }
+        }
+      }
+    },
+    "%@%% of the time": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sürenin %%%@ kadarı"
+          }
+        }
+      }
+    },
+    "%@%% used": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%%%@ kullanıldı"
+          }
+        }
+      }
+    },
     "%@%% worn": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "%%%@ yıpranmış"
+          }
+        }
+      }
+    },
+    "%@: %@%% left of the tightest limit": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: en dolu limitte %%%@ kaldı"
+          }
+        }
+      }
+    },
+    "%@: no limit reading": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: limit okuması yok"
           }
         }
       }
@@ -429,6 +549,16 @@
         }
       }
     },
+    "Allow Burnrate's status line in Settings: Claude Code then hands over its session and weekly limits after every reply.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayarlar'da Burnrate'in status line'ına izin ver: Claude Code her yanıttan sonra oturum ve haftalık limitlerini iletir."
+          }
+        }
+      }
+    },
     "Allowed": {
       "localizations": {
         "tr": {
@@ -445,6 +575,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "İzin verildi. Limitler Claude'un bir sonraki yanıtıyla gelir."
+          }
+        }
+      }
+    },
+    "Antigravity reports a limit only when a model runs out. Live quota in Settings asks it directly.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity limiti yalnız bir model tükenince bildirir. Ayarlar'daki canlı kota doğrudan ona sorar."
           }
         }
       }
@@ -515,6 +655,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Servislere 15 dakikada bir sorar. Varsayılan olarak kapalı."
+          }
+        }
+      }
+    },
+    "At this pace ~%@ by the reset": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu hızla sıfırlanmada ~%@"
           }
         }
       }
@@ -785,6 +935,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bir araca tıkla: token, oturum, en çok model ve 30 gün."
+          }
+        }
+      }
+    },
+    "Codex writes its limits into its logs after each turn. Live quota in Settings asks ChatGPT directly.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex limitlerini her turdan sonra kayıtlarına yazar. Ayarlar'daki canlı kota doğrudan ChatGPT'ye sorar."
           }
         }
       }
@@ -1139,6 +1299,26 @@
         }
       }
     },
+    "Estimates only": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnız tahmin"
+          }
+        }
+      }
+    },
+    "Every tool, this Mac and Docker": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm araçlar, bu Mac ve Docker"
+          }
+        }
+      }
+    },
     "Every turn": {
       "localizations": {
         "tr": {
@@ -1255,6 +1435,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bulundu, bazı kayıtlar atlandı"
+          }
+        }
+      }
+    },
+    "From this Mac's logs at API rates.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Mac'teki kayıtlardan, API fiyatıyla."
           }
         }
       }
@@ -1489,6 +1679,16 @@
         }
       }
     },
+    "Last window": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önceki pencere"
+          }
+        }
+      }
+    },
     "Launch at login": {
       "localizations": {
         "tr": {
@@ -1525,6 +1725,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Limit uyarıları"
+          }
+        }
+      }
+    },
+    "Limit reached": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limit doldu"
+          }
+        }
+      }
+    },
+    "Limit reached · back %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limit doldu · %@ açılıyor"
           }
         }
       }
@@ -1689,6 +1909,16 @@
         }
       }
     },
+    "Models": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modeller"
+          }
+        }
+      }
+    },
     "Money": {
       "localizations": {
         "tr": {
@@ -1795,6 +2025,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Konteyner yok."
+          }
+        }
+      }
+    },
+    "No limit reading yet": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz limit okuması yok"
           }
         }
       }
@@ -1919,12 +2159,32 @@
         }
       }
     },
+    "Open Settings": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayarları aç"
+          }
+        }
+      }
+    },
     "Open at login": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Girişte aç"
+          }
+        }
+      }
+    },
+    "Open on the tool at work": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çalışan araçla aç"
           }
         }
       }
@@ -1945,6 +2205,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Opus 7 g"
+          }
+        }
+      }
+    },
+    "Opus weekly": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opus haftalık"
           }
         }
       }
@@ -2239,6 +2509,16 @@
         }
       }
     },
+    "Recent windows": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son pencereler"
+          }
+        }
+      }
+    },
     "Refresh": {
       "localizations": {
         "tr": {
@@ -2295,6 +2575,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Taranıyor %%%lld"
+          }
+        }
+      }
+    },
+    "Session": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oturum"
           }
         }
       }
@@ -2395,6 +2685,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sonnet 7 g"
+          }
+        }
+      }
+    },
+    "Sonnet weekly": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonnet haftalık"
           }
         }
       }
@@ -2589,6 +2889,16 @@
         }
       }
     },
+    "The panel opens on the page of the tool that is working, instead of Overview.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panel Genel yerine o an çalışan aracın sayfasıyla açılır."
+          }
+        }
+      }
+    },
     "The startup disk does not report SMART health.": {
       "localizations": {
         "tr": {
@@ -2619,6 +2929,16 @@
         }
       }
     },
+    "This month": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu ay"
+          }
+        }
+      }
+    },
     "This month by tool": {
       "localizations": {
         "tr": {
@@ -2639,12 +2959,42 @@
         }
       }
     },
+    "This session": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu oturum"
+          }
+        }
+      }
+    },
+    "This week": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu hafta"
+          }
+        }
+      }
+    },
     "This week's cost": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Bu haftaki tutar"
+          }
+        }
+      }
+    },
+    "This window": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu pencere"
           }
         }
       }
@@ -2869,6 +3219,16 @@
         }
       }
     },
+    "Weekly": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haftalık"
+          }
+        }
+      }
+    },
     "Welcome to Burnrate": {
       "localizations": {
         "tr": {
@@ -2919,6 +3279,16 @@
         }
       }
     },
+    "Working now": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şu an çalışıyor"
+          }
+        }
+      }
+    },
     "Year": {
       "localizations": {
         "tr": {
@@ -2955,6 +3325,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "beklemesi istendi; sonra yeniden denenecek"
+          }
+        }
+      }
+    },
+    "back %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ açılıyor"
           }
         }
       }
@@ -3099,6 +3479,16 @@
         }
       }
     },
+    "left": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kaldı"
+          }
+        }
+      }
+    },
     "live": {
       "localizations": {
         "tr": {
@@ -3179,6 +3569,36 @@
         }
       }
     },
+    "on pace": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tempoda"
+          }
+        }
+      }
+    },
+    "out": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bitti"
+          }
+        }
+      }
+    },
+    "peak %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en yüksek %@"
+          }
+        }
+      }
+    },
     "resets %@": {
       "localizations": {
         "tr": {
@@ -3205,6 +3625,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "sıfırlanıyor"
+          }
+        }
+      }
+    },
+    "runs out ~%@ at this speed": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bu hızla ~%@ civarı biter"
           }
         }
       }

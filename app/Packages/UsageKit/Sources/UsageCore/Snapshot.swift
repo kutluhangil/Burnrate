@@ -20,12 +20,23 @@ public struct Snapshot: Decodable, Sendable, Equatable {
     let limits: [Limit]?
     let burst: Burst?
     let recentSessions: [RecentSession]?
+    let quotaSpend: [QuotaSpend]?
     /// Subscription limits measured on this machine, then plan estimates; empty from cores before 0.6.
     public var measuredLimits: [Limit] { limits ?? [] }
     /// The last hour of one tool's sub-agent work, when it is far past this user's usual agent hour.
     public var agentBurst: Burst? { burst }
     /// The most recently active sessions, newest first; empty from cores before 0.6.
     public var recent: [RecentSession] { recentSessions ?? [] }
+    /// What the network quota's windows spent, by "provider/window"; empty until a quota round ran.
+    public var spendOfQuotaWindows: [String: [WindowSpend]] {
+        Dictionary((quotaSpend ?? []).map { ("\($0.provider)/\($0.window)", $0.spend) }, uniquingKeysWith: { a, _ in a })
+    }
+
+    public struct QuotaSpend: Decodable, Sendable, Equatable {
+        public let provider: String
+        public let window: String
+        public let spend: [WindowSpend]
+    }
 
     /// One tool's limits, read from Claude Code's status line (Burnrate's hook) or the tool's logs,
     /// or estimated from the plan the user picked (source "plan"). A tool can have both, so list
@@ -54,7 +65,27 @@ public struct Snapshot: Decodable, Sendable, Equatable {
         public let confidence: String
         /// Where the window is heading by its reset; nil when there is too little to project from.
         public let pace: Pace?
+        let spend: [WindowSpend]?
         public var isStale: Bool { confidence == "stale" }
+        /// What the logs here spent in the running window and the ones before it, newest first.
+        public var spending: [WindowSpend] { spend ?? [] }
+    }
+
+    /// Usage priced at API rates between `start` and `end` (the reset; ahead for the running window).
+    public struct WindowSpend: Decodable, Sendable, Equatable {
+        public let start: Date
+        public let end: Date
+        public let cost: Double
+        public let tokens: Int64
+        public let unpricedTokens: Int64
+
+        public init(start: Date, end: Date, cost: Double, tokens: Int64, unpricedTokens: Int64) {
+            self.start = start
+            self.end = end
+            self.cost = cost
+            self.tokens = tokens
+            self.unpricedTokens = unpricedTokens
+        }
     }
 
     /// A projection, never a reading. `risk` is healthy, at_risk or over.

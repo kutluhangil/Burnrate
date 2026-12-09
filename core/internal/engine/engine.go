@@ -45,6 +45,8 @@ type Engine struct {
 	l   *ledger.Ledger
 	cat *pricing.Catalog
 	fx  *fx.Rates
+	// quotaAnchors are the windows of the last network quota round, priced into each snapshot.
+	quotaAnchors []forecast.Anchor
 	// dirty is set when the ledger changed since the last save.
 	dirty bool
 }
@@ -163,6 +165,7 @@ func (e *Engine) Snapshot() model.Snapshot {
 		s.Limits = e.opt.Limits.Read(now, e.opt.Disabled...)
 	}
 	forecast.Apply(&s, e.l, e.cat, e.opt.Plans, now, e.opt.Disabled...)
+	s.QuotaSpend = forecast.AnchorSpend(e.l, e.cat, e.quotaAnchors, now, e.opt.Disabled...)
 	if e.fx != nil {
 		s.FX = &model.FX{Date: e.fx.Date, Rates: e.fx.Rates}
 	}

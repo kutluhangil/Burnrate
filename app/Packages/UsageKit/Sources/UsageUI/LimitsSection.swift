@@ -120,10 +120,7 @@ public enum LimitText {
     /// "full by 14:20" when the pace runs out before the reset, else "→ 78% by reset".
     static func pace(_ pace: Snapshot.Pace, now: Date) -> String {
         if let end = pace.exhaustsAt {
-            let time = Calendar.current.isDate(end, inSameDayAs: now)
-                ? end.formatted(date: .omitted, time: .shortened)
-                : end.formatted(.dateTime.weekday(.abbreviated).hour().minute())
-            return L("full by \(time)")
+            return L("full by \(when(end, now: now))")
         }
         return L("→ \(String(Int(pace.projectedPercent.rounded())))% by reset")
     }

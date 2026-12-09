@@ -67,6 +67,73 @@ struct PanelSnapshotTests {
                          to: URL(fileURLWithPath: dir).appendingPathComponent("welcome-3-allowed.png"))
     }
 
+    /// Each tool's page, with limits read moments ago.
+    @Test func rendersProviderPages() async throws {
+        guard let dir = ProcessInfo.processInfo.environment["BURNRATE_SNAPSHOT_DIR"] else { return }
+        _ = NSApplication.shared
+        let name = UserDefaults.testSuiteName("burnrate-snapshot")
+        let defaults = UserDefaults(suiteName: name)!
+        defer { defaults.removeTestSuite(name) }
+        let prefs = Preferences(defaults: defaults)
+        let store = UsageStore()
+        store.handle(.snapshot(try Self.snapshotWithLiveLimits()))
+        store.handle(.activity(Self.workingSessions))
+        for page in [nil, "codex", "antigravity"] as [String?] {
+            let panel = PanelView(store: store, prefs: prefs, actions: PanelActions(openSettings: {}, quit: {}), page: page)
+            try await render(PanelRoot(panel: panel),
+                             to: URL(fileURLWithPath: dir).appendingPathComponent("panel-\(page ?? "claude").png"))
+        }
+    }
+
+    /// The fixture with limits read just now: Claude's session heading to run out, its week in
+    /// reserve, Codex's two windows and an Antigravity model that ran out.
+    static func snapshotWithLiveLimits() throws -> Snapshot {
+        var json = try #require(JSONSerialization.jsonObject(with: Data(contentsOf: fixture)) as? [String: Any])
+        let now = Date.now
+        func t(_ s: TimeInterval) -> String { now.addingTimeInterval(s).ISO8601Format() }
+        func spend(_ end: TimeInterval, _ length: TimeInterval, _ costs: [Double]) -> [[String: Any]] {
+            costs.enumerated().map { i, c in
+                ["start": t(end - length * Double(i + 1)), "end": t(end - length * Double(i)), "cost": c,
+                 "tokens": Int(c * 2_250_000), "unpriced_tokens": 0]
+            }
+        }
+        let hour: TimeInterval = 3600, week = 7 * 24 * hour
+        json["limits"] = [
+            ["id": "claude", "source": "statusline", "observed_at": t(-120), "windows": [
+                ["id": "session", "label": "5 hours", "minutes": 300, "used_percent": 62, "resets_at": t(2 * hour),
+                 "confidence": "measured",
+                 "pace": ["projected_percent": 131, "risk": "over", "exhausts_at": t(hour + 1200)],
+                 "spend": spend(2 * hour, 5 * hour, [14.2, 9.8, 0, 21.4])],
+                ["id": "weekly", "label": "7 days", "minutes": 10080, "used_percent": 41, "resets_at": t(4 * 24 * hour + 5 * hour),
+                 "confidence": "measured",
+                 "pace": ["projected_percent": 78, "risk": "healthy", "exhausts_at": NSNull()],
+                 "spend": spend(4 * 24 * hour + 5 * hour, week, [182.57, 298.94, 273.56, 300.67])],
+            ]],
+            ["id": "codex", "source": "logs", "plan": "plus", "observed_at": t(-1500), "windows": [
+                ["id": "session", "label": "5 hours", "minutes": 300, "used_percent": 18, "resets_at": t(3 * hour),
+                 "confidence": "measured", "spend": spend(3 * hour, 5 * hour, [3.1, 6.4])],
+                ["id": "weekly", "label": "7 days", "minutes": 10080, "used_percent": 68, "resets_at": t(2 * 24 * hour),
+                 "confidence": "measured",
+                 "pace": ["projected_percent": 96, "risk": "at_risk", "exhausts_at": NSNull()],
+                 "spend": spend(2 * 24 * hour, week, [41.2, 58.9, 12.4])],
+            ]],
+            ["id": "antigravity", "source": "logs", "observed_at": t(-600), "windows": [
+                ["id": "model:gemini-3.8-pro-high", "label": "gemini-3.8-pro-high", "used_percent": 100,
+                 "resets_at": t(hour + 900), "confidence": "measured"],
+            ]],
+        ]
+        let format = Date.ISO8601FormatStyle().year().month().day()
+        json["daily"] = (0..<30).map { i -> [String: Any] in
+            let date = Calendar.current.date(byAdding: .day, value: i - 29, to: now)!
+            let wave = abs(sin(Double(i) * 0.7)) * 40 + Double(i % 5) * 6
+            var providers: [String: Any] = ["claude": ["cost": wave, "tokens": Int(wave * 2_000_000), "active_s": 3600]]
+            if i % 3 != 1 { providers["codex"] = ["cost": wave * 0.3, "tokens": Int(wave * 500_000), "active_s": 900] }
+            if i % 4 == 0 { providers["antigravity"] = ["cost": wave * 0.15, "tokens": Int(wave * 300_000), "active_s": 600] }
+            return ["date": date.formatted(format), "providers": providers]
+        }
+        return try Snapshot.decoder().decode(Snapshot.self, from: JSONSerialization.data(withJSONObject: json))
+    }
+
     /// The panel with the Mac section, read from a Mac mini M6 under some load.
     @Test func rendersMacSection() async throws {
         guard let dir = ProcessInfo.processInfo.environment["BURNRATE_SNAPSHOT_DIR"] else { return }

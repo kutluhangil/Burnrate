@@ -52,6 +52,9 @@ type Snapshot struct {
 	Limits      []Limit           `json:"limits"`          // subscription limits measured on this machine
 	Burst       *Burst            `json:"burst,omitempty"` // an out-of-character hour of sub-agent work
 	Recent      []RecentSession   `json:"recent_sessions"` // the most recently active sessions
+	// QuotaSpend is Spend for the windows only the network quota knows, so they show what this
+	// machine spent in them too.
+	QuotaSpend []QuotaSpend `json:"quota_spend,omitempty"`
 }
 
 // Limit sources: Claude Code's status line (through Burnrate's hook), the tool's own logs, or
@@ -91,6 +94,26 @@ type LimitWindow struct {
 	ResetsAt    *time.Time `json:"resets_at"`
 	Confidence  string     `json:"confidence"`
 	Pace        *Pace      `json:"pace,omitempty"` // where the window is heading by its reset
+	// Spend is what this machine's logs spent in the running window and the ones before it,
+	// newest first, priced at API rates; only windows the recent usage still covers.
+	Spend []WindowSpend `json:"spend,omitempty"`
+}
+
+// QuotaSpend is what one network quota window and the ones before it spent, newest first.
+type QuotaSpend struct {
+	Provider string        `json:"provider"`
+	Window   string        `json:"window"`
+	Spend    []WindowSpend `json:"spend"`
+}
+
+// WindowSpend is the usage priced at API rates between Start and End (End is the reset; for the
+// running window it lies ahead).
+type WindowSpend struct {
+	Start          time.Time `json:"start"`
+	End            time.Time `json:"end"`
+	Cost           float64   `json:"cost"`
+	Tokens         int64     `json:"tokens"`
+	UnpricedTokens int64     `json:"unpriced_tokens"`
 }
 
 // Pace is a projection, never a reading: the window's peak percentage before it resets, its risk

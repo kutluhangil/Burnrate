@@ -100,6 +100,8 @@ Plan estimates (`source: "plan"`, below) follow, so a tool can appear twice.
 | `windows[].resets_at` | When the window starts over, or `null` (a rolling window) |
 | `windows[].confidence` | `measured`; `stale` once `resets_at` has passed (the reading belongs to a window that has started over); `derived` for a plan estimate |
 | `windows[].pace` | Optional projection: `{ "projected_percent": number, "risk": "healthy"\|"at_risk"\|"over", "exhausts_at": time\|null }` |
+| `windows[].spend` | Optional, newest first, up to 4: `{ "start": time, "end": time, "cost": number, "tokens": int, "unpriced_tokens": int }` for the running window and the ones before it, laid end to end back from `resets_at`, priced at API rates from this machine's logs. Only windows with `minutes` and `resets_at` that began within the kept recent usage (35 days) |
+| `quota_spend` | Optional: `[{ "provider": string, "window": string, "spend": [...] }]`, the same `spend` for the windows of the last network quota round (`quota` event) whose length the id gives (`session`, `*-5h`: 5 h; `weekly`, `weekly_*`, `*-weekly`: 7 days). Absent until a quota round has run |
 
 Where each comes from:
 

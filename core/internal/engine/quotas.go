@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/kutluhangil/Burnrate/core/internal/forecast"
 	"github.com/kutluhangil/Burnrate/core/internal/quota"
 )
 
@@ -64,4 +65,19 @@ func mergeLastQuotas(r *quota.Report, last map[string]quota.Provider) (limited b
 		}
 	}
 	return limited
+}
+
+// rememberQuota keeps the report's windows with a reset, so snapshots can say what each spent.
+func (e *Engine) rememberQuota(r quota.Report) {
+	var anchors []forecast.Anchor
+	for _, p := range r.Providers {
+		for _, w := range p.Windows {
+			if w.ResetsAt != nil {
+				anchors = append(anchors, forecast.Anchor{Provider: p.ID, Window: w.ID, ResetsAt: *w.ResetsAt})
+			}
+		}
+	}
+	e.mu.Lock()
+	e.quotaAnchors = anchors
+	e.mu.Unlock()
 }

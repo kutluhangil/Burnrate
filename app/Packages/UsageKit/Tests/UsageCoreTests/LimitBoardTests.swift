@@ -41,6 +41,25 @@ struct LimitBoardTests {
         #expect(cards.map(\.id).prefix(3) == ["claude/session", "claude/weekly", "claude/weekly_opus"])
     }
 
+    @Test func cardsKeepWhatEachWindowSpentAndItsLength() throws {
+        let cards = LimitBoard.cards(limits: try snapshot().measuredLimits, quota: nil)
+        let weekly = try #require(cards.first { $0.id == "claude/weekly" })
+        #expect(weekly.minutes == 10080 && weekly.spend.count == 3 && weekly.spend[0].cost == 182.57)
+        #expect(weekly.observedAt != nil)
+        let reset = try #require(weekly.resetsAt)
+        #expect(weekly.elapsed(at: reset.addingTimeInterval(-3.5 * 86400)) == 0.5)
+        #expect(weekly.elapsed(at: reset.addingTimeInterval(60)) == nil)
+    }
+
+    @Test func networkWindowsGetTheirUsualLength() throws {
+        let report = try quota(#"{"id":"claude","state":"ok","windows":[{"id":"weekly_opus","label":"Week, Opus","used_percent":30}]}"#)
+        let card = try #require(LimitBoard.cards(limits: [], quota: report).first)
+        #expect(card.minutes == 10080 && card.spend.isEmpty)
+        let priced = try #require(LimitBoard.cards(limits: [], quota: report,
+                                                   quotaSpend: try snapshot().spendOfQuotaWindows).first)
+        #expect(priced.spend.first?.cost == 120.4)
+    }
+
     @Test func tightestSkipsEstimatesAndOldReadings() throws {
         let cards = [
             LimitCard(provider: "copilot", window: "monthly", label: "Month", usedPercent: 99, resetsAt: nil,

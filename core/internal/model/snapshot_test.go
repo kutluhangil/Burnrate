@@ -44,6 +44,12 @@ func TestFixtureDecodesStrictly(t *testing.T) {
 	if p := s.Limits[0].Windows[1].Pace; p == nil || p.Risk != "over" || p.ExhaustsAt == nil {
 		t.Errorf("weekly pace = %+v", p)
 	}
+	if sp := s.Limits[0].Windows[1].Spend; len(sp) != 3 || sp[0].Cost != 182.57 || !sp[1].End.Equal(sp[0].Start) {
+		t.Errorf("weekly spend = %+v", sp)
+	}
+	if q := s.QuotaSpend; len(q) != 1 || q[0].Window != "weekly_opus" || q[0].Spend[0].Cost != 120.4 {
+		t.Errorf("quota spend = %+v", q)
+	}
 	if est := s.Limits[4]; est.Source != LimitPlan || est.Windows[0].Confidence != Derived {
 		t.Errorf("plan estimate = %+v", est)
 	}

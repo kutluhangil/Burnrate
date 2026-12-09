@@ -28,6 +28,8 @@ class SnapshotTest(unittest.TestCase):
         self.assertEqual(s.fx.rates["TRY"], 50.883)
         self.assertEqual([x.id for x in s.limits], ["claude", "codex", "antigravity", "copilot", "copilot"])
         self.assertEqual(s.limits[0].windows[1].pace.risk, "over")
+        self.assertEqual([x.cost for x in s.limits[0].windows[1].spend], [182.57, 298.94, 273.56])
+        self.assertEqual(s.quota_spend["claude"]["weekly_opus"][0].tokens, 260000000)
         self.assertIsNone(s.limits[0].windows[0].pace.exhausts_at)
         self.assertEqual((s.limits[4].source, s.limits[4].windows[0].confidence), ("plan", "derived"))
         self.assertEqual(s.burst.factor, 6.5)

@@ -54,6 +54,7 @@ public final class UsageStore {
 
     /// Every limit window, one card each; the network quota only when it is turned on.
     public func limitCards(network: Bool) -> [LimitCard] {
-        LimitBoard.cards(limits: snapshot?.measuredLimits ?? [], quota: network ? quota : nil)
+        LimitBoard.cards(limits: snapshot?.measuredLimits ?? [], quota: network ? quota : nil,
+                         quotaSpend: snapshot?.spendOfQuotaWindows ?? [:])
     }
 }

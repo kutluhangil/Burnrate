@@ -54,87 +54,121 @@ public struct PanelView: View {
     let mac: MacMonitor?
     let docker: DockerMonitor?
     @State private var period: String
+    @State private var page: String
     @State private var shown = false
 
+    /// `page` opens on that page instead of the one the preferences pick.
     public init(store: UsageStore, prefs: Preferences, actions: PanelActions, mac: MacMonitor? = nil,
-                docker: DockerMonitor? = nil) {
+                docker: DockerMonitor? = nil, page: String? = nil) {
         self.store = store
         self.prefs = prefs
         self.actions = actions
         self.mac = mac
         self.docker = docker
         _period = State(initialValue: prefs.defaultPeriod)
+        _page = State(initialValue: page ?? PanelPage.initial(working: store.leadProvider, follow: prefs.followActiveTool))
     }
 
     public var body: some View {
         VStack(alignment: .leading, spacing: Theme.gap) {
             PanelHeader(working: store.working.max { $0.lastEventAt < $1.lastEventAt }).reveal(0, shown: shown)
-            SandPicker(selection: $period, options: prefs.periods.map { ($0, periodName($0)) }).reveal(1, shown: shown)
-            if let snapshot = store.snapshot, let p = snapshot.periods[shownPeriod] {
-                let bars = ChartSeries.bars(for: shownPeriod, daily: snapshot.daily)
-                Summary(period: p, budget: budget, scanning: store.isScanning, progress: snapshot.scan.progress)
+            let cards = store.limitCards(network: prefs.showQuotas)
+            PanelTabs(selection: $page, left: Self.left(cards), working: Set(store.working.map(\.provider)))
+                .reveal(1, shown: shown)
+            if page == PanelPage.overview {
+                overview(cards)
+            } else if let snapshot = store.snapshot {
+                ProviderPage(provider: page, snapshot: snapshot, cards: cards.filter { $0.provider == page },
+                             working: store.working.filter { $0.provider == page }.max { $0.lastEventAt < $1.lastEventAt },
+                             problem: prefs.showQuotas ? LimitsSection.problems(in: store.quota).first { $0.id == page } : nil,
+                             openSettings: actions.openSettings)
+                    .id(page)
+                    .transition(.blurReplace)
                     .reveal(2, shown: shown)
-                let cards = store.limitCards(network: prefs.showQuotas)
-                let problems = prefs.showQuotas ? LimitsSection.problems(in: store.quota) : []
-                if !cards.isEmpty || !problems.isEmpty {
-                    LimitsSection(cards: cards, problems: problems).reveal(3, shown: shown)
-                }
-                if let burst = snapshot.agentBurst {
-                    BurstTile(burst: burst).reveal(3, shown: shown)
-                }
-                HStack(alignment: .top, spacing: Theme.gap) {
-                    TokensCard(total: p.tokens.total, series: bars.map { Double($0.tokenTotal) })
-                    ActiveCard(period: p)
-                }
-                .reveal(4, shown: shown)
-                UsageChart(bars: bars, period: shownPeriod)
-                    .reveal(5, shown: shown)
-                ProviderList(period: p, unpriced: snapshot.coverage.unpricedModels,
-                             last30: prefs.showProviderDetails && shownPeriod != Snapshot.last30 ? snapshot.periods[Snapshot.last30] : nil,
-                             expandable: prefs.showProviderDetails)
-                    .reveal(6, shown: shown)
-                if prefs.showProjects && !p.projects.isEmpty {
-                    ProjectsTile(projects: p.projects).reveal(7, shown: shown)
-                }
-                if prefs.monthlySubscription > 0 {
-                    ValueRow(apiCost: p.cost, paid: SubscriptionValue.fee(monthly: prefs.monthlySubscription,
-                                                                          start: p.start,
-                                                                          fallbackStart: snapshot.daily.first?.date))
-                        .reveal(7, shown: shown)
-                }
             } else {
-                Placeholder(scanning: store.isScanning || store.snapshot == nil, problem: store.problems["core"])
-            }
-            if !store.sessions.isEmpty {
-                SessionsSection(sessions: store.sessions)
-                    .reveal(8, shown: shown)
-                    .transition(.blurReplace.combined(with: .move(edge: .top)))
-            }
-            if prefs.showMac, let mac, let snapshot = mac.snapshot {
-                MacSection(snapshot: snapshot, cpuHistory: mac.cpuHistory, gpuHistory: mac.gpuHistory, open: $prefs.macOpen)
-                    .reveal(9, shown: shown)
-            }
-            if prefs.showDocker, let report = docker?.report, report.state != "not_installed" {
-                DockerSection(report: report).reveal(9, shown: shown)
-            }
-            if prefs.showCoverage, let coverage = store.snapshot?.coverage {
-                CoverageLine(coverage: coverage).reveal(9, shown: shown)
+                Placeholder(scanning: true, problem: store.problems["core"])
             }
             Footer(store: store, actions: actions, copyImage: copyImage).reveal(9, shown: shown)
         }
         .animation(.smooth(duration: 0.3), value: store.sessions.isEmpty)
+        .animation(.spring(response: 0.42, dampingFraction: 0.88), value: page)
         .environment(\.currency, prefs.display(fx: store.snapshot?.fx))
         .background {
             Button(L("Refresh"), action: actions.refresh).keyboardShortcut("r").opacity(0).allowsHitTesting(false)
+            ForEach(Array(PanelPage.all.enumerated()), id: \.offset) { i, id in
+                Button(id) { page = id }.keyboardShortcut(KeyEquivalent(Character("\(i + 1)")))
+                    .opacity(0).allowsHitTesting(false)
+            }
         }
         .padding(Theme.padding)
         .frame(width: Theme.panelWidth)
         .foregroundStyle(Dot.sandInk)
         .task { shown = true }
     }
+
+    /// Every tool for the chosen period, then this Mac and Docker.
+    @ViewBuilder private func overview(_ cards: [LimitCard]) -> some View {
+        SandPicker(selection: $period, options: prefs.periods.map { ($0, periodName($0)) }).reveal(1, shown: shown)
+        if let snapshot = store.snapshot, let p = snapshot.periods[shownPeriod] {
+            let bars = ChartSeries.bars(for: shownPeriod, daily: snapshot.daily)
+            Summary(period: p, budget: budget, scanning: store.isScanning, progress: snapshot.scan.progress)
+                .reveal(2, shown: shown)
+            let problems = prefs.showQuotas ? LimitsSection.problems(in: store.quota) : []
+            if !cards.isEmpty || !problems.isEmpty {
+                LimitsSection(cards: cards, problems: problems).reveal(3, shown: shown)
+            }
+            if let burst = snapshot.agentBurst {
+                BurstTile(burst: burst).reveal(3, shown: shown)
+            }
+            HStack(alignment: .top, spacing: Theme.gap) {
+                TokensCard(total: p.tokens.total, series: bars.map { Double($0.tokenTotal) })
+                ActiveCard(period: p)
+            }
+            .reveal(4, shown: shown)
+            UsageChart(bars: bars, period: shownPeriod)
+                .reveal(5, shown: shown)
+            ProviderList(period: p, unpriced: snapshot.coverage.unpricedModels,
+                         last30: prefs.showProviderDetails && shownPeriod != Snapshot.last30 ? snapshot.periods[Snapshot.last30] : nil,
+                         expandable: prefs.showProviderDetails)
+                .reveal(6, shown: shown)
+            if prefs.showProjects && !p.projects.isEmpty {
+                ProjectsTile(projects: p.projects).reveal(7, shown: shown)
+            }
+            if prefs.monthlySubscription > 0 {
+                ValueRow(apiCost: p.cost, paid: SubscriptionValue.fee(monthly: prefs.monthlySubscription,
+                                                                      start: p.start,
+                                                                      fallbackStart: snapshot.daily.first?.date))
+                    .reveal(7, shown: shown)
+            }
+        } else {
+            Placeholder(scanning: store.isScanning || store.snapshot == nil, problem: store.problems["core"])
+        }
+        if !store.sessions.isEmpty {
+            SessionsSection(sessions: store.sessions)
+                .reveal(8, shown: shown)
+                .transition(.blurReplace.combined(with: .move(edge: .top)))
+        }
+        if prefs.showMac, let mac, let snapshot = mac.snapshot {
+            MacSection(snapshot: snapshot, cpuHistory: mac.cpuHistory, gpuHistory: mac.gpuHistory, open: $prefs.macOpen)
+                .reveal(9, shown: shown)
+        }
+        if prefs.showDocker, let report = docker?.report, report.state != "not_installed" {
+            DockerSection(report: report).reveal(9, shown: shown)
+        }
+        if prefs.showCoverage, let coverage = store.snapshot?.coverage {
+            CoverageLine(coverage: coverage).reveal(9, shown: shown)
+        }
+    }
 }
 
 extension PanelView {
+    /// Fraction left of each tool's tightest reading, for the tabs.
+    static func left(_ cards: [LimitCard]) -> [String: Double] {
+        Dictionary(grouping: cards.filter(\.isReading), by: \.provider).compactMapValues { group in
+            LimitBoard.tightest(group).map { max(100 - $0.usedPercent, 0) / 100 }
+        }
+    }
+
     /// The selected period, or Today when it was turned off in Settings.
     private var shownPeriod: String { prefs.periods.contains(period) ? period : "today" }
 

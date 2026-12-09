@@ -18,8 +18,30 @@ public struct LimitCard: Sendable, Equatable, Identifiable {
     public let pace: Snapshot.Pace?
     /// The plan tier (pro, max-5x…), when the source names one.
     public let plan: String?
+    /// The window's length; nil for a per-model exhaustion.
+    public var minutes: Int?
+    /// When the reading was taken; nil for the network quota.
+    public var observedAt: Date?
+    /// What the logs here spent in this window and the ones before it, newest first.
+    public var spend: [Snapshot.WindowSpend] = []
 
     public var id: String { "\(provider)/\(window)" }
+
+    /// How far through the window `now` is (0…1), when its length and a reset still ahead are known.
+    public func elapsed(at now: Date) -> Double? {
+        guard let minutes, minutes > 0, let resetsAt, resetsAt > now else { return nil }
+        let length = Double(minutes) * 60
+        return min(max(1 - resetsAt.timeIntervalSince(now) / length, 0), 1)
+    }
+
+    /// The usual lengths of the windows the network quota names without one.
+    static func standardMinutes(_ window: String) -> Int? {
+        switch window {
+        case "session", "gemini-5h", "3p-5h": 300
+        case "weekly", "weekly_opus", "weekly_sonnet", "gemini-weekly", "3p-weekly": 10080
+        default: nil
+        }
+    }
     /// A reading of the window running now, not an estimate or an old reading.
     public var isReading: Bool { source == .measured || source == .network }
 }
@@ -30,23 +52,32 @@ public enum LimitBoard {
     static let providerOrder = ["claude", "codex", "antigravity", "gemini", "copilot"]
     static let windowOrder = ["session", "weekly", "weekly_opus", "weekly_sonnet", "monthly"]
 
-    public static func cards(limits: [Snapshot.Limit], quota: QuotaReport?) -> [LimitCard] {
+    /// `quotaSpend` is what the network quota's windows spent, by card id.
+    public static func cards(limits: [Snapshot.Limit], quota: QuotaReport?,
+                             quotaSpend: [String: [Snapshot.WindowSpend]] = [:]) -> [LimitCard] {
         var best: [String: LimitCard] = [:]
         func offer(_ card: LimitCard) {
-            if let held = best[card.id], held.source <= card.source { return }
-            best[card.id] = card
+            guard let held = best[card.id] else { best[card.id] = card; return }
+            let (first, loser) = held.source <= card.source ? (held, card) : (card, held)
+            var winner = first
+            if winner.spend.isEmpty { winner.spend = loser.spend }
+            if winner.minutes == nil { winner.minutes = loser.minutes }
+            best[card.id] = winner
         }
         for limit in limits {
             for w in limit.windows {
                 let source: LimitCard.Source = limit.isEstimate ? .estimate : w.isStale ? .stale : .measured
                 offer(LimitCard(provider: limit.id, window: w.id, label: w.label, usedPercent: w.usedPercent,
-                                resetsAt: w.resetsAt, source: source, pace: w.pace, plan: limit.plan))
+                                resetsAt: w.resetsAt, source: source, pace: w.pace, plan: limit.plan,
+                                minutes: w.minutes, observedAt: limit.observedAt, spend: w.spending))
             }
         }
         for p in quota?.providers ?? [] where p.state == "ok" {
             for w in p.windows where w.usedPercent > 0 || w.resetsAt != nil {
                 offer(LimitCard(provider: p.id, window: w.id, label: w.label, usedPercent: w.usedPercent,
-                                resetsAt: w.resetsAt, source: .network, pace: nil, plan: p.plan))
+                                resetsAt: w.resetsAt, source: .network, pace: nil, plan: p.plan,
+                                minutes: LimitCard.standardMinutes(w.id), observedAt: quota?.fetchedAt,
+                                spend: quotaSpend["\(p.id)/\(w.id)"] ?? []))
             }
         }
         return best.values.sorted { a, b in

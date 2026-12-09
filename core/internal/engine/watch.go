@@ -110,6 +110,8 @@ func (e *Engine) Watch(ctx context.Context, out io.Writer) error {
 			if err := w.emit(r); err != nil {
 				return err
 			}
+			e.rememberQuota(r)
+			snapDirty = true
 			continue
 		case res := <-refreshCh:
 			refreshing = false

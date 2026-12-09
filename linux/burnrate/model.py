@@ -131,6 +131,21 @@ class Pace:
 
 
 @dataclass(frozen=True)
+class WindowSpend:
+    """What the logs here spent in one limit window, at API rates."""
+    start: datetime
+    end: datetime
+    cost: float
+    tokens: int
+    unpriced_tokens: int
+
+    @classmethod
+    def from_json(cls, d: dict) -> WindowSpend:
+        return cls(_parse_ts(d["start"]), _parse_ts(d["end"]), float(d["cost"]), int(d["tokens"]),
+                   int(d["unpriced_tokens"]))
+
+
+@dataclass(frozen=True)
 class LimitWindow:
     """One limit: session, weekly or monthly by length, m<minutes>, or model:<name> (Antigravity)."""
     id: str
@@ -140,6 +155,7 @@ class LimitWindow:
     resets_at: datetime | None
     confidence: str  # measured; stale once the window started over; derived for a plan estimate
     pace: Pace | None = None
+    spend: tuple[WindowSpend, ...] = ()  # the running window first, then the ones before it
 
     @property
     def stale(self) -> bool:
@@ -161,7 +177,8 @@ class Limit:
         return cls(d["id"], d["source"], d.get("plan"), _parse_ts(d["observed_at"]), tuple(
             LimitWindow(w["id"], w["label"], w.get("minutes"), float(w["used_percent"]),
                         _parse_ts(w["resets_at"]) if w.get("resets_at") else None, w["confidence"],
-                        Pace.from_json(w.get("pace")))
+                        Pace.from_json(w.get("pace")),
+                        tuple(WindowSpend.from_json(x) for x in w.get("spend") or ()))
             for w in d.get("windows") or ()))
 
 
@@ -216,6 +233,8 @@ class Snapshot:
     limits: tuple[Limit, ...] = ()
     burst: Burst | None = None
     recent: tuple[RecentSession, ...] = ()
+    # Spend of the network quota's windows: provider → window id → newest first.
+    quota_spend: dict[str, dict[str, tuple[WindowSpend, ...]]] = field(default_factory=dict)
 
     @classmethod
     def from_json(cls, d: dict) -> Snapshot:
@@ -237,6 +256,7 @@ class Snapshot:
             limits=tuple(Limit.from_json(x) for x in d.get("limits") or ()),
             burst=Burst.from_json(d["burst"]) if d.get("burst") else None,
             recent=tuple(RecentSession.from_json(x) for x in d.get("recent_sessions") or ()),
+            quota_spend=_quota_spend(d.get("quota_spend") or ()),
         )
 
 
@@ -330,3 +350,10 @@ def parse_event(line: str | bytes) -> Event | None:
     except (ValueError, KeyError, TypeError, AttributeError):
         return None
     return None
+
+
+def _quota_spend(rows) -> dict[str, dict[str, tuple[WindowSpend, ...]]]:
+    out: dict[str, dict[str, tuple[WindowSpend, ...]]] = {}
+    for r in rows:
+        out.setdefault(r["provider"], {})[r["window"]] = tuple(WindowSpend.from_json(x) for x in r.get("spend") or ())
+    return out

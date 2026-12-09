@@ -72,6 +72,8 @@ public final class Preferences {
     public var systemHistory: Bool { didSet { defaults.set(systemHistory, forKey: "systemHistory") } }
     /// The Docker section in the panel; shown only where Docker is installed.
     public var showDocker: Bool { didSet { defaults.set(showDocker, forKey: "showDocker") } }
+    /// The panel opens on the page of the tool that is working, instead of Overview.
+    public var followActiveTool: Bool { didSet { defaults.set(followActiveTool, forKey: "followActiveTool") } }
     /// "48°" before the menu bar text: the hottest CPU sensor.
     public var menuTemperature: Bool { didSet { defaults.set(menuTemperature, forKey: "menuTemperature") } }
     /// The first-run welcome was finished.
@@ -119,6 +121,7 @@ public final class Preferences {
         macOpen = defaults.object(forKey: "macOpen") as? Bool ?? true
         menuTemperature = defaults.bool(forKey: "menuTemperature")
         showDocker = defaults.object(forKey: "showDocker") as? Bool ?? true
+        followActiveTool = defaults.object(forKey: "followActiveTool") as? Bool ?? true
         systemAlerts = defaults.object(forKey: "systemAlerts") as? Bool ?? true
         systemHistory = defaults.object(forKey: "systemHistory") as? Bool ?? true
     }
