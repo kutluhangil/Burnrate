@@ -1,0 +1,211 @@
+# Burnrate 0.6.0 — QuotaDeck birleşmesi, DotTiles tasarımı, kurulum ekranı
+
+Tarih: 2026-12-09 · Durum: **kararlar verildi (2026-12-09)**, sırada mockup onayı (bkz. "Kararlar").
+Her faz tek başına biter, test edilir, raporlanır. Commit/push yalnız Kutluhan isteyince.
+
+---
+
+## 1. QuotaDeck'te ne var (kod incelemesi, 2026-12-09)
+
+QuotaDeck bir Rust / Tauri 2 uygulaması, arayüzü React. Cargo workspace olarak beş parçaya ayrılıyor:
+`core`, `providers`, `sysmon`, `app` ve `cli`. Rust kodu yaklaşık 90 bin satır (çoğu test ve fixture),
+React kodu yaklaşık 12 bin satır. Lisansı GPL-3.0; Burnrate MIT.
+
+### 1.1 Yapay zekâ kotaları (QuotaDeck'in asıl işi)
+
+| Özellik | Nasıl çalışıyor | Burnrate'te durum |
+|---|---|---|
+| Claude 5 sa + 7 gün penceresi, **ölçülmüş** | Claude Code'un statusline komutuna küçük bir shim takılıyor. Claude Code bu komuta zaten `rate_limits` gönderiyor; shim yalnız onu okuyor. `settings.json` yalnız onayla değişiyor, önceki komut zincirleniyor, tek tıkla geri alınıyor. | Yok. Burnrate kotayı ağdan çekiyor: Keychain'deki token ile `api.anthropic.com/api/oauth/usage`, isteğe bağlı. |
+| Codex pencereleri, **ölçülmüş** | Codex kendi oturum kayıtlarına `token_count` içinde `rate_limits` yazıyor (`~/.codex/sessions`). Pencere `window_minutes` alanına göre sınıflanıyor, anahtar adına güvenilmiyor. | Yok. Burnrate ağdan çekiyor: `auth.json` ile chatgpt.com, isteğe bağlı. |
+| Antigravity "model doldu, X'te açılır" | `cli-*.log` dosyalarının sonu tersten okunuyor: `QUOTA_EXHAUSTED` + `quotaResetTimeStamp`. Ayrıca `history.jsonl`'den istem sayısı. Canlı kota için `agy -p /usage` isteğe bağlı. | Kısmen var: `agy /usage` isteğe bağlı. Kayıtlardan okunan "doldu" bilgisi yok. |
+| Copilot CLI | `session-state/*/events.jsonl`: oturum sonunda yazılan tüketim, `quota_exceeded` hatası, plan hakkından kesin tavan. | Yok |
+| OpenCode · pi · Amp · Droid | Token ve maliyet; QuotaDeck'te varsayılan olarak gizli. | Yok (Gemini CLI var) |
+| Plan tahmini (`plan.rs`) | Abonelik planından API-eşdeğeri maliyet tavanı çıkarıyor; o sağlayıcının herhangi bir penceresi gerçek yüzde bildirirse tavanı ona göre düzeltiyor. Sonuç **derived** (türetilmiş) rozetiyle gösteriliyor. | Yok |
+| Hız tahmini (`pace.rs`) | Pencere sıfırlanmadan dolacak mı? Sonuç: *sağlıklı*, *riskte* veya *aşacak*. | Benzeri var, ama yalnız ay sonu maliyet tahmini |
+| Anormal saat (`burst.rs`) | Kullanıcının alışkanlığına uymayan bir saatlik harcamayı yakalıyor (örneğin gözetimsiz çalışan bir ajan). | Yok |
+| Horizon şeridi, 30 günlük ısı haritası, model/proje/ajan kırılımı, son oturumlar | — | Kısmen var: Projeler kartı ve Oturumlar kartı |
+| Güven rozetleri | Her pencerede **measured** / **derived** / **stale** / **idle** rozeti. Bilinmeyen fiyat "—" olarak gösteriliyor. Sağlayıcı durumu açık: kurulu değil, kayıt yok, izin yok, okuma hatası. | Kısmen var: fiyatsız token gösterimi ve kaynak hataları |
+| Kota uyarıları | Eşik altına inince bildirim | Bütçe uyarısı var, kota uyarısı yok |
+| JSON / CSV dışa aktarma | — | Var |
+| CLI (`quotadeck`) | — | Var: `burnrate-core json/summary` |
+| macOS widget (WidgetKit) | App Group üzerinden toplu veri | Yok (Developer ID bekliyor) |
+
+### 1.2 Mac izleme (yalnız macOS, yalnız doğrudan DMG sürümü)
+
+- **CPU:** toplam yük, çekirdek başına ve küme başına (Efficiency / Performance / Super), yük ortalaması, açık kalma süresi.
+- **Bellek:** Activity Monitor gibi sayılıyor (wired, sıkıştırılmış, swap). Basınç: Normal / Warning / Critical.
+- **Disk:** birimler, okuma/yazma hızı, SMART durumu.
+- **Ağ:** iniş/çıkış hızı. Loopback ve VPN sayılmıyor, ping atılmıyor.
+- **Süreçler:** en çok kaynak kullanan 50 süreç; ad, bellek, %CPU, enerji (W).
+- **GPU:** kullanım yüzdesi.
+- **Sıcaklıklar:** AppleSMC, yedek olarak HID olay sistemi; IOReport ile güç. Okunamayan sensör "yok" diye gösteriliyor, tahmin edilmiyor.
+- **Fanlar:** devir okuma. QuotaDeck'te ayrıca kontrol var (Auto / Cool / Max, root yardımcısı); **Burnrate'e alınmıyor** (karar 4).
+- **Sağlık skoru (0–100):** CPU 30, bellek 25, disk 20, termal 15, IO 10 ağırlıklı. SMART hatası varsa skor en fazla 44.
+- **Termal durum** ve son 5 dakikanın tepe değeri; "SoC Heat Field" ısı haritası.
+- **Keep Awake:** tek anahtar, uygulama kapanınca bırakılıyor.
+- **Uyarılar:** CPU 90 °C üstü, boş disk 20 GB altı, bellek kritik, sağlıksız konteyner. Aynı uyarı en fazla 30 dakikada bir.
+- **Geçmiş:** dakikalık özetler, 7 gün saklanıyor.
+- **Örnekleme hızı:** dashboard açıkken 1 sn, yalnız popover açıkken 2 sn, ikisi de kapalıyken 10 sn (yalnız menü çubuğu metni). Ölçülen maliyet tur başına yaklaşık 1 ms CPU, 9 MB RSS.
+
+### 1.3 Docker
+
+`docker` CLI yalnız okuma komutlarıyla çalıştırılıyor: `info`, `ps`, `stats --no-stream`, `system df`.
+Konteynerler Compose projesine göre gruplanıyor; sağlık durumu, CPU ve bellek gösteriliyor.
+Docker kapalıysa ya da kurulu değilse ayrı bir boş ekran çıkıyor.
+
+### 1.4 Arayüz
+
+- **Menü çubuğu:** `48° · 76%` öneki ve en dar kotanın yüzdesi. Kota azaldığında turuncu ya da kırmızı nokta.
+- **Popover** (360×640):
+  - başlık ve sağlık hapı;
+  - AI kotası 2×2;
+  - CPU, Bellek, Disk ve Docker modülleri;
+  - Fan, Güç, Ağ ve Awake yuvarlakları;
+  - termal şerit;
+  - "Open Dashboard" düğmesi.
+- **Dashboard** (1180×760): Overview · Mac · Docker · AI sekmeleri; zaman aralığı (1 sa · 24 sa · 7 g) ve arama.
+- **Diller:** İngilizce, Türkçe, Almanca, İspanyolca.
+
+---
+
+## 2. Birleşme stratejisi
+
+**Temel karar:** Kod taşınmayacak, **mantık yeniden yazılacak**. Burnrate'in mimarisi kalıyor:
+Go çekirdeği, macOS'ta Swift, Windows'ta Wails, Linux'ta GTK. Rust/Tauri katmanı alınmıyor.
+Aynı makinede iki dil ve iki çekirdek, ikinci bir okuma döngüsü ve iki kat bellek demek.
+
+| QuotaDeck parçası | Burnrate'te nereye | Neden |
+|---|---|---|
+| `providers/*` (log ayrıştırıcıları) | `core/internal/sources/*` (Go) | Burnrate zaten aynı kayıtları okuyor. Eksik olanlar eklenecek: Codex `rate_limits`, Antigravity `QUOTA_EXHAUSTED`, Copilot. |
+| `core/pace, plan, burst, breakdown, sessions` | `core/internal/limits/*` (yeni, Go) | Saf hesap; platformdan bağımsız, testleri birebir taşınabilir. |
+| Claude statusline shim | Go çekirdeğinde `burnrate-core statusline` alt komutu + kurulum/geri alma | Burnrate'in kendi binary'si shim olur; ayrı bir script gerekmez. |
+| `sysmon/*` (IOKit, SMC, HID, IOReport) | Swift, `app/Packages/MacMonitor` (yeni paket) | Go çekirdeği `CGO_ENABLED=0` ile çapraz derleniyor; IOKit için cgo gerekir, bu da derlemeyi bozar. Swift'te IOKit doğal olarak kullanılabiliyor. |
+| `sysmon/docker.rs` | `core/internal/docker` (Go) | `docker` CLI her platformda aynı; Windows ve Linux da kazanır. |
+| `app/fanhelper/main.swift` | **Alınmıyor** | Fan kontrolü çıkarıldı (karar 4). Yalnız fan devri okunur. |
+| React arayüzü | Atılıyor; SwiftUI (macOS), HTML (Windows), GTK (Linux) yeniden çiziliyor | Tasarım zaten baştan değişiyor. |
+| Fixture'lar (`providers/tests/fixtures`) | `core/testdata/` altına | Gerçek kayıt şekilleri; değerli. |
+
+**Lisans:** QuotaDeck GPL-3.0, Burnrate MIT. İkisinin de tek yazarı sensin; kendi kodunu MIT ile
+yeniden lisanslayabilirsin. Taşınan dosyalar MIT olur. SMC okuma kodunda macmon'dan (MIT) alınan
+parça var; atfı `licenses/` altına taşınır.
+
+---
+
+## 3. Tasarım dili: DotTiles
+
+Referans: Louis Studios'un **DotTiles** bileşeni.
+- **Karolar:** siyah cam metrik karoları.
+- **Rakamlar:** nokta matrisi (dot-matrix); sayı açılışta nokta nokta sayarak gelir.
+- **Alt görseller:** kendini çizen görseller (slider, steps, dots, blocks, rise).
+- **Zemin:** kum rengi (`#efe4d4`) üstünde bulanık renk lekeleri: teal `#1E8A9C`, pembe `#E82494`, sarı-yeşil `#C8C434`, turuncu `#EE8440`.
+
+### 3.1 Burnrate'e uyarlama
+
+- **Panel zemini:** kum rengi ve bulanık renk lekeleri, **opak**. Masaüstü arkadan görünmez.
+  - Geçen sefer buzlu cam şikâyeti vardı; burada camın arkasında masaüstü değil, kendi renk lekelerimiz duruyor.
+- **Karolar:** siyah cam.
+  - %84 opak siyah; kenarlardan arkadaki renkler hafifçe sızar.
+  - Altta yumuşak gölge, 0,5 px iç çizgi.
+  - Köşeler yaklaşık %14,6.
+- **Mürekkep:** beyaz. İkincil metin beyazın %54'ü, birim %82'si.
+- **Büyük sayılar:** nokta matrisi.
+  - 7 satır, rakamlar 5 sütun.
+  - Fonta eklenecek glifler: `$ , . : % - h m k M B ~`.
+  - Sayı açılışta sayarak gelir; canlı değer hafifçe oynar (jitter); "Hareketi Azalt" açıksa statik.
+- **Başlık ve gövde yazısı:** SF Pro Text, ince (400). Büyük başlıklar sıkı harf aralıklı (−0,028 em).
+- **Alt görseller ve Burnrate verisi:**
+
+  | DotTiles görseli | Burnrate'teki kullanımı |
+  |---|---|
+  | slider | Bütçe yüzdesi; kota penceresi (işaret = doluluk, parlayan çizgiler = geçen süre) |
+  | steps | Günlük harcama grafiği |
+  | dots | Saatlik aktivite (bugün) |
+  | blocks | Oturumların zaman çizelgesi |
+  | rise | Ay ilerleyişi / tahmin |
+
+- **Araç renkleri:** Siyah-beyaz dilde araçları ayırmak için sağlayıcı rengi yalnız küçük bir noktada ve
+  karonun lekesinde kalır (Claude turuncu, Codex mor, Antigravity nane).
+- **Menü çubuğu:** Maskot karakterler kalır. İsteğe bağlı olarak `48° · 76%` öneki ve en dar kotanın
+  yüzdesi gösterilir.
+
+### 3.2 Panel düzeni (ekran görüntüsü 6'daki mantık korunarak)
+
+1. **Üst:** Burnrate yazısı + tarih · durum hapı (Boşta / Çalışıyor) · Bugün/Hafta/Ay/Yıl/Tümü.
+2. **Kahraman karo** (geniş): maliyet, nokta matrisi. Altında bütçe slider'ı ve ay sonu tahmini.
+3. **Limitler** (yeni, 2×2): Claude 5 sa · Claude 7 gün · Codex · Antigravity.
+   - Karonun içeriği: yüzde, slider, "3 sa 12 dk'da sıfırlanır" ve measured/derived rozeti.
+4. **Token · Süre** (2 karo): dots ve blocks görselleri.
+5. **Harcama** (geniş): steps görseli.
+6. **Araçlar:** satırlar, sağlayıcı noktası, maliyet, token, süre.
+7. **Oturumlar:** proje · dal · istemci · süre.
+8. **Mac** (yeni, katlanabilir, yalnız macOS): CPU · Bellek · Sıcaklık · Disk karoları ve sağlık skoru. Docker özeti.
+9. **Alt:** son yenileme · Dashboard · Ayarlar · Çık.
+
+Panel 340 px genişlikte kalır. Yükseklik artınca bölümler katlanabilir; açık/kapalı durumu hatırlanır.
+
+---
+
+## 4. Kurulum ekranı
+
+**4a. DMG penceresi.** Mevcut arka plan UsageAI dönemine ait: pastel damlalar ve ok. Yerine DotTiles diliyle yenisi gelir:
+- kum zemin ve bulanık renk lekeleri;
+- ortada iki siyah cam karo: solda uygulama ikonu, sağda Applications klasörü;
+- aralarında nokta matrisinden bir ok, noktalar soldan sağa yanar;
+- altta "Sürükle → Applications" yazısı, ince.
+
+Görsel elle çizilmez; koddan üretilir. Bir SwiftUI sahnesi PNG'ye çizilir (1× ve 2×), `PanelSnapshotTests`'teki
+yolla. Böylece tasarım değişince yeniden üretmek tek komut olur. Windows kurucu görselleri ve Linux görseli de aynı sahneden çıkar.
+
+**4b. İlk açılış karşılama penceresi** (önerim, onay bekliyor). Uygulama ilk kez açıldığında 4 adımlı küçük bir pencere:
+1. **Hoş geldin:** nokta matrisinde "Burnrate", karolar açılış animasyonuyla gelir.
+2. **Bulunan araçlar:** Claude, Codex, Antigravity, Gemini ve Copilot için kurulu/kurulu değil durumu, kayıt sayısı.
+3. **Limitler:**
+   - Claude için statusline onayı; ne değişeceği açıkça gösterilir, geri alma düğmesi var.
+   - Codex kayıtlardan otomatik.
+   - Antigravity canlı kota anahtarı.
+4. **Tercihler:** bütçe, para birimi, girişte başlat, menü çubuğu içeriği. Bitir.
+
+---
+
+## 5. Fazlar
+
+| Faz | İş | Çıktı / bitti sayılır |
+|---|---|---|
+| **0** | Kararlar, lisans notu, QuotaDeck fixture'larını taşıma, `CLAUDE.md` kurallarına yeni istisnalar: Docker CLI, statusline yazımı, özel IOKit API'leri | Kurallar yazılı, fixture'lar `core/testdata`'da |
+| **1** | **DotTiles tasarım sistemi (macOS):** `DotMatrix` (Canvas, nokta fontu, sayarak gelme, jitter), `DotTile` (cam karo, gölge, hover kalkışı), 5 alt görsel, kum + leke zemini, tokenlar | Bileşen galerisi snapshot testleri; Hareketi Azalt saygısı |
+| **2** | **Panelin yeniden çizimi** mevcut veriyle; Ayarlar penceresi de aynı dile geçer | Panel/Ayarlar snapshot'ları, gerçek uygulamada göz kontrolü |
+| **3** | **Kurulum ekranı:** DMG arka planı (koddan, 1×/2×), Windows/Linux kurucu görselleri; ilk açılış karşılama penceresi | Yeni DMG, karşılama penceresi |
+| **4** | **Çekirdek, ölçülmüş limitler (Go):** Codex `rate_limits`, Antigravity `QUOTA_EXHAUSTED`, Claude statusline shim (kur/geri al), Copilot; `limits` şeması (Go, Swift, Python, API.md, fixture) | Testler, gerçek kayıtlarda doğrulama |
+| **5** | **Hesaplar (Go):** pencere, hız (sağlıklı/riskte/aşacak), plan tavanı (derived), anormal saat, kırılım, son oturumlar | QuotaDeck testlerinin Go karşılıkları geçiyor |
+| **6** | **Limitler arayüzü:** 2×2 kota karoları, rozetler, sıfırlanma sayacı, kota uyarıları, menü çubuğunda en dar kota | Snapshot + gerçek veri |
+| **7** | **Mac izleme (Swift paketi):** CPU/bellek/disk/ağ/süreç/GPU/SMC sıcaklık/fan devri/güç/sağlık skoru; örnekleme hızları; panelde Mac bölümü, menü çubuğunda `48°` | Activity Monitor ile tutarlı değerler, tur başına CPU ölçümü |
+| **8** | **Docker (Go, her platform):** salt okunur CLI, Compose grupları, kapalı/kurulu değil boş ekranı | Testler, kapalıyken doğru durum |
+| **9** | **Dashboard penceresi** (macOS): Overview · AI · Mac · Docker; ısı haritası, kırılımlar, oturumlar, dışa aktarma; 7 günlük sistem geçmişi; uyarılar; Keep Awake | Snapshot + gerçek kullanım |
+| **10** | **Windows ve Linux:** yeni tasarım + limitler + Docker (Mac izleme yok) | Windows `-race`, GTK testleri, VM kontrolü |
+| **11** | **Site, README, tanıtım turu:** yeni tasarım, yeni özellikler, ekran görüntüleri | Deploy, E2E |
+| **12** | **Sonra (Developer ID gelince):** WidgetKit, notarize | — |
+| **13** | **Yayın 0.6.0** ve QuotaDeck reposunun kapanışı | GitHub sürümü, QuotaDeck'e son not |
+
+Tahmini büyüklük: 1–3 ve 6 en çok tasarım işi; 4–5 en çok çekirdek işi; 7 en riskli olanı (özel
+API'ler). Her faz sonunda ekran görüntüsü ve rapor.
+
+---
+
+## 6. Kararlar (Kutluhan, 2026-12-09)
+
+1. **Kota okuma:** QuotaDeck'in ağsız yöntemi varsayılan. Codex kayıtlardan, Claude statusline shim'iyle
+   (onaylı, geri alınabilir), Antigravity kayıtlardan. Bugünkü ağ yöntemi "canlı kota" adıyla isteğe bağlı
+   ve kapalı kalır; mevcut kullanıcı için davranış bozulmaz.
+2. **Zemin:** DotTiles'taki gibi kum rengi (`#efe4d4`) ve renk lekeleri. Tek tema; koyu tema yok.
+   Eski kart renk stilleri (sunset, ocean, …) kalkar.
+3. **Karolar:** DotTiles'taki gibi yarı saydam siyah cam (%84), arkada panelin renk lekeleri.
+4. **Fan kontrolü:** çıkarıldı. Yalnız fan devri okunur; root yardımcısı yok.
+5. **Ek sağlayıcı:** yalnız Copilot CLI.
+6. **Dashboard:** menü çubuğu paneli özet, büyük pencere ayrıntı.
+7. **Diller:** İngilizce ve Türkçe; varsayılan İngilizce.
+8. **QuotaDeck reposu:** birleşme bitince Kutluhan siler; arşiv yok. Taşınmaya değer her şey
+   (fixture'lar, lisans atfı, belgeler) silmeden önce Burnrate'e alınmış olmalı.
+9. **Maskot:** menü çubuğu karakterleri bugünkü renkleriyle kalır.
+10. **Sürüm:** yanıt verilmedi; varsayılan **0.6.0**.
+
+Sıradaki adım: `docs/design/mockup-v0.6.0.html` mockup'ının onayı, sonra Faz 0.
