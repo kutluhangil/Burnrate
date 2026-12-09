@@ -64,8 +64,13 @@ public struct PanelView: View {
                 let bars = ChartSeries.bars(for: shownPeriod, daily: snapshot.daily)
                 Summary(period: p, budget: budget, scanning: store.isScanning, progress: snapshot.scan.progress)
                     .reveal(2, shown: shown)
-                if prefs.showQuotas, let quota = store.quota, LimitsSection.hasContent(quota) {
-                    LimitsSection(report: quota).reveal(3, shown: shown)
+                let cards = store.limitCards(network: prefs.showQuotas)
+                let problems = prefs.showQuotas ? LimitsSection.problems(in: store.quota) : []
+                if !cards.isEmpty || !problems.isEmpty {
+                    LimitsSection(cards: cards, problems: problems).reveal(3, shown: shown)
+                }
+                if let burst = snapshot.agentBurst {
+                    BurstTile(burst: burst).reveal(3, shown: shown)
                 }
                 HStack(alignment: .top, spacing: Theme.gap) {
                     TokensCard(total: p.tokens.total, series: bars.map { Double($0.tokenTotal) })

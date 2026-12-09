@@ -51,6 +51,9 @@ struct PanelSnapshotTests {
         }
         try await render(SettingsView(prefs: prefs, store: store, rescan: {}),
                          to: URL(fileURLWithPath: dir).appendingPathComponent("settings.png"))
+        prefs.plans = ["claude": "max-5x"]
+        try await render(SettingsView(prefs: prefs, store: store, rescan: {}, tab: .panel),
+                         to: URL(fileURLWithPath: dir).appendingPathComponent("settings-panel.png"))
         for step in 0..<WelcomeView.stepCount {
             try await render(WelcomeView(prefs: prefs, store: store, step: step, finish: {}),
                              to: URL(fileURLWithPath: dir).appendingPathComponent("welcome-\(step + 1).png"))

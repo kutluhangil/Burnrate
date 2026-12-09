@@ -64,7 +64,12 @@ final class StatusItemController: NSObject {
         case .todayCost: store.period("today").map { Format.money($0.cost, in: currency) }
         case .weekCost: store.period("week").map { Format.money($0.cost, in: currency) }
         case .todayTokens: store.period("today").map { Format.tokens($0.tokens.total) }
+        case .tightestLimit: tightestLimit.map { "\(Int($0.usedPercent.rounded()))%" }
         }
+    }
+
+    private var tightestLimit: LimitCard? {
+        LimitBoard.tightest(store.limitCards(network: prefs.showQuotas))
     }
 
     private var activeSession: LiveSession? {
@@ -104,6 +109,9 @@ final class StatusItemController: NSObject {
         var parts = ["Burnrate"]
         if let today = store.period("today") {
             parts.append(String(localized: "Today ~\(Format.money(today.cost, in: currency))"))
+        }
+        if let card = tightestLimit {
+            parts.append("\(Theme.providerName(card.provider)) \(LimitText.windowName(card)) \(Int(card.usedPercent.rounded()))%")
         }
         if let s = store.working.first {
             parts.append("\(Theme.providerName(s.provider)) · \(s.project)")

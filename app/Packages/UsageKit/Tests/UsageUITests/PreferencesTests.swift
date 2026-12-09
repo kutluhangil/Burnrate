@@ -21,6 +21,10 @@ struct PreferencesTests {
         prefs.refreshPrices = false
         prefs.disabledProviders = ["gemini", "codex"]
         #expect(prefs.coreFlags == ["--offline", "--disable", "codex,gemini"])
+        prefs.disabledProviders = []
+        prefs.plans = ["copilot": "pro", "claude": "max-5x"]
+        #expect(prefs.coreFlags == ["--offline", "--plan", "claude=max-5x,copilot=pro"])
+        #expect(prefs.limitAlerts)
         prefs.manualRates["TRY"] = 40
         #expect(prefs.display(fx: nil) == CurrencyDisplay(code: "TRY", rate: 40))
     }
@@ -32,8 +36,11 @@ struct PreferencesTests {
         a.showWorkingText = false
         a.showWorkingTimer = true
         a.subscriptions = ["claude": 200, "codex": 20]
+        a.plans = ["claude": "pro"]
+        a.limitAlerts = false
         let b = Preferences(defaults: d)
         #expect(b.character == .none && !b.showWorkingText && b.showWorkingTimer && b.monthlySubscription == 220)
+        #expect(b.plans == ["claude": "pro"] && !b.limitAlerts)
     }
 
     @Test func upgradesLegacyMascotNames() {

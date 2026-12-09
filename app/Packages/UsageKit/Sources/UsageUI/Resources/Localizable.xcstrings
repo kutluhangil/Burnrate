@@ -11,6 +11,16 @@
         }
       }
     },
+    "%@ sub-agents: %@ your usual hour": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ alt ajanları: alışık saatinin %2$@"
+          }
+        }
+      }
+    },
     "%@ tokens": {
       "localizations": {
         "tr": {
@@ -69,16 +79,6 @@
         }
       }
     },
-    "30 d": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "30 g"
-          }
-        }
-      }
-    },
     "30 days": {
       "localizations": {
         "tr": {
@@ -115,6 +115,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "7 g"
+          }
+        }
+      }
+    },
+    "A notification at 80%% and when a limit fills up.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%%80'de ve limit dolunca bildirim."
           }
         }
       }
@@ -205,6 +215,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "İzin verildi. Limitler Claude'un bir sonraki yanıtıyla gelir."
+          }
+        }
+      }
+    },
+    "Asked from the service over the network.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servise ağ üzerinden soruldu."
           }
         }
       }
@@ -539,6 +559,16 @@
         }
       }
     },
+    "Estimated from your plan and the spending here; not a reading.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planından ve buradaki harcamadan tahmin edildi; okunmuş değer değil."
+          }
+        }
+      }
+    },
     "Every turn": {
       "localizations": {
         "tr": {
@@ -605,6 +635,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bulundu, bazı kayıtlar atlandı"
+          }
+        }
+      }
+    },
+    "Fullest limit": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En dolu limit"
           }
         }
       }
@@ -705,6 +745,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sınır %@"
+          }
+        }
+      }
+    },
+    "Limit alerts": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limit uyarıları"
           }
         }
       }
@@ -865,6 +915,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Diğer"
+          }
+        }
+      }
+    },
+    "Neither service publishes its limits in dollars, so a plan gives an estimate from the spending on this Mac, marked as one. A limit read here corrects it and replaces it.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İki servis de limitini dolar olarak yayınlamaz; plan, bu Mac'teki harcamadan bir tahmin verir ve tahmini diye işaretlenir. Burada okunan bir limit onu düzeltir ve yerine geçer."
           }
         }
       }
@@ -1119,6 +1179,16 @@
         }
       }
     },
+    "Read on this Mac.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Mac'te okundu."
+          }
+        }
+      }
+    },
     "Reading your logs…": {
       "localizations": {
         "tr": {
@@ -1299,6 +1369,16 @@
         }
       }
     },
+    "Sub-agent tokens since %@, against the median of your earlier agent hours.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ saatinden beri alt ajan token'ları, önceki ajan saatlerinin ortancasına göre."
+          }
+        }
+      }
+    },
     "System": {
       "localizations": {
         "tr": {
@@ -1315,6 +1395,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Uygulama yeniden açılınca geçerli olur."
+          }
+        }
+      }
+    },
+    "The last reading; the window has started over since.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son okunan değer; pencere o zamandan beri sıfırlandı."
           }
         }
       }
@@ -1629,6 +1719,26 @@
         }
       }
     },
+    "estimate": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tahmini"
+          }
+        }
+      }
+    },
+    "full by %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ dolar"
+          }
+        }
+      }
+    },
     "h": {
       "localizations": {
         "tr": {
@@ -1669,6 +1779,26 @@
         }
       }
     },
+    "last hour": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "son saat"
+          }
+        }
+      }
+    },
+    "live": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "canlı"
+          }
+        }
+      }
+    },
     "logs found": {
       "localizations": {
         "tr": {
@@ -1705,6 +1835,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "kurulu değil"
+          }
+        }
+      }
+    },
+    "old": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "eski"
           }
         }
       }
@@ -1765,6 +1905,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "ne harcadığın"
+          }
+        }
+      }
+    },
+    "→ %@%% by reset": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sıfırlanınca → %%%@"
           }
         }
       }

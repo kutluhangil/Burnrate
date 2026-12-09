@@ -4,7 +4,7 @@ import UsageCore
 
 /// Text next to the menu bar character.
 public enum MenuText: String, CaseIterable, Sendable {
-    case none, todayCost, weekCost, todayTokens
+    case none, todayCost, weekCost, todayTokens, tightestLimit
 }
 
 /// The menu bar character.
@@ -58,6 +58,10 @@ public final class Preferences {
     public var showCoverage: Bool { didSet { defaults.set(showCoverage, forKey: "showCoverage") } }
     /// Subscription limits: reads the tools' stored sign-in and calls their usage endpoints.
     public var showQuotas: Bool { didSet { defaults.set(showQuotas, forKey: "showQuotas") } }
+    /// The plan tier picked per provider (claude, copilot), for the core's estimated limits.
+    public var plans: [String: String] { didSet { defaults.set(plans, forKey: "plans") } }
+    /// A notification when a limit read on this Mac or over the network passes 80 % and 100 %.
+    public var limitAlerts: Bool { didSet { defaults.set(limitAlerts, forKey: "limitAlerts") } }
     /// The first-run welcome was finished.
     public var welcomeDone: Bool { didSet { defaults.set(welcomeDone, forKey: "welcomeDone") } }
     /// ⌥⌘U opens the panel from anywhere.
@@ -96,6 +100,8 @@ public final class Preferences {
         showCoverage = defaults.bool(forKey: "showCoverage")
         panelHotkey = defaults.bool(forKey: "panelHotkey")
         showQuotas = defaults.bool(forKey: "showQuotas")
+        plans = defaults.dictionary(forKey: "plans") as? [String: String] ?? [:]
+        limitAlerts = defaults.object(forKey: "limitAlerts") as? Bool ?? true
         welcomeDone = defaults.bool(forKey: "welcomeDone")
     }
 
@@ -117,6 +123,7 @@ public final class Preferences {
         if !refreshPrices { flags.append("--offline") }
         if currency == "USD" || !fetchRates { flags.append("--no-fx") }
         if showQuotas { flags.append("--quotas") }
+        if let plan = PlanCatalog.flag(plans) { flags += ["--plan", plan] }
         if !disabledProviders.isEmpty { flags += ["--disable", disabledProviders.sorted().joined(separator: ",")] }
         return flags
     }

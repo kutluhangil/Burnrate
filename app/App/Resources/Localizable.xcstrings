@@ -11,6 +11,26 @@
         }
       }
     },
+    "%@ limit at %lld%%": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ limiti %%%lld"
+          }
+        }
+      }
+    },
+    "%@ limit reached": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ limiti doldu"
+          }
+        }
+      }
+    },
     "Burnrate Settings": {
       "localizations": {
         "tr": {
@@ -107,6 +127,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ayarlar…"
+          }
+        }
+      }
+    },
+    "Starts over %@.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sıfırlanır."
           }
         }
       }

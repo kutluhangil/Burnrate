@@ -11,9 +11,14 @@ public struct SettingsView: View {
     @State private var shown = false
 
     public init(prefs: Preferences, store: UsageStore, rescan: @escaping () -> Void) {
+        self.init(prefs: prefs, store: store, rescan: rescan, tab: .general)
+    }
+
+    init(prefs: Preferences, store: UsageStore, rescan: @escaping () -> Void, tab: SettingsTab) {
         self.prefs = prefs
         self.store = store
         self.rescan = rescan
+        _tab = State(initialValue: tab)
     }
 
     public var body: some View {
@@ -166,6 +171,7 @@ private struct GeneralTab: View {
                     Text(L("Today's cost")).tag(MenuText.todayCost)
                     Text(L("This week's cost")).tag(MenuText.weekCost)
                     Text(L("Today's tokens")).tag(MenuText.todayTokens)
+                    Text(L("Fullest limit")).tag(MenuText.tightestLimit)
                 }
                 .fixedSize()
             }
@@ -238,14 +244,35 @@ private struct PanelTab: View {
                 ClaudeHookControl(hook: hook)
             }
             toggle(L("Live quota over the network"), L("Asks the services every 15 minutes. Off by default."),
-                   $prefs.showQuotas, last: true)
+                   $prefs.showQuotas)
+            toggle(L("Limit alerts"), L("A notification at 80% and when a limit fills up."), $prefs.limitAlerts, last: true)
         }
         .reveal(2, shown: shown)
         .task { hook.refresh() }
+        SettingsCard(icon: "person.text.rectangle", title: L("Plans"), footer: Self.planNote) {
+            ForEach(PlanCatalog.tiers, id: \.provider) { tier in
+                SettingsRow(label: Theme.providerName(tier.provider), last: tier.provider == PlanCatalog.tiers.last?.provider) {
+                    Picker(Theme.providerName(tier.provider), selection: plan(tier.provider)) {
+                        Text(L("None")).tag("")
+                        ForEach(tier.plans, id: \.id) { Text(verbatim: $0.label).tag($0.id) }
+                    }
+                    .fixedSize()
+                }
+            }
+        }
+        .reveal(3, shown: shown)
         SettingsCard(icon: "keyboard", title: L("Shortcut")) {
             toggle(L("Open the panel with ⌥⌘U"), nil, $prefs.panelHotkey, last: true)
         }
-        .reveal(3, shown: shown)
+        .reveal(4, shown: shown)
+    }
+
+    // swiftlint:disable:next line_length
+    private static let planNote = L("Neither service publishes its limits in dollars, so a plan gives an estimate from the spending on this Mac, marked as one. A limit read here corrects it and replaces it.")
+
+    private func plan(_ provider: String) -> Binding<String> {
+        Binding(get: { prefs.plans[provider] ?? "" },
+                set: { prefs.plans[provider] = $0.isEmpty ? nil : $0 })
     }
 
     private func toggle(_ label: String, _ detail: String?, _ value: Binding<Bool>, last: Bool = false) -> some View {

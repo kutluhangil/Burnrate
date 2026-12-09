@@ -1,13 +1,14 @@
 import SwiftUI
 import UsageCore
 
-/// Subscription limits: a "Limits" title on the sand, then one small tile per window with how
-/// much is used and when it starts over.
+/// Subscription limits: a "Limits" title on the sand, then one small tile per window with how much
+/// is used, where it is heading and when it starts over. Network problems follow as notes.
 struct LimitsSection: View {
-    let report: QuotaReport
+    let cards: [LimitCard]
+    var problems: [QuotaReport.Provider] = []
 
-    static func hasContent(_ report: QuotaReport) -> Bool {
-        report.providers.contains { !visibleWindows($0).isEmpty || isProblem($0) }
+    static func problems(in report: QuotaReport?) -> [QuotaReport.Provider] {
+        (report?.providers ?? []).filter { $0.state != "missing" && $0.state != "ok" }
     }
 
     var body: some View {
@@ -15,30 +16,14 @@ struct LimitsSection: View {
             VStack(alignment: .leading, spacing: Dot.gap) {
                 Text(L("Limits")).font(Dot.label).foregroundStyle(Dot.sandInk2).padding(.horizontal, 4)
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: Dot.gap), GridItem(.flexible())], spacing: Dot.gap) {
-                    ForEach(windows, id: \.key) { item in
-                        WindowTile(provider: item.provider, window: item.window, now: context.date)
-                    }
+                    ForEach(cards) { LimitTile(card: $0, now: context.date) }
                 }
-                ForEach(report.providers.filter(Self.isProblem), id: \.id) { p in
+                ForEach(problems, id: \.id) { p in
                     Text(verbatim: "\(Theme.providerName(p.id)): \(Self.problem(p))")
                         .font(Dot.small).foregroundStyle(Dot.sandInk2).padding(.horizontal, 4)
                 }
             }
         }
-    }
-
-    private struct Item {
-        let key: String
-        let provider: QuotaReport.Provider
-        let window: QuotaReport.Window
-    }
-
-    private var windows: [Item] {
-        report.providers.flatMap { p in visibleWindows(p).map { Item(key: p.id + "/" + $0.id, provider: p, window: $0) } }
-    }
-
-    private static func isProblem(_ p: QuotaReport.Provider) -> Bool {
-        visibleWindows(p).isEmpty && p.state != "missing" && p.state != "ok"
     }
 
     static func problem(_ p: QuotaReport.Provider) -> String {
@@ -50,50 +35,143 @@ struct LimitsSection: View {
     }
 }
 
-/// Windows worth showing: used at all, or with a reset time.
-private func visibleWindows(_ p: QuotaReport.Provider) -> [QuotaReport.Window] {
-    p.windows.filter { $0.usedPercent > 0 || $0.resetsAt != nil }
-}
-
-private struct WindowTile: View {
-    let provider: QuotaReport.Provider
-    let window: QuotaReport.Window
+private struct LimitTile: View {
+    let card: LimitCard
     let now: Date
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            DotLabel(text: Theme.providerName(provider.id), dot: Theme.providerColor(provider.id), trailing: name)
-            DotMatrixText(text: "\(Int(window.usedPercent.rounded()))%", dot: 3,
-                          color: window.usedPercent >= 90 ? Theme.over : Dot.ink)
+            DotLabel(text: Theme.providerName(card.provider), dot: Theme.providerColor(card.provider),
+                     trailing: LimitText.windowName(card))
+            DotMatrixText(text: LimitText.percent(card), dot: 3, color: color)
                 .padding(.top, 10).padding(.bottom, 9)
-            DrawIn { TickSlider(fraction: window.usedPercent / 100, progress: $0) }
-            Text(verbatim: window.resetsAt.map { Self.resetText($0, now: now) } ?? (provider.plan?.capitalized ?? " "))
-                .font(Dot.small).foregroundStyle(Dot.ink2).lineLimit(1)
-                .padding(.top, 6)
+            DrawIn { TickSlider(fraction: card.usedPercent / 100, progress: $0) }
+            HStack(spacing: 4) {
+                Text(verbatim: card.resetsAt.map { LimitText.reset($0, now: now) } ?? planText)
+                    .foregroundStyle(Dot.ink2).lineLimit(1).minimumScaleFactor(0.85)
+                Spacer(minLength: 2)
+                if let badge = LimitText.badge(card.source) { Chip(text: badge) }
+            }
+            .font(Dot.small)
+            .padding(.top, 6)
+            if let pace = card.pace {
+                Text(verbatim: LimitText.pace(pace, now: now))
+                    .font(Dot.small).foregroundStyle(LimitText.riskColor(pace.risk))
+                    .lineLimit(1).minimumScaleFactor(0.85)
+                    .padding(.top, 3)
+            }
         }
         .padding(Dot.padding)
         .frame(maxWidth: .infinity, alignment: .leading)
         .dotTile()
-        .help(provider.state == "ok" ? "" : LimitsSection.problem(provider))
+        .help(LimitText.sourceNote(card.source))
+        .accessibilityElement(children: .combine)
     }
 
+    private var color: Color {
+        if card.source == .stale { return Dot.ink2 }
+        return card.usedPercent >= 90 ? Theme.over : Dot.ink
+    }
+
+    private var planText: String {
+        card.plan.map { PlanCatalog.label(provider: card.provider, plan: $0) ?? $0.capitalized } ?? " "
+    }
+}
+
+/// Words for limit tiles and the menu bar.
+public enum LimitText {
     /// Short window names that fit beside the tool's name.
-    private var name: String {
-        switch window.id {
-        case "session", "gemini-5h", "3p-5h": L("5 h")
-        case "weekly", "gemini-weekly", "3p-weekly": L("7 d")
-        case "weekly_opus": L("Opus 7 d")
-        case "weekly_sonnet": L("Sonnet 7 d")
-        case "monthly": L("30 d")
-        default: window.label
+    public static func windowName(_ card: LimitCard) -> String {
+        switch card.window {
+        case "session", "gemini-5h", "3p-5h": return L("5 h")
+        case "weekly", "gemini-weekly", "3p-weekly": return L("7 d")
+        case "weekly_opus": return L("Opus 7 d")
+        case "weekly_sonnet": return L("Sonnet 7 d")
+        case "monthly": return L("Month")
+        default:
+            return card.window.hasPrefix("model:") ? String(card.window.dropFirst(6)) : card.label
+        }
+    }
+
+    /// "44%", "~20%" for an estimate.
+    static func percent(_ card: LimitCard) -> String {
+        (card.source == .estimate ? "~" : "") + "\(Int(card.usedPercent.rounded()))%"
+    }
+
+    static func badge(_ source: LimitCard.Source) -> String? {
+        switch source {
+        case .measured: nil
+        case .network: L("live")
+        case .estimate: L("estimate")
+        case .stale: L("old")
+        }
+    }
+
+    static func sourceNote(_ source: LimitCard.Source) -> String {
+        switch source {
+        case .measured: L("Read on this Mac.")
+        case .network: L("Asked from the service over the network.")
+        case .estimate: L("Estimated from your plan and the spending here; not a reading.")
+        case .stale: L("The last reading; the window has started over since.")
+        }
+    }
+
+    /// "full by 14:20" when the pace runs out before the reset, else "→ 78% by reset".
+    static func pace(_ pace: Snapshot.Pace, now: Date) -> String {
+        if let end = pace.exhaustsAt {
+            let time = Calendar.current.isDate(end, inSameDayAs: now)
+                ? end.formatted(date: .omitted, time: .shortened)
+                : end.formatted(.dateTime.weekday(.abbreviated).hour().minute())
+            return L("full by \(time)")
+        }
+        return L("→ \(String(Int(pace.projectedPercent.rounded())))% by reset")
+    }
+
+    static func riskColor(_ risk: String) -> Color {
+        switch risk {
+        case "over": Theme.over
+        case "at_risk": Dot.orange
+        default: Dot.ink2
         }
     }
 
     /// "resets in 2h 10m", or the day when it is more than two days away.
-    static func resetText(_ reset: Date, now: Date) -> String {
+    static func reset(_ reset: Date, now: Date) -> String {
         let s = reset.timeIntervalSince(now)
         if s <= 0 { return L("resetting") }
         if s > 2 * 86400 { return L("resets \(reset.formatted(.dateTime.weekday(.abbreviated).day()))") }
         return L("resets in \(Format.duration(Int64(s), hour: L("h"), minute: L("m")))")
+    }
+}
+
+/// Claude Code's sub-agents in the last hour, far past this user's usual agent hour.
+struct BurstTile: View {
+    let burst: Snapshot.Burst
+    @Environment(\.currency) private var currency
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "bolt.fill").font(.system(size: 12)).foregroundStyle(Dot.orange).padding(.top, 1)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(L("\(Theme.providerName(burst.provider)) sub-agents: \(Format.multiple(burst.factor)) your usual hour"))
+                    .font(Dot.row).fixedSize(horizontal: false, vertical: true)
+                Text(verbatim: detail).font(Dot.small).foregroundStyle(Dot.ink2)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, Dot.padding)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .dotTile()
+        .help(L("Sub-agent tokens since \(burst.since.formatted(date: .omitted, time: .shortened)), against the median of your earlier agent hours."))
+        .accessibilityElement(children: .combine)
+    }
+
+    private var detail: String {
+        var parts = [L("\(Format.tokens(burst.tokens)) tokens"), L("last hour")]
+        if burst.cost > 0 {
+            parts.insert("~" + Format.money(burst.cost, in: currency) + (burst.unpricedTokens > 0 ? "+" : ""), at: 1)
+        }
+        return parts.joined(separator: " · ")
     }
 }

@@ -12,6 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var core: CoreClient?
     private var statusItem: StatusItemController?
     private var budget: BudgetWatcher?
+    private var limitWatcher: LimitWatcher?
     private var hotKey: HotKey?
     private var coreURL: URL?
     private var settingsWindow: NSWindow?
@@ -36,6 +37,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let item = StatusItemController(store: store, prefs: prefs, actions: actions)
         statusItem = item
         budget = BudgetWatcher(store: store, prefs: prefs)
+        limitWatcher = LimitWatcher(store: store, prefs: prefs)
         store.onDone = { [weak self] done in self?.turnFinished(done) }
 
         guard let binary = Bundle.main.url(forAuxiliaryExecutable: "burnrate-core") else {

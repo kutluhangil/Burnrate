@@ -51,4 +51,9 @@ public final class UsageStore {
     public var leadProvider: String? { working.max { $0.lastEventAt < $1.lastEventAt }?.provider }
 
     public func period(_ id: String) -> Snapshot.Period? { snapshot?.periods[id] }
+
+    /// Every limit window, one card each; the network quota only when it is turned on.
+    public func limitCards(network: Bool) -> [LimitCard] {
+        LimitBoard.cards(limits: snapshot?.measuredLimits ?? [], quota: network ? quota : nil)
+    }
 }
