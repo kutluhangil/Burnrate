@@ -87,8 +87,8 @@ button.accent-pill {{ background-color: #1e8a9c; color: white; border-radius: 99
 .dottiles-prefs .boxed-list, .dottiles-ground .boxed-list {{
   background-color: @glass; color: white; border-radius: 14px; box-shadow: none; border: none;
 }}
-.dottiles-prefs .boxed-list row, .dottiles-ground .boxed-list row {{ color: white; background: none; }}
-.dottiles-prefs .boxed-list row:hover, .dottiles-ground .boxed-list row:hover {{ background-color: rgba(255, 255, 255, 0.05); }}
+.dottiles-prefs .boxed-list > row, .dottiles-ground .boxed-list > row {{ color: white; background: none; }}
+.dottiles-prefs .boxed-list > row:hover, .dottiles-ground .boxed-list > row:hover {{ background-color: rgba(255, 255, 255, 0.05); }}
 .dottiles-prefs .boxed-list .subtitle, .dottiles-ground .boxed-list .subtitle,
 .dottiles-prefs .boxed-list .dim-label, .dottiles-ground .boxed-list .dim-label {{ color: rgba(255, 255, 255, 0.54); }}
 .dottiles-prefs .boxed-list .ok, .dottiles-ground .boxed-list .ok {{ color: #6fe0a8; }}
