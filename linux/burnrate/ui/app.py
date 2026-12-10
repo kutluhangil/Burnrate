@@ -6,11 +6,12 @@ import json
 import locale
 import shutil
 import sys
+import time
 from datetime import datetime
 
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 
-from .. import APP_ID, __version__, board, fmt, legacy
+from .. import APP_ID, __version__, board, fmt, legacy, popup
 from ..budget import BudgetWatcher
 from ..config import Preferences
 from ..core import CoreProcess, find_core
@@ -73,6 +74,8 @@ class UsageApp(Adw.Application):
         self._tray_ready = False
         self._bg_wait_id = 0
         self._window_dirty = False
+        self.popup = False        # the panel is a tray drop-down (layer shell), not a normal window
+        self._popup_click: tuple[int, int] | None = None
         self._menu_sig = None
         self._icon_sig = None
         self._told_limits: set[str] = set()
@@ -84,6 +87,7 @@ class UsageApp(Adw.Application):
     def do_startup(self):
         Adw.Application.do_startup(self)
         theme.install(Gdk.Display.get_default())
+        self.popup = popup.supported()
         for name, handler, accels in (
             ("preferences", lambda *_a: self.show_preferences(), ["<Control>comma"]),
             ("refresh", lambda *_a: self.refresh(), ["<Control>r"]),
@@ -443,9 +447,9 @@ class UsageApp(Adw.Application):
 
     # Window ----------------------------------------------------------------
 
-    def show_window(self):
+    def show_window(self, click: tuple[int, int] | None = None):
         if self.window is None:
-            self.window = UsageWindow(self, self.state)
+            self.window = UsageWindow(self, self.state, popup=self.popup)
             self.window.connect("close-request", self._on_close)
             self.window.connect("map", lambda *_a: self._sync_docker())
             self.window.connect("unmap", lambda *_a: self._stop_docker())
@@ -454,16 +458,22 @@ class UsageApp(Adw.Application):
             self._window_dirty = False
             self.window.refresh()
         opening = not self.window.get_visible()
+        if self.popup and opening:
+            if click is not None:
+                self._popup_click = click
+            popup.place(self.window, self._popup_click, self.window.SIZE)
         self.window.present()
         if opening:
             self.window.opened()  # after present: animations on an unmapped widget skip to the end
         self._hold(False)
 
-    def toggle_window(self):
+    def toggle_window(self, x: int = 0, y: int = 0):
+        if self.popup and self.window and time.monotonic() - self.window.hidden_at < 0.4:
+            return  # the click on the icon took the focus and closed the drop-down: it stays closed
         if self.window and self.window.get_visible() and self.window.is_active():
             self.window.close()
         else:
-            self.show_window()
+            self.show_window((x, y) if (x, y) != (0, 0) else None)
 
     def _on_close(self, window):
         if self.prefs.run_in_background and self.tray and self.tray.available:
@@ -534,6 +544,7 @@ class UsageApp(Adw.Application):
 
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv if argv is None else argv
+    popup.forget_preload()
     try:
         locale.setlocale(locale.LC_ALL, "")  # day and month names in the desktop's language
     except locale.Error:

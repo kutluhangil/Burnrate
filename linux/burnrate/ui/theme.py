@@ -33,6 +33,9 @@ window.dottiles headerbar, .dottiles-ground headerbar {{
 }}
 window.dottiles headerbar .title {{ font-weight: 700; }}
 .num {{ font-feature-settings: "tnum"; }}
+window.dottiles.popup {{ background: none; box-shadow: none; }}
+window.dottiles.popup .popup-frame {{ background: {_GROUND}; color: @sand_ink; border-radius: 16px;
+                                     border: 1px solid rgba(29, 24, 19, 0.18); }}
 
 /* Tiles */
 .tile {{ background-color: @glass; border-radius: 18px; padding: 14px; color: white;

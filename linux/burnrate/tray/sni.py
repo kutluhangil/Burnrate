@@ -101,7 +101,7 @@ def separator() -> MenuItem:
 class TrayIcon:
     """One status item; `available` turns True once a tray host accepted it."""
 
-    def __init__(self, title: str, on_activate: Callable[[], None]):
+    def __init__(self, title: str, on_activate: Callable[[int, int], None]):
         self.title = title
         self.on_activate = on_activate
         self.available = False
@@ -258,7 +258,8 @@ class TrayIcon:
 
     def _item_call(self, _bus, _sender, _path, _iface, method, _params, invocation):
         if method in ("Activate", "SecondaryActivate"):
-            GLib.idle_add(lambda: (self.on_activate(), False)[1])
+            x, y = _params.unpack()  # where the icon is, in screen coordinates (0, 0 if the host has none)
+            GLib.idle_add(lambda: (self.on_activate(x, y), False)[1])
         invocation.return_value(None)
 
     # com.canonical.dbusmenu --------------------------------------------------

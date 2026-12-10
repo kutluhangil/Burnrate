@@ -6,9 +6,11 @@ from __future__ import annotations
 
 from datetime import date
 
-from gi.repository import Adw, Gio, GLib, Gtk, Pango
+import time
 
-from .. import board, fmt
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango
+
+from .. import board, fmt, popup as layer
 from ..board import PERIOD_NAMES
 from ..i18n import _, decimal
 from .chart import UsageChart
@@ -19,9 +21,13 @@ HALF = ("tokens", "active")
 
 
 class UsageWindow(Adw.ApplicationWindow):
-    def __init__(self, app, state):
-        super().__init__(application=app, title="Burnrate", default_width=400, default_height=780,
-                         css_classes=["dottiles"])
+    SIZE = (400, 780)
+
+    def __init__(self, app, state, popup: bool = False):
+        super().__init__(application=app, title="Burnrate", default_width=self.SIZE[0],
+                         default_height=self.SIZE[1], css_classes=["dottiles"])
+        self.popup = popup
+        self.hidden_at = 0.0  # when the drop-down last closed itself (monotonic seconds)
         self.state = state
         # While the ⋮ menu is open the panel is not rebuilt: that would take the menu away under the
         # pointer. A rebuild asked for meanwhile runs once the menu closes.
@@ -43,14 +49,37 @@ class UsageWindow(Adw.ApplicationWindow):
         self.term_label: Gtk.Label | None = None
 
         self.body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, margin_start=14, margin_end=14,
-                            margin_top=4, margin_bottom=14)
+                            margin_top=14 if popup else 4, margin_bottom=14)
         self.scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True, child=self.body)
         view = Adw.ToolbarView(content=self.scroll)
-        view.add_top_bar(Adw.HeaderBar())
+        if popup:
+            # The tray drop-down: no title bar, rounded like the macOS panel, closed by Esc or by
+            # clicking anywhere else, as a menu would be.
+            layer.init(self)
+            self.add_css_class("popup")
+            view.add_css_class("popup-frame")
+            view.set_overflow(Gtk.Overflow.HIDDEN)
+            keys = Gtk.EventControllerKey()
+            keys.connect("key-pressed", self._on_key)
+            self.add_controller(keys)
+            self.connect("notify::is-active", self._on_active)
+        else:
+            view.add_top_bar(Adw.HeaderBar())
         self.set_content(view)
         self.connect("map", lambda *_a: self._start_terminal())
         self.connect("unmap", lambda *_a: self._stop_terminal())
         self.refresh()
+
+    def _on_key(self, _ctl, keyval, _code, _state) -> bool:
+        if keyval == Gdk.KEY_Escape and not self.get_visible_dialog():
+            self.close()
+            return True
+        return False
+
+    def _on_active(self, *_a) -> None:
+        if not self.is_active() and self.get_visible() and not self.get_visible_dialog():
+            self.hidden_at = time.monotonic()
+            self.close()
 
     def _on_menu(self, button, _pspec) -> None:
         self.menu_open = button.get_active()
