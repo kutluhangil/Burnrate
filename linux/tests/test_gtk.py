@@ -137,6 +137,24 @@ class WindowTest(unittest.TestCase):
         dialog.rebuild("layout")
         self.assertEqual(dialog.get_visible_page_name(), "layout")
 
+    def test_budget_takes_cents(self):
+        from burnrate.ui.preferences import PreferencesDialog
+        saved = os.environ.get("XDG_CONFIG_HOME")
+        with tempfile.TemporaryDirectory() as tmp:
+            os.environ["XDG_CONFIG_HOME"] = tmp  # the row saves the setting: never into the real one
+            try:
+                state = self.state()
+                dialog = PreferencesDialog(state, lambda: None, lambda: None)
+                row = dialog._amount("Daily limit", "daily_budget", None)
+                row.set_value(0.4)
+                self.assertAlmostEqual(state.prefs.daily_budget, 0.4)
+                self.assertTrue((Path(tmp) / "burnrate" / "settings.json").exists())
+            finally:
+                if saved is None:
+                    os.environ.pop("XDG_CONFIG_HOME", None)
+                else:
+                    os.environ["XDG_CONFIG_HOME"] = saved
+
     def test_welcome_window(self):
         from burnrate.config import Preferences
         from burnrate.ui.welcome import WelcomeWindow
