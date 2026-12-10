@@ -343,8 +343,12 @@ class UsageWindow(Adw.ApplicationWindow):
             unpriced = p.unpriced_tokens
             self.cost.count(self._shown_cost, p.cost, lambda v: self._cost_string(v, unpriced))
         self._shown_cost = p.cost
+        snap = self.state.snapshot
+        scanning = None
+        if snap.scan_state != "ready":  # the first scan is still reading the logs, as the Mac shows it
+            scanning = label(_("Scanning {p}%").format(p=int(snap.scan_progress * 100)), "foot", "scanning")
         return tile(tile_label(_("API list price"), _(PERIOD_NAMES[self.period])), self.cost,
-                    label(" · ".join(notes), "foot", wrap=True) if notes else None, spacing=8)
+                    label(" · ".join(notes), "foot", wrap=True) if notes else None, scanning, spacing=8)
 
     def _limits_tile(self) -> Gtk.Widget | None:
         boards = [b for b in self._board() if b.id in board.TOOL_TABS or any(c.kind != "derived" for c in b.windows)]

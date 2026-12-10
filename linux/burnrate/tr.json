@@ -145,6 +145,7 @@
   "Rescan all logs?": "Tüm kayıtlar yeniden taransın mı?",
   "Rescan all logs…": "Tüm kayıtları yeniden tara…",
   "Reset": "Sıfırla",
+  "Scanning {p}%": "Taranıyor %{p}",
   "Sessions": "Oturum",
   "Settings": "Ayarlar",
   "Show character": "Karakteri göster",
