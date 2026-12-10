@@ -24,6 +24,8 @@ final class StatusItemController: NSObject {
     private var lastFrame = ""
     private var hopStartedAt: Date?
     private var hopTimer: Timer?
+    private var textSecond = 0
+    private var visibility: MenuBarVisibility?
     private static let hopDuration: TimeInterval = 0.36
     private static let hopHeight: CGFloat = 3
 
@@ -45,7 +47,25 @@ final class StatusItemController: NSObject {
             button.setAccessibilityLabel("Burnrate")
         }
         panel.onClose = { [weak self] in self?.panelDidClose() }
+        watchVisibility()
         observe()
+    }
+
+    private var onScreen: Bool { visibility?.isVisible ?? true }
+
+    /// Nothing is drawn while the item cannot be seen, so the animation timer stops then.
+    private func watchVisibility() {
+        visibility = MenuBarVisibility(
+            window: { [weak self] in self?.item.button?.window },
+            onChange: { [weak self] visible in
+                guard let self else { return }
+                if visible {
+                    text = menuText
+                    render()
+                }
+                updateTimer()
+            }
+        )
     }
 
     // MARK: Rendering
@@ -143,9 +163,10 @@ final class StatusItemController: NSObject {
     }
 
     private var timerInterval: TimeInterval? {
+        guard onScreen else { return nil }
         if spriteAnimates {
             let clip = MenuBarSprites.clipInfo(working: store.isWorking, provider: lastProvider)
-            return 1.0 / clip.fps
+            return MenuBarSprites.stride(working: store.isWorking, smooth: prefs.smoothCharacter) / clip.fps
         }
         if textAnimates { return 1.0 }
         return nil
@@ -175,13 +196,18 @@ final class StatusItemController: NSObject {
             let duration = Double(clip.frames) / clip.fps
             phase = (phase + dt / duration).truncatingRemainder(dividingBy: 1)
         }
-        text = menuText
+        // Only the working timer changes the text between store updates, and it shows seconds.
+        let second = Int(Date().timeIntervalSinceReferenceDate)
+        if textAnimates, second != textSecond {
+            textSecond = second
+            text = menuText
+        }
         render()
     }
 
     /// A short jump when a turn finishes; skipped with no character or with Reduce Motion.
     func hop() {
-        guard spriteAnimates else { return }
+        guard spriteAnimates, onScreen else { return }
         hopStartedAt = Date()
         hopTimer?.invalidate()
         let t = Timer(timeInterval: 1.0 / 30, repeats: true) { [weak self] _ in

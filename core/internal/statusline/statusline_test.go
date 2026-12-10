@@ -210,3 +210,38 @@ func TestCommandQuotes(t *testing.T) {
 		t.Error("isOurs")
 	}
 }
+
+func TestHookMarksTheChainAndStopsInsideIt(t *testing.T) {
+	p := testPaths(t)
+	write(t, p.Settings, `{"statusLine":{"type":"command","command":"printf %s \"$BURNRATE_STATUSLINE_CHAIN\""}}`)
+	if err := Install(p, hookCmd); err != nil {
+		t.Fatal(err)
+	}
+	var out, errOut bytes.Buffer
+	if code := Hook(p, strings.NewReader(`{}`), &out, &errOut, time.Now()); code != 0 || out.String() != "1" {
+		t.Fatalf("exit %d, out %q: the chained command should see the mark", code, out.String())
+	}
+	t.Setenv(chainEnv, "1")
+	out.Reset()
+	if code := Hook(p, strings.NewReader(`{}`), &out, &errOut, time.Now()); code != 0 || out.Len() != 0 {
+		t.Fatalf("exit %d, out %q: a hook inside its own chain must not chain again", code, out.String())
+	}
+}
+
+func TestHookDoesNotChainOnceAnotherToolTookTheLineBack(t *testing.T) {
+	p := testPaths(t)
+	write(t, p.Settings, `{"statusLine":{"type":"command","command":"echo other"}}`)
+	if err := Install(p, hookCmd); err != nil {
+		t.Fatal(err)
+	}
+	// The other tool puts itself back and runs the hook as its own "next" status line.
+	write(t, p.Settings, `{"statusLine":{"type":"command","command":"echo other"}}`)
+	var out, errOut bytes.Buffer
+	payload := `{"rate_limits":{"five_hour":{"used_percentage":12,"resets_at":1785007800}}}`
+	if code := Hook(p, strings.NewReader(payload), &out, &errOut, time.Now()); code != 0 || out.Len() != 0 {
+		t.Fatalf("exit %d, out %q: the hook called the other tool back", code, out.String())
+	}
+	if st := limits.ReadStatusLine(p.State); st.RateLimits["five_hour"].UsedPercentage != 12 {
+		t.Errorf("the reading was not kept: %+v", st)
+	}
+}

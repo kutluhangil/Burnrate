@@ -20,7 +20,7 @@ struct TerminalPill: View {
     static let linePause = 1.1
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 20, paused: reduceMotion)) { context in
+        TimelineView(.animation(minimumInterval: 1 / Self.charsPerSecond, paused: reduceMotion)) { context in
             let frame = Self.frame(lines, at: reduceMotion ? 2.5 : context.date.timeIntervalSinceReferenceDate)
             VStack(alignment: .leading, spacing: 1) {
                 line(frame.previous, upTo: .max).opacity(0.4)

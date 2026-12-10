@@ -75,6 +75,10 @@ type Status struct {
 const (
 	maxPayload   = 4 << 20
 	chainTimeout = 10 * time.Second
+	// chainEnv marks the commands the hook starts. Another tool may take the status line back
+	// and run Burnrate as its own "next" command while Burnrate still chains to that tool: a hook
+	// that finds the mark is inside its own chain and stops there instead of looping forever.
+	chainEnv = "BURNRATE_STATUSLINE_CHAIN"
 )
 
 // Hook keeps the payload's rate limits and runs the previous status line command.
@@ -83,7 +87,10 @@ func Hook(p Paths, stdin io.Reader, stdout, stderr io.Writer, now time.Time) int
 	if next, changed := limits.Merge(limits.ReadStatusLine(p.State), payload, now); changed {
 		_ = limits.WriteStatusLine(p.State, next)
 	}
-	prev := previousCommand(p)
+	if os.Getenv(chainEnv) != "" {
+		return 0
+	}
+	prev := chainTarget(p)
 	if prev == "" {
 		return 0
 	}
@@ -91,6 +98,9 @@ func Hook(p Paths, stdin io.Reader, stdout, stderr io.Writer, now time.Time) int
 	defer cancel()
 	cmd := shell(ctx, prev)
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = bytes.NewReader(payload), stdout, stderr
+	cmd.Env = append(os.Environ(), chainEnv+"=1")
+	cmd.WaitDelay = time.Second
+	endWholeTree(cmd)
 	if err := cmd.Run(); err != nil {
 		var exit *exec.ExitError
 		if errors.As(err, &exit) {
@@ -224,6 +234,24 @@ func Check(p Paths) Status {
 		s.ReadingAt = &at
 	}
 	return s
+}
+
+// chainTarget is the command to run after the hook: the previous status line, but only while the
+// hook still owns Claude Code's status line. When another tool has taken it over and calls the
+// hook itself, running "the previous one" would call that tool again.
+func chainTarget(p Paths) string {
+	data, err := os.ReadFile(p.Settings)
+	if err != nil {
+		return ""
+	}
+	obj, err := parseObject(data)
+	if err != nil {
+		return ""
+	}
+	if line, ok := obj.get("statusLine"); !ok || !isOurs(commandOf(line)) {
+		return ""
+	}
+	return previousCommand(p)
 }
 
 func previousCommand(p Paths) string {

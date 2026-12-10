@@ -148,5 +148,26 @@ final class PreferencesTests {
         #expect(idle.size.width == busy.size.width)
         let withText = MenuBarRenderer.image(kind: .claude, state: SpriteState(), text: "$12.40")
         #expect(withText.size.width > 40)
+        // A drawn frame comes from the scaled-frame cache: drawing it twice gives the same pixels.
+        let rep1 = withText.bitmapRepresentation(), rep2 = withText.bitmapRepresentation()
+        #expect(rep1 != nil && rep1 == rep2)
+    }
+
+    @Test func characterSavesFramesUnlessSmooth() {
+        #expect(MenuBarSprites.stride(working: true, smooth: true) == 1)
+        #expect(MenuBarSprites.stride(working: true, smooth: false) == 2)
+        #expect(MenuBarSprites.stride(working: false, smooth: false) == 6)
+        let defaults = fresh()
+        let prefs = Preferences(defaults: defaults)
+        #expect(prefs.smoothCharacter == false)
+        prefs.smoothCharacter = true
+        #expect(Preferences(defaults: defaults).smoothCharacter)
+    }
+}
+
+private extension NSImage {
+    func bitmapRepresentation() -> Data? {
+        guard let cg = cgImage(forProposedRect: nil, context: nil, hints: nil) else { return nil }
+        return NSBitmapImageRep(cgImage: cg).representation(using: .png, properties: [:])
     }
 }

@@ -21,14 +21,19 @@ struct CharacterTab: View {
                     kind: prefs.character,
                     showText: prefs.showWorkingText,
                     showTimer: prefs.showWorkingTimer,
+                    smooth: prefs.smoothCharacter,
                     language: prefs.language
                 )
                 Spacer()
             }
             .padding(.vertical, 6)
             Rectangle().fill(Theme.tileStroke).frame(height: 0.5)
-            SettingsRow(label: L("Show in menu bar"), last: true) {
+            SettingsRow(label: L("Show in menu bar")) {
                 Toggle("", isOn: showCharacter).toggleStyle(.switch).controlSize(.small)
+            }
+            SettingsRow(label: L("Smooth animation"),
+                        detail: L("Every frame; uses more CPU, most with several displays"), last: true) {
+                Toggle("", isOn: $prefs.smoothCharacter).toggleStyle(.switch).controlSize(.small)
             }
         }
         .reveal(1, shown: shown)
@@ -64,6 +69,7 @@ private struct SpritePreview: View {
     let kind: Mascot
     let showText: Bool
     let showTimer: Bool
+    let smooth: Bool
     let language: AppLanguage
 
     var body: some View {
@@ -72,7 +78,9 @@ private struct SpritePreview: View {
             let working = t.truncatingRemainder(dividingBy: 8) < 4
             let clip = MenuBarSprites.clipInfo(working: working, provider: "claude")
             let duration = Double(clip.frames) / clip.fps
-            let phase = (t / duration).truncatingRemainder(dividingBy: 1)
+            // Shows the frames the menu bar shows: held for the stride, like the real item.
+            let step = MenuBarSprites.stride(working: working, smooth: smooth) / clip.fps
+            let phase = ((floor(t / step) * step) / duration).truncatingRemainder(dividingBy: 1)
             let state = SpriteState(phase: phase, working: working, provider: "claude")
             let img = MenuBarRenderer.previewImage(kind: kind, state: state, height: 44)
             let previewStart = Date(timeIntervalSinceReferenceDate: floor(t / 60) * 60)

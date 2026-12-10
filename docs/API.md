@@ -169,7 +169,10 @@ before with the same input and passes its output through, so their own status li
 - `burnrate-core statusline status`, and both commands above, print:
   `{ "installed": bool, "settings": path, "chained": bool, "other_command": bool, "reading_at": time|null }`
   (`chained`: the user's previous command runs behind the hook; `other_command`: another status line
-  is set and would be chained).
+  is set and would be chained). The hook runs the previous command only while Claude Code's status
+  line is still the hook, and marks it with `BURNRATE_STATUSLINE_CHAIN=1`; a hook started under that
+  mark does not chain again, so a tool that takes the line back and runs Burnrate as its own next
+  command cannot start a loop.
 - `burnrate-core limits` prints the current `limits` list once.
 - `burnrate-core docker` prints Docker's state once (see `docker` below).
 

@@ -82,6 +82,32 @@ private final class SpriteAtlas: @unchecked Sendable {
         widestAspect = loaded.values.map(\.info.aspect).max() ?? 1
     }
 
+    /// Frames already scaled to the size they are drawn at. The menu bar redraws its item for every
+    /// display on every frame; scaling the 181×88 sheet slice each time was most of the work.
+    private var scaled: [String: CGImage] = [:]
+    private let lock = NSLock()
+
+    func frame(_ clip: LoadedClip, index: Int, pixels: CGSize) -> CGImage? {
+        let w = Int(pixels.width.rounded()), h = Int(pixels.height.rounded())
+        guard w > 0, h > 0 else { return nil }
+        let key = "\(clip.info.id) \(index) \(w)x\(h)"
+        lock.lock()
+        defer { lock.unlock() }
+        if let hit = scaled[key] { return hit }
+        let slice = CGRect(x: index * clip.frameWidth, y: 0, width: clip.frameWidth, height: clip.frameHeight)
+        guard let source = clip.image.cropping(to: slice),
+              let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0,
+                                  space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        else { return nil }
+        ctx.interpolationQuality = .high
+        ctx.draw(source, in: CGRect(x: 0, y: 0, width: w, height: h))
+        guard let image = ctx.makeImage() else { return nil }
+        if scaled.count > 600 { scaled.removeAll(keepingCapacity: true) } // a few sizes × 86 frames
+        scaled[key] = image
+        return image
+    }
+
     func clip(working: Bool, provider: String) -> LoadedClip? {
         guard let manifest else { return nil }
         let id = working ? (manifest.working[provider] ?? manifest.defaultWorking) : manifest.idle
@@ -94,6 +120,18 @@ public enum MenuBarSprites {
 
     /// Width of the character's slot in the menu bar: the widest clip at the bar height.
     public static var slotWidth: CGFloat { ceil(size.height * SpriteAtlas.shared.widestAspect) }
+
+    /// How many sprite frames each shown frame moves on. Every redraw of the menu bar item is
+    /// rendered again for each display by AppKit, so the frame rate is most of the item's CPU:
+    /// by default the working clip shows every second frame and the sleeping one every sixth.
+    public static func stride(working: Bool, smooth: Bool) -> Double {
+        switch (working, smooth) {
+        case (true, true): 1
+        case (false, true): 3
+        case (true, false): 2
+        case (false, false): 6
+        }
+    }
 
     public static func clipInfo(working: Bool, provider: String) -> SpriteClipInfo {
         SpriteAtlas.shared.clip(working: working, provider: provider)?.info
@@ -110,9 +148,7 @@ public enum MenuBarSprites {
         guard kind != .none, let clip = SpriteAtlas.shared.clip(working: s.working, provider: s.provider) else { return }
         let wrapped = s.phase - floor(s.phase)
         let idx = min(max(Int(wrapped * Double(clip.info.frames)), 0), max(0, clip.info.frames - 1))
-        let sliceRect = CGRect(x: idx * clip.frameWidth, y: 0, width: clip.frameWidth, height: clip.frameHeight)
-        guard let slice = clip.image.cropping(to: sliceRect),
-              let ctx = NSGraphicsContext.current?.cgContext else { return }
+        guard let ctx = NSGraphicsContext.current?.cgContext else { return }
 
         let targetAspect = clip.info.aspect
         let rectAspect = rect.width / max(rect.height, 1)
@@ -125,9 +161,12 @@ public enum MenuBarSprites {
             drawRect = CGRect(x: rect.minX, y: rect.midY - h / 2, width: rect.width, height: h)
         }
 
+        let device = ctx.convertToDeviceSpace(drawRect.size)
+        let pixels = CGSize(width: abs(device.width), height: abs(device.height))
+        guard let image = SpriteAtlas.shared.frame(clip, index: idx, pixels: pixels) else { return }
         ctx.saveGState()
-        ctx.interpolationQuality = .high
-        ctx.draw(slice, in: drawRect.offsetBy(dx: 0, dy: s.lift))
+        ctx.interpolationQuality = .medium
+        ctx.draw(image, in: drawRect.offsetBy(dx: 0, dy: s.lift))
         ctx.restoreGState()
     }
 }

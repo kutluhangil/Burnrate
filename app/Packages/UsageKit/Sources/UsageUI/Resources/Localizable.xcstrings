@@ -1409,6 +1409,16 @@
         }
       }
     },
+    "Every frame; uses more CPU, most with several displays": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her kare; daha çok işlemci kullanır, en çok birden fazla ekranda"
+          }
+        }
+      }
+    },
     "Every tool, this Mac and Docker": {
       "localizations": {
         "tr": {
@@ -2899,6 +2909,16 @@
         }
       }
     },
+    "Smooth animation": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akıcı animasyon"
+          }
+        }
+      }
+    },
     "SoC": {
       "localizations": {
         "tr": {
@@ -3654,7 +3674,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ dolar"
+            "value": "dolma saati %@"
           }
         }
       }

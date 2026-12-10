@@ -36,6 +36,8 @@ public final class Preferences {
     public var character: Mascot { didSet { defaults.set(character.rawValue, forKey: "character") } }
     public var showWorkingText: Bool { didSet { defaults.set(showWorkingText, forKey: "showWorkingText") } }
     public var showWorkingTimer: Bool { didSet { defaults.set(showWorkingTimer, forKey: "showWorkingTimer") } }
+    /// Every frame of the character instead of every second one; off by default to save CPU.
+    public var smoothCharacter: Bool { didSet { defaults.set(smoothCharacter, forKey: "smoothCharacter") } }
     public var sound: CompletionSound { didSet { defaults.set(sound.rawValue, forKey: "sound") } }
     /// Provider ids the core should skip.
     public var disabledProviders: Set<String> { didSet { defaults.set(Array(disabledProviders).sorted(), forKey: "disabled") } }
@@ -98,6 +100,7 @@ public final class Preferences {
         character = Mascot.fromStored(defaults.string(forKey: "character"))
         showWorkingText = defaults.object(forKey: "showWorkingText") as? Bool ?? true
         showWorkingTimer = defaults.bool(forKey: "showWorkingTimer")
+        smoothCharacter = defaults.bool(forKey: "smoothCharacter")
         sound = defaults.string(forKey: "sound").flatMap(CompletionSound.init) ?? .longTurns
         disabledProviders = Set(defaults.stringArray(forKey: "disabled") ?? [])
         refreshPrices = defaults.object(forKey: "refreshPrices") as? Bool ?? true
