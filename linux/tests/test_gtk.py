@@ -142,6 +142,39 @@ class WindowTest(unittest.TestCase):
             self.assertEqual(done, [True])
             self.assertTrue(prefs.onboarding_done)
 
+    def test_welcome_follows_the_first_scan(self):
+        from burnrate.config import Preferences
+        from burnrate.ui.welcome import WelcomeWindow
+        Adw.init()
+        with tempfile.TemporaryDirectory() as tmp:
+            os.environ["XDG_CONFIG_HOME"] = tmp
+            state = self.state()
+            ready = state.snapshot
+            state.snapshot = None  # first start: the window opens before the core's first snapshot
+            app = Adw.Application(application_id="io.github.kutluhangil.Burnrate.TestWelcomeScan")
+            win = WelcomeWindow(app, Preferences(), tray_available=True, on_done=None, state=state)
+            win.start_button.emit("clicked")
+            self.assertEqual(win.step, 1)
+            self.assertIn("Looking…", _subtitles(win.steps[1]))
+            self.assertNotIn("Not found on this computer", _subtitles(win.steps[1]))
+            state.snapshot = ready
+            win.refresh_data()
+            self.assertEqual(win.step, 1)
+            self.assertIs(win.stack.get_visible_child(), win.steps[1])
+            subtitles = _subtitles(win.steps[1])
+            self.assertNotIn("Looking…", subtitles)
+            self.assertTrue(any(t.startswith("Found") for t in subtitles), subtitles)
+            page = win.steps[1]
+            win.refresh_data()  # nothing changed: the page is kept
+            self.assertIs(win.steps[1], page)
+
+
+def _subtitles(widget):
+    out = [widget.get_subtitle()] if isinstance(widget, Adw.ActionRow) else []
+    for child in _children(widget):
+        out += _subtitles(child)
+    return out
+
 
 def _children(box):
     child = box.get_first_child()

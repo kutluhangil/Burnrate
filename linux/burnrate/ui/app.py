@@ -189,6 +189,8 @@ class UsageApp(Adw.Application):
                 self.state.problems.pop("core", None)
                 self._check_budget(event)
                 self._check_limits(event)
+            if self.welcome_window is not None:
+                self.welcome_window.refresh_data()
         elif isinstance(event, list):
             self.state.sessions = event
             if self.state.working:
