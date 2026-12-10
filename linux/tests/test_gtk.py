@@ -31,6 +31,14 @@ class TrayTest(unittest.TestCase):
                 self.assertEqual(len(data), 22 * 22 * 4)
                 self.assertTrue(any(data[i] for i in range(0, len(data), 4)), provider)  # some opaque pixels
 
+    def test_pixmap_variant_matches_generic_build(self):
+        from burnrate.tray import sni, sprites
+        pixmaps = [(n, n, sprites.argb_bytes(sprites.render("lottie", 0.3, True, n))) for n in (22, 44)]
+        fast = sni.pixmap_variant(pixmaps)
+        self.assertEqual(fast.get_type_string(), "a(iiay)")
+        self.assertTrue(fast.equal(GLib.Variant("a(iiay)", pixmaps)))
+        self.assertTrue(sni.pixmap_variant([]).equal(GLib.Variant("a(iiay)", [])))
+
     def test_walk_frames_differ(self):
         from burnrate.tray import sprites
         a = sprites.argb_bytes(sprites.render("lottie", 0.1, True, 22))
