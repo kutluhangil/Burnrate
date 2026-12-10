@@ -95,6 +95,18 @@ class WindowTest(unittest.TestCase):
         self.assertIsNone(win.cost)  # a tool page has no cost tile
         self.assertGreater(len(list(_children(win.body))), 3)
 
+    def test_tab_shortcuts(self):
+        from burnrate.ui.window import UsageWindow
+        state = self.state()
+        win = UsageWindow(self.app("Keys", state), state)
+        tools = [t for t in win.tabs if t != "overview"]
+        win.open_nth_tab(2)
+        self.assertEqual(win.tab, tools[0])
+        win.open_nth_tab(1)
+        self.assertEqual(win.tab, "overview")
+        win.open_nth_tab(len(tools) + 2)  # no such tab: nothing changes
+        self.assertEqual(win.tab, "overview")
+
     def test_every_tile_currency_and_settings(self):
         from burnrate.model import parse_event
         from burnrate.ui.preferences import PreferencesDialog

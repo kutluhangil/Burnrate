@@ -46,7 +46,32 @@ class UsageWindow(Adw.ApplicationWindow):
         self.set_content(view)
         self.connect("map", lambda *_a: self._start_terminal())
         self.connect("unmap", lambda *_a: self._stop_terminal())
+        self.add_controller(self._shortcuts())
         self.refresh()
+
+    def _shortcuts(self) -> Gtk.ShortcutController:
+        """Esc closes the window and Ctrl+1–4 open Overview and the tool tabs, as ⌘1–4 do on the Mac.
+        In the bubble phase, so an open dialog or menu gets Esc first."""
+        keys = Gtk.ShortcutController(propagation_phase=Gtk.PropagationPhase.BUBBLE)
+
+        def add(trigger: str, run) -> None:
+            keys.add_shortcut(Gtk.Shortcut(trigger=Gtk.ShortcutTrigger.parse_string(trigger),
+                                           action=Gtk.CallbackAction.new(lambda *_a: run() or True)))
+
+        add("Escape", self.escape)
+        for n in range(1, 5):
+            add(f"<Control>{n}", lambda n=n: self.open_nth_tab(n))
+        return keys
+
+    def escape(self) -> None:
+        if not self.get_visible_dialog():
+            self.close()
+
+    def open_nth_tab(self, n: int) -> None:
+        """Ctrl+n: Overview first, then the tool tabs in their order."""
+        tabs = ["overview", *self._tool_tabs()]
+        if 1 <= n <= len(tabs):
+            self.open_tab(tabs[n - 1])
 
     # Building ---------------------------------------------------------------------------------
 
