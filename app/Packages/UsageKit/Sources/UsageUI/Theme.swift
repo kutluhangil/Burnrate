@@ -4,7 +4,7 @@ import SwiftUI
 /// Shared sizes, fonts and colours. The look itself is DotTiles (`Dot`, DotTiles.swift): a sand
 /// panel, black glass tiles and white ink. These names are what the tiles use for their ink.
 public enum Theme {
-    public static let panelWidth: CGFloat = 340
+    public static let panelWidth: CGFloat = 360
     public static let panelRadius: CGFloat = 22
     static let padding: CGFloat = 14
     static let gap: CGFloat = 10
@@ -49,6 +49,11 @@ public enum Theme {
         case "copilot": NSColor(hex: 0xF2C14E)     // gold
         default: .secondaryLabelColor
         }
+    }
+
+    /// A project's name as the panel shows it: sessions run in the home folder read "Home folder", not "~".
+    static func projectName(_ name: String) -> String {
+        name == "~" ? L("Home folder") : name
     }
 
     public static func providerName(_ id: String) -> String {

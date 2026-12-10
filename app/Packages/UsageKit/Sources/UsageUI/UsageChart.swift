@@ -6,17 +6,22 @@ import UsageCore
 struct UsageChart: View {
     let bars: [ChartBar]
     let period: String
+    var barHeight: CGFloat = 44
+    var stretch = false
     @State private var hovered: Int?
+    @State private var width: CGFloat = Theme.panelWidth - 2 * (Theme.padding + Dot.padding)
     @Environment(\.currency) private var currency
 
     private var monthly: Bool { bars.first?.id.count == 7 }
 
     var body: some View {
-        Tile(title: L("Spend"), chip: monthly ? L("Monthly") : L("Daily")) {
+        Tile(title: L("Spend"), chip: monthly ? L("Monthly") : L("Daily"), stretch: stretch) {
             VStack(alignment: .leading, spacing: 6) {
-                DrawIn { StepBars(values: bars.map(\.cost), height: 44, lit: hovered, progress: $0) }
+                if stretch { Spacer(minLength: 0) }
+                DrawIn { StepBars(values: bars.map(\.cost), height: barHeight, lit: hovered, progress: $0) }
                     .id(period)
                     .contentShape(Rectangle())
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
                     .onContinuousHover { phase in
                         switch phase {
                         case .active(let p): hovered = index(at: p.x)
@@ -29,8 +34,7 @@ struct UsageChart: View {
     }
 
     private func index(at x: CGFloat) -> Int? {
-        guard !bars.isEmpty else { return nil }
-        let width = Theme.panelWidth - 2 * (Theme.padding + Dot.padding)
+        guard !bars.isEmpty, width > 0 else { return nil }
         return min(bars.count - 1, max(0, Int(x / (width / CGFloat(bars.count)))))
     }
 

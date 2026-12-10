@@ -137,7 +137,7 @@ private struct StorageDetail: View {
             VStack(alignment: .leading, spacing: 9) {
                 ForEach(snapshot.volumes, id: \.mountPoint) { v in
                     VStack(alignment: .leading, spacing: 4) {
-                        DetailRow(label: v.mountPoint, value: L("\(MacText.bytes(v.availableBytes)) free of \(MacText.bytes(v.totalBytes))"),
+                        DetailRow(label: v.mountPoint, value: L("\(MacText.diskBytes(v.availableBytes)) free of \(MacText.diskBytes(v.totalBytes))"),
                                   valueColor: v.availableBytes < MacText.lowDisk ? Theme.over : Dot.ink)
                         ShareBar(percent: v.usedPercent, color: v.availableBytes < MacText.lowDisk ? Theme.over : Dot.ink)
                     }

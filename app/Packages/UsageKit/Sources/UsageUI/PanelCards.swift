@@ -11,6 +11,8 @@ struct Summary: View {
     let budget: Double
     let scanning: Bool
     let progress: Double
+    /// Grows to the height it is offered, so it ends level with a tile beside it.
+    var stretch = false
     @Environment(\.currency) private var currency
 
     var body: some View {
@@ -42,7 +44,7 @@ struct Summary: View {
         .font(Dot.small)
         .foregroundStyle(Dot.ink2)
         .padding(Dot.padding)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: stretch ? .infinity : nil, alignment: .topLeading)
         .dotTile()
     }
 

@@ -9,6 +9,11 @@ import UsageCore
 struct SessionsSection: View {
     let sessions: [LiveSession]
     @State private var open: Set<String> = []
+    @State private var more = false
+
+    /// Rows shown folded, and the most shown unfolded.
+    static let folded = 3
+    static let most = 10
 
     private var sorted: [LiveSession] {
         sessions.sorted { a, b in a.isWorking != b.isWorking ? a.isWorking : a.lastEventAt > b.lastEventAt }
@@ -18,14 +23,41 @@ struct SessionsSection: View {
         Tile(title: L("Sessions"), chip: String(sessions.count)) {
             TimelineView(.periodic(from: .now, by: 30)) { context in
                 VStack(spacing: 9) {
-                    ForEach(sorted.prefix(6)) { s in
+                    ForEach(sorted.prefix(more ? Self.most : Self.folded)) { s in
                         SessionRow(session: s, now: context.date, open: open.contains(s.id))
                             .contentShape(Rectangle())
                             .onTapGesture { toggle(s.id) }
+                            .transition(.opacity.combined(with: .move(edge: .top)))
                     }
+                    if sessions.count > Self.folded { moreButton }
                 }
             }
         }
+    }
+
+    /// "4 more ⌄" folded, "Fewer ⌃" unfolded; past ten, how many are left out.
+    private var moreButton: some View {
+        let hidden = min(sessions.count, Self.most) - Self.folded
+        return Button {
+            withAnimation(.spring(response: 0.38, dampingFraction: 0.86)) { more.toggle() }
+        } label: {
+            HStack(spacing: 5) {
+                Text(verbatim: more ? L("Fewer") : L("\(String(hidden)) more"))
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 8, weight: .semibold))
+                    .rotationEffect(.degrees(more ? 180 : 0))
+                Spacer(minLength: 4)
+                if more && sessions.count > Self.most {
+                    Text(verbatim: L("+\(String(sessions.count - Self.most)) not shown"))
+                }
+            }
+            .font(Theme.small)
+            .foregroundStyle(Theme.secondary)
+            .padding(.top, 2)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(more ? L("Show fewer sessions") : L("Show \(String(hidden)) more sessions"))
     }
 
     private func toggle(_ id: String) {

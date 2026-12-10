@@ -30,8 +30,9 @@ final class PreferencesTests {
         prefs.plans = ["copilot": "pro", "claude": "max-5x"]
         #expect(prefs.coreFlags == ["--offline", "--plan", "claude=max-5x,copilot=pro"])
         #expect(prefs.limitAlerts)
-        // The Mac section is on and open; the menu bar temperature is opt-in.
-        #expect(prefs.showMac && prefs.macOpen && !prefs.menuTemperature && prefs.showDocker)
+        // The Mac section is on and open; the menu bar temperature and Docker are opt-in.
+        #expect(prefs.showMac && prefs.macOpen && !prefs.menuTemperature && !prefs.showDocker)
+        #expect(prefs.panelOrder == PanelTile.allCases && prefs.hiddenTiles == PanelTile.hiddenByDefault)
         prefs.manualRates["TRY"] = 40
         #expect(prefs.display(fx: nil) == CurrencyDisplay(code: "TRY", rate: 40))
     }
@@ -48,11 +49,38 @@ final class PreferencesTests {
         a.showMac = false
         a.macOpen = false
         a.menuTemperature = true
-        a.showDocker = false
+        a.showDocker = true
+        a.panelOrder = [.mac] + PanelTile.allCases.filter { $0 != .mac }
         let b = Preferences(defaults: d)
         #expect(b.character == .none && !b.showWorkingText && b.showWorkingTimer && b.monthlySubscription == 220)
         #expect(b.plans == ["claude": "pro"] && !b.limitAlerts)
-        #expect(!b.showMac && !b.macOpen && b.menuTemperature && !b.showDocker)
+        #expect(!b.showMac && !b.macOpen && b.menuTemperature && b.showDocker)
+        #expect(b.visibleTiles.first == .cost && b.panelOrder.first == .mac)
+    }
+
+    @Test func layoutCarriesOverTheOldSwitches() {
+        let d = fresh()
+        d.set(true, forKey: "showProjects")
+        d.set(false, forKey: "showMac")
+        d.set(true, forKey: "showDocker")
+        let prefs = Preferences(defaults: d)
+        // Docker starts off even where its old switch was on by default.
+        #expect(prefs.hiddenTiles == [.mac, .docker, .coverage])
+        prefs.resetLayout()
+        #expect(prefs.hiddenTiles == PanelTile.hiddenByDefault && prefs.panelOrder == PanelTile.allCases)
+    }
+
+    @Test func storedOrderKeepsNewTilesInPlace() {
+        // A partial order with a duplicate and an unknown name.
+        let order = PanelTile.order(from: ["sessions", "cost", "tools", "cost", "gone"])
+        // Each missing box goes after the one it follows by default.
+        #expect(order == [.sessions, .mac, .docker, .coverage, .cost, .limits, .tokens, .active, .spend, .tools, .projects])
+    }
+
+    @Test func halfTilesShareARow() {
+        #expect(PanelTile.rows([.cost, .tokens, .active, .spend]) == [[.cost], [.tokens, .active], [.spend]])
+        #expect(PanelTile.rows([.tokens, .spend, .active]) == [[.tokens], [.spend], [.active]])
+        #expect(PanelTile.rows([.active, .tokens]) == [[.active, .tokens]])
     }
 
     @Test func upgradesLegacyMascotNames() {

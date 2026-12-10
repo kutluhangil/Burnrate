@@ -283,3 +283,45 @@ struct PanelSnapshotTests {
                     startedAt: .now.addingTimeInterval(-1500), lastEventAt: .now.addingTimeInterval(-240)),
     ]
 }
+
+extension PanelSnapshotTests {
+    /// Settings › Layout with Limits moved to the top and Docker added.
+    @Test func rendersLayoutSettings() async throws {
+        guard let dir = ProcessInfo.processInfo.environment["BURNRATE_SNAPSHOT_DIR"] else { return }
+        _ = NSApplication.shared
+        let name = UserDefaults.testSuiteName("burnrate-snapshot")
+        let defaults = UserDefaults(suiteName: name)!
+        defer { defaults.removeTestSuite(name) }
+        let prefs = Preferences(defaults: defaults)
+        prefs.panelOrder = [.limits, .cost] + PanelTile.allCases.filter { $0 != .limits && $0 != .cost }
+        prefs.showDocker = true
+        try await render(SettingsView(prefs: prefs, store: UsageStore(), rescan: {}, tab: .layout),
+                         to: URL(fileURLWithPath: dir).appendingPathComponent("settings-layout.png"))
+    }
+
+    /// Everything on at once on a short screen: five live limits three across, the Mac with its four
+    /// small boxes in a row, more sessions than fit folded, and the page scrolling under the header.
+    @Test func rendersCrowdedPanel() async throws {
+        guard let dir = ProcessInfo.processInfo.environment["BURNRATE_SNAPSHOT_DIR"] else { return }
+        _ = NSApplication.shared
+        let name = UserDefaults.testSuiteName("burnrate-snapshot")
+        let defaults = UserDefaults(suiteName: name)!
+        defer { defaults.removeTestSuite(name) }
+        let prefs = Preferences(defaults: defaults)
+        let store = UsageStore()
+        store.handle(.snapshot(try Self.snapshotWithLiveLimits()))
+        let tools = ["claude", "codex", "antigravity"]
+        let many: [LiveSession] = (0..<12).map { (i: Int) -> LiveSession in
+            let last = Date.now.addingTimeInterval(-60 * Double(i + 1))
+            return LiveSession(provider: tools[i % 3], project: "Project-" + String(i + 1), state: i == 0 ? "working" : "idle",
+                               startedAt: .now.addingTimeInterval(-3600), lastEventAt: last)
+        }
+        store.handle(.activity(many))
+        let mac = MacMonitor(preview: try Self.macSnapshot(), cpuHistory: Self.cpuHistory, gpuHistory: Self.gpuHistory)
+        for (file, height) in [("panel-crowded", CGFloat.infinity), ("panel-crowded-short", 760)] {
+            let panel = PanelView(store: store, prefs: prefs, actions: PanelActions(openSettings: {}, quit: {}), mac: mac,
+                                  page: "overview")
+            try await render(PanelRoot(panel: panel, maxHeight: height), to: URL(fileURLWithPath: dir).appendingPathComponent("\(file).png"))
+        }
+    }
+}

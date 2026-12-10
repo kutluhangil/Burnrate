@@ -28,7 +28,7 @@ public struct Health: Codable, Sendable, Equatable {
         var pressure: Pressure?
         /// Used share of the startup volume.
         var diskPercent: Double?
-        /// Hottest CPU sensor, °C.
+        /// The CPU sensors' average, °C.
         var cpuCelsius: Double?
         /// Read + write, MB/s.
         var ioMBPerSec: Double?

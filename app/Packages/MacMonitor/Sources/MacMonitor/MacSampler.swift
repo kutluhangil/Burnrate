@@ -31,7 +31,7 @@ final class MacSampler {
             memoryPercent: memory?.usedPercent,
             pressure: memory?.pressure,
             diskPercent: volumes.first { $0.startup }?.usedPercent,
-            cpuCelsius: thermal.cpu?.max,
+            cpuCelsius: thermal.cpu?.average,
             ioMBPerSec: diskIO.map { ($0.readBytesPerSec + $0.writeBytesPerSec) / 1e6 },
             smartFailing: smart?.failing ?? false
         ))

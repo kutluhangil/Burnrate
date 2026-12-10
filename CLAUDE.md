@@ -86,6 +86,8 @@ on only in the one-time migrations (`core/internal/paths`, `UsageUI/LegacyDefaul
   variant. Languages: English (default) and Turkish.
 - The panel has tabs: Overview, then Claude, Codex and Antigravity pages (`PanelTabs`, `ProviderPage`).
   It opens on the working tool's page unless "Open on the tool at work" is off.
+- Overview's boxes follow `Preferences.panelOrder` / `hiddenTiles` (`PanelTile`), arranged in Settings › Layout; `showMac`/`showDocker`/`showProjects`/`showCoverage` are views of `hiddenTiles`. Docker starts hidden.
+- `PanelColumn` keeps header and tabs at the top, the footer at the bottom and scrolls the page past `panelMaxHeight`; `PanelWindow` pins the top edge and animates only the bottom edge when the page height changes (the opening plays once per click).
 - Unknown prices stay unknown: count the tokens, report them as unpriced, never price them as zero.
 - "All" means the available logs plus the ledger, never "lifetime".
 - Change the schema in `core/internal/model`, `UsageCore/Snapshot.swift`, `linux/burnrate/model.py`,

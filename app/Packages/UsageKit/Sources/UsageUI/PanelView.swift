@@ -24,18 +24,23 @@ public struct PanelActions {
 }
 
 /// The panel as the window shows it: the opaque sand ground, and an opening that grows down out
-/// of the menu bar.
+/// of the menu bar. The opening plays once per click on the menu bar item; after that the window
+/// only grows or shrinks downward with the page.
 public struct PanelRoot: View {
     let panel: PanelView
+    let maxHeight: CGFloat
     @State private var open = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    public init(panel: PanelView) {
+    /// `maxHeight` is the room below the menu bar on this screen; past it the page scrolls.
+    public init(panel: PanelView, maxHeight: CGFloat = .infinity) {
         self.panel = panel
+        self.maxHeight = maxHeight
     }
 
     public var body: some View {
         panel
+            .environment(\.panelMaxHeight, maxHeight)
             .sandPanel()
             .scaleEffect(open || reduceMotion ? 1 : 0.94, anchor: .top)
             .offset(y: open || reduceMotion ? 0 : -10)
@@ -44,8 +49,9 @@ public struct PanelRoot: View {
     }
 }
 
-/// The drop-down panel, top to bottom: header, period picker, cost, limits, tokens and time,
-/// spend, tools, sessions, this Mac, footer.
+/// The drop-down panel: header and tabs at the top, the footer at the bottom, and between them the
+/// page, which scrolls when the screen is too short for it. Overview shows the boxes in the order
+/// and selection made in Settings › Layout.
 public struct PanelView: View {
     let store: UsageStore
     @Bindable var prefs: Preferences
@@ -56,6 +62,8 @@ public struct PanelView: View {
     @State private var period: String
     @State private var page: String
     @State private var shown = false
+    @State private var scroll = ScrollPosition(edge: .top)
+    @Environment(\.panelMaxHeight) private var maxHeight
 
     /// `page` opens on that page instead of the one the preferences pick.
     public init(store: UsageStore, prefs: Preferences, actions: PanelActions, mac: MacMonitor? = nil,
@@ -70,28 +78,43 @@ public struct PanelView: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: Theme.gap) {
-            PanelHeader(working: store.working.max { $0.lastEventAt < $1.lastEventAt }).reveal(0, shown: shown)
-            let cards = store.limitCards(network: prefs.showQuotas)
+        let cards = store.limitCards(network: prefs.showQuotas)
+        PanelColumn(spacing: Theme.gap, bottomSpacing: 2, maxHeight: maxHeight - 2 * Theme.padding) {
+            let lead = store.working.max { $0.lastEventAt < $1.lastEventAt }
+            PanelHeader(working: lead,
+                        terminal: TerminalPill.lines(snapshot: store.snapshot, cards: cards, working: lead,
+                                                     currency: prefs.display(fx: store.snapshot?.fx)))
+                .padding(.horizontal, Theme.padding)
+                .reveal(0, shown: shown)
             PanelTabs(selection: $page, left: Self.left(cards), working: Set(store.working.map(\.provider)))
+                .padding(.horizontal, Theme.padding)
                 .reveal(1, shown: shown)
-            if page == PanelPage.overview {
-                overview(cards)
-            } else if let snapshot = store.snapshot {
-                ProviderPage(provider: page, snapshot: snapshot, cards: cards.filter { $0.provider == page },
-                             working: store.working.filter { $0.provider == page }.max { $0.lastEventAt < $1.lastEventAt },
-                             problem: prefs.showQuotas ? LimitsSection.problems(in: store.quota).first { $0.id == page } : nil,
-                             openSettings: actions.openSettings)
-                    .id(page)
-                    .transition(.blurReplace)
-                    .reveal(2, shown: shown)
-            } else {
-                Placeholder(scanning: true, problem: store.problems["core"])
+            ScrollView {
+                VStack(alignment: .leading, spacing: Theme.gap) {
+                    pageContent(cards)
+                }
+                .padding(.horizontal, Theme.padding)
+                .padding(.top, 2)
+                .padding(.bottom, 14)
             }
-            Footer(store: store, actions: actions, copyImage: copyImage).reveal(9, shown: shown)
+            .scrollPosition($scroll)
+            // No scroller: it would take width from the tiles and make them shift as it comes and goes.
+            .scrollIndicators(.never)
+            // A short fade where the page meets the footer, so scrolled tiles slide under it softly.
+            .mask(VStack(spacing: 0) {
+                Color.black
+                LinearGradient(colors: [.black, .black.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 14)
+            })
+            .layoutValue(key: PanelScrolls.self, value: true)
+            Footer(store: store, actions: actions, copyImage: copyImage)
+                .padding(.horizontal, Theme.padding)
+                .reveal(9, shown: shown)
         }
+        .padding(.vertical, Theme.padding)
+        .frame(width: Theme.panelWidth)
         .animation(.smooth(duration: 0.3), value: store.sessions.isEmpty)
         .animation(.spring(response: 0.42, dampingFraction: 0.88), value: page)
+        .onChange(of: page) { scroll.scrollTo(edge: .top) }
         .environment(\.currency, prefs.display(fx: store.snapshot?.fx))
         .background {
             Button(L("Refresh"), action: actions.refresh).keyboardShortcut("r").opacity(0).allowsHitTesting(false)
@@ -100,63 +123,107 @@ public struct PanelView: View {
                     .opacity(0).allowsHitTesting(false)
             }
         }
-        .padding(Theme.padding)
-        .frame(width: Theme.panelWidth)
         .foregroundStyle(Dot.sandInk)
         .task { shown = true }
     }
 
-    /// Every tool for the chosen period, then this Mac and Docker.
+    @ViewBuilder private func pageContent(_ cards: [LimitCard]) -> some View {
+        if page == PanelPage.overview {
+            overview(cards)
+        } else if let snapshot = store.snapshot {
+            ProviderPage(provider: page, snapshot: snapshot, cards: cards.filter { $0.provider == page },
+                         working: store.working.filter { $0.provider == page }.max { $0.lastEventAt < $1.lastEventAt },
+                         problem: prefs.showQuotas ? LimitsSection.problems(in: store.quota).first { $0.id == page } : nil,
+                         openSettings: actions.openSettings)
+                .id(page)
+                .transition(.blurReplace)
+                .reveal(2, shown: shown)
+        } else {
+            Placeholder(scanning: true, problem: store.problems["core"])
+        }
+    }
+
+    /// The period picker, then the boxes the user keeps, in their order; two half-width boxes in a
+    /// row share it. Boxes with nothing to show step aside.
     @ViewBuilder private func overview(_ cards: [LimitCard]) -> some View {
         SandPicker(selection: $period, options: prefs.periods.map { ($0, periodName($0)) }).reveal(1, shown: shown)
-        if let snapshot = store.snapshot, let p = snapshot.periods[shownPeriod] {
-            let bars = ChartSeries.bars(for: shownPeriod, daily: snapshot.daily)
-            Summary(period: p, budget: budget, scanning: store.isScanning, progress: snapshot.scan.progress)
-                .reveal(2, shown: shown)
-            let problems = prefs.showQuotas ? LimitsSection.problems(in: store.quota) : []
-            if !cards.isEmpty || !problems.isEmpty {
-                LimitsSection(cards: cards, problems: problems).reveal(3, shown: shown)
-            }
-            if let burst = snapshot.agentBurst {
-                BurstTile(burst: burst).reveal(3, shown: shown)
-            }
-            HStack(alignment: .top, spacing: Theme.gap) {
-                TokensCard(total: p.tokens.total, series: bars.map { Double($0.tokenTotal) })
-                ActiveCard(period: p)
-            }
-            .reveal(4, shown: shown)
-            UsageChart(bars: bars, period: shownPeriod)
-                .reveal(5, shown: shown)
-            ProviderList(period: p, unpriced: snapshot.coverage.unpricedModels,
-                         last30: prefs.showProviderDetails && shownPeriod != Snapshot.last30 ? snapshot.periods[Snapshot.last30] : nil,
-                         expandable: prefs.showProviderDetails)
-                .reveal(6, shown: shown)
-            if prefs.showProjects && !p.projects.isEmpty {
-                ProjectsTile(projects: p.projects).reveal(7, shown: shown)
-            }
-            if prefs.monthlySubscription > 0 {
-                ValueRow(apiCost: p.cost, paid: SubscriptionValue.fee(monthly: prefs.monthlySubscription,
-                                                                      start: p.start,
-                                                                      fallbackStart: snapshot.daily.first?.date))
-                    .reveal(7, shown: shown)
-            }
-        } else {
+        let period = store.snapshot?.periods[shownPeriod]
+        if period == nil {
             Placeholder(scanning: store.isScanning || store.snapshot == nil, problem: store.problems["core"])
         }
-        if !store.sessions.isEmpty {
+        let problems = prefs.showQuotas ? LimitsSection.problems(in: store.quota) : []
+        let tiles = prefs.visibleTiles.filter { has($0, period: period, cards: cards, problems: problems) }
+        ForEach(Array(PanelTile.rows(tiles).enumerated()), id: \.element) { i, row in
+            Group {
+                if row.count == 2 {
+                    HStack(alignment: .top, spacing: Theme.gap) {
+                        tile(row[0], period: period, cards: cards, problems: problems)
+                        tile(row[1], period: period, cards: cards, problems: problems)
+                    }
+                } else {
+                    tile(row[0], period: period, cards: cards, problems: problems)
+                }
+            }
+            .reveal(min(i + 2, 9), shown: shown)
+            .transition(.blurReplace.combined(with: .move(edge: .top)))
+        }
+    }
+
+    private func has(_ tile: PanelTile, period: Snapshot.Period?, cards: [LimitCard], problems: [QuotaReport.Provider]) -> Bool {
+        switch tile {
+        case .cost, .tokens, .active, .spend, .tools, .coverage: period != nil
+        case .limits: !cards.isEmpty || !problems.isEmpty
+        case .projects: !(period?.projects.isEmpty ?? true)
+        case .sessions: !store.sessions.isEmpty
+        case .mac: mac?.snapshot != nil
+        case .docker: docker?.report.map { $0.state != "not_installed" } ?? false
+        }
+    }
+
+    @ViewBuilder private func tile(_ tile: PanelTile, period: Snapshot.Period?, cards: [LimitCard],
+                                   problems: [QuotaReport.Provider]) -> some View {
+        let snapshot = store.snapshot
+        let bars = snapshot.map { ChartSeries.bars(for: shownPeriod, daily: $0.daily) } ?? []
+        switch tile {
+        case .cost:
+            if let period, let snapshot {
+                Summary(period: period, budget: budget, scanning: store.isScanning, progress: snapshot.scan.progress)
+                if let burst = snapshot.agentBurst { BurstTile(burst: burst) }
+            }
+        case .limits:
+            LimitsSection(cards: cards, problems: problems) { id in
+                withAnimation(.spring(response: 0.38, dampingFraction: 0.86)) { page = id }
+            }
+        case .tokens:
+            if let period { TokensCard(total: period.tokens.total, series: bars.map { Double($0.tokenTotal) }) }
+        case .active:
+            if let period { ActiveCard(period: period) }
+        case .spend:
+            UsageChart(bars: bars, period: shownPeriod)
+        case .tools:
+            if let period, let snapshot {
+                ProviderList(period: period, unpriced: snapshot.coverage.unpricedModels,
+                             last30: prefs.showProviderDetails && shownPeriod != Snapshot.last30 ? snapshot.periods[Snapshot.last30] : nil,
+                             expandable: prefs.showProviderDetails)
+                if prefs.monthlySubscription > 0 {
+                    ValueRow(apiCost: period.cost, paid: SubscriptionValue.fee(monthly: prefs.monthlySubscription,
+                                                                                start: period.start,
+                                                                                fallbackStart: snapshot.daily.first?.date))
+                }
+            }
+        case .projects:
+            if let period { ProjectsTile(projects: period.projects) }
+        case .sessions:
             SessionsSection(sessions: store.sessions)
-                .reveal(8, shown: shown)
-                .transition(.blurReplace.combined(with: .move(edge: .top)))
-        }
-        if prefs.showMac, let mac, let snapshot = mac.snapshot {
-            MacSection(snapshot: snapshot, cpuHistory: mac.cpuHistory, gpuHistory: mac.gpuHistory, open: $prefs.macOpen)
-                .reveal(9, shown: shown)
-        }
-        if prefs.showDocker, let report = docker?.report, report.state != "not_installed" {
-            DockerSection(report: report).reveal(9, shown: shown)
-        }
-        if prefs.showCoverage, let coverage = store.snapshot?.coverage {
-            CoverageLine(coverage: coverage).reveal(9, shown: shown)
+        case .mac:
+            if let mac, let snapshot = mac.snapshot {
+                MacSection(snapshot: snapshot, cpuHistory: mac.cpuHistory, gpuHistory: mac.gpuHistory, open: $prefs.macOpen,
+                           statColumns: 3)
+            }
+        case .docker:
+            if let report = docker?.report { DockerSection(report: report) }
+        case .coverage:
+            if let coverage = snapshot?.coverage { CoverageLine(coverage: coverage) }
         }
     }
 }

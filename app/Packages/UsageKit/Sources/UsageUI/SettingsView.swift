@@ -30,6 +30,7 @@ public struct SettingsView: View {
                     case .general: GeneralTab(prefs: prefs, rescan: rescan, shown: shown)
                     case .money: MoneyTab(prefs: prefs, fx: store.snapshot?.fx, shown: shown)
                     case .panel: PanelTab(prefs: prefs, shown: shown, hook: store.claudeHook)
+                    case .layout: LayoutTab(prefs: prefs, shown: shown)
                     case .providers: ProvidersTab(prefs: prefs, store: store, shown: shown)
                     case .character: CharacterTab(prefs: prefs, shown: shown)
                     }
@@ -53,13 +54,14 @@ public struct SettingsView: View {
 }
 
 enum SettingsTab: String, CaseIterable, Identifiable {
-    case general, panel, money, providers, character
+    case general, panel, layout, money, providers, character
     var id: String { rawValue }
 
     var title: String {
         switch self {
         case .general: L("General")
         case .panel: L("Panel")
+        case .layout: L("Layout")
         case .money: L("Money")
         case .providers: L("Providers")
         case .character: L("Character")
@@ -236,13 +238,11 @@ private struct PanelTab: View {
 
     var body: some View {
         SettingsCard(icon: "rectangle.stack.fill", title: L("Extra sections"),
-                     footer: L("All off by default, to keep the panel simple. Everything comes from the logs on this Mac.")) {
+                     footer: L("Which boxes the Overview page shows, and in what order, is set in Layout.")) {
             toggle(L("Open on the tool at work"), L("The panel opens on the page of the tool that is working, instead of Overview."),
                    $prefs.followActiveTool)
             toggle(L("Tool details"), L("Click a tool to see its tokens, sessions, top model and 30 days."), $prefs.showProviderDetails)
-            toggle(L("Projects"), L("The most expensive project folders of the period."), $prefs.showProjects)
-            toggle(L("Last 30 days"), L("Adds a rolling 30-day period to the picker."), $prefs.showLast30)
-            toggle(L("Log coverage"), L("How many log files each tool has here."), $prefs.showCoverage, last: true)
+            toggle(L("Last 30 days"), L("Adds a rolling 30-day period to the picker."), $prefs.showLast30, last: true)
         }
         .reveal(1, shown: shown)
         SettingsCard(icon: "gauge.with.dots.needle.67percent", title: L("Limits"), footer: Self.quotaNote) {
@@ -269,7 +269,8 @@ private struct PanelTab: View {
         .reveal(3, shown: shown)
         SettingsCard(icon: "cpu", title: L("Mac"), footer: Self.macNote) {
             toggle(L("Mac section"), L("CPU, memory, temperature, disk and a health score."), $prefs.showMac)
-            toggle(L("Docker"), L("Containers by Compose project, read with docker ps, stats and system df; never started or stopped."),
+            // swiftlint:disable:next line_length
+            toggle(L("Docker"), L("Containers by Compose project, read with docker ps, stats and system df; never started or stopped. Off by default."),
                    $prefs.showDocker)
             toggle(L("Alerts"),
                    // swiftlint:disable:next line_length

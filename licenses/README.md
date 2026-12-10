@@ -10,3 +10,13 @@ after studying how these MIT-licensed projects read the same macOS data, and are
 
 The Mac monitor's logic was first written in Rust for QuotaDeck (by the same author) and rewritten in
 Swift for Burnrate 0.6.0; QuotaDeck's tests were rewritten alongside it.
+
+## Tool logos
+
+The tool marks in the panel's tabs and limit tiles live in
+`app/Packages/UsageKit/Sources/UsageUI/Resources/logo-*.png`. Claude and Antigravity come from
+[LobeHub Icons](https://github.com/lobehub/lobe-icons) (MIT), `@lobehub/icons-static-svg` 1.107.0
+(`claude-color`, `antigravity-color`), drawn at 96 px with `rsvg-convert -w 96 -h 96`. The Codex
+mark is the cloud-and-prompt icon of the Codex app, supplied by the author. The marks are
+trademarks of their owners (Anthropic, Google, OpenAI) and only name each tool; Burnrate is not
+affiliated with them.

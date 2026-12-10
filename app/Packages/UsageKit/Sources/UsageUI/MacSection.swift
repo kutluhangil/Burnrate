@@ -12,6 +12,8 @@ struct MacSection: View {
     @Binding var open: Bool
     /// Two in the panel, four across in the dashboard.
     var columns = 2
+    /// The small boxes three across in the panel's narrow width, one line each.
+    var statColumns: Int?
 
     var body: some View {
         VStack(alignment: .leading, spacing: Dot.gap) {
@@ -35,14 +37,15 @@ struct MacSection: View {
             if open {
                 LazyVGrid(columns: grid, spacing: Dot.gap) {
                     CPUTile(cpu: snapshot.cpu, chip: snapshot.machine.chip, thermal: snapshot.thermal, history: cpuHistory)
-                    GPUTile(usage: snapshot.gpuUsage, celsius: snapshot.thermal.gpu?.max,
+                    GPUTile(usage: snapshot.gpuUsage, celsius: snapshot.thermal.gpu?.average,
                             watts: snapshot.power.gpuWatts, history: gpuHistory)
                     MemoryTile(memory: snapshot.memory, celsius: snapshot.thermal.memory?.max)
                     DiskTile(volume: snapshot.startup, smart: snapshot.smart)
                 }
                 .transition(.opacity.combined(with: .move(edge: .top)))
-                LazyVGrid(columns: grid, spacing: Dot.gap) {
-                    MacStats(snapshot: snapshot)
+                let stats = statColumns ?? columns
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: stats), spacing: 8) {
+                    MacStats(snapshot: snapshot, compact: statColumns != nil)
                 }
                 .transition(.opacity)
             }
@@ -124,7 +127,7 @@ private struct CPUTile: View {
     let history: [Double]
 
     var body: some View {
-        MacTile(label: L("CPU"), trailing: MacText.chipName(chip), celsius: thermal.cpu?.max,
+        MacTile(label: L("CPU"), trailing: MacText.chipName(chip), celsius: thermal.cpu?.average,
                 value: cpu.map { MacText.percent($0.usage) } ?? "—", color: color) {
             activity(history)
             footerText(footer)
@@ -148,7 +151,8 @@ private struct CPUTile: View {
         if thermal.cpu == nil {
             lines.append(L("This Mac does not report a CPU temperature."))
         } else {
-            lines.append(L("Hottest CPU sensor. Peak in the last 5 minutes: \(thermal.peak.map(MacText.degrees) ?? "—")"))
+            let hottest = thermal.cpu.map { MacText.degrees($0.max) } ?? "—"
+            lines.append(L("Average of the CPU sensors. Hottest now: \(hottest); peak in the last 5 minutes: \(thermal.peak.map(MacText.degrees) ?? "—")"))
         }
         return lines.joined(separator: "\n")
     }
@@ -208,7 +212,7 @@ private struct DiskTile: View {
         MacTile(label: L("Disk"), trailing: smart?.failing == true ? L("failing") : nil, celsius: smart?.celsius,
                 value: volume.map { MacText.percent($0.usedPercent) } ?? "—", color: color) {
             DrawIn { TickSlider(fraction: (volume?.usedPercent ?? 0) / 100, progress: $0) }
-            footerText(volume.map { L("\(MacText.bytes($0.availableBytes)) free") } ?? "")
+            footerText(volume.map { L("\(MacText.diskBytes($0.availableBytes)) free") } ?? "")
         }
         .help(help)
     }
@@ -225,54 +229,71 @@ private struct DiskTile: View {
     }
 }
 
-/// Network, disk activity, fan and power as small boxes; a Mac without a fan has no fan box.
+/// Network, disk activity, fan and power as small boxes; a Mac without a fan has no fan box. Compact
+/// (three across in the panel), the fan rides in the power box.
 private struct MacStats: View {
     let snapshot: MacSnapshot
+    var compact = false
 
     var body: some View {
-        StatBox(icon: "network", label: L("Network"),
-                value: snapshot.network.map { "↓\(MacText.rate($0.downBytesPerSec))  ↑\(MacText.rate($0.upBytesPerSec))" })
+        StatBox(icon: "network", label: L("Network"), compact: compact,
+                value: snapshot.network.map { "↓\(MacText.rate($0.downBytesPerSec)) ↑\(MacText.rate($0.upBytesPerSec))" })
             .help(L("Network per second, without loopback and VPN tunnels"))
-        StatBox(icon: "internaldrive", label: L("Disk activity"),
-                value: snapshot.diskIO.map { "R \(MacText.rate($0.readBytesPerSec))  W \(MacText.rate($0.writeBytesPerSec))" })
+        StatBox(icon: "internaldrive", label: compact ? L("Disk I/O") : L("Disk activity"), compact: compact,
+                value: snapshot.diskIO.map { "R \(MacText.rate($0.readBytesPerSec)) W \(MacText.rate($0.writeBytesPerSec))" })
             .help(L("Reads and writes per second on every disk"))
-        if let fan = snapshot.fans.first {
-            StatBox(icon: "fan", label: L("Fan"), value: L("\(Int(fan.rpm.rounded())) rpm"),
-                    note: MacText.percent(fan.percent))
+        let fan = snapshot.fans.first
+        if let fan, !compact {
+            StatBox(icon: "fan", label: L("Fan"), value: L("\(Int(fan.rpm.rounded())) rpm"), note: MacText.percent(fan.percent))
         }
-        StatBox(icon: "bolt", label: L("Power"), value: snapshot.power.systemWatts.map(MacText.watts),
-                note: snapshot.power.cpuWatts.map { L("CPU \(MacText.watts($0))") })
-            .help(L("What the whole Mac draws, from the power controller"))
+        StatBox(icon: "bolt", label: L("Power"), compact: compact, value: snapshot.power.systemWatts.map(MacText.watts),
+                note: compact ? fan.map { L("fan \(MacText.percent($0.percent))") }
+                    : snapshot.power.cpuWatts.map { L("CPU \(MacText.watts($0))") })
+            .help(powerHelp(fan))
+    }
+
+    private func powerHelp(_ fan: Fan?) -> String {
+        let power = L("What the whole Mac draws, from the power controller")
+        guard compact, let fan else { return power }
+        return power + "\n" + L("Fan: \(String(Int(fan.rpm.rounded()))) rpm")
     }
 }
 
-/// A small boxed reading: an icon and label above one line of numbers.
+/// A small boxed reading: an icon and label above one line of numbers. The note sits beside the
+/// label, or beside the number when compact.
 private struct StatBox: View {
     let icon: String
     let label: String
+    var compact = false
     let value: String?
     var note: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            HStack(spacing: 5) {
+        VStack(alignment: .leading, spacing: compact ? 4 : 5) {
+            HStack(spacing: compact ? 4 : 5) {
                 Image(systemName: icon).font(.system(size: 9, weight: .medium)).frame(width: 11)
-                Text(verbatim: label).lineLimit(1)
+                Text(verbatim: label).lineLimit(1).minimumScaleFactor(0.8)
                 Spacer(minLength: 2)
-                if let note { Text(verbatim: note).lineLimit(1) }
+                if !compact, let note { Text(verbatim: note).lineLimit(1) }
             }
-            .font(Dot.small)
+            .font(compact ? .system(size: 10.5) : Dot.small)
             .foregroundStyle(Dot.ink2)
-            Text(verbatim: value ?? "—")
-                .font(Dot.rowValue)
-                .foregroundStyle(Dot.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(verbatim: value ?? "—")
+                    .font(compact ? .system(size: 11.5).monospacedDigit() : Dot.rowValue)
+                    .foregroundStyle(Dot.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.65)
+                if compact, let note {
+                    Spacer(minLength: 2)
+                    Text(verbatim: note).font(.system(size: 10).monospacedDigit()).foregroundStyle(Dot.ink2).lineLimit(1).fixedSize()
+                }
+            }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
+        .padding(.horizontal, compact ? 10 : 12)
+        .padding(.vertical, compact ? 9 : 10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .dotTile(radius: 14)
+        .dotTile(radius: compact ? 13 : 14)
         .accessibilityElement(children: .combine)
     }
 }
@@ -296,6 +317,11 @@ public enum MacText {
 
     static func bytes(_ bytes: UInt64) -> String {
         format(Int64(clamping: bytes), .memory)
+    }
+
+    /// Disk sizes in Finder's decimal units: a 2 TB drive reads 2 TB, not 1.8.
+    static func diskBytes(_ bytes: UInt64) -> String {
+        format(Int64(clamping: bytes), .file)
     }
 
     /// "34 KB": the arrows beside it already say it is per second.

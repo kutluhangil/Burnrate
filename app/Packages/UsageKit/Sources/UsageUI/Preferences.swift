@@ -53,28 +53,28 @@ public final class Preferences {
     public var monthlyBudget: Double { didSet { defaults.set(monthlyBudget, forKey: "monthlyBudget") } }
     /// Extra panel sections, all off by default so the panel stays simple.
     public var showProviderDetails: Bool { didSet { defaults.set(showProviderDetails, forKey: "showProviderDetails") } }
-    public var showProjects: Bool { didSet { defaults.set(showProjects, forKey: "showProjects") } }
     public var showLast30: Bool { didSet { defaults.set(showLast30, forKey: "showLast30") } }
-    public var showCoverage: Bool { didSet { defaults.set(showCoverage, forKey: "showCoverage") } }
     /// Subscription limits: reads the tools' stored sign-in and calls their usage endpoints.
     public var showQuotas: Bool { didSet { defaults.set(showQuotas, forKey: "showQuotas") } }
     /// The plan tier picked per provider (claude, copilot), for the core's estimated limits.
     public var plans: [String: String] { didSet { defaults.set(plans, forKey: "plans") } }
     /// A notification when a limit read on this Mac or over the network passes 80 % and 100 %.
     public var limitAlerts: Bool { didSet { defaults.set(limitAlerts, forKey: "limitAlerts") } }
-    /// The Mac section in the panel (CPU, memory, temperature, disk, health).
-    public var showMac: Bool { didSet { defaults.set(showMac, forKey: "showMac") } }
     /// The Mac section is folded open; remembered between panel openings.
     public var macOpen: Bool { didSet { defaults.set(macOpen, forKey: "macOpen") } }
     /// Notifications for a hot CPU, a nearly full disk, critical memory and unhealthy containers.
     public var systemAlerts: Bool { didSet { defaults.set(systemAlerts, forKey: "systemAlerts") } }
     /// Keeps the dashboard's 7-day system history (one reading every 5 minutes).
     public var systemHistory: Bool { didSet { defaults.set(systemHistory, forKey: "systemHistory") } }
-    /// The Docker section in the panel; shown only where Docker is installed.
-    public var showDocker: Bool { didSet { defaults.set(showDocker, forKey: "showDocker") } }
+    /// The Overview page's boxes in the user's order, hidden ones included.
+    public var panelOrder: [PanelTile] { didSet { defaults.set(panelOrder.map(\.rawValue), forKey: "panelOrder") } }
+    /// Boxes taken off the Overview page.
+    public var hiddenTiles: Set<PanelTile> {
+        didSet { defaults.set(hiddenTiles.map(\.rawValue).sorted(), forKey: "hiddenTiles") }
+    }
     /// The panel opens on the page of the tool that is working, instead of Overview.
     public var followActiveTool: Bool { didSet { defaults.set(followActiveTool, forKey: "followActiveTool") } }
-    /// "48°" before the menu bar text: the hottest CPU sensor.
+    /// "48°" before the menu bar text: the CPU sensors' average.
     public var menuTemperature: Bool { didSet { defaults.set(menuTemperature, forKey: "menuTemperature") } }
     /// The first-run welcome was finished.
     public var welcomeDone: Bool { didSet { defaults.set(welcomeDone, forKey: "welcomeDone") } }
@@ -109,21 +109,66 @@ public final class Preferences {
         dailyBudget = defaults.double(forKey: "dailyBudget")
         monthlyBudget = defaults.double(forKey: "monthlyBudget")
         showProviderDetails = defaults.bool(forKey: "showProviderDetails")
-        showProjects = defaults.bool(forKey: "showProjects")
         showLast30 = defaults.bool(forKey: "showLast30")
-        showCoverage = defaults.bool(forKey: "showCoverage")
         panelHotkey = defaults.bool(forKey: "panelHotkey")
         showQuotas = defaults.bool(forKey: "showQuotas")
         plans = defaults.dictionary(forKey: "plans") as? [String: String] ?? [:]
         limitAlerts = defaults.object(forKey: "limitAlerts") as? Bool ?? true
         welcomeDone = defaults.bool(forKey: "welcomeDone")
-        showMac = defaults.object(forKey: "showMac") as? Bool ?? true
         macOpen = defaults.object(forKey: "macOpen") as? Bool ?? true
         menuTemperature = defaults.bool(forKey: "menuTemperature")
-        showDocker = defaults.object(forKey: "showDocker") as? Bool ?? true
+        panelOrder = PanelTile.order(from: defaults.stringArray(forKey: "panelOrder"))
+        hiddenTiles = defaults.stringArray(forKey: "hiddenTiles").map { Set($0.compactMap(PanelTile.init(rawValue:))) }
+            ?? Self.hiddenBefore(defaults)
         followActiveTool = defaults.object(forKey: "followActiveTool") as? Bool ?? true
         systemAlerts = defaults.object(forKey: "systemAlerts") as? Bool ?? true
         systemHistory = defaults.object(forKey: "systemHistory") as? Bool ?? true
+    }
+
+    /// The boxes the Overview page shows, in order.
+    public var visibleTiles: [PanelTile] { panelOrder.filter { !hiddenTiles.contains($0) } }
+
+    public func isShown(_ tile: PanelTile) -> Bool { !hiddenTiles.contains(tile) }
+
+    public func setShown(_ tile: PanelTile, _ on: Bool) {
+        if on { hiddenTiles.remove(tile) } else { hiddenTiles.insert(tile) }
+    }
+
+    public func resetLayout() {
+        panelOrder = PanelTile.allCases
+        hiddenTiles = PanelTile.hiddenByDefault
+    }
+
+    /// The Mac section (CPU, memory, temperature, disk, health); also what the Mac monitor reads for.
+    public var showMac: Bool {
+        get { isShown(.mac) }
+        set { setShown(.mac, newValue) }
+    }
+
+    /// The Docker section, shown only where Docker is installed. Off until the user adds it.
+    public var showDocker: Bool {
+        get { isShown(.docker) }
+        set { setShown(.docker, newValue) }
+    }
+
+    public var showProjects: Bool {
+        get { isShown(.projects) }
+        set { setShown(.projects, newValue) }
+    }
+
+    public var showCoverage: Bool {
+        get { isShown(.coverage) }
+        set { setShown(.coverage, newValue) }
+    }
+
+    /// Hidden boxes carried over from the switches that came before the layout: Projects and
+    /// coverage were off unless turned on, Mac on unless turned off, and Docker now starts off.
+    private static func hiddenBefore(_ defaults: UserDefaults) -> Set<PanelTile> {
+        var hidden: Set<PanelTile> = [.docker]
+        if !defaults.bool(forKey: "showProjects") { hidden.insert(.projects) }
+        if !defaults.bool(forKey: "showCoverage") { hidden.insert(.coverage) }
+        if defaults.object(forKey: "showMac") as? Bool == false { hidden.insert(.mac) }
+        return hidden
     }
 
     /// Periods offered in the panel's picker.

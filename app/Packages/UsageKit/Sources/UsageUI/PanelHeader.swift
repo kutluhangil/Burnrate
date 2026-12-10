@@ -2,9 +2,10 @@ import SwiftUI
 import UsageCore
 
 /// The panel's top line: "Burnrate" with today's date (or the working tool and project) on the
-/// sand, and a glass pill that says Working or Idle.
+/// sand, a small terminal typing the panel's numbers, and a glass pill that says Working or Idle.
 struct PanelHeader: View {
     let working: LiveSession?
+    var terminal: [TermLine] = []
 
     var body: some View {
         HStack(alignment: .center, spacing: 10) {
@@ -14,7 +15,7 @@ struct PanelHeader: View {
                     if let working {
                         Text(verbatim: Theme.providerName(working.provider) + " · " + working.project)
                     } else {
-                        Text(Date.now, format: .dateTime.weekday(.wide).day().month(.wide))
+                        Text(Date.now, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated))
                     }
                 }
                 .font(Dot.label)
@@ -23,7 +24,11 @@ struct PanelHeader: View {
                 .truncationMode(.middle)
                 .contentTransition(.opacity)
             }
+            .layoutPriority(1)
             Spacer(minLength: 6)
+            if !terminal.isEmpty {
+                TerminalPill(lines: terminal, cursor: working.map { Theme.providerColor($0.provider) } ?? Dot.orange)
+            }
             StatusPill(working: working)
         }
         .padding(.horizontal, 4)
@@ -47,6 +52,7 @@ private struct StatusPill: View {
         .foregroundStyle(Dot.ink)
         .padding(.horizontal, 10)
         .frame(height: 24)
+        .fixedSize()
         .background(Dot.glass, in: .capsule)
         .onChange(of: working == nil, initial: true) { _, idle in
             bright = false

@@ -61,6 +61,16 @@
         }
       }
     },
+    "%@ more": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ tane daha"
+          }
+        }
+      }
+    },
     "%@ more projects": {
       "localizations": {
         "tr": {
@@ -161,6 +171,16 @@
         }
       }
     },
+    "%@ used, %@%% left": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kullanıldı, %%%@ kaldı"
+          }
+        }
+      }
+    },
     "%@ windows ago": {
       "localizations": {
         "tr": {
@@ -231,6 +251,16 @@
         }
       }
     },
+    "%@%% left of the tightest limit": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en sıkı limitin %%%@ kadarı kaldı"
+          }
+        }
+      }
+    },
     "%@%% left · lasts to the reset": {
       "localizations": {
         "tr": {
@@ -281,26 +311,6 @@
         }
       }
     },
-    "%@: %@%% left of the tightest limit": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@: en dolu limitte %%%@ kaldı"
-          }
-        }
-      }
-    },
-    "%@: no limit reading": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@: limit okuması yok"
-          }
-        }
-      }
-    },
     "%lld sessions": {
       "localizations": {
         "en": {
@@ -345,6 +355,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "bütçenin %%%lld"
+          }
+        }
+      }
+    },
+    "+%@ not shown": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%@ gösterilmiyor"
           }
         }
       }
@@ -489,6 +509,16 @@
         }
       }
     },
+    "Add %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ekle"
+          }
+        }
+      }
+    },
     "Adds a rolling 30-day period to the picker.": {
       "localizations": {
         "tr": {
@@ -525,16 +555,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Her şey yolunda: CPU sıcaklığı, disk alanı, bellek ve konteynerler iyi."
-          }
-        }
-      }
-    },
-    "All off by default, to keep the panel simple. Everything comes from the logs on this Mac.": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Panel sade kalsın diye hepsi kapalı başlar. Hepsi bu Mac'teki kayıtlardan gelir."
           }
         }
       }
@@ -679,12 +699,32 @@
         }
       }
     },
+    "Average of the CPU sensors. Hottest now: %@; peak in the last 5 minutes: %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU sensörlerinin ortalaması. Şu an en sıcak: %@; son 5 dakikanın zirvesi: %@"
+          }
+        }
+      }
+    },
     "Back": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Geri"
+          }
+        }
+      }
+    },
+    "Boxes with nothing to show step aside on their own: Limits before a first reading, Docker where it is not installed.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gösterecek bir şeyi olmayan kutular kendiliğinden çekilir: ilk okumadan önce Limitler, kurulu olmadığı yerde Docker."
           }
         }
       }
@@ -989,12 +1029,12 @@
         }
       }
     },
-    "Containers by Compose project, read with docker ps, stats and system df; never started or stopped.": {
+    "Containers by Compose project, read with docker ps, stats and system df; never started or stopped. Off by default.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Konteynerler Compose projesine göre; docker ps, stats ve system df ile okunur, hiçbir şey başlatılmaz ya da durdurulmaz."
+            "value": "Konteynerler Compose projesine göre; docker ps, stats ve system df ile okunur, hiçbir şey başlatılmaz ya da durdurulmaz. Varsayılan olarak kapalı."
           }
         }
       }
@@ -1129,12 +1169,32 @@
         }
       }
     },
+    "Default layout": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varsayılan düzen"
+          }
+        }
+      }
+    },
     "Disk": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Disk"
+          }
+        }
+      }
+    },
+    "Disk I/O": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disk G/Ç"
           }
         }
       }
@@ -1249,6 +1309,16 @@
         }
       }
     },
+    "Done": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitti"
+          }
+        }
+      }
+    },
     "Download": {
       "localizations": {
         "tr": {
@@ -1269,12 +1339,42 @@
         }
       }
     },
+    "Drag a box to move it. The minus takes it off the panel.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taşımak için kutuyu sürükle. Eksi, kutuyu panelden kaldırır."
+          }
+        }
+      }
+    },
+    "Edit": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Düzenle"
+          }
+        }
+      }
+    },
     "Efficiency cores": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Verim çekirdekleri"
+          }
+        }
+      }
+    },
+    "Empty: add boxes from the shelf.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boş: raftan kutu ekle."
           }
         }
       }
@@ -1325,6 +1425,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Her turda"
+          }
+        }
+      }
+    },
+    "Everything is on the panel.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hepsi panelde."
           }
         }
       }
@@ -1405,6 +1515,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fan %@"
+          }
+        }
+      }
+    },
+    "Fan: %@ rpm": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fan: %@ dev/dk"
+          }
+        }
+      }
+    },
+    "Fewer": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daha az"
           }
         }
       }
@@ -1559,22 +1689,12 @@
         }
       }
     },
-    "Hottest CPU sensor. Peak in the last 5 minutes: %@": {
+    "Home folder": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "En sıcak CPU sensörü. Son 5 dakikanın tepesi: %@"
-          }
-        }
-      }
-    },
-    "How many log files each tool has here.": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Her aracın burada kaç kayıt dosyası var."
+            "value": "Ana klasör"
           }
         }
       }
@@ -1695,6 +1815,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Girişte başlat"
+          }
+        }
+      }
+    },
+    "Layout": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Düzen"
           }
         }
       }
@@ -1979,6 +2109,26 @@
         }
       }
     },
+    "Move down": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aşağı taşı"
+          }
+        }
+      }
+    },
+    "Move up": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yukarı taşı"
+          }
+        }
+      }
+    },
     "Neither service publishes its limits in dollars, so a plan gives an estimate from the spending on this Mac, marked as one. A limit read here corrects it and replaces it.": {
       "localizations": {
         "tr": {
@@ -2119,6 +2269,16 @@
         }
       }
     },
+    "Off the panel": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panelde olmayanlar"
+          }
+        }
+      }
+    },
     "On pace for %@ by month end": {
       "localizations": {
         "tr": {
@@ -2199,6 +2359,16 @@
         }
       }
     },
+    "Opens the tool's page": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aracın sayfasını açar"
+          }
+        }
+      }
+    },
     "Opus 7 d": {
       "localizations": {
         "tr": {
@@ -2245,6 +2415,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Genel"
+          }
+        }
+      }
+    },
+    "Overview boxes": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genel sayfasının kutuları"
           }
         }
       }
@@ -2365,6 +2545,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tercihler"
+          }
+        }
+      }
+    },
+    "Press and hold a box, or click Edit, to arrange the panel.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paneli düzenlemek için bir kutuya basılı tut ya da Düzenle'ye tıkla."
           }
         }
       }
@@ -2529,6 +2719,26 @@
         }
       }
     },
+    "Remove %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kaldır"
+          }
+        }
+      }
+    },
+    "Remove from the panel": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panelden kaldır"
+          }
+        }
+      }
+    },
     "Rescan": {
       "localizations": {
         "tr": {
@@ -2629,6 +2839,16 @@
         }
       }
     },
+    "Show %@ more sessions": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ oturum daha göster"
+          }
+        }
+      }
+    },
     "Show costs in": {
       "localizations": {
         "tr": {
@@ -2645,6 +2865,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Çalışma sayacını göster"
+          }
+        }
+      }
+    },
+    "Show fewer sessions": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daha az oturum göster"
           }
         }
       }
@@ -2875,16 +3105,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Defter diskteki kayıtlardan yeniden kurulur. Kayıtları silinmiş günler kaybolur."
-          }
-        }
-      }
-    },
-    "The most expensive project folders of the period.": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dönemin en pahalı proje klasörleri."
           }
         }
       }
@@ -3249,6 +3469,16 @@
         }
       }
     },
+    "Which boxes the Overview page shows, and in what order, is set in Layout.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genel sayfasının hangi kutuları hangi sırayla göstereceği Düzen'de ayarlanır."
+          }
+        }
+      }
+    },
     "While working": {
       "localizations": {
         "tr": {
@@ -3395,6 +3625,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "arızalı"
+          }
+        }
+      }
+    },
+    "fan %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fan %@"
+          }
+        }
+      }
+    },
+    "full %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ dolu"
           }
         }
       }
@@ -3659,12 +3909,42 @@
         }
       }
     },
+    "today": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bugün"
+          }
+        }
+      }
+    },
+    "tokens": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "token"
+          }
+        }
+      }
+    },
     "turned off in Settings": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Ayarlar'da kapalı"
+          }
+        }
+      }
+    },
+    "used": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kullanıldı"
           }
         }
       }
@@ -3695,6 +3975,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "ne harcadığın"
+          }
+        }
+      }
+    },
+    "working": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "çalışıyor"
           }
         }
       }

@@ -34,12 +34,19 @@ enum Volumes {
             let mountPoint = text(m.f_mntonname)
             let startup = mountPoint == "/"
             let block = UInt64(m.f_bsize)
+            let free = m.f_bavail.multipliedReportingOverflow(by: block).partialValue
             return Volume(mountPoint: mountPoint,
                           name: startup ? nil : (mountPoint as NSString).lastPathComponent,
                           fileSystem: text(m.f_fstypename), startup: startup,
                           totalBytes: m.f_blocks.multipliedReportingOverflow(by: block).partialValue,
-                          availableBytes: m.f_bavail.multipliedReportingOverflow(by: block).partialValue)
+                          availableBytes: startup ? max(free, importantFree(mountPoint)) : free)
         }
+    }
+
+    /// Free space including purgeable files, as Finder and About This Mac show it; 0 when unknown.
+    private static func importantFree(_ mountPoint: String) -> UInt64 {
+        let values = try? URL(fileURLWithPath: mountPoint).resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
+        return UInt64(max(values?.volumeAvailableCapacityForImportantUsage ?? 0, 0))
     }
 
     private static func text<T>(_ tuple: T) -> String {

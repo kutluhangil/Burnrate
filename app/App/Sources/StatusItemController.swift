@@ -84,9 +84,9 @@ final class StatusItemController: NSObject {
         store.working.max { $0.lastEventAt < $1.lastEventAt }
     }
 
-    /// "48°" before the text: the hottest CPU sensor, when the setting is on and the Mac reports one.
+    /// "48°" before the text: the CPU sensors' average, when the setting is on and the Mac reports one.
     private var temperatureText: String? {
-        guard prefs.menuTemperature, let celsius = mac.snapshot?.thermal.cpu?.max else { return nil }
+        guard prefs.menuTemperature, let celsius = mac.snapshot?.thermal.cpu?.average else { return nil }
         return MacText.degrees(celsius)
     }
 

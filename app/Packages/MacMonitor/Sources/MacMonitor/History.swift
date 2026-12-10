@@ -5,7 +5,7 @@ public struct HistoryPoint: Codable, Sendable, Equatable {
     public var at: Date
     public var cpu: Double?
     public var memory: Double?
-    /// Hottest CPU sensor, °C.
+    /// The CPU sensors' average, °C.
     public var cpuCelsius: Double?
     public var diskFreeBytes: UInt64?
 
@@ -19,7 +19,7 @@ public struct HistoryPoint: Codable, Sendable, Equatable {
 
     public init(_ snapshot: MacSnapshot) {
         self.init(at: snapshot.takenAt, cpu: snapshot.cpu?.usage, memory: snapshot.memory?.usedPercent,
-                  cpuCelsius: snapshot.thermal.cpu?.max,
+                  cpuCelsius: snapshot.thermal.cpu?.average,
                   diskFreeBytes: snapshot.volumes.first(where: \.startup)?.availableBytes)
     }
 }

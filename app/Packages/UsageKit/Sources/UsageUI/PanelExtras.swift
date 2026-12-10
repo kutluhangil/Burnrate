@@ -47,12 +47,14 @@ struct ProviderDetail: View {
 /// The period's most expensive project folders.
 struct ProjectsTile: View {
     let projects: [Snapshot.ProjectTotal]
+    var limit = 5
+    var stretch = false
     @Environment(\.currency) private var currency
 
     var body: some View {
-        Tile(title: L("Projects")) {
+        Tile(icon: stretch ? "folder" : nil, title: L("Projects"), chip: stretch ? String(projects.count) : nil, stretch: stretch) {
             VStack(spacing: 7) {
-                ForEach(projects.prefix(5), id: \.name) { p in
+                ForEach(projects.prefix(limit), id: \.name) { p in
                     HStack(spacing: 8) {
                         HStack(spacing: 2) {
                             ForEach(p.providers, id: \.self) { id in
@@ -60,7 +62,7 @@ struct ProjectsTile: View {
                             }
                         }
                         .frame(width: 18, alignment: .leading)
-                        Text(verbatim: p.name).font(Theme.row).lineLimit(1).truncationMode(.middle)
+                        Text(verbatim: Theme.projectName(p.name)).font(Theme.row).lineLimit(1).truncationMode(.middle)
                         Spacer(minLength: 4)
                         Text(verbatim: cost(p)).font(Theme.rowValue)
                         Text(verbatim: Format.tokens(p.tokens))

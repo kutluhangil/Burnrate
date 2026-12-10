@@ -27,7 +27,7 @@ public enum SystemAlerts {
         }
         if let disk = s.startup, disk.availableBytes < MacText.lowDisk {
             alerts.append(SystemAlert(id: "lowDisk", kind: .lowDisk, title: L("Startup disk almost full"),
-                                      body: L("\(MacText.bytes(disk.availableBytes)) free on \(disk.mountPoint).")))
+                                      body: L("\(MacText.diskBytes(disk.availableBytes)) free on \(disk.mountPoint).")))
         }
         if s.memory?.pressure == .critical {
             alerts.append(SystemAlert(id: "memory", kind: .memory, title: L("Memory pressure is critical"),

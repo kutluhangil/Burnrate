@@ -81,7 +81,8 @@ public struct Volume: Codable, Sendable, Equatable {
     public var fileSystem: String
     public var startup: Bool
     public var totalBytes: UInt64
-    /// What a new file can use (statfs `f_bavail`, as `df` reports it).
+    /// Free space as Finder counts it: what a new file can use (statfs `f_bavail`), and on the
+    /// startup disk also the purgeable space macOS clears when asked ("available for important usage").
     public var availableBytes: UInt64
 
     public var usedPercent: Double { 100 - Double(availableBytes) * 100 / Double(max(totalBytes, 1)) }

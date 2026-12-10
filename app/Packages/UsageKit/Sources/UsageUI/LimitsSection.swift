@@ -7,6 +7,9 @@ struct LimitsSection: View {
     let cards: [LimitCard]
     var problems: [QuotaReport.Provider] = []
     var columns = 2
+    /// One tile per tool, three across, each with all of that tool's windows; clicking one opens
+    /// the tool's page.
+    var open: ((String) -> Void)?
 
     static func problems(in report: QuotaReport?) -> [QuotaReport.Provider] {
         (report?.providers ?? []).filter { $0.state != "missing" && $0.state != "ok" }
@@ -16,8 +19,19 @@ struct LimitsSection: View {
         TimelineView(.periodic(from: .now, by: 60)) { context in
             VStack(alignment: .leading, spacing: Dot.gap) {
                 Text(L("Limits")).font(Dot.label).foregroundStyle(Dot.sandInk2).padding(.horizontal, 4)
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Dot.gap), count: columns), spacing: Dot.gap) {
-                    ForEach(cards) { LimitTile(card: $0, now: context.date) }
+                if let open {
+                    let groups = Self.byProvider(cards)
+                    HStack(alignment: .top, spacing: 8) {
+                        ForEach(groups, id: \.provider) { group in
+                            ToolLimitTile(provider: group.provider, cards: group.cards, now: context.date) { open(group.provider) }
+                        }
+                        // Fewer than three tools keep the tiles a third wide.
+                        ForEach(0..<max(0, 3 - groups.count), id: \.self) { _ in Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
+                    }
+                } else {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Dot.gap), count: columns), spacing: Dot.gap) {
+                        ForEach(cards) { LimitTile(card: $0, now: context.date) }
+                    }
                 }
                 ForEach(problems, id: \.id) { p in
                     Text(verbatim: "\(Theme.providerName(p.id)): \(Self.problem(p))")
@@ -25,6 +39,17 @@ struct LimitsSection: View {
                 }
             }
         }
+    }
+
+    /// Cards by tool: Claude, Codex and Antigravity first, then any other, at most three tools.
+    static func byProvider(_ cards: [LimitCard]) -> [(provider: String, cards: [LimitCard])] {
+        let order = PanelPage.providers + cards.map(\.provider).filter { !PanelPage.providers.contains($0) }
+        var seen: Set<String> = []
+        return order.filter { seen.insert($0).inserted }
+            .map { id in (id, cards.filter { $0.provider == id }) }
+            .filter { !$0.1.isEmpty }
+            .prefix(3)
+            .map { $0 }
     }
 
     static func problem(_ p: QuotaReport.Provider) -> String {
@@ -79,6 +104,114 @@ private struct LimitTile: View {
     }
 }
 
+/// One tool's limits in a third of the panel: its mark and name, the tightest window in dots, then
+/// a short bar per window, and when the tightest starts over (or where its pace is heading).
+private struct ToolLimitTile: View {
+    let provider: String
+    let cards: [LimitCard]
+    let now: Date
+    let open: () -> Void
+
+    private var tightest: LimitCard { LimitBoard.tightest(cards) ?? cards.max { $0.usedPercent < $1.usedPercent } ?? cards[0] }
+
+    var body: some View {
+        Button(action: open) {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 5) {
+                    ProviderLogo(provider: provider, size: 13)
+                    Text(verbatim: Theme.providerName(provider)).lineLimit(1).minimumScaleFactor(0.75)
+                    Spacer(minLength: 2)
+                    // The number is what is used; tools such as CodexBar show what is left.
+                    Text(L("used")).font(.system(size: 9)).foregroundStyle(Dot.ink2.opacity(0.8)).fixedSize()
+                }
+                .font(.system(size: 11.5))
+                .foregroundStyle(Dot.ink2)
+                GeometryReader { geo in
+                    let text = LimitText.percent(tightest)
+                    DotMatrixText(text: text, dot: DotFont.fit(text, dot: 3, width: geo.size.width), color: color)
+                }
+                .frame(height: DotFont.size(of: "0", dot: 3).height)
+                .padding(.top, 9).padding(.bottom, 8)
+                VStack(spacing: 4) {
+                    ForEach(cards.prefix(3)) { WindowBar(card: $0) }
+                }
+                Text(verbatim: footer)
+                    .font(.system(size: 10.5).monospacedDigit())
+                    .foregroundStyle(paceColor)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+                    .padding(.top, 6)
+            }
+            .padding(10)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .dotTile(radius: 15)
+            .contentShape(.rect(cornerRadius: 15))
+        }
+        .buttonStyle(.plain)
+        .help(help)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(L("Opens the tool's page"))
+    }
+
+    private var color: Color {
+        if tightest.source == .stale { return Dot.ink2 }
+        return tightest.usedPercent >= 90 ? Theme.over : Dot.ink
+    }
+
+    private var warning: Snapshot.Pace? {
+        cards.compactMap(\.pace).first { $0.risk != "healthy" || $0.exhaustsAt != nil }
+    }
+
+    /// Where a pace is heading when one says something ("→ 97%", "full 14:20"), else the reset.
+    private var footer: String {
+        if let warning { return LimitText.shortPace(warning, now: now) }
+        return tightest.resetsAt.map { LimitText.shortReset($0, now: now) } ?? " "
+    }
+
+    private var paceColor: Color { warning.map { LimitText.riskColor($0.risk) } ?? Dot.ink2 }
+
+    private var help: String {
+        var lines = [Theme.providerName(provider)]
+        for card in cards {
+            var line = LimitText.windowName(card) + " · " + L("\(LimitText.percent(card)) used, \(String(Int((100 - card.usedPercent).rounded())))% left")
+            if let reset = card.resetsAt { line += " · " + LimitText.reset(reset, now: now) }
+            if let pace = card.pace { line += " · " + LimitText.pace(pace, now: now) }
+            if let badge = LimitText.badge(card.source) { line += " (\(badge))" }
+            lines.append(line)
+        }
+        return lines.joined(separator: "\n")
+    }
+}
+
+/// A window inside a tool's tile: its short name, a bar of what is used, and the percent.
+private struct WindowBar: View {
+    let card: LimitCard
+
+    var body: some View {
+        HStack(spacing: 5) {
+            Text(verbatim: LimitText.barName(card))
+                .lineLimit(1).truncationMode(.tail)
+                .frame(width: 34, alignment: .leading)
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Dot.ink.opacity(0.14))
+                    Capsule().fill(fill).frame(width: max(geo.size.width * min(card.usedPercent / 100, 1), 2))
+                }
+            }
+            .frame(height: 3)
+            Text(verbatim: "\(Int(card.usedPercent.rounded()))")
+                .monospacedDigit()
+                .frame(width: 20, alignment: .trailing)
+        }
+        .font(.system(size: 9.5))
+        .foregroundStyle(Dot.ink2)
+    }
+
+    private var fill: Color {
+        if card.source == .stale { return Dot.ink2 }
+        return card.usedPercent >= 90 ? Theme.over : Dot.ink.opacity(0.85)
+    }
+}
+
 /// Words for limit tiles and the menu bar.
 public enum LimitText {
     /// Short window names that fit beside the tool's name.
@@ -92,6 +225,15 @@ public enum LimitText {
         default:
             return card.window.hasPrefix("model:") ? String(card.window.dropFirst(6)) : card.label
         }
+    }
+
+    /// The window's name inside a tool's tile: a model window without its vendor prefix
+    /// ("3.8-pro-high" for "gemini-3.8-pro-high").
+    static func barName(_ card: LimitCard) -> String {
+        let name = windowName(card)
+        guard card.window.hasPrefix("model:") else { return name }
+        for prefix in ["gemini-", "claude-", "gpt-"] where name.hasPrefix(prefix) { return String(name.dropFirst(prefix.count)) }
+        return name
     }
 
     /// "44%", "~20%" for an estimate.
@@ -131,6 +273,20 @@ public enum LimitText {
         case "at_risk": Dot.orange
         default: Dot.ink2
         }
+    }
+
+    /// "↻ 2h 10m", or "↻ Sun 13" when it is more than two days away.
+    static func shortReset(_ reset: Date, now: Date) -> String {
+        let s = reset.timeIntervalSince(now)
+        if s <= 0 { return L("resetting") }
+        if s > 2 * 86400 { return "↻ " + reset.formatted(.dateTime.weekday(.abbreviated).day()) }
+        return "↻ " + Format.duration(Int64(s), hour: L("h"), minute: L("m"))
+    }
+
+    /// "full 14:20" when the pace runs out before the reset, else "→ 78%".
+    static func shortPace(_ pace: Snapshot.Pace, now: Date) -> String {
+        if let end = pace.exhaustsAt { return L("full \(when(end, now: now))") }
+        return "→ \(Int(pace.projectedPercent.rounded()))%"
     }
 
     /// "resets in 2h 10m", or the day when it is more than two days away.
