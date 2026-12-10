@@ -41,7 +41,7 @@ simgesi olarak yaşar:
 - **Uygulama:** `windows/` klasöründeki Go + Wails v3 tepsi uygulaması. Panel, Windows'un kendi
   WebView2 bileşeninde çizilir (Windows 11'de hazır gelir). Verileri `burnrate-core.exe` okur,
   uygulamanın yanında gelir. Yalnız yerel kayıtlar okunur.
-- **Dosyalar** (<https://github.com/kutluhangil/Burnrate/releases/tag/v0.5.0>):
+- **Dosyalar** (<https://github.com/kutluhangil/Burnrate/releases/tag/v0.6.0>):
   - `Burnrate-<sürüm>-windows-arm64-setup.exe` ve `…-arm64.zip`: ARM (Apple Silicon'daki VM).
   - `Burnrate-<sürüm>-windows-amd64-setup.exe` ve `…-amd64.zip`: Intel/AMD (Kutluhan'ın arkadaşı).
 - **Kurulum yeri:** yönetici izni istemez, `%LOCALAPPDATA%\Programs\Burnrate`. Ayarlar

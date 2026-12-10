@@ -1,10 +1,23 @@
 # Benim yapacaklarım (Kutluhan)
 
-Son yayımlanan sürüm v0.3.0 (eski adla, UsageAI Bar); v0.5.0 (Burnrate) hazır, yayımlanmayı bekliyor.
+Son yayımlanan sürüm v0.5.0. v0.6.0 (DotTiles üç platformda) kodda bitti; derlemeler `dist/` altında,
+VM kontrolünden sonra yayımlanacak.
 Site `https://burnrate.kutluhangil.dev` yayında. Kod tarafında yapılabilecek her şey yapıldı;
 aşağıdakiler yalnız senin (veya arkadaşının) yapabileceği işler. Sıra önem sırasıdır.
 
-## 0. v0.5.0 yayımlandı (8 Aralık 2026)
+## 0. v0.6.0: VM kontrolü, sonra yayın
+
+Derlemeler hazır (10 Aralık 2026): `dist/windows/` (x64 ve ARM64 için zip + kurucu), `dist/linux/`
+(`burnrate_0.6.0_amd64.deb`, `_arm64.deb`). Windows ve Linux arayüzü baştan DotTiles oldu, bu yüzden
+iki VM listesi de yeniden yazıldı: [`docs/linux/03-test-listesi.md`](linux/03-test-listesi.md),
+[`docs/windows/03-test-listesi.md`](windows/03-test-listesi.md). Sürüm henüz GitHub'da olmadığı için
+VM'de paketi `dist/`'ten kopyala (02-kurulum'daki indirme satırları yayından sonra çalışır).
+
+Kontrol geçince bu projede bir Claude oturumuna "0.6.0'ı yayımla" de. O şunları yapar: macOS DMG,
+`v0.6.0` etiketi, GitHub sürümü ve `SHA256SUMS`, `PKGBUILD` (`pkgver` + sha256), README'deki indirme
+adları, `site/src/data/release.ts` ve site deploy.
+
+## 0.5. v0.5.0 yayımlandı (8 Aralık 2026)
 
 Commit + push, `v0.5.0` etiketi, GitHub sürümü (14 dosya), `PKGBUILD` sha256, site deploy, sunucudaki
 eski `usageai-site` konteynerleri/image'ları/tüneli silindi, `/Applications/Burnrate.app` kuruldu.
@@ -14,7 +27,7 @@ Senden beklenen yalnız aşağıdakiler.
 
 | Kim, nerede | Belge | Ne denenir |
 |---|---|---|
-| Sen, VMware Fusion'da Ubuntu (ARM) + Gemini | [`docs/linux/`](linux/README.md) | `burnrate_0.3.0_arm64.deb` |
+| Sen, VMware Fusion'da Ubuntu (ARM) + Gemini | [`docs/linux/`](linux/README.md) | `burnrate_0.6.0_arm64.deb` |
 | Sen, VMware Fusion'da Windows 11 (ARM) + Gemini | [`docs/windows/`](windows/README.md) | `…-windows-arm64-setup.exe`, tepsi (saatin yanı) |
 | Arkadaşın, kendi Arch'ında (x86_64), fork'tan | [`docs/arch/`](arch/README.md) | `PKGBUILD` |
 

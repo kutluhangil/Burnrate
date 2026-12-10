@@ -52,3 +52,14 @@ Kaynaklar: Microsoft "Geometry in Windows 11", "Title bar design", "Materials in
 
 Her alt faz sonunda ekran görüntüsü ve kısa rapor; commit ve push her faz sonunda (0.6.0 için onaylı).
 Windows ve Linux'u gerçek makinede çalıştırmak Kutluhan'ın VM'sinde olur (`docs/windows/`, `docs/linux/`).
+
+## Durum (10 Aralık 2026)
+
+- **10e** bitti: site turu Windows paneliyle, canlı.
+- **10f** bitti: Linux DotTiles paneli (`board.py` mantık, `ui/theme.py`, `ui/widgets.py` nokta matris ve
+  çubuklar, `ui/window.py` başlık + terminal + sekmeler + karolar + araç sayfaları, Docker 15 sn'de bir
+  yalnız pencere açıkken, %80/%100 limit uyarıları, tepsi karesi 2/6'da bir).
+- **10g** bitti: 7 sayfalık Ayarlar, Düzen (↑ ↓ − +), durum satırı İzin ver / Geri al, planlar, 4 adımlı
+  karşılama, AppStream görüntüleri (`docs/media/linux-*.png`, `--target screenshots` ile üretilir).
+- **10h** bitti: `dist/windows/` (x64 + ARM64 zip ve kurucu), `dist/linux/` (amd64 + arm64 `.deb`),
+  sürüm 0.6.0, README, CLAUDE.md, VM listeleri. Kalan: Kutluhan'ın VM kontrolü ve yayın.

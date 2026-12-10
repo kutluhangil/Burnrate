@@ -7,9 +7,7 @@ Sand ground with soft colour blooms, black glass tiles, a dot arrow. Outputs:
   windows/build/wizard.bmp                   164x314   NSIS welcome/finish sidebar
   windows/build/header.bmp                   150x57    NSIS header (right aligned)
   docs/design/installer-windows-sidebar.png  656x1256  sidebar preview
-  docs/design/installer-linux.png            1200x540  Linux welcome banner master
-  linux/burnrate/assets/installer-linux.png  960x432   banner shipped in packages
-  linux/burnrate/assets/icon-256.png         256x256   icon for the Linux welcome
+  docs/design/installer-linux.png            1200x540  Linux banner (README, store pages)
 
 The DMG tiles sit behind the icons Finder draws at dmg-settings.py's icon_locations; Finder
 writes each name under its icon, so the tiles end just above the labels.
@@ -180,11 +178,7 @@ def build_linux() -> None:
         (ORANGE, 0.92, 0.45, 0.45, 0.46),
     ])
     banner.convert("RGB").save(ROOT / "docs" / "design" / "installer-linux.png", optimize=True)
-    assets = ROOT / "linux" / "burnrate" / "assets"
-    assets.mkdir(parents=True, exist_ok=True)
-    banner.convert("RGB").resize((960, 432), Image.Resampling.LANCZOS).save(assets / "installer-linux.png", optimize=True)
-    Image.open(ROOT / "linux" / "data" / "icons" / "256.png").save(assets / "icon-256.png", optimize=True)
-    print("linux: docs/design/installer-linux.png + linux/burnrate/assets/installer-linux.png")
+    print("linux: docs/design/installer-linux.png")
 
 
 def main() -> None:

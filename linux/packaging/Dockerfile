@@ -8,7 +8,7 @@ WORKDIR /src/core
 COPY core/go.mod core/go.sum ./
 RUN go mod download
 COPY core/ ./
-ARG VERSION=0.5.0
+ARG VERSION=0.6.0
 RUN go test ./... \
  && for arch in amd64 arm64; do \
       CGO_ENABLED=0 GOOS=linux GOARCH=$arch go build -trimpath -ldflags "-s -w -X main.version=$VERSION" \
@@ -33,7 +33,7 @@ ENV BURNRATE_CORE=/core-bin/burnrate-core-linux-${TARGETARCH}
 RUN cd linux && xvfb-run -a dbus-run-session -- python3 -m pytest -q tests
 
 FROM test AS build
-ARG VERSION=0.5.0
+ARG VERSION=0.6.0
 RUN for arch in amd64 arm64; do \
       linux/packaging/build-deb.sh "$VERSION" "$arch" "/core-bin/burnrate-core-linux-$arch" /out; \
     done \
@@ -41,3 +41,13 @@ RUN for arch in amd64 arm64; do \
 
 FROM scratch AS deb
 COPY --from=build /out/ /
+
+# The window, a tool page, Settings and the welcome as PNG (fonts only here, not in the tests).
+FROM test AS shots
+RUN apt-get update && apt-get install -y --no-install-recommends fonts-cantarell fonts-dejavu-core \
+    && rm -rf /var/lib/apt/lists/*
+RUN cd linux && TZ=Europe/Istanbul xvfb-run -a -s "-screen 0 1600x1200x24" dbus-run-session -- \
+      python3 scripts/screenshots.py /shots
+
+FROM scratch AS screenshots
+COPY --from=shots /shots/ /

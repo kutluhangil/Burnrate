@@ -39,7 +39,9 @@ on only in the one-time migrations (`core/internal/paths`, `UsageUI/LegacyDefaul
   `Packages/MacMonitor`: read-only Mac readings (CPU, memory, disks, network, processes, GPU, SMC
   temperatures and fans, IOReport power, SMART, health score), the 7-day history and Keep Awake;
   sampled only on demand: dashboard and panel 2 s, menu bar temperature 10 s, alerts/history 5 min.
-- `linux/burnrate/`: `model.py`, later `ui/`, `tray/sni.py` (ported from Pulse), `tr.json`.
+- `linux/burnrate/`: `model.py`, `board.py` (limit cards, sentences, alerts; no GTK, tested on the Mac),
+  `ui/` (DotTiles: `theme.py` CSS, `widgets.py` dot matrix and meters, `window.py`, `preferences.py`,
+  `welcome.py`), `tray/sni.py` (ported from Pulse), `tr.json`. Its rules mirror `windows/frontend/app.js`.
 - `windows/`: its own Go module; the only third-party module is `github.com/wailsapp/wails/v3`
   (pinned). `frontend/` is embedded as is (no npm, no build step); `frontend/tr.json` serves the
   window and the tray. `build/` holds the manifest, version info and NSIS script.
@@ -55,6 +57,7 @@ on only in the one-time migrations (`core/internal/paths`, `UsageUI/LegacyDefaul
 | Build the app | `cd app && xcodegen generate && xcodebuild -project Burnrate.xcodeproj -scheme Burnrate -configuration Debug -derivedDataPath build/DerivedData -quiet build` |
 | Linux tests (Mac, no GTK) | `cd linux && python3 -m unittest discover -s tests` |
 | Linux tests + .deb | built on the server's Docker (`docker --context macmini …`), never on Docker Desktop |
+| Linux screenshots | `docker --context macmini buildx build -f linux/packaging/Dockerfile --target screenshots --output <dir> .` |
 | Windows tests (Mac) | `cd windows && gofmt -l . && go vet ./... && go test ./... && GOOS=windows go vet ./...` |
 | Windows build | `scripts/build-windows.sh <version>` → `dist/windows/` (zip + NSIS installer per arch) |
 | Website build & E2E | `cd site && npm run build && npx playwright test` |

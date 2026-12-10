@@ -17,7 +17,7 @@ Windows belgeleri `docs/windows/`, Arch Linux belgeleri `docs/arch/` klasöründ
 ## Uygulama nerede durur?
 
 Burnrate bir **tepsi uygulamasıdır**. Ubuntu'da (GNOME) ekranın **en üstündeki çubuğun sağ
-tarafında**, saat ve ses/ağ simgelerinin yanında piksel bir robot simgesi olarak durur; yanında
+tarafında**, saat ve ses/ağ simgelerinin yanında Claude karakteri olarak durur; yanında
 bugünün tutarı yazabilir. Simgeye sol tıklayınca turuncu-siyah pencere açılır, sağ tıklayınca
 menü gelir. GNOME bu simgeyi Ubuntu'nun **AppIndicators** eklentisiyle gösterir (01'de kontrol).
 
@@ -25,8 +25,8 @@ menü gelir. GNOME bu simgeyi Ubuntu'nun **AppIndicators** eklentisiyle gösteri
 
 - **Uygulama:** Python + GTK 4 + libadwaita. Verileri paketle gelen `burnrate-core`
   (`/usr/lib/burnrate/burnrate-core`) okur. Yalnız yerel kayıtlar okunur.
-- **Paket:** `burnrate_0.5.0_arm64.deb` (Apple Silicon'daki VM) ya da `_amd64.deb` (Intel).
-  Sürüm sayfası: <https://github.com/kutluhangil/Burnrate/releases/tag/v0.5.0>.
+- **Paket:** `burnrate_0.6.0_arm64.deb` (Apple Silicon'daki VM) ya da `_amd64.deb` (Intel).
+  Sürüm sayfası: <https://github.com/kutluhangil/Burnrate/releases/tag/v0.6.0>.
 - **Desteklenen:** Ubuntu 24.04 LTS ve sonrası (26.04 LTS önerilen).
 
 ## İş bölümü

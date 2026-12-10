@@ -59,7 +59,7 @@ and a turn timer) and falls asleep when nothing runs. A sound can mark the end o
 
 | | |
 |---|---|
-| **Three platforms** | A SwiftUI menu bar app on macOS 26, a GTK 4 tray app on Linux, a Wails tray app on Windows 11. The same Go core runs under all three. The DotTiles design shown here is on macOS; Linux and Windows move to it next. |
+| **Three platforms** | A SwiftUI menu bar app on macOS 26, a GTK 4 tray app on Linux, a Wails tray app on Windows 11. The same Go core runs under all three. All three share the DotTiles panel shown here: Overview tiles in your order, a tab per tool, the same Settings pages. The Dashboard window and the Mac monitor are macOS only. |
 | **Four tools** | Claude Code, Codex, Google Antigravity and Gemini CLI, each found automatically and switchable off. |
 | **Five periods** | Today, Week (from Monday), Month, Year and All. The panel opens on the one you choose. |
 | **API-equivalent cost** | Input, output, cache reads, 5-minute and 1-hour cache writes, and long-context tiers, per model, in dot-matrix numerals that count up. |
@@ -230,7 +230,8 @@ bağlıdır ve kapalı başlar. Panelde Genel sekmesi ve her araç için logolu 
 Ayarlar › Düzen'de telefon ana ekranı gibi dizilir. Pano penceresinde dönemler, Mac sensörleri ve geçmişi,
 Docker ve dışa aktarma bulunur. Mac izleme salt okunurdur (root yok, fan kontrolü yok), Docker yalnız okuma
 komutlarıyla okunur. Kayıtlar salt okunur açılır, istem ve yanıt metinleri okunmaz; fiyatı bilinmeyen model
-sıfır sayılmaz. Yeni DotTiles tasarımı macOS'ta hazır; Linux ve Windows sırada. Canlı tur ve indirmeler:
+sıfır sayılmaz. DotTiles tasarımı üç platformda da aynı: macOS menü çubuğu, Linux GTK 4 penceresi ve tepsisi,
+Windows tepsi paneli (Pano penceresi ve Mac izleme yalnız macOS'ta). Canlı tur ve indirmeler:
 [burnrate.kutluhangil.dev](https://burnrate.kutluhangil.dev).
 
 <img src="docs/media/divider.svg" width="100%" alt="">

@@ -1,155 +1,179 @@
-"""First-run GNOME/libadwaita setup welcome window with custom gouache artwork."""
+"""First run: four short steps on the DotTiles sand, as on Windows and the Mac. What Burnrate is,
+the tools found here, where limits come from, and a few choices."""
 
 from __future__ import annotations
 
-from pathlib import Path
+from collections.abc import Callable
 
 from gi.repository import Adw, Gtk
 
-from .. import APP_ID, __version__, autostart
-from ..config import Preferences
-from ..i18n import _
-
-
-def asset_path(name: str) -> Path | None:
-    """Finds a bundled artwork file in the installed package or repo checkout."""
-    here = Path(__file__).resolve()
-    for candidate in (
-        here.parents[1] / "assets" / name,
-        here.parents[2] / "data" / name,
-    ):
-        if candidate.is_file():
-            return candidate
-    return None
+from .. import autostart, fmt
+from ..board import ORDER
+from ..config import CURRENCIES, Preferences
+from ..i18n import _, decimal
+from .widgets import DotMatrix, label, mark
 
 
 class WelcomeWindow(Adw.Window):
-    """Native libadwaita welcome and setup screen shown on first launch or via --welcome."""
-
-    def __init__(self, app, prefs: Preferences, tray_available: bool, on_done):
-        super().__init__(
-            application=app,
-            title="Burnrate",
-            default_width=500,
-            default_height=560,
-            resizable=False,
-            css_classes=["vice", "welcome-window"],
-        )
+    def __init__(self, app, prefs: Preferences, tray_available: bool, on_done: Callable[[], None] | None,
+                 state=None, on_statusline: Callable[[str], None] | None = None):
+        super().__init__(application=app, title="Burnrate", default_width=480, default_height=600,
+                         resizable=False, css_classes=["dottiles-ground"])
         self.prefs = prefs
+        self.state = state
+        self.on_statusline = on_statusline or (lambda _arg: None)
         self._on_done = on_done
+        self.step = 0
 
-        header = Adw.HeaderBar(show_title=False)
-        body = Gtk.Box(
-            orientation=Gtk.Orientation.VERTICAL,
-            spacing=16,
-            margin_start=24,
-            margin_end=24,
-            margin_top=2,
-            margin_bottom=24,
-        )
-
-        # Illustrated pastel-paper hero banner with floating Token Totem icon
-        hero_frame = Gtk.Box(css_classes=["welcome-hero"])
-        hero_frame.set_size_request(-1, 212)
-        hero_frame.set_overflow(Gtk.Overflow.HIDDEN)
-
-        overlay = Gtk.Overlay(hexpand=True, vexpand=True)
-        banner = asset_path("installer-linux.png")
-        if banner is not None:
-            pic = Gtk.Picture.new_for_filename(str(banner))
-            pic.set_content_fit(Gtk.ContentFit.COVER)
-            pic.set_can_shrink(True)
-            pic.set_hexpand(True)
-            pic.set_vexpand(True)
-            overlay.set_child(pic)
-
-        icon_file = asset_path("icon-256.png")
-        if icon_file is not None:
-            icon = Gtk.Picture.new_for_filename(str(icon_file))
-            icon.set_content_fit(Gtk.ContentFit.CONTAIN)
-            icon.set_size_request(92, 92)
-        else:
-            icon = Gtk.Image(icon_name=APP_ID, pixel_size=88)
-        icon.set_halign(Gtk.Align.CENTER)
-        icon.set_valign(Gtk.Align.CENTER)
-        icon.add_css_class("welcome-icon")
-        overlay.add_overlay(icon)
-        hero_frame.append(overlay)
-        body.append(hero_frame)
-
-        # Title + version chip + concise subtitle
-        title_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, halign=Gtk.Align.CENTER)
-        heading_row = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
-        heading_row.append(Gtk.Label(label="Burnrate", css_classes=["title-1"]))
-        heading_row.append(Gtk.Label(label=f"v{__version__}", css_classes=["chip", "numeric"], valign=Gtk.Align.CENTER))
-        title_box.append(heading_row)
-
-        subtitle = Gtk.Label(
-            label=_("Track Claude Code, Codex, Antigravity and Gemini CLI locally from your top bar."),
-            wrap=True,
-            justify=Gtk.Justification.CENTER,
-            max_width_chars=44,
-            css_classes=["dim-label"],
-        )
-        title_box.append(subtitle)
-        body.append(title_box)
-
-        # Native Adwaita setup options
-        group = Adw.PreferencesGroup()
-        self.autostart_row = Adw.SwitchRow(
-            title=_("Launch at login"),
-            subtitle=_("Start quietly in the top bar when you sign in."),
-            active=autostart.enabled(),
-        )
+        self.autostart_row = Adw.SwitchRow(title=_("Launch at login"),
+                                           subtitle=_("Start quietly in the tray when you sign in."),
+                                           active=autostart.enabled())
         self.autostart_row.connect("notify::active", lambda r, _p: autostart.set_enabled(r.get_active()))
-        group.add(self.autostart_row)
-
-        self.tray_row = Adw.ActionRow(title=_("Top bar tray"))
+        self.tray_row = Adw.ActionRow(title=_("Tray"))
         self._tray_icon = Gtk.Image()
         self.tray_row.add_suffix(self._tray_icon)
         self.set_tray_available(tray_available)
-        group.add(self.tray_row)
-        body.append(group)
 
-        privacy = Gtk.Label(
-            label=_("Only token counts and timestamps are read, never prompts or replies."),
-            wrap=True,
-            justify=Gtk.Justification.CENTER,
-            css_classes=["caption", "dim-label"],
-        )
-        body.append(privacy)
+        self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.SLIDE_LEFT_RIGHT, vexpand=True)
+        self.steps = [self._intro(), self._tools(), self._limits(), self._choices()]
+        for i, page in enumerate(self.steps):
+            self.stack.add_named(page, str(i))
 
-        self.start_button = Gtk.Button(
-            label=_("Get started"),
-            halign=Gtk.Align.CENTER,
-            css_classes=["suggested-action", "pill"],
-        )
-        self.start_button.set_size_request(200, 42)
-        self.start_button.connect("clicked", lambda _b: self.finish())
-        body.append(self.start_button)
+        self.pips = Gtk.Box(spacing=5, valign=Gtk.Align.CENTER, hexpand=True)
+        self.back_button = Gtk.Button(label=_("Skip"))
+        self.back_button.connect("clicked", lambda *_a: self._back())
+        self.start_button = Gtk.Button(label=_("Next"), css_classes=["suggested-action", "pill"])
+        self.start_button.connect("clicked", lambda *_a: self._next())
+        bottom = Gtk.Box(spacing=8, margin_start=24, margin_end=24, margin_bottom=20)
+        for w in (self.pips, self.back_button, self.start_button):
+            bottom.append(w)
 
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        body.append(self.stack)
+        body.append(bottom)
         view = Adw.ToolbarView(content=body)
-        view.add_top_bar(header)
+        view.add_top_bar(Adw.HeaderBar(show_title=False))
         self.set_content(view)
         self.set_default_widget(self.start_button)
+        self._show()
+
+    # Steps ------------------------------------------------------------------------------------
+
+    def _page(self, title: str, text: str, below: Gtk.Widget | None = None, hero: Gtk.Widget | None = None) -> Gtk.Widget:
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=24, margin_end=24)
+        for w in (hero, label(title, "welcome-title", wrap=True), label(text, "welcome-text", wrap=True), below):
+            if w is not None:
+                box.append(w)
+        return Gtk.ScrolledWindow(child=box, hscrollbar_policy=Gtk.PolicyType.NEVER)
+
+    def _intro(self) -> Gtk.Widget:
+        s = self.state.snapshot if self.state else None
+        today = s.periods.get("today") if s else None
+        cur = self.prefs.display(s.fx if s else None)
+        hero = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, css_classes=["hero"])
+        hero.append(label(_("Today"), "dim-label"))
+        hero.append(DotMatrix(f"~{fmt.money(today.cost if today else 0, decimal(), cur)}", 7, 380))
+        return self._page(_("Welcome to Burnrate"), _(
+            "Burnrate reads the logs your AI coding tools already write and shows what the work would cost at API "
+            "list prices, how many tokens it took and how much of your plan's limits is used. Nothing leaves this "
+            "computer."), hero=hero)
+
+    def _tools(self) -> Gtk.Widget:
+        s = self.state.snapshot if self.state else None
+        sources, files = (s.sources, s.files) if s else ({}, {})
+        rows = Gtk.ListBox(css_classes=["boxed-list"], selection_mode=Gtk.SelectionMode.NONE)
+        for pid in ORDER:
+            found = sources.get(pid) in ("ok", "partial")
+            row = Adw.ActionRow(title=fmt.provider_name(pid), subtitle=_("Found · {n} log files").format(
+                n=files.get(pid, 0)) if found else _("Not found on this computer"))
+            row.add_prefix(mark(pid, 16))
+            row.add_suffix(label("✓" if found else "—", "ok" if found else "dim-label"))
+            rows.append(row)
+        return self._page(_("Tools on this computer"), _(
+            "Only usage counters, model names, times and folder names are read; prompts and replies never are."), rows)
+
+    def _limits(self) -> Gtk.Widget:
+        installed = bool(self.state and (self.state.statusline or {}).get("installed"))
+        rows = Gtk.ListBox(css_classes=["boxed-list"], selection_mode=Gtk.SelectionMode.NONE)
+        line = Adw.ActionRow(title=_("Claude: status line"), subtitle=_("Allowed") if installed else _(
+            "Claude Code passes its limits to its status line. Burnrate keeps only those numbers and runs your own "
+            "status line behind it."))
+        allow = Gtk.Button(label=_("Undo") if installed else _("Allow"), valign=Gtk.Align.CENTER,
+                           css_classes=[] if installed else ["suggested-action"])
+        allow.connect("clicked", lambda *_a: self.on_statusline("uninstall" if installed else "install"))
+        line.add_suffix(allow)
+        rows.append(line)
+        quota = Adw.SwitchRow(title=_("Live quota over the network"), subtitle=_("Off by default"),
+                              active=self.prefs.show_quotas)
+        quota.connect("notify::active", lambda r, _p: self._set("show_quotas", r.get_active()))
+        rows.append(quota)
+        return self._page(_("Limits, measured here"), _(
+            "Codex and Antigravity limits come from their own logs. For Claude, Burnrate needs one line in Claude "
+            "Code's settings: the status line passes it the limits."), rows)
+
+    def _choices(self) -> Gtk.Widget:
+        rows = Gtk.ListBox(css_classes=["boxed-list"], selection_mode=Gtk.SelectionMode.NONE)
+        currency = Adw.ComboRow(title=_("Show costs in"), model=Gtk.StringList.new(list(CURRENCIES)))
+        currency.set_selected(CURRENCIES.index(self.prefs.currency))
+        currency.connect("notify::selected", lambda r, _p: self._set("currency", CURRENCIES[r.get_selected()]))
+        rows.append(currency)
+        rows.append(self.autostart_row)
+        rows.append(self.tray_row)
+        return self._page(_("A few choices"), _("All of these stay in Settings."), rows)
+
+    # Moving between steps ---------------------------------------------------------------------
+
+    def _set(self, name: str, value) -> None:
+        setattr(self.prefs, name, value)
+        self.prefs.save()
+        app = self.get_application()
+        if app is not None and hasattr(app, "prefs_changed"):
+            app.prefs_changed()
+
+    def _show(self) -> None:
+        self.stack.set_visible_child(self.steps[self.step])
+        while pip := self.pips.get_first_child():
+            self.pips.remove(pip)
+        for i in range(len(self.steps)):
+            self.pips.append(Gtk.Box(css_classes=["pip", "on"] if i == self.step else ["pip"]))
+        last = self.step == len(self.steps) - 1
+        self.start_button.set_label(_("Done") if last else _("Next"))
+        self.back_button.set_label(_("Skip") if self.step == 0 else _("Back"))
+
+    def _next(self) -> None:
+        if self.step == len(self.steps) - 1:
+            self.finish()
+            return
+        self.step += 1
+        self._show()
+
+    def _back(self) -> None:
+        if self.step == 0:
+            self.finish()
+            return
+        self.step -= 1
+        self._show()
+
+    def refresh_limits(self) -> None:
+        """The status line changed: the Limits step shows its new state."""
+        old = self.steps[2]
+        self.steps[2] = self._limits()
+        self.stack.add_named(self.steps[2], "limits-new")
+        self.stack.remove(old)
+        self._show()
 
     def set_tray_available(self, tray_available: bool) -> None:
         if tray_available:
-            self.tray_row.set_subtitle(_("Ready — click the pixel character anytime."))
-            self.tray_row.remove_css_class("status-accent")
-            self.tray_row.add_css_class("status-ok")
+            self.tray_row.set_subtitle(_("Ready — click the character anytime."))
             self._tray_icon.set_from_icon_name("emblem-ok-symbolic")
         else:
             self.tray_row.set_subtitle(_("Install the AppIndicator extension on GNOME for the tray icon."))
-            self.tray_row.remove_css_class("status-ok")
-            self.tray_row.add_css_class("status-accent")
             self._tray_icon.set_from_icon_name("dialog-information-symbolic")
 
     def finish(self) -> None:
         self.prefs.onboarding_done = True
         self.prefs.save()
-        cb = self._on_done
-        self._on_done = None
+        cb, self._on_done = self._on_done, None
         self.close()
         if cb:
             cb()

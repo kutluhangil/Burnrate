@@ -1,124 +1,89 @@
-"""Stacked daily or monthly cost bars, coloured by provider, with a hover readout. The bars grow
-up from the baseline one after another whenever the period changes, and an aqua trend line
-through their tops draws itself from left to right."""
+"""Stacked daily or monthly cost columns coloured by tool, grown up from the baseline, with the
+day's cost and tokens in a tooltip."""
 
 from __future__ import annotations
 
 from collections.abc import Callable
 
-from gi.repository import Gtk
+from gi.repository import Adw, Gtk
 
 from .. import fmt
-from .theme import AQUA, reduce_motion
-from .cards import smooth_path
-
-GROW_S = 0.55     # one bar's growth
-STAGGER_S = 0.6   # spread of the start times across all bars
+from .theme import reduce_motion
+from .widgets import rounded
 
 
 class UsageChart(Gtk.DrawingArea):
-    def __init__(self, on_hover: Callable[[fmt.Bar | None], None]):
-        super().__init__()
-        self.set_content_height(88)
-        self.set_hexpand(True)
-        self.bars: list[fmt.Bar] = []
-        self.hovered: int | None = None
-        self._started: float | None = None
-        self._tick = 0
-        self.on_hover = on_hover
-        self.set_draw_func(self._draw)
-        motion = Gtk.EventControllerMotion()
-        motion.connect("motion", self._motion)
-        motion.connect("leave", self._leave)
-        self.add_controller(motion)
-
-    def set_bars(self, bars: list[fmt.Bar], grow: bool = True) -> None:
+    def __init__(self, bars: list[fmt.Bar], providers: list[str], describe: Callable[[fmt.Bar], str],
+                 height: int = 88, animate: bool = False):
+        super().__init__(hexpand=True, has_tooltip=True)
+        self.set_content_height(height)
         self.bars = bars
-        self.hovered = None
-        if grow and not reduce_motion():
-            self._started = None
-            if not self._tick:
-                self._tick = self.add_tick_callback(self._frame)
+        self.providers = providers
+        self.describe = describe
+        self.hovered: int | None = None
+        self._grown = 0.0 if animate and not reduce_motion() else 1.0
+        self.set_draw_func(self._draw)
+        self.connect("query-tooltip", self._tooltip)
+        motion = Gtk.EventControllerMotion()
+        motion.connect("motion", lambda _c, x, _y: self._hover(self._index(x)))
+        motion.connect("leave", lambda _c: self._hover(None))
+        self.add_controller(motion)
+        if self._grown < 1:
+            self.connect("map", self._grow)
+
+    def _grow(self, *_a) -> None:
+        anim = Adw.TimedAnimation.new(self, 0, 1, 650, Adw.CallbackAnimationTarget.new(self._set))
+        anim.set_easing(Adw.Easing.EASE_OUT_CUBIC)
+        anim.play()
+
+    def _set(self, v: float) -> None:
+        self._grown = v
         self.queue_draw()
 
-    def _frame(self, _w, clock) -> bool:
-        now = clock.get_frame_time() / 1e6
-        if self._started is None:
-            self._started = now
-        self.queue_draw()
-        if now - self._started > GROW_S + STAGGER_S:
-            self._started, self._tick = None, 0
-            return False
-        return True
+    def _index(self, x: float) -> int | None:
+        if not self.bars:
+            return None
+        i = int(x // (self.get_width() / len(self.bars)))
+        return i if 0 <= i < len(self.bars) else None
 
-    def _grown(self, i: int) -> float:
-        """0…1 for bar i, with a little overshoot like a spring."""
-        if self._started is None:
-            return 0.0 if self._tick else 1.0
-        clock = self.get_frame_clock()
-        now = clock.get_frame_time() / 1e6 if clock else self._started + 10
-        delay = STAGGER_S * i / max(len(self.bars) - 1, 1)
-        t = min(max((now - self._started - delay) / GROW_S, 0), 1)
-        c = 1.4
-        return 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2  # ease-out-back
-
-    def _slot(self, width: float) -> float:
-        return width / max(len(self.bars), 1)
-
-    def _motion(self, _ctl, x, _y):
-        i = int(x // self._slot(self.get_width())) if self.bars else None
-        i = i if i is not None and 0 <= i < len(self.bars) else None
+    def _hover(self, i: int | None) -> None:
         if i != self.hovered:
             self.hovered = i
             self.queue_draw()
-            self.on_hover(self.bars[i] if i is not None else None)
 
-    def _leave(self, _ctl):
-        self.hovered = None
-        self.queue_draw()
-        self.on_hover(None)
+    def _tooltip(self, _w, x, _y, _keyboard, tooltip) -> bool:
+        i = self._index(x)
+        if i is None:
+            return False
+        tooltip.set_text(self.describe(self.bars[i]))
+        return True
 
-    def _draw(self, _area, cr, width, height):
+    def _draw(self, _area, cr, width, height) -> None:
         if not self.bars:
             return
-        top = max((b.cost for b in self.bars), default=0) or 1
-        slot = self._slot(width)
-        bar_w = max(1.0, slot * 0.7)
-        for i, bar in enumerate(self.bars):
+        totals = [sum(b.costs.get(p, 0) for p in self.providers) for b in self.bars]
+        peak = max(totals, default=0) or 1
+        slot = width / len(self.bars)
+        bar_w = max(2.0, min(slot * 0.62, 14))
+        for i, (bar, total) in enumerate(zip(self.bars, totals)):
             x = i * slot + (slot - bar_w) / 2
-            y = height
-            grow = self._grown(i)
-            alpha = 1 if self.hovered in (None, i) else 0.45
-            if bar.cost == 0:
+            if total <= 0:
                 cr.set_source_rgba(1, 1, 1, 0.10)
-                cr.rectangle(x, height - 1.5, bar_w, 1.5)
+                rounded(cr, x, height - 3, bar_w, 3, 1.5)
                 cr.fill()
                 continue
-            for p in fmt.PROVIDERS:
-                h = bar.costs.get(p, 0) / top * (height - 2) * grow
+            alpha = 1 if self.hovered in (None, i) else 0.45
+            col_h = max(3.0, total / peak * (height - 2) * self._grown)
+            cr.save()
+            rounded(cr, x, height - col_h, bar_w, col_h, min(bar_w / 2, 4))
+            cr.clip()
+            y = height
+            for p in self.providers:
+                h = bar.costs.get(p, 0) / total * col_h
                 if h <= 0:
                     continue
-                cr.set_source_rgba(*fmt.COLORS[p], alpha)
+                cr.set_source_rgba(*fmt.COLORS.get(p, (0.6, 0.6, 0.6)), alpha)
                 cr.rectangle(x, y - h, bar_w, h)
                 cr.fill()
                 y -= h
-        self._trend(cr, width, height, top, slot)
-
-    def _trend(self, cr, width, height, top, slot):
-        if len(self.bars) < 2:
-            return
-        # It draws itself as the last bar finishes growing.
-        shown = min(max(self._grown(len(self.bars) - 1), 0.0), 1.0)
-        if shown <= 0:
-            return
-        points = [((i + 0.5) * slot, height - 2 - b.cost / top * (height - 4)) for i, b in enumerate(self.bars)]
-        cr.save()
-        cr.rectangle(0, -4, width * shown, height + 8)
-        cr.clip()
-        smooth_path(cr, points)
-        cr.set_line_width(1.8)
-        cr.set_line_cap(1)
-        cr.set_line_join(1)
-        cr.set_source_rgba(*AQUA, 0.35 if self.hovered is not None else 0.9)
-        cr.stroke()
-        cr.restore()
+            cr.restore()

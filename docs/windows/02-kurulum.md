@@ -1,6 +1,6 @@
 # 02 · Kurulum
 
-Sürüm sayfası: <https://github.com/kutluhangil/Burnrate/releases/tag/v0.5.0>.
+Sürüm sayfası: <https://github.com/kutluhangil/Burnrate/releases/tag/v0.6.0>.
 
 Hangi dosya:
 
@@ -13,7 +13,7 @@ $env:PROCESSOR_ARCHITECTURE      # ARM64 → *-windows-arm64-*; AMD64 → *-wind
 
 ```powershell
 # [VM]
-$V = "0.5.0"
+$V = "0.6.0"
 $A = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "arm64" } else { "amd64" }
 $base = "https://github.com/kutluhangil/Burnrate/releases/download/v$V"
 cd $env:USERPROFILE\Downloads
@@ -25,7 +25,7 @@ Select-String "windows-$A-setup.exe" SHA256SUMS      # iki karma aynı olmalı
 
 ## A. Kurucu (önerilen)
 
-1. [VM] İndirilen `Burnrate-0.5.0-windows-<mimari>-setup.exe`'ye çift tıkla.
+1. [VM] İndirilen `Burnrate-0.6.0-windows-<mimari>-setup.exe`'ye çift tıkla.
 2. SmartScreen "Windows bilgisayarınızı korudu" derse: **Ek bilgi → Yine de çalıştır**
    (More info → Run anyway). Dosya henüz kod imzalı değil; bu beklenen bir durum.
 3. Dil seç (Türkçe/English) → **Yükle** → **Son** ("Burnrate'i çalıştır" işaretli kalsın).
@@ -56,7 +56,7 @@ Unblock-File -Path "C:\Burnrate\Burnrate\*"       # internetten gelen dosya işa
 
 ```powershell
 # [VM]
-& "$env:LOCALAPPDATA\Programs\Burnrate\burnrate-core.exe" version     # 0.5.0 (zip ise C:\Burnrate\Burnrate\)
+& "$env:LOCALAPPDATA\Programs\Burnrate\burnrate-core.exe" version     # 0.6.0 (zip ise C:\Burnrate\Burnrate\)
 & "$env:LOCALAPPDATA\Programs\Burnrate\burnrate-core.exe" summary     # dönem tablosu (kayıt yoksa sıfırlar)
 Get-Process "Burnrate"                                                # uygulama çalışıyor
 ```

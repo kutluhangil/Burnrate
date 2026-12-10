@@ -4,16 +4,36 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
   <name>Burnrate</name>
-  <summary>AI token usage, cost and time in the top bar</summary>
+  <summary>AI token usage, cost and plan limits in the top bar</summary>
   <description>
-    <p>Burnrate reads the local logs of Claude Code, Codex, Antigravity and Gemini CLI and shows
-    tokens, API-equivalent cost and active time for today, this week, month, year and all time.
-    A small pixel robot in the tray walks while an AI is working.</p>
+    <p>Burnrate reads the local logs of Claude Code, Codex, Antigravity, Gemini CLI and Copilot CLI and
+    shows tokens, API-equivalent cost and active time for today, this week, month, year and all time,
+    with how much of each plan's limits is used and when it resets.</p>
+    <ul>
+      <li>Overview tiles you can reorder and hide: cost, limits, tokens, spend, tools, sessions, Docker</li>
+      <li>A page per tool with its limit windows, pace and recent sessions</li>
+      <li>Limit alerts at 80% and 100% of a measured window</li>
+      <li>The Claude character in the tray works while a tool works</li>
+    </ul>
     <p>Everything stays on this computer. Only token counts and timestamps are read, never prompts or replies.</p>
   </description>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Overview</caption>
+      <image>https://raw.githubusercontent.com/kutluhangil/Burnrate/main/docs/media/linux-overview-en.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>A tool page with its limits</caption>
+      <image>https://raw.githubusercontent.com/kutluhangil/Burnrate/main/docs/media/linux-claude-en.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Settings</caption>
+      <image>https://raw.githubusercontent.com/kutluhangil/Burnrate/main/docs/media/linux-settings-en.png</image>
+    </screenshot>
+  </screenshots>
   <launchable type="desktop-id">io.github.kutluhangil.Burnrate.desktop</launchable>
   <url type="homepage">https://burnrate.kutluhangil.dev</url>
   <developer id="io.github.kutluhangil"><name>Kutluhan Gül</name></developer>
   <content_rating type="oars-1.1"/>
-  <releases><release version="0.5.0" date="2026-12-08"/><release version="0.3.0" date="2026-12-03"/><release version="0.2.0" date="2026-12-03"/><release version="0.1.0" date="2026-12-03"/></releases>
+  <releases><release version="0.6.0" date="2026-12-10"/><release version="0.5.0" date="2026-12-08"/><release version="0.3.0" date="2026-12-03"/><release version="0.2.0" date="2026-12-03"/><release version="0.1.0" date="2026-12-03"/></releases>
 </component>

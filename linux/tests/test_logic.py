@@ -10,6 +10,7 @@ from burnrate.config import Preferences
 from burnrate.model import Day, DayEntry
 
 PKG = Path(__file__).resolve().parents[1] / "burnrate"
+FIXTURE = Path(__file__).resolve().parents[2] / "core" / "testdata" / "snapshot-v1.json"
 
 
 def day(d: str, cost: float) -> Day:
@@ -141,6 +142,85 @@ class PreferencesTest(unittest.TestCase):
             self.assertEqual((p.character, p.sound), ("claude", "long_turns"))
 
 
+    def test_panel_layout_plans_and_upgrade(self):
+        from burnrate.config import HIDDEN_TILES, TILES, tile_order
+        p = Preferences()
+        self.assertEqual(p.shown_tiles, [t for t in TILES if t not in HIDDEN_TILES])
+        self.assertTrue(p.open_on_tool and p.limit_alerts and not p.smooth_character)
+        p.plans = {"copilot": "pro", "claude": "max-5x"}
+        self.assertEqual(p.core_flags()[-2:], ["--plan", "claude=max-5x,copilot=pro"])
+        order = tile_order(["spend", "nope", "cost", "spend"])
+        self.assertEqual((order[0], len(order)), ("spend", len(TILES)))
+        self.assertEqual(order.index("limits"), order.index("cost") + 1)  # added after its neighbour
+        self.assertEqual(sorted(tile_order([])), sorted(TILES))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "settings.json"
+            # 0.5 kept the extra boxes behind switches; an upgrade keeps what was turned on.
+            path.write_text(json.dumps({"show_projects": True, "show_coverage": False, "plans": {"claude": "ultra"},
+                                        "panel_order": ["tools", "cost"], "hidden_tiles_typo": 1}))
+            q = Preferences.load(path)
+            self.assertEqual(q.hidden_tiles, ["docker", "coverage"])
+            self.assertEqual(q.plans, {})
+            self.assertLess(q.panel_order.index("tools"), q.panel_order.index("cost"))
+            self.assertEqual(len(q.panel_order), len(TILES))
+            q.hidden_tiles = ["spend"]
+            q.save(path)
+            self.assertEqual(Preferences.load(path).hidden_tiles, ["spend"])
+
+
+class BoardTest(unittest.TestCase):
+    def setUp(self):
+        from burnrate.i18n import set_language
+        from burnrate.model import Snapshot
+        set_language("en")
+        self.snapshot = Snapshot.from_json(json.loads(FIXTURE.read_text()))
+
+    def test_limit_board_ranks_readings(self):
+        from burnrate import board
+        from burnrate.model import parse_event
+        quota = parse_event('{"type":"quota","fetched_at":"2026-12-03T15:00:00Z","providers":[{"id":"claude",'
+                            '"state":"ok","windows":[{"id":"weekly","label":"Week","used_percent":12,'
+                            '"resets_at":"2026-12-08T09:00:00Z"},{"id":"extra","label":"Extra","used_percent":5}]}]}')
+        prefs = Preferences()
+        plain = board.limit_board(self.snapshot, quota, prefs)
+        self.assertEqual([b.id for b in plain], [i for i in board.ORDER if i in {b.id for b in plain}])
+        self.assertNotIn("extra", [c.id for b in plain for c in b.windows])  # live quota is off
+        prefs.show_quotas = True
+        claude = next(b for b in board.limit_board(self.snapshot, quota, prefs) if b.id == "claude")
+        kinds = {c.id: c.kind for c in claude.windows}
+        self.assertEqual(kinds["extra"], "live")
+        self.assertNotEqual(kinds["weekly"], "live")  # a reading measured here wins
+        self.assertEqual(claude.windows[0].id, "session")
+
+    def test_sentence_tempo_and_alerts(self):
+        from datetime import datetime, timedelta, timezone
+        from burnrate import board
+        at = datetime(2026, 12, 3, 12, 0, tzinfo=timezone.utc)
+        full = board.Card("session", "5h", 100, at + timedelta(hours=2), "measured")
+        self.assertEqual(board.tool_sentence([full], at)[1], "over")
+        roomy = board.Card("weekly", "Week", 30, None, "measured")
+        self.assertEqual(board.tool_sentence([roomy], at), ("70% left · plenty of room", ""))
+        self.assertEqual(board.tool_sentence([board.Card("weekly", "Week", 30, None, "derived")], at)[0], "Estimates only")
+        self.assertEqual(board.tool_sentence([], at)[0], "No limit reading yet")
+        half = board.Card("session", "5h", 80, at + timedelta(minutes=150), "measured", minutes=300)
+        self.assertEqual(board.tempo(half, at), 30)
+        self.assertEqual(board.reset_text(at + timedelta(hours=3), at), "resets in 3h 0m")
+        told: set[str] = set()
+        first = board.limit_alerts(self.snapshot, told)
+        self.assertTrue(all(level in (80, 100) for _p, _w, level in first))
+        self.assertEqual(board.limit_alerts(self.snapshot, told), [])  # once per window and level
+        for pid, _w, _l in first:
+            self.assertNotEqual(next(lim for lim in self.snapshot.limits if lim.id == pid).source, "plan")
+
+    def test_tool_tabs(self):
+        from burnrate import board
+        prefs = Preferences(disabled=["codex"])
+        tabs = board.tool_tabs(self.snapshot, prefs)
+        self.assertNotIn("codex", tabs)
+        self.assertTrue(set(tabs) <= set(board.TOOL_TABS))
+        self.assertEqual(board.tool_tabs(None, prefs), [])
+
+
 class UpdateCheckTest(unittest.TestCase):
     def test_parse_compare_and_download(self):
         from burnrate import update_check
@@ -188,7 +268,7 @@ class TranslationTest(unittest.TestCase):
                 keys.add("".join(re.findall(r'"([^"]*)"', m.group(1))))
             keys.update(re.findall(r"_\('([^']*)'\)", text))
         # Names looked up from these tables at run time.
-        for table in ("PERIOD_NAMES", "WINDOW_NAMES"):
+        for table in ("PERIOD_NAMES", "WINDOW_NAMES", "SHORT_WINDOWS", "TILE_NAMES", "KIND_BADGE"):
             for f in PKG.rglob("*.py"):
                 m = re.search(table + r" = \{(.*?)\}", f.read_text(encoding="utf-8"), re.S)
                 if m:

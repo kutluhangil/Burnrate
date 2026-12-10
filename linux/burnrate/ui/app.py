@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import locale
 import shutil
 import sys
@@ -9,7 +10,7 @@ from datetime import datetime
 
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 
-from .. import APP_ID, __version__, fmt, legacy
+from .. import APP_ID, __version__, board, fmt, legacy
 from ..budget import BudgetWatcher
 from ..config import Preferences
 from ..core import CoreProcess, find_core
@@ -24,6 +25,12 @@ from .welcome import WelcomeWindow
 from .window import UsageWindow
 
 TRAY_FPS = 12
+DOCKER_EVERY_S = 15
+
+
+def tray_stride(working: bool, smooth: bool) -> int:
+    """Sprite frames held per drawn frame: the tray icon is redrawn only every `stride` frames."""
+    return {(True, True): 1, (False, True): 3, (True, False): 2, (False, False): 6}[(working, smooth)]
 
 
 class State:
@@ -33,6 +40,8 @@ class State:
         self.sessions: list[LiveSession] = []
         self.problems: dict[str, str] = {}
         self.quota: QuotaReport | None = None
+        self.statusline: dict | None = None  # burnrate-core statusline status
+        self.docker: dict | None = None      # burnrate-core docker, while the Docker tile is shown
         self.last_update: datetime | None = None
 
     @property
@@ -50,6 +59,7 @@ class UsageApp(Adw.Application):
         self._force_welcome = show_welcome
         self.window: UsageWindow | None = None
         self.welcome_window: WelcomeWindow | None = None
+        self.prefs_dialog: PreferencesDialog | None = None
         self.tray: TrayIcon | None = None
         self.core: CoreProcess | None = None
         self.core_binary: str | None = None
@@ -65,6 +75,9 @@ class UsageApp(Adw.Application):
         self._window_dirty = False
         self._menu_sig = None
         self._icon_sig = None
+        self._told_limits: set[str] = set()
+        self._docker_timer = 0
+        self._docker_busy = False
 
     # Start-up --------------------------------------------------------------
 
@@ -97,6 +110,7 @@ class UsageApp(Adw.Application):
         else:
             self.core = CoreProcess(binary, self.on_event)
             self.apply_flags()
+            self.statusline("status")
         self._render_tray()
 
     def do_activate(self):
@@ -152,6 +166,7 @@ class UsageApp(Adw.Application):
         if self._bg_wait_id:
             GLib.source_remove(self._bg_wait_id)
             self._bg_wait_id = 0
+        self._stop_docker()
         if self.core:
             self.core.stop(wait=True)
         if self.tray:
@@ -173,6 +188,7 @@ class UsageApp(Adw.Application):
             if event.scan_state == "ready":
                 self.state.problems.pop("core", None)
                 self._check_budget(event)
+                self._check_limits(event)
         elif isinstance(event, list):
             self.state.sessions = event
             if self.state.working:
@@ -207,6 +223,88 @@ class UsageApp(Adw.Application):
             note = Gio.Notification.new(title)
             note.set_body(_("{used} of {limit}, API equivalent").format(used=money, limit=cap))
             self.send_notification(f"budget-{pid}", note)
+
+    def _check_limits(self, s: Snapshot):
+        if not self.prefs.limit_alerts:
+            return
+        for pid, wid, level in board.limit_alerts(s, self._told_limits):
+            title = _("Limit reached") if level >= 100 else _("Limit almost used")
+            card = board.Card(wid, wid, 0, None, "measured")
+            note = Gio.Notification.new(title)
+            note.set_body(f"{fmt.provider_name(pid)} · {board.window_title(card)}")
+            self.send_notification(f"limit-{pid}-{wid}-{level}", note)
+
+    # One-shot core commands: the status line and Docker -------------------------------------
+
+    def core_once(self, args: list[str], done) -> None:
+        """Runs burnrate-core once without blocking and calls done(json or None, problem or None)."""
+        if not self.core_binary:
+            done(None, _("burnrate-core was not found."))
+            return
+        proc = Gio.Subprocess.new([self.core_binary, *args],
+                                  Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE)
+
+        def finished(p, result):
+            try:
+                _ok, out, err = p.communicate_utf8_finish(result)
+            except GLib.Error as e:
+                done(None, e.message)
+                return
+            if not p.get_successful():
+                done(None, (err or "").strip() or _("burnrate-core {cmd} failed").format(cmd=args[0]))
+                return
+            try:
+                done(json.loads(out), None)
+            except ValueError:
+                done(None, _("burnrate-core {cmd} failed").format(cmd=args[0]))
+        proc.communicate_utf8_async(None, None, finished)
+
+    def statusline(self, arg: str) -> None:
+        """status, install or uninstall; install and uninstall run only from a click in Settings."""
+        def done(data, problem):
+            if problem:
+                self.state.problems["statusline"] = problem
+            else:
+                self.state.problems.pop("statusline", None)
+                self.state.statusline = data
+            if self.prefs_dialog is not None:
+                self.prefs_dialog.rebuild("limits")
+            if self.welcome_window is not None:
+                self.welcome_window.refresh_limits()
+            if self.window and self.window.get_visible():
+                self.window.refresh()
+        self.core_once(["statusline", arg], done)
+
+    def _docker_wanted(self) -> bool:
+        return bool(self.window and self.window.get_mapped()) and "docker" in self.prefs.shown_tiles
+
+    def _sync_docker(self) -> None:
+        if self._docker_wanted() and not self._docker_timer:
+            self._docker_timer = GLib.timeout_add_seconds(DOCKER_EVERY_S, self._read_docker)
+            self._read_docker()
+        elif not self._docker_wanted():
+            self._stop_docker()
+
+    def _stop_docker(self) -> None:
+        if self._docker_timer:
+            GLib.source_remove(self._docker_timer)
+            self._docker_timer = 0
+
+    def _read_docker(self) -> bool:
+        if not self._docker_wanted():
+            self._docker_timer = 0
+            return False
+        if not self._docker_busy:
+            self._docker_busy = True
+
+            def done(data, _problem):
+                self._docker_busy = False
+                if data is not None and data != self.state.docker:
+                    self.state.docker = data
+                    if self.window and self.window.get_visible():
+                        self.window.refresh()
+            self.core_once(["docker"], done)
+        return True
 
     def refresh(self):
         """Rereads the logs and refreshes prices now."""
@@ -308,8 +406,9 @@ class UsageApp(Adw.Application):
         sprite_anim = tray_ok and not theme.reduce_motion() and self.prefs.character != "none"
         text_anim = tray_ok and bool(self.state.working) and (self.prefs.show_working_text or self.prefs.show_working_timer)
         if sprite_anim:
-            clip = sprites.clip_info(bool(self.state.working), self._lead)
-            ms = max(40, round(1000 / clip.fps))
+            working = bool(self.state.working)
+            clip = sprites.clip_info(working, self._lead)
+            ms = max(40, round(1000 / clip.fps)) * tray_stride(working, self.prefs.smooth_character)
         else:
             ms = 1000 if text_anim else 0
         if ms and ms != self._anim_ms:
@@ -346,6 +445,8 @@ class UsageApp(Adw.Application):
         if self.window is None:
             self.window = UsageWindow(self, self.state)
             self.window.connect("close-request", self._on_close)
+            self.window.connect("map", lambda *_a: self._sync_docker())
+            self.window.connect("unmap", lambda *_a: self._stop_docker())
             self._window_dirty = False
         elif self._window_dirty:
             self._window_dirty = False
@@ -383,18 +484,24 @@ class UsageApp(Adw.Application):
             self.window.destroy()
         self.quit()
 
-    def show_preferences(self):
+    def show_preferences(self, page: str | None = None):
         self.show_window()
-        sources = self.state.snapshot.sources if self.state.snapshot else {}
-        fx = self.state.snapshot.fx if self.state.snapshot else None
-        PreferencesDialog(self.prefs, sources, fx, self._prefs_changed,
-                          lambda: self.apply_flags(["--rescan"])).present(self.window)
+        if self.prefs_dialog is None:
+            self.prefs_dialog = PreferencesDialog(self.state, self.prefs_changed,
+                                                  lambda: self.apply_flags(["--rescan"]), self.statusline)
+            self.prefs_dialog.connect("closed", lambda *_a: setattr(self, "prefs_dialog", None))
+            self.prefs_dialog.present(self.window)
+            self.statusline("status")
+        if page:
+            self.prefs_dialog.set_visible_page_name(page)
 
-    def _prefs_changed(self):
+    def prefs_changed(self):
+        set_language(self.prefs.language)
         self.apply_flags()
         self._menu_sig = None
         self._render_tray()
         self._update_animation()
+        self._sync_docker()
         if self.window:
             self.window.refresh()
 
@@ -403,12 +510,8 @@ class UsageApp(Adw.Application):
             self.welcome_window.present()
             return
         tray_ok = bool(self.tray and self.tray.available)
-        win = WelcomeWindow(
-            self,
-            self.prefs,
-            tray_ok,
-            lambda: self.show_window() if open_main else None,
-        )
+        win = WelcomeWindow(self, self.prefs, tray_ok, lambda: self.show_window() if open_main else None,
+                            state=self.state, on_statusline=self.statusline)
         win.connect("close-request", self._on_welcome_close)
         self.welcome_window = win
         win.present()

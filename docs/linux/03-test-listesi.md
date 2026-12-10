@@ -12,48 +12,55 @@ Hepsini `~/burnrate-test/` klasörüne kaydet.
 
 | # | Adım | Beklenen |
 |---|---|---|
-| A1 | Uygulamalar menüsünden **Burnrate**'ı aç | Turuncu-siyah pencere açılır; içerik yukarıdan hafifçe kayarak sırayla belirir |
-| A2 | Üst çubuğun sağına bak (saatin, ses/ağ simgelerinin yanı) | Piksel bir robot simgesi ve yanında bugünün tutarı (ör. `$12.40`) |
+| A1 | Uygulamalar menüsünden **Burnrate**'ı aç | İlk açılışta 4 adımlı karşılama (Hoş geldin · Araçlar · Limitler · Birkaç seçim); **Bitti** deyince kum zeminli pencere açılır, karolar alttan sırayla yükselir |
+| A2 | Üst çubuğun sağına bak (saatin, ses/ağ simgelerinin yanı) | Claude karakteri ve yanında bugünün tutarı (ör. `$12.40`) |
 | A3 | Simgeye sol tıkla | Pencere açılır/kapanır |
 | A4 | Simgeye sağ tıkla | Menü: durum satırı, Aç, Tercihler, Çık |
-| A5 | Pencereyi kapat (X) | Uygulama tepside kalır (Tercihler'de "Tepside çalışmaya devam et" açıksa) |
+| A5 | Pencereyi kapat (X) | Uygulama tepside kalır (Ayarlar › Genel'de "Tepside çalışmaya devam et" açıksa) |
 | A6 | Ekran görüntüsü: `a-pencere.png`, `a-tepsi.png` | |
 
-## B. Pencere
+## B. Pencere (DotTiles)
 
 | # | Adım | Beklenen |
 |---|---|---|
-| B1 | Bugün · Hafta · Ay · Yıl · Tümü arasında geç | Büyük tutar ve çipler değişir; seçili dönem hap şeklinde vurgulanır |
-| B2 | Dönem değiştirince grafiğe bak | Çubuklar alttan yukarı, soldan sağa sırayla büyür |
-| B3 | Fareyi grafikteki bir çubuğun üstünde gezdir | Altta tarih, tutar ve token yazar |
-| B4 | Araçlar kartı | Claude, Codex, Gemini CLI satırları; altında renkli pay çizgileri dolarak gelir |
-| B5 | Menü (☰) → **Yenile** ya da `Ctrl+R` | Hata vermez, veriler yeniden okunur |
-| B6 | Menü → **CSV dışa aktar…** | Kaydet penceresi; dosya `date,tool,cost_usd,tokens,active_minutes` ile başlar |
-| B7 | Menü → **JSON dışa aktar…** | Kaydedilen dosya `{"type":"snapshot"` ile başlar |
+| B1 | Pencerenin üstü | Solda "Burnrate" ve tarih (bir araç çalışıyorsa proje · araç), ortada iki satırlık küçük siyah terminal kendi rakamlarını yazar, sağda **Boşta / Çalışıyor** hapı |
+| B2 | Sekmeler | **Genel** ve kayıtları bulunan her araç için logolu sekme; seçili sekme siyah hap olur ve adını gösterir |
+| B3 | Bugün · Hafta · Ay · Yıl · Tümü arasında geç | Nokta matris tutar sayarak değişir; karolar yeniden yükselir |
+| B4 | Limitler satırı | Her araç için bir karo: pencere kısaltması (5 sa, 7 g), çubuk ve yüzde; %90 üstü kırmızı. Claude ölçümü yoksa "Durum satırına Ayarlar'dan izin ver" |
+| B5 | Bir limit karosuna tıkla | O aracın sekmesi açılır: tek cümle ("%40 kaldı · bol yer var" gibi), pencereler, sıfırlanma saati, hız satırı, Bugün / Bu pencere / 30 gün, son 30 gün grafiği, son oturumlar |
+| B6 | Harcama grafiğinde bir sütunun üstünde bekle | İpucunda tarih, tutar ve token |
+| B7 | Alt bilgide ⟳ ya da `Ctrl+R` | Hata vermez, veriler yeniden okunur |
+| B8 | Alt bilgide ⋮ → **CSV dışa aktar…** | Kaydet penceresi; dosya `date,tool,cost_usd,tokens,active_minutes` ile başlar |
+| B9 | ⋮ → **JSON dışa aktar…** | Kaydedilen dosya `{"type":"snapshot"` ile başlar |
 
-## C. Tercihler (menü → Tercihler, ya da `Ctrl+,`)
+## C. Ayarlar (alt bilgide ⚙, ya da `Ctrl+,`)
 
 | # | Adım | Beklenen |
 |---|---|---|
-| C1 | Beş sayfa var mı | Genel · Panel · Para · Sağlayıcılar · Karakter |
-| C2 | Genel → Dil → **Türkçe**, uygulamayı kapatıp aç | Tüm metinler Türkçe |
-| C3 | Panel → tüm "Ek bölümler"i aç | Pencerede: dönem seçicide **30g**, Projeler kartı, kayıt dosyaları satırı; Araçlar satırına tıklayınca ayrıntı açılır |
-| C4 | Para → Para birimi **TRY** | Birkaç saniye içinde tutarlar `₺` ile görünür ("Kur" satırında `1 USD = … TRY · tarih`) |
-| C5 | Para → "Kurları her gün indir" kapat, Kur'a `40` yaz | Tutarlar 40 ile çarpılmış görünür; satır "Elle girildi" der |
-| C6 | Para → Günlük sınır: bugünkü tutarın biraz altı | Bir dakika içinde pencerede kırmızı "bütçenin %1xx" çipi ve bir masaüstü bildirimi ("Bugünün bütçesi doldu") |
-| C7 | Uygulamayı yeniden başlat | Aynı gün için bildirim **tekrar gelmez** |
-| C8 | Sağlayıcılar → Codex'i kapat | Codex satırı pencereden kalkar |
-| C9 | Karakter → Orbit / Çubuklar / Yok | Tepsi simgesi değişir |
-| C10 | Genel → "Girişte başlat" aç | `~/.config/autostart/` içinde bir `.desktop` dosyası oluşur |
-| C11 | Genel → Güncellemeler → **Güncellemeleri denetle** | "En güncel sürümü kullanıyorsun." (veya yeni sürüm varsa İndir düğmesi) görünür |
+| C1 | Yedi sayfa var mı | Genel · Panel · Düzen · Limitler · Para · Araçlar · Tepsi; kum zemin üstünde siyah cam satırlar |
+| C2 | Genel → Dil → **Türkçe** | Pencere ve Ayarlar hemen Türkçe olur (yeniden başlatmadan) |
+| C3 | Düzen → Harcama'yı ↑ ile en üste taşı | Genel'de Harcama karosu en üste çıkar |
+| C4 | Düzen → Docker'ı **+** ile ekle | Docker kuruluysa Genel'de Docker karosu (proje başına çalışan/toplam); yoksa karo hiç çıkmaz |
+| C5 | Düzen → **Varsayılan düzen → Sıfırla** | Sıra ve gizli karolar ilk hâline döner |
+| C6 | Panel → "30 günlük dönem" aç | Dönem seçicide **30g** belirir |
+| C7 | Para → Para birimi **TRY** | Birkaç saniye içinde tutarlar `₺` ile ("Kur" satırında `1 USD = … TRY · tarih`) |
+| C8 | Para → "Kurları her gün indir" kapat, Kur'a `40` yaz | Tutarlar 40 ile çarpılmış; satır "Elle girildi" der |
+| C9 | Para → Günlük sınır: bugünkü tutarın biraz altı | Maliyet karosu kırmızıya döner, altta "bütçenin %1xx"; bir masaüstü bildirimi ("Bugünün bütçesi doldu") |
+| C10 | Uygulamayı yeniden başlat | Aynı gün için bildirim **tekrar gelmez** |
+| C11 | Araçlar → Codex'i kapat | Codex sekmesi ve satırları kalkar |
+| C12 | Tepsi → "Karakteri göster" kapat / aç | Tepsi simgesi sabitlenir / geri gelir. "Akıcı animasyon" açıkken karakter her kareyi çizer |
+| C13 | Genel → "Girişte başlat" aç | `~/.config/autostart/` içinde bir `.desktop` dosyası oluşur |
+| C14 | Genel → Güncellemeler → **Güncellemeleri denetle** | "En güncel sürümü kullanıyorsun." (ya da yeni sürüm varsa İndir) |
 
 ## D. Limitler (gizlilik testi, giriş yapmadan)
 
 | # | Adım | Beklenen |
 |---|---|---|
-| D1 | Panel → Limitler → "Abonelik limitlerini göster" aç | Pencerede **Limitler kartı görünmez** (bu VM'de Claude/Codex/Antigravity oturumu yok) |
+| D1 | Ayarlar → Limitler → "Ağ üzerinden canlı kota" aç | Limit karoları "Henüz ölçüm yok" der (bu VM'de Claude/Codex/Antigravity oturumu yok) |
 | D2 | 1 dakika bekle, tarayıcıya bak | **Hiçbir tarayıcı sekmesi ya da giriş sayfası açılmamış olmalı** |
 | D3 | `burnrate-core quota` | Her sağlayıcı için `"state": "missing"` |
+| D4 | Limitler → Claude planı **Pro** | Claude karosunda "tahmin" işaretli pencereler; tahminler bildirim **göndermez** |
+| D5 | Limitler → Claude: durum satırı → **İzin ver**, sonra **Geri al** | `~/.claude/settings.json` önce yedeklenip `statusLine` eklenir; Geri al dosyayı bayt bayt geri getirir (`cmp` ile yedeğe karşı) |
 
 Bir tarayıcı açıldıysa ya da bir giriş penceresi çıktıysa bu ciddi bir hatadır: raporda en üste yaz.
 
@@ -63,7 +70,7 @@ Bir tarayıcı açıldıysa ya da bir giriş penceresi çıktıysa bu ciddi bir 
 |---|---|---|
 | E1 | Pencereyi kapatıp yeniden aç | Açılış animasyonu her açılışta oynar |
 | E2 | GNOME Ayarlar → Erişilebilirlik → "Animasyonlar" kapat, pencereyi aç | İçerik animasyonsuz, hemen görünür |
-| E3 | Açık temada (Ayarlar → Görünüm → Açık) pencere | Yine koyu turuncu-siyah kalır (bilerek) |
+| E3 | Koyu temada (GNOME Ayarlar → Görünüm → Koyu) pencere | Yine kum zemin ve siyah cam karolar (bilerek, üç platformda aynı) |
 
 ## F. Masaüstüne özgü
 
@@ -77,4 +84,5 @@ Bir tarayıcı açıldıysa ya da bir giriş penceresi çıktıysa bu ciddi bir 
 | # | Adım | Beklenen |
 |---|---|---|
 | G1 | Uygulamayı deneme değişkenleri **olmadan** aç (Çık, sonra Etkinlikler → Burnrate) | Araçlar kartında ajanın kendi oturumu görünür (Gemini CLI ya da Antigravity satırı, sıfırdan büyük token) |
-| G2 | Ajan çalışırken tepsi simgesine bak | Robot yürür; ajanın turu bitince bir kez zıplar |
+| G2 | Ajan çalışırken tepsi simgesine bak | Claude karakteri çalışır, durunca uyur; pencere başlığındaki hap **Çalışıyor** olur |
+| G3 | Pencere kapalıyken ajan çalışsın, tepsiden aç | Panel çalışan aracın sekmesinde açılır (Panel → "Çalışan araçla aç" açıksa) |

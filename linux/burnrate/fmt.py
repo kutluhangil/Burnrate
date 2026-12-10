@@ -9,7 +9,7 @@ from .model import Day
 
 PROVIDERS = ("claude", "codex", "antigravity", "gemini", "copilot")
 NAMES = {"claude": "Claude", "codex": "Codex", "antigravity": "Antigravity", "gemini": "Gemini CLI", "copilot": "Copilot"}
-COLORS = {                                   # same as the macOS app (Vice City neon)
+COLORS = {                                   # the tool colours of every Burnrate app
     "claude": (1.0, 0.541, 0.361),           # #FF8A5C
     "codex": (0.616, 0.549, 1.0),            # #9D8CFF
     "antigravity": (0.310, 0.890, 0.722),    # #4FE3B8

@@ -64,61 +64,82 @@ class CoreProcessTest(unittest.TestCase):
 
 @unittest.skipUnless(HAVE_GTK, "needs GTK 4 and a display")
 class WindowTest(unittest.TestCase):
-    def test_window_builds_from_fixture(self):
+    def state(self, **prefs):
         from burnrate.config import Preferences
         from burnrate.model import Snapshot
         from burnrate.ui.app import State
-        from burnrate.ui.window import UsageWindow
         Adw.init()
-        state = State(Preferences())
-        state.snapshot = Snapshot.from_json(json.loads(FIXTURE.read_text()))
-        app = Adw.Application(application_id="io.github.kutluhangil.Burnrate.Test")
+        state = State(Preferences(**prefs))
+        data = json.loads(FIXTURE.read_text())
+        data["periods"].setdefault("last30", data["periods"]["month"])  # the core sends it; the fixture predates it
+        state.snapshot = Snapshot.from_json(data)
+        return state
+
+    def app(self, name, state):
+        app = Adw.Application(application_id=f"io.github.kutluhangil.Burnrate.{name}")
         app.prefs = state.prefs
-        win = UsageWindow(app, state)
+        return app
+
+    def test_window_builds_from_fixture(self):
+        from burnrate.ui.window import UsageWindow
+        state = self.state()
+        win = UsageWindow(self.app("Test", state), state)
         for pid in ("today", "week", "month", "year", "all"):
             win.toggles[pid].set_active(True)
-            self.assertTrue(win.cost.get_label().startswith("~$"))
-        self.assertTrue(win.body.get_visible())
-        self.assertFalse(win.extras.get_visible())  # extra sections are off by default
+            self.assertTrue(win.cost.text.startswith("~$"), win.cost.text)
+        self.assertIn("overview", win.tabs)
+        tools = [t for t in win.tabs if t != "overview"]
+        self.assertTrue(tools)
+        win.open_tab(tools[0])
+        self.assertEqual(win.tab, tools[0])
+        self.assertIsNone(win.cost)  # a tool page has no cost tile
+        self.assertGreater(len(list(_children(win.body))), 3)
 
-    def test_extras_currency_and_preferences(self):
-        from burnrate.config import Preferences
-        from burnrate.model import Snapshot, parse_event
-        from burnrate.ui.app import State
+    def test_every_tile_currency_and_settings(self):
+        from burnrate.model import parse_event
         from burnrate.ui.preferences import PreferencesDialog
         from burnrate.ui.window import UsageWindow
-        Adw.init()
-        prefs = Preferences(currency="TRY", show_provider_details=True, show_projects=True, show_last30=True,
-                            show_coverage=True, show_quotas=True, daily_budget=50)
-        state = State(prefs)
-        state.snapshot = Snapshot.from_json(json.loads(FIXTURE.read_text()))
+        state = self.state(currency="TRY", show_last30=True, show_quotas=True, daily_budget=50, hidden_tiles=[])
         state.quota = parse_event('{"type":"quota","fetched_at":"2026-12-03T15:00:00Z","providers":[{"id":"claude",'
                                   '"state":"ok","plan":"pro","windows":[{"id":"weekly","label":"Week",'
                                   '"used_percent":91,"resets_at":"2026-12-08T09:00:00Z"}]}]}')
-        app = Adw.Application(application_id="io.github.kutluhangil.Burnrate.Test2")
-        app.prefs = prefs
-        win = UsageWindow(app, state)
+        state.docker = json.loads((FIXTURE.parent / "docker-v1.json").read_text())
+        win = UsageWindow(self.app("Test2", state), state)
         self.assertIn("last30", win.toggles)
-        self.assertTrue(win.cost.get_label().startswith("~₺"))
-        self.assertTrue(win.extras.get_visible())
-        self.assertIsNotNone(win.coverage.get_first_child())
+        self.assertTrue(win.cost.text.startswith("~₺"), win.cost.text)
         win.toggles["last30"].set_active(True)
         self.assertEqual(win.period, "last30")
-        dialog = PreferencesDialog(prefs, state.snapshot.sources, state.snapshot.fx, lambda: None, lambda: None)
-        self.assertEqual(len(dialog.pages), 5)
+        dialog = PreferencesDialog(state, lambda: None, lambda: None)
+        self.assertEqual(list(dialog.pages), ["general", "panel", "layout", "limits", "money", "tools", "tray"])
+        dialog.rebuild("layout")
+        self.assertEqual(dialog.get_visible_page_name(), "layout")
 
     def test_welcome_window(self):
         from burnrate.config import Preferences
         from burnrate.ui.welcome import WelcomeWindow
         Adw.init()
-        prefs = Preferences()
-        done = []
-        app = Adw.Application(application_id="io.github.kutluhangil.Burnrate.TestWelcome")
-        win = WelcomeWindow(app, prefs, tray_available=True, on_done=lambda: done.append(True))
-        self.assertIsNotNone(win.start_button)
-        self.assertIsNotNone(win.autostart_row)
-        self.assertIsNotNone(win.tray_row)
-        win.close()
+        with tempfile.TemporaryDirectory() as tmp:
+            os.environ["XDG_CONFIG_HOME"] = tmp
+            prefs = Preferences()
+            done = []
+            app = Adw.Application(application_id="io.github.kutluhangil.Burnrate.TestWelcome")
+            win = WelcomeWindow(app, prefs, tray_available=True, on_done=lambda: done.append(True))
+            self.assertIsNotNone(win.autostart_row)
+            self.assertIsNotNone(win.tray_row)
+            for _step in range(3):
+                win.start_button.emit("clicked")
+            self.assertEqual(win.step, 3)
+            win.refresh_limits()
+            win.start_button.emit("clicked")
+            self.assertEqual(done, [True])
+            self.assertTrue(prefs.onboarding_done)
+
+
+def _children(box):
+    child = box.get_first_child()
+    while child is not None:
+        yield child
+        child = child.get_next_sibling()
 
 
 if __name__ == "__main__":

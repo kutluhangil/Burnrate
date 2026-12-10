@@ -14,6 +14,10 @@ MENU_TEXTS = ("none", "today_cost", "week_cost", "today_tokens")
 CHARACTERS = ("claude", "none")
 SOUNDS = ("off", "every_turn", "long_turns")
 CURRENCIES = ("USD", "EUR", "TRY")
+# Overview's boxes in their default order, and the ones hidden until the user adds them.
+TILES = ("cost", "limits", "tokens", "active", "spend", "tools", "projects", "sessions", "docker", "coverage")
+HIDDEN_TILES = ("projects", "docker", "coverage")
+PLAN_CHOICES = {"claude": ("pro", "max-5x", "max-20x"), "copilot": ("pro", "pro-plus", "max", "business", "enterprise")}
 
 
 def config_dir() -> Path:
@@ -39,12 +43,14 @@ class Preferences:
     manual_rates: dict[str, float] = field(default_factory=dict)
     daily_budget: float = 0.0    # USD, 0 = none
     monthly_budget: float = 0.0
-    # Extra sections, all off by default: the window stays simple unless asked.
-    show_provider_details: bool = False
-    show_projects: bool = False
     show_last30: bool = False
-    show_coverage: bool = False
-    show_quotas: bool = False
+    show_quotas: bool = False    # live quota over the network
+    panel_order: list[str] = field(default_factory=lambda: list(TILES))
+    hidden_tiles: list[str] = field(default_factory=lambda: list(HIDDEN_TILES))
+    open_on_tool: bool = True    # the window opens on the tab of the tool that is working
+    limit_alerts: bool = True
+    plans: dict[str, str] = field(default_factory=dict)
+    smooth_character: bool = False  # every tray frame; by default every second or sixth is held
     onboarding_done: bool = False
 
     @classmethod
@@ -54,8 +60,12 @@ class Preferences:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return cls()
+        if not isinstance(data, dict):
+            return cls()
         known = {f.name for f in fields(cls)}
         prefs = cls(**{k: v for k, v in data.items() if k in known})
+        if "hidden_tiles" not in data:  # 0.5 kept the extra boxes behind switches
+            prefs.hidden_tiles = [t for t in HIDDEN_TILES if not data.get(f"show_{t}")]
         # Existing installs upgrading from earlier versions skip the first-run welcome.
         if "onboarding_done" not in data:
             prefs.onboarding_done = True
@@ -67,7 +77,14 @@ class Preferences:
             prefs.sound = "long_turns"
         if prefs.currency not in CURRENCIES:
             prefs.currency = "USD"
+        prefs.panel_order = tile_order(prefs.panel_order)
+        prefs.hidden_tiles = [t for t in dict.fromkeys(prefs.hidden_tiles or ()) if t in TILES]
+        prefs.plans = {k: v for k, v in (prefs.plans or {}).items() if v in PLAN_CHOICES.get(k, ())}
         return prefs
+
+    @property
+    def shown_tiles(self) -> list[str]:
+        return [t for t in self.panel_order if t not in self.hidden_tiles]
 
     def save(self, path: Path | None = None) -> None:
         path = path or config_dir() / "settings.json"
@@ -84,6 +101,9 @@ class Preferences:
             flags.append("--no-fx")
         if self.show_quotas:
             flags.append("--quotas")
+        plans = [f"{k}={self.plans[k]}" for k in PLAN_CHOICES if self.plans.get(k)]
+        if plans:
+            flags += ["--plan", ",".join(plans)]
         return flags
 
     @property
@@ -103,3 +123,14 @@ class Preferences:
     @property
     def monthly_subscription(self) -> float:
         return sum(v for v in self.subscriptions.values() if v > 0)
+
+
+def tile_order(stored) -> list[str]:
+    """A stored order read back: unknown names dropped, boxes added since put after their neighbour."""
+    order = [t for t in dict.fromkeys(stored or ()) if t in TILES]
+    for i, t in enumerate(TILES):
+        if t in order:
+            continue
+        at = next((order.index(TILES[j]) + 1 for j in range(i - 1, -1, -1) if TILES[j] in order), 0)
+        order.insert(at, t)
+    return order
