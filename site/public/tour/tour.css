@@ -171,9 +171,8 @@ body[data-os="windows"] .os-bar--win { display: flex; }
 }
 
 .tray-pill canvas {
-  width: 16px;
+  width: 32px;
   height: 16px;
-  image-rendering: pixelated;
 }
 
 .tray-text {
@@ -228,7 +227,7 @@ body[data-os="windows"] .os-bar--win { display: flex; }
   box-shadow:
     0 0 0 0.5px rgba(255, 255, 255, 0.18),
     0 32px 72px rgba(0, 0, 0, 0.65),
-    0 0 90px -24px rgba(217, 119, 87, 0.35);
+    0 0 90px -24px rgba(30, 138, 156, 0.35);
   transition: top 0.45s cubic-bezier(0.2, 0.85, 0.25, 1),
               right 0.45s cubic-bezier(0.2, 0.85, 0.25, 1),
               bottom 0.45s cubic-bezier(0.2, 0.85, 0.25, 1),
@@ -240,13 +239,14 @@ body[data-os="windows"] .os-bar--win { display: flex; }
 body[data-os="macos"] .app-shell {
   top: 42px;
   right: 92px;
-  border-radius: 20px;
+  border-radius: 22px;
 }
 
+/* Windows 11: a flyout above the tray, 8 px corners, no title bar */
 body[data-os="windows"] .app-shell {
-  top: 48px;
-  right: 48px;
-  border-radius: 12px;
+  top: 20px;
+  right: 16px;
+  border-radius: 8px;
 }
 
 body[data-os="linux"] .app-shell {
@@ -255,31 +255,33 @@ body[data-os="linux"] .app-shell {
   border-radius: 16px;
 }
 
+/* GNOME: a libadwaita header bar in the panel's sand, title centred, the round close button */
 .gtk-header {
   display: none;
+  grid-template-columns: 24px 1fr 24px;
   align-items: center;
-  justify-content: space-between;
-  height: 36px;
-  padding: 0 12px 0 16px;
-  background: rgba(120, 61, 26, 0.96);
-  border-bottom: 0.5px solid rgba(255, 255, 255, 0.08);
-  font-size: 12.5px;
-  font-weight: 600;
-  color: rgba(245, 242, 239, 0.9);
+  height: 40px;
+  padding: 0 10px;
+  background: #e8dcca;
+  border-bottom: 1px solid rgba(29, 24, 19, 0.08);
+  font: 600 13px/1 Cantarell, "Adwaita Sans", system-ui, sans-serif;
+  color: #1d1813;
 }
+
+.gtk-title { text-align: center; }
 
 .gtk-close {
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.12);
-  font-size: 14px;
+  background: rgba(29, 24, 19, 0.1);
+  color: #1d1813;
 }
 
-body[data-os="linux"] .gtk-header { display: flex; }
-body[data-os="linux"] .app-shell .root { height: calc(100% - 36px); }
+body[data-os="linux"] .gtk-header { display: grid; }
+body[data-os="linux"] .app-shell .root { height: calc(100% - 40px); }
 
 @media (max-width: 719px) {
   .editor-ghost, .stage-actions { display: none; }

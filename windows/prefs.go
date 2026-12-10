@@ -27,11 +27,14 @@ type Preferences struct {
 	ManualRates      map[string]float64 `json:"manual_rates"`
 	DailyBudget      float64            `json:"daily_budget"`
 	MonthlyBudget    float64            `json:"monthly_budget"`
-	ProviderDetails  bool               `json:"show_provider_details"`
-	Projects         bool               `json:"show_projects"`
 	Last30           bool               `json:"show_last30"`
-	Coverage         bool               `json:"show_coverage"`
-	Quotas           bool               `json:"show_quotas"`
+	Quotas           bool               `json:"show_quotas"` // live quota over the network
+	PanelOrder       []string           `json:"panel_order"`
+	HiddenTiles      []string           `json:"hidden_tiles"`
+	OpenOnTool       bool               `json:"open_on_tool"`
+	LimitAlerts      bool               `json:"limit_alerts"`
+	Plans            map[string]string  `json:"plans"`
+	WelcomeDone      bool               `json:"welcome_done"`
 }
 
 var (
@@ -41,6 +44,10 @@ var (
 	currencies = []string{"USD", "EUR", "TRY"}
 	periodIDs  = []string{"today", "week", "month", "year", "all"}
 	providers  = []string{"claude", "codex", "gemini", "antigravity", "copilot"}
+	// tiles are Overview's boxes in their default order, as on the Mac without its Mac box.
+	tiles       = []string{"cost", "limits", "tokens", "active", "spend", "tools", "projects", "sessions", "docker", "coverage"}
+	hiddenTiles = []string{"projects", "docker", "coverage"}
+	planChoices = map[string][]string{"claude": {"pro", "max-5x", "max-20x"}, "copilot": {"pro", "pro-plus", "max", "business", "enterprise"}}
 )
 
 func defaultPreferences() Preferences {
@@ -48,6 +55,8 @@ func defaultPreferences() Preferences {
 		TrayText: "today_cost", DefaultPeriod: "today", Character: "claude", ShowWorkingText: true, Sound: "long_turns",
 		Disabled: []string{}, RefreshPrices: true, Subscriptions: map[string]float64{},
 		Language: "system", Currency: "USD", FetchRates: true, ManualRates: map[string]float64{},
+		PanelOrder: slices.Clone(tiles), HiddenTiles: slices.Clone(hiddenTiles), OpenOnTool: true, LimitAlerts: true,
+		Plans: map[string]string{},
 	}
 }
 
@@ -100,9 +109,48 @@ func (p Preferences) normalized() Preferences {
 	}
 	slices.Sort(disabled)
 	p.Disabled = disabled
+	p.PanelOrder = tileOrder(p.PanelOrder)
+	hidden := []string{}
+	for _, id := range p.HiddenTiles {
+		if slices.Contains(tiles, id) && !slices.Contains(hidden, id) {
+			hidden = append(hidden, id)
+		}
+	}
+	p.HiddenTiles = hidden
+	plans := map[string]string{}
+	for id, plan := range p.Plans {
+		if slices.Contains(planChoices[id], plan) {
+			plans[id] = plan
+		}
+	}
+	p.Plans = plans
 	p.DailyBudget = max(0, p.DailyBudget)
 	p.MonthlyBudget = max(0, p.MonthlyBudget)
 	return p
+}
+
+// tileOrder reads a stored order back: unknown names dropped, boxes added since put where they belong.
+func tileOrder(stored []string) []string {
+	order := []string{}
+	for _, id := range stored {
+		if slices.Contains(tiles, id) && !slices.Contains(order, id) {
+			order = append(order, id)
+		}
+	}
+	for i, id := range tiles {
+		if slices.Contains(order, id) {
+			continue
+		}
+		at := 0
+		for j := i - 1; j >= 0; j-- {
+			if k := slices.Index(order, tiles[j]); k >= 0 {
+				at = k + 1
+				break
+			}
+		}
+		order = slices.Insert(order, at, id)
+	}
+	return order
 }
 
 func (p Preferences) save(path string) error {
@@ -134,6 +182,15 @@ func (p Preferences) coreFlags() []string {
 	}
 	if p.Quotas {
 		flags = append(flags, "--quotas")
+	}
+	if len(p.Plans) > 0 {
+		var plans []string
+		for _, id := range []string{"claude", "copilot"} {
+			if plan := p.Plans[id]; plan != "" {
+				plans = append(plans, id+"="+plan)
+			}
+		}
+		flags = append(flags, "--plan", strings.Join(plans, ","))
 	}
 	return flags
 }

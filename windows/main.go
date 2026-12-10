@@ -23,7 +23,7 @@ func main() {
 		Assets:      application.AssetOptions{Handler: application.BundledAssetFileServer(assets)},
 		SingleInstance: &application.SingleInstanceOptions{
 			UniqueID:               "io.github.kutluhangil.Burnrate",
-			OnSecondInstanceLaunch: func(application.SecondInstanceData) { a.showPanel("panel") },
+			OnSecondInstanceLaunch: func(application.SecondInstanceData) { a.showPanel() },
 		},
 		Windows: application.WindowsOptions{DisableQuitOnLastWindowClosed: true},
 		Mac:     application.MacOptions{ActivationPolicy: application.ActivationPolicyAccessory},
@@ -41,15 +41,50 @@ func main() {
 		Hidden:           true,
 		DisableResize:    true,
 		AlwaysOnTop:      true,
-		BackgroundColour: application.NewRGB(13, 10, 9),
+		BackgroundColour: application.NewRGB(0xef, 0xe4, 0xd4),
 		URL:              "/",
 		Windows:          application.WindowsWindow{HiddenOnTaskbar: true},
 	})
 	a.window.OnWindowEvent(events.Common.WindowShow, func(*application.WindowEvent) {
 		app.Event.Emit("opened", true)
+		a.startDocker()
+	})
+	a.window.OnWindowEvent(events.Common.WindowHide, func(*application.WindowEvent) { a.stopDocker() })
+
+	settingsURL := "/?window=settings"
+	if !a.prefs.WelcomeDone {
+		settingsURL += "&page=welcome"
+	}
+	// Settings is a window of its own with the system title bar, tinted sand like the panel.
+	sand, ink := application.NewRGBPtr(0xef, 0xe4, 0xd4), application.NewRGBPtr(0x1d, 0x18, 0x13)
+	title := &application.WindowTheme{TitleBarColour: sand, TitleTextColour: ink, BorderColour: sand}
+	a.settings = app.Window.NewWithOptions(application.WebviewWindowOptions{
+		Name:             "settings",
+		Title:            appName,
+		Width:            820,
+		Height:           620,
+		MinWidth:         680,
+		MinHeight:        480,
+		Hidden:           true,
+		BackgroundColour: application.NewRGB(0xef, 0xe4, 0xd4),
+		URL:              settingsURL,
+		Windows: application.WindowsWindow{
+			Theme:       application.Light,
+			CustomTheme: application.ThemeSettings{LightModeActive: title, LightModeInactive: title, DarkModeActive: title, DarkModeInactive: title},
+		},
+	})
+	a.settings.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
+		e.Cancel()
+		a.settings.Hide()
 	})
 	a.buildTray()
 	a.core.start(a.prefs.coreFlags())
+	go a.StatusLine()
+	if !a.prefs.WelcomeDone {
+		app.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) {
+			a.OpenSettings("welcome")
+		})
+	}
 	if err := app.Run(); err != nil {
 		log.Fatal(err)
 	}

@@ -20,8 +20,8 @@ func (a *App) buildTray() {
 	m := &trayMenu{menu: a.app.NewMenu()}
 	m.status = m.menu.Add("").SetEnabled(false)
 	m.menu.AddSeparator()
-	m.open = m.menu.Add("").OnClick(func(*application.Context) { a.showPanel("panel") })
-	m.settings = m.menu.Add("").OnClick(func(*application.Context) { a.showPanel("settings") })
+	m.open = m.menu.Add("").OnClick(func(*application.Context) { a.showPanel() })
+	m.settings = m.menu.Add("").OnClick(func(*application.Context) { a.OpenSettings("general") })
 	m.refresh = m.menu.Add("").OnClick(func(*application.Context) { a.Refresh() })
 	m.menu.AddSeparator()
 	m.quit = m.menu.Add("").OnClick(func(*application.Context) { a.Quit() })
@@ -34,11 +34,8 @@ func (a *App) buildTray() {
 	go a.animate()
 }
 
-// showPanel opens the panel on the given view ("panel" or "settings").
-func (a *App) showPanel(view string) {
-	a.app.Event.Emit("view", view)
-	a.tray.ShowWindow()
-}
+// showPanel opens the panel above the tray icon.
+func (a *App) showPanel() { a.tray.ShowWindow() }
 
 func (a *App) latestWorkingLocked() (session, bool) {
 	var best session

@@ -34,7 +34,6 @@
 
       <div class="stage-actions">
         <button type="button" class="stage-chip" id="btn-sim-work"></button>
-        <button type="button" class="stage-chip" id="btn-sim-hop"></button>
       </div>
     </div>
 
@@ -50,7 +49,7 @@
       </div>
       <div class="os-right">
         <button type="button" class="tray-pill active" id="mac-tray-btn">
-          <canvas id="bit-mac" width="32" height="32"></canvas>
+          <canvas id="char-mac" width="64" height="32"></canvas>
           <span class="tray-text num" id="mac-tray-text">$6.79</span>
         </button>
         <span class="clock" id="mac-clock">Thu 22:14</span>
@@ -66,7 +65,7 @@
       <div class="os-center clock" id="linux-clock">Dec 3 22:14</div>
       <div class="os-right">
         <button type="button" class="tray-pill active" id="linux-tray-btn">
-          <canvas id="bit-linux" width="32" height="32"></canvas>
+          <canvas id="char-linux" width="64" height="32"></canvas>
           <span class="tray-text num" id="linux-tray-text">$6.79</span>
         </button>
         <span class="gnome-sys">● ◐ ▾</span>
@@ -76,12 +75,13 @@
     <!-- App container: anchored under macOS menu bar, above Windows tray, or centered GTK4 window on Linux -->
     <div class="app-shell" id="app-shell">
       <div class="gtk-header" aria-hidden="true">
+        <span></span>
         <span class="gtk-title">Burnrate</span>
-        <span class="gtk-close">×</span>
+        <span class="gtk-close"><svg viewBox="0 0 16 16" width="10" height="10"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
       </div>
-      <main class="root opening" id="root">
-        <section class="view" id="panel"></section>
-        <section class="view right" id="settings" hidden></section>
+      <main class="root" id="root">
+        <section class="view panel" id="panel" aria-label="Usage"></section>
+        <section class="view settings" id="settings" aria-label="Settings" hidden></section>
       </main>
       <div class="popover" id="menu" role="menu" hidden></div>
     </div>
@@ -95,7 +95,7 @@
       <div class="win-tray">
         <span class="win-chev">⌃</span>
         <button type="button" class="tray-pill active" id="win-tray-btn">
-          <canvas id="bit-win" width="32" height="32"></canvas>
+          <canvas id="char-win" width="64" height="32"></canvas>
         </button>
         <div class="win-clock">
           <span id="win-time">22:14</span>

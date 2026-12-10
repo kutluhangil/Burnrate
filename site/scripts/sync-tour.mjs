@@ -38,7 +38,27 @@ const files = [
   { src: "app.js", dst: "app.js", transform: transformAppJs },
 ]
 
+// Binary assets the frontend and the tray character use, copied byte for byte.
+const assets = [
+  { src: path.join(srcDir, "logos"), dst: path.join(dstDir, "logos") },
+  { src: path.resolve(srcDir, "..", "sprites"), dst: path.join(dstDir, "sprites"), only: /^claude(-sleep)?\.png$/ },
+]
+
 let drifted = []
+for (const { src, dst, only } of assets) {
+  for (const name of fs.readdirSync(src).filter((n) => (only ? only.test(n) : n.endsWith(".png")))) {
+    const from = fs.readFileSync(path.join(src, name))
+    const to = path.join(dst, name)
+    if (fs.existsSync(to) && fs.readFileSync(to).equals(from)) continue
+    if (checkOnly) {
+      drifted.push(path.relative(dstDir, to))
+    } else {
+      fs.mkdirSync(dst, { recursive: true })
+      fs.writeFileSync(to, from)
+      console.log(`sync-tour: updated public/tour/${path.relative(dstDir, to)}`)
+    }
+  }
+}
 for (const { src, dst, transform } of files) {
   const expected = transform(fs.readFileSync(path.join(srcDir, src), "utf8"))
   const dstPath = path.join(dstDir, dst)

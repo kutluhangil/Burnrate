@@ -336,7 +336,7 @@ func TestTranslationsComplete(t *testing.T) {
 	for _, m := range regexp.MustCompile(`\bt\("((?:[^"\\]|\\.)*)"`).FindAllStringSubmatch(src, -1) {
 		keys[m[1]] = true
 	}
-	for _, name := range []string{"PERIODS", "WINDOW_NAMES"} {
+	for _, name := range []string{"PERIODS", "WINDOW_NAMES", "SHORT_WINDOWS", "TILE_NAMES", "KIND_BADGE"} {
 		block := regexp.MustCompile(`const ` + name + ` = \{([\s\S]*?)\};`).FindStringSubmatch(src)[1]
 		for _, m := range regexp.MustCompile(`:\s*"([^"]+)"`).FindAllStringSubmatch(block, -1) {
 			keys[m[1]] = true
@@ -346,7 +346,7 @@ func TestTranslationsComplete(t *testing.T) {
 	for _, m := range regexp.MustCompile(`\["\w+", "([^"]+)"\]`).FindAllStringSubmatch(tabs, -1) {
 		keys[m[1]] = true
 	}
-	for _, f := range []string{"app.go", "tray.go"} {
+	for _, f := range []string{"app.go", "tray.go", "extras.go"} {
 		data, _ := os.ReadFile(f)
 		for _, m := range regexp.MustCompile(`tr\(lang, "((?:[^"\\]|\\.)*)"\)`).FindAllStringSubmatch(string(data), -1) {
 			keys[m[1]] = true

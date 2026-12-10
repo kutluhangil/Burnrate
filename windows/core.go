@@ -36,6 +36,7 @@ type snapshot struct {
 	FX *struct {
 		Rates map[string]float64 `json:"rates"`
 	} `json:"fx"`
+	Limits []limitReading `json:"limits"`
 }
 
 type session struct {

@@ -26,6 +26,7 @@ var version = "dev"
 type App struct {
 	app      *application.App
 	window   *application.WebviewWindow
+	settings *application.WebviewWindow
 	tray     *application.SystemTray
 	menu     *trayMenu
 	notifier *notifications.NotificationService
@@ -34,23 +35,29 @@ type App struct {
 	path     string
 	wake     chan struct{}
 
-	mu       sync.Mutex
-	drawMu   sync.Mutex
-	prefs    Preferences
-	snap     *snapshot
-	snapRaw  json.RawMessage
-	quotaRaw json.RawMessage
-	sessions []session
-	problems map[string]string
-	updated  time.Time
-	hopAt    time.Time
-	shown    string // the tray frame on screen
+	mu         sync.Mutex
+	drawMu     sync.Mutex
+	prefs      Preferences
+	snap       *snapshot
+	snapRaw    json.RawMessage
+	quotaRaw   json.RawMessage
+	statusRaw  json.RawMessage
+	dockerRaw  json.RawMessage
+	docker     dockerWatch
+	toldLimits map[string]bool
+	sessions   []session
+	problems   map[string]string
+	updated    time.Time
+	hopAt      time.Time
+	shown      string // the tray frame on screen
 }
 
 // State is everything the window draws.
 type State struct {
 	Snapshot json.RawMessage   `json:"snapshot"`
 	Quota    json.RawMessage   `json:"quota"`
+	Status   json.RawMessage   `json:"statusline"`
+	Docker   json.RawMessage   `json:"docker"`
 	Sessions []session         `json:"sessions"`
 	Problems map[string]string `json:"problems"`
 	Prefs    Preferences       `json:"prefs"`
@@ -62,12 +69,13 @@ type State struct {
 func newApp() *App {
 	path := filepath.Join(configDir(), "settings.json")
 	a := &App{
-		path:     path,
-		prefs:    loadPreferences(path),
-		problems: map[string]string{},
-		budget:   newBudgetWatcher(filepath.Join(configDir(), "budget.json")),
-		notifier: notifications.New(),
-		wake:     make(chan struct{}, 1),
+		path:       path,
+		prefs:      loadPreferences(path),
+		problems:   map[string]string{},
+		toldLimits: map[string]bool{},
+		budget:     newBudgetWatcher(filepath.Join(configDir(), "budget.json")),
+		notifier:   notifications.New(),
+		wake:       make(chan struct{}, 1),
 	}
 	a.core = &core{binary: coreBinary(), handler: a}
 	return a
@@ -87,9 +95,14 @@ func (a *App) stateLocked() State {
 	prefs.Disabled = slices.Clone(a.prefs.Disabled)
 	prefs.Subscriptions = maps.Clone(a.prefs.Subscriptions)
 	prefs.ManualRates = maps.Clone(a.prefs.ManualRates)
+	prefs.Plans = maps.Clone(a.prefs.Plans)
+	prefs.PanelOrder = slices.Clone(a.prefs.PanelOrder)
+	prefs.HiddenTiles = slices.Clone(a.prefs.HiddenTiles)
 	s := State{
 		Snapshot: a.snapRaw,
 		Quota:    a.quotaRaw,
+		Status:   a.statusRaw,
+		Docker:   a.dockerRaw,
 		Sessions: slices.Clone(a.sessions),
 		Problems: maps.Clone(a.problems),
 		Prefs:    prefs,
@@ -128,6 +141,11 @@ func (a *App) SavePrefs(p Preferences) State {
 	}
 	if !slices.Equal(p.coreFlags(), old.coreFlags()) {
 		a.core.start(p.coreFlags())
+	}
+	if slices.Contains(p.HiddenTiles, "docker") {
+		a.stopDocker()
+	} else if a.window != nil && a.window.IsVisible() {
+		a.startDocker()
 	}
 	a.updateTray()
 	a.push()
@@ -185,6 +203,25 @@ func (a *App) OpenURL(raw string) {
 // Hide closes the panel.
 func (a *App) Hide() { a.window.Hide() }
 
+// OpenSettings shows the Settings window on a page ("general", "layout", …; "welcome" for the
+// first-run steps) and closes the panel.
+func (a *App) OpenSettings(page string) {
+	if a.settings == nil {
+		return
+	}
+	a.window.Hide()
+	a.app.Event.Emit("page", page)
+	a.settings.Show()
+	a.settings.Focus()
+}
+
+// CloseSettings hides the Settings window; it stays loaded for the next time.
+func (a *App) CloseSettings() {
+	if a.settings != nil {
+		a.settings.Hide()
+	}
+}
+
 // Quit stops the core (it saves its ledger) and exits.
 func (a *App) Quit() { a.app.Quit() }
 
@@ -203,6 +240,7 @@ func (a *App) coreEvent(e event) {
 		prefs := a.prefs
 		a.mu.Unlock()
 		a.notifyBudget(a.budget.check(&s, prefs.DailyBudget, prefs.MonthlyBudget), prefs, &s)
+		a.notifyLimits(s.Limits, prefs)
 	case "activity":
 		a.mu.Lock()
 		a.sessions = e.Sessions
