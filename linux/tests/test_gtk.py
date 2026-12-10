@@ -103,6 +103,21 @@ class WindowTest(unittest.TestCase):
         self.assertIsNone(win.cost)  # a tool page has no cost tile
         self.assertGreater(len(list(_children(win.body))), 3)
 
+    def test_open_menu_survives_updates(self):
+        from burnrate.ui.window import UsageWindow
+        state = self.state()
+        win = UsageWindow(self.app("Menu", state), state)
+        button = win.more_button
+        button.set_active(True)
+        self.assertTrue(win.menu_open)
+        win.refresh()  # an update while the menu is open keeps the button (and its menu) in place
+        self.assertIs(win.more_button, button)
+        button.set_active(False)
+        self.assertFalse(win.menu_open)
+        while GLib.MainContext.default().iteration(False):
+            pass
+        self.assertIsNot(win.more_button, button)  # the update held back runs once the menu closes
+
     def test_every_tile_currency_and_settings(self):
         from burnrate.model import parse_event
         from burnrate.ui.preferences import PreferencesDialog
