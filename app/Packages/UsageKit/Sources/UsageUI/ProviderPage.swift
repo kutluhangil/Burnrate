@@ -290,15 +290,16 @@ private struct LimitHelp: View {
 // MARK: Words
 
 extension LimitText {
-    /// "Session", "Weekly", "Opus weekly"…
+    /// "Session", "Weekly", "Opus weekly"…; Antigravity's model groups keep their own names, as
+    /// each group has a session and a week of its own.
     static func windowTitle(_ card: LimitCard) -> String {
         switch card.window {
-        case "session", "gemini-5h", "3p-5h": L("Session")
-        case "weekly", "gemini-weekly", "3p-weekly": L("Weekly")
+        case "session": L("Session")
+        case "weekly": L("Weekly")
         case "weekly_opus": L("Opus weekly")
         case "weekly_sonnet": L("Sonnet weekly")
         case "monthly": L("Monthly")
-        default: windowName(card)
+        default: card.window.hasPrefix("model:") ? windowName(card) : card.label
         }
     }
 

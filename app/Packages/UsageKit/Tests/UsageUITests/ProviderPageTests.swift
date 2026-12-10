@@ -52,4 +52,13 @@ struct ProviderPageTests {
         let left = PanelView.left([card("session", used: 30), card("weekly", used: 75), card("x", used: 99, source: .estimate)])
         #expect(left["claude"] == 0.25)
     }
+
+    @Test func antigravityGroupsKeepTheirNames() {
+        let a = LimitCard(provider: "antigravity", window: "gemini-5h", label: "Gemini, 5 hours", usedPercent: 10,
+                          resetsAt: nil, source: .network, pace: nil, plan: nil)
+        let b = LimitCard(provider: "antigravity", window: "3p-5h", label: "Claude and GPT, 5 hours", usedPercent: 10,
+                          resetsAt: nil, source: .network, pace: nil, plan: nil)
+        #expect(LimitText.windowTitle(a) != LimitText.windowTitle(b))
+        #expect(LimitText.windowTitle(card("session", used: 1)) == L("Session"))
+    }
 }

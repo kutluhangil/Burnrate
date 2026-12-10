@@ -84,6 +84,8 @@ on only in the one-time migrations (`core/internal/paths`, `UsageUI/LegacyDefaul
   yellow-green and orange blooms; black glass tiles (84 %) with white ink; dot-matrix numerals that
   count up (static under Reduce Motion); providers told apart by a colour dot. One theme, no dark
   variant. Languages: English (default) and Turkish.
+- The panel has tabs: Overview, then Claude, Codex and Antigravity pages (`PanelTabs`, `ProviderPage`).
+  It opens on the working tool's page unless "Open on the tool at work" is off.
 - Unknown prices stay unknown: count the tokens, report them as unpriced, never price them as zero.
 - "All" means the available logs plus the ledger, never "lifetime".
 - Change the schema in `core/internal/model`, `UsageCore/Snapshot.swift`, `linux/burnrate/model.py`,
