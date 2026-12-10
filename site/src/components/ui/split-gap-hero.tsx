@@ -257,7 +257,7 @@ export default function SplitGapHero({
           <span className="sgh-shadow" aria-hidden />
           <span className="sgh-float">
             <span className="sgh-tilt">
-              <img src={product} alt={productAlt} width={558} height={880} draggable={false} />
+              <img src={product} alt={productAlt} width={520} height={880} draggable={false} />
               <span
                 className="sgh-glint"
                 style={{ WebkitMaskImage: `url(${product})`, maskImage: `url(${product})` }}

@@ -13,7 +13,8 @@ struct PanelHeader: View {
                 Text(verbatim: "Burnrate").font(Dot.title).foregroundStyle(Dot.sandInk)
                 Group {
                     if let working {
-                        Text(verbatim: Theme.providerName(working.provider) + " · " + working.project)
+                        // The tool shows in the status pill's colour and the tabs; the project is what fits here.
+                        Text(verbatim: Theme.projectName(working.project))
                     } else {
                         Text(Date.now, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated))
                     }

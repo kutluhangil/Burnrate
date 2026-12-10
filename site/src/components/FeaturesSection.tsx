@@ -1,4 +1,4 @@
-import { Bot, Clock, Coins, Gauge, Layers, RefreshCw } from "lucide-react"
+import { Bot, Clock, Coins, Cpu, Gauge, LayoutGrid, Layers, RefreshCw } from "lucide-react"
 import type { SiteCopy } from "@/data/i18n"
 
 const ICON_MAP = {
@@ -8,6 +8,8 @@ const ICON_MAP = {
   gauge: Gauge,
   bot: Bot,
   refresh: RefreshCw,
+  layout: LayoutGrid,
+  cpu: Cpu,
 }
 
 export function FeaturesSection({ copy }: { copy: SiteCopy["features"] }) {

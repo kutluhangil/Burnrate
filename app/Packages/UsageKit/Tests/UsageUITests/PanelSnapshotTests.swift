@@ -238,12 +238,15 @@ struct PanelSnapshotTests {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))
     }
 
-    func render(_ view: some View, to url: URL) async throws {
+    /// Renders `view` to a PNG at 2x; `background` nil keeps it transparent (site and README media).
+    func render(_ view: some View, to url: URL,
+                background: NSColor? = NSColor(red: 0.12, green: 0.12, blue: 0.16, alpha: 1)) async throws {
         let host = NSHostingView(rootView: view)
         host.frame.size = host.fittingSize
         let window = NSWindow(contentRect: NSRect(origin: NSPoint(x: -4000, y: -4000), size: host.frame.size),
                               styleMask: .borderless, backing: .buffered, defer: false)
-        window.backgroundColor = NSColor(red: 0.12, green: 0.12, blue: 0.16, alpha: 1)
+        window.backgroundColor = background ?? .clear
+        window.isOpaque = background != nil
         window.contentView = host
         window.orderFrontRegardless()
         try await settle(seconds: 2.5)

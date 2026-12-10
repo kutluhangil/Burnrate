@@ -82,7 +82,7 @@ on only in the one-time migrations (`core/internal/paths`, `UsageUI/LegacyDefaul
   shows as missing, never estimated. The Go core stays `CGO_ENABLED=0`.
 - Design language since 0.6.0: DotTiles. Sand panel (`#efe4d4`) with blurred teal, pink,
   yellow-green and orange blooms; black glass tiles (84 %) with white ink; dot-matrix numerals that
-  count up (static under Reduce Motion); providers told apart by a colour dot. One theme, no dark
+  count up (static under Reduce Motion); providers told apart by their logo (tabs, limit tiles, tables) or a colour dot. One theme, no dark
   variant. Languages: English (default) and Turkish.
 - The panel has tabs: Overview, then Claude, Codex and Antigravity pages (`PanelTabs`, `ProviderPage`).
   It opens on the working tool's page unless "Open on the tool at work" is off.
@@ -96,5 +96,5 @@ on only in the one-time migrations (`core/internal/paths`, `UsageUI/LegacyDefaul
 - The macOS app is not sandboxed (it reads `~/.claude`, `~/.codex`, `~/.gemini` and spawns the core).
 - The menu bar mascot is Kutluhan's choice (2026-12-08): Lottie clips in `assets/lottie/`, baked to
   sprite strips for all three platforms by `scripts/bake-lottie.mjs`. Change clips there and re-bake;
-  do not hand-edit the PNG strips. Provider logos are still not used; providers are shown by colour.
+  do not hand-edit the PNG strips. Tool logos: `UsageUI/Resources/logo-*.png` (credits in `licenses/README.md`).
 - Commit or push only when Kutluhan explicitly asks, with no AI attribution.

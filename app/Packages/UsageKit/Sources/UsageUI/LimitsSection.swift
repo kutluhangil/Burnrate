@@ -18,7 +18,13 @@ struct LimitsSection: View {
     var body: some View {
         TimelineView(.periodic(from: .now, by: 60)) { context in
             VStack(alignment: .leading, spacing: Dot.gap) {
-                Text(L("Limits")).font(Dot.label).foregroundStyle(Dot.sandInk2).padding(.horizontal, 4)
+                HStack {
+                    Text(L("Limits"))
+                    Spacer()
+                    // The tiles count what is used; tools such as CodexBar show what is left.
+                    if open != nil { Text(L("used")) }
+                }
+                .font(Dot.label).foregroundStyle(Dot.sandInk2).padding(.horizontal, 4)
                 if let open {
                     let groups = Self.byProvider(cards)
                     HStack(alignment: .top, spacing: 8) {
@@ -120,9 +126,7 @@ private struct ToolLimitTile: View {
                 HStack(spacing: 5) {
                     ProviderLogo(provider: provider, size: 13)
                     Text(verbatim: Theme.providerName(provider)).lineLimit(1).minimumScaleFactor(0.75)
-                    Spacer(minLength: 2)
-                    // The number is what is used; tools such as CodexBar show what is left.
-                    Text(L("used")).font(.system(size: 9)).foregroundStyle(Dot.ink2.opacity(0.8)).fixedSize()
+                    Spacer(minLength: 0)
                 }
                 .font(.system(size: 11.5))
                 .foregroundStyle(Dot.ink2)

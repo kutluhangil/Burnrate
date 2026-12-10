@@ -4,7 +4,7 @@
 @keyframes glint{0%{transform:translateX(-160px)}100%{transform:translateX(1200px)}}
 @media (prefers-reduced-motion:reduce){.glint{animation:none;transform:translateX(520px)}}
 </style>
-<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#d97757" stop-opacity="0"/><stop offset=".5" stop-color="#7a8cff"/><stop offset="1" stop-color="#5fbf7a" stop-opacity="0"/></linearGradient></defs>
-<line x1="0" y1="12" x2="1200" y2="12" stroke="#4a3328" stroke-opacity=".35" stroke-width="1"/>
+<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#ff8a3d" stop-opacity="0"/><stop offset=".5" stop-color="#7a8cff"/><stop offset="1" stop-color="#4fe3b8" stop-opacity="0"/></linearGradient></defs>
+<line x1="0" y1="12" x2="1200" y2="12" stroke="#3a3346" stroke-opacity=".35" stroke-width="1"/>
 <rect class="glint" x="0" y="10.5" width="160" height="3" rx="1.5" fill="url(#g)"/>
 </svg>

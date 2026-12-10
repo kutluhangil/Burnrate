@@ -45,7 +45,7 @@ export interface SiteCopy {
     headingAfter: string
     sub: string
     items: {
-      icon: "layers" | "coins" | "clock" | "gauge" | "bot" | "refresh"
+      icon: "layers" | "coins" | "clock" | "gauge" | "bot" | "refresh" | "layout" | "cpu"
       title: string
       body: string
       tag: string
@@ -118,7 +118,7 @@ export const COPY: Record<Lang, SiteCopy> = {
       eyebrow: "macOS 26 · Linux · Windows 11 — tek Go çekirdeği",
       left: "Tokenlarını gör.",
       right: "Maliyeti bil.",
-      body: "Claude Code, Codex, Antigravity ve Gemini CLI kayıtlarını yerelde okur; API liste fiyatı karşılığını, harcanan tokeni ve aktif süreyi menü çubuğunda canlı gösterir.",
+      body: "Claude Code, Codex, Antigravity ve Gemini CLI kayıtlarını yerelde okur; API liste fiyatı karşılığını, tokeni, aktif süreyi ve abonelik limitlerini menü çubuğunda canlı gösterir.",
       ctaByOS: {
         macos: "macOS için İndir (.dmg)",
         windows: "Windows için İndir (.exe)",
@@ -149,8 +149,8 @@ export const COPY: Record<Lang, SiteCopy> = {
         },
         {
           id: "live",
-          name: "Canlı Oturum ve Bit",
-          line: "Herhangi bir AI çalışırken menü çubuğunda 12×12 piksel Bit yürür, tur bitince zıplar; boşta %0 CPU.",
+          name: "Canlı Oturum ve Karakter",
+          line: "Bir AI çalışırken menü çubuğundaki karakter çalışır, tur bitince isteğe bağlı ses çalar; boşta zamanlayıcı yok.",
           duration: 6400,
         },
         {
@@ -162,7 +162,7 @@ export const COPY: Record<Lang, SiteCopy> = {
         {
           id: "quotas",
           name: "Abonelik Limitleri",
-          line: "İsteğe bağlı: Claude, Codex ve Antigravity 5 saatlik ve haftalık kota yüzdeleri, sıfırlanma geri sayımıyla.",
+          line: "Claude, Codex ve Antigravity limitleri bu cihazda ölçülür: 5 saatlik ve haftalık kullanım, hız ve sıfırlanma zamanı.",
           duration: 6400,
         },
         {
@@ -184,43 +184,43 @@ export const COPY: Record<Lang, SiteCopy> = {
       headingBefore: "Sade panel, ",
       headingAccent: "derin",
       headingAfter: " ölçüm.",
-      sub: "Varsayılan görünüm temiz kalır. Ayrıntı, proje, 30 gün ve kota bölümleri Ayarlar'dan tek anahtarla açılır.",
+      sub: "Genel sekmesi yalnız istediğin kutuları gösterir; ayrıntı her aracın kendi sekmesinde ve Pano penceresinde. Yeni DotTiles tasarımı macOS'ta, Linux ve Windows sırada.",
       items: [
         {
           icon: "layers",
           title: "Dört araç, tek sayaç",
-          body: "Claude Code, Codex (.jsonl ve .jsonl.zst), Google Antigravity (SQLite/protobuf) ve Gemini CLI diskte otomatik bulunur.",
+          body: "Claude Code, Codex (.jsonl ve .jsonl.zst), Google Antigravity (SQLite/protobuf) ve Gemini CLI diskte otomatik bulunur; geçmiş ledger'da kalır.",
           tag: "Yerel kayıtlar",
         },
         {
           icon: "coins",
           title: "Gerçek API liste fiyatı",
-          body: "92 modelde girdi, çıktı, 5 dk / 1 sa önbellek yazma, okuma ve uzun bağlam kademeleri; günde bir models.dev güncellemesi.",
+          body: "92 modelde girdi, çıktı, 5 dk / 1 sa önbellek yazma, okuma ve uzun bağlam kademeleri; nokta matris rakamlarla, günde bir models.dev güncellemesi.",
           tag: "USD · EUR · TRY",
         },
         {
-          icon: "clock",
-          title: "Silinmeyen geçmiş ve süre",
-          body: "5 dakikaya kadar molaları sayan aktif süre hesabı ve günlük birikim defteri (ledger.gob); eski loglar silinse de geçmiş kalır.",
-          tag: "Kalıcı defter",
+          icon: "gauge",
+          title: "Limitler bu cihazda ölçülür",
+          body: "Claude'un durum satırı (tek tık izin, birebir geri alınır), Codex ve Antigravity kayıtları. Araç başına tek kutu; hız tahmini, dolma ve sıfırlanma saati.",
+          tag: "Ağsız",
         },
         {
-          icon: "gauge",
-          title: "Abonelik limitleri ve bütçe",
-          body: "İsteğe bağlı Claude, Codex ve Antigravity kota çubukları; %80 ve %100 bütçe uyarısı ve aylık abonelik getiri çarpanı.",
-          tag: "İsteğe bağlı",
+          icon: "layout",
+          title: "Logolu sekmeler ve kendi düzenin",
+          body: "Genel, Claude, Codex ve Antigravity sekmeleri; Genel'in kutularını Ayarlar › Düzen'de telefon ana ekranı gibi sürükleyip diz, gizle.",
+          tag: "Yeni · v0.6",
+        },
+        {
+          icon: "cpu",
+          title: "Mac ve Docker izleme",
+          body: "CPU, GPU, bellek, disk, ağ, güç ve fan salt okunur (root yok, fan kontrolü yok); Docker konteynerleri yalnız okuma komutlarıyla. Hepsi Pano penceresinde.",
+          tag: "macOS",
         },
         {
           icon: "bot",
-          title: "Boşta %0 CPU karakter",
-          body: "Hook kurmadan log büyümesini izler. Bir AI yazarken Bit, Orbit veya Çubuklar hareket eder; sessizken zamanlayıcı kapanır.",
-          tag: "Bit · Orbit · Bars",
-        },
-        {
-          icon: "refresh",
-          title: "Tek tık güncelleme ve dışa aktarma",
-          body: "Ayarlar'da yalnız tıklanınca çalışan GitHub Releases denetimi, CSV/JSON dışa aktarma ve ⌥⌘U panel kısayolu.",
-          tag: "Yeni · v0.3",
+          title: "Boşta sıfır CPU karakter",
+          body: "Bir AI çalışırken menü çubuğundaki Claude karakteri çalışır, durunca uyur; isteğe bağlı durum sözcükleri, tur sayacı ve tur sonu sesi.",
+          tag: "Lottie",
         },
       ],
     },
@@ -246,8 +246,16 @@ export const COPY: Record<Lang, SiteCopy> = {
           why: "Sıfır yazmak gerçek maliyeti gizler; tokenlar yine eksiksiz sayılır.",
         },
         {
-          rule: "Arka planda gizli ağ isteği yok; fiyat ve kur indirimi kapatılabilir.",
-          why: "Abonelik limitleri varsayılan kapalıdır; güncelleme denetimi yalnız tıklanınca çalışır.",
+          rule: "Limitler cihazda ölçülür; ağ üzerinden canlı kota isteğe bağlıdır ve kapalı başlar.",
+          why: "Fiyat ve kur indirmeleri kapatılabilir; güncelleme denetimi yalnız tıklanınca çalışır.",
+        },
+        {
+          rule: "~/.claude/settings.json yalnız durum satırına İzin verince, yedeklenerek yazılır.",
+          why: "Var olan durum satırı arkada çalışmaya devam eder; Geri al dosyayı birebir eski haline getirir.",
+        },
+        {
+          rule: "Mac izleme ve Docker yalnız okur: root yok, yardımcı yok, fan kontrolü yok.",
+          why: "Bir sayaç izlediği makineyi değiştirmez; okunamayan sensör tahmin edilmez, eksik görünür.",
         },
         {
           rule: "macOS, Linux ve Windows aynı Go çekirdeğini (burnrate-core) çalıştırır.",
@@ -312,7 +320,7 @@ export const COPY: Record<Lang, SiteCopy> = {
         },
         {
           q: "Konuşmalarımı, kodumu veya API anahtarlarımı okuyor mu?",
-          a: "Hayır. Yalnız kullanım sayaçları, model adı, zaman damgası ve klasör adı okunur; istem/yanıt metinleri ayrıştırılmaz. Abonelik limitleri varsayılan kapalıdır; açarsan yalnız resmi kullanım uç noktasına (api.anthropic.com / chatgpt.com) salt okunur sorgu atar, token yenilemez.",
+          a: "Hayır. Yalnız kullanım sayaçları, model adı, zaman damgası, klasör adı ve limit okumaları okunur; istem/yanıt metinleri ayrıştırılmaz. Limitler cihazda ölçülür. Ağ üzerinden canlı kota varsayılan kapalıdır; açarsan kayıtlı girişi salt okunur kullanıp yalnız api.anthropic.com / chatgpt.com'a sorar, token yenilemez.",
         },
         {
           q: "Eski log dosyaları silinirse geçmişim kaybolur mu?",
@@ -351,7 +359,7 @@ export const COPY: Record<Lang, SiteCopy> = {
       eyebrow: "macOS 26 · Linux · Windows 11 — one Go core",
       left: "Every token.",
       right: "Priced live.",
-      body: "Reads local logs of Claude Code, Codex, Antigravity and Gemini CLI to show API list-price equivalent, token totals and active time right in your menu bar.",
+      body: "Reads local logs of Claude Code, Codex, Antigravity and Gemini CLI to show API list-price equivalent, tokens, active time and subscription limits right in your menu bar.",
       ctaByOS: {
         macos: "Download for macOS (.dmg)",
         windows: "Download for Windows (.exe)",
@@ -382,8 +390,8 @@ export const COPY: Record<Lang, SiteCopy> = {
         },
         {
           id: "live",
-          name: "Live Session & Bit",
-          line: "While any AI tool works, 12×12 pixel Bit walks in the menu bar and hops when a turn finishes — 0% CPU idle.",
+          name: "Live Session & Character",
+          line: "While an AI tool works, the menu bar character works too and an optional sound marks the end of a turn; no timer runs idle.",
           duration: 6400,
         },
         {
@@ -395,7 +403,7 @@ export const COPY: Record<Lang, SiteCopy> = {
         {
           id: "quotas",
           name: "Subscription Limits",
-          line: "Optional: 5-hour and weekly plan quotas for Claude, Codex and Antigravity with live reset countdowns.",
+          line: "Claude, Codex and Antigravity limits measured on this device: 5-hour and weekly use, pace and reset times.",
           duration: 6400,
         },
         {
@@ -417,43 +425,43 @@ export const COPY: Record<Lang, SiteCopy> = {
       headingBefore: "Quiet panel, ",
       headingAccent: "exact",
       headingAfter: " meter.",
-      sub: "The default panel stays minimal on purpose. Details, projects, 30-day view and quotas are one switch each in Settings.",
+      sub: "Overview shows only the boxes you want; the detail lives in each tool's tab and the Dashboard window. The new DotTiles design is on macOS, with Linux and Windows next.",
       items: [
         {
           icon: "layers",
           title: "Four tools, one meter",
-          body: "Automatically finds Claude Code, Codex (.jsonl and .jsonl.zst), Google Antigravity (SQLite/protobuf) and Gemini CLI on disk.",
+          body: "Automatically finds Claude Code, Codex (.jsonl and .jsonl.zst), Google Antigravity (SQLite/protobuf) and Gemini CLI on disk; a ledger keeps history.",
           tag: "Local logs",
         },
         {
           icon: "coins",
           title: "Public API list pricing",
-          body: "92 models with input, output, 5-minute & 1-hour cache writes, cache reads and long-context tiers; daily models.dev refresh.",
+          body: "92 models with input, output, 5-minute & 1-hour cache writes, cache reads and long-context tiers, in dot-matrix numerals; daily models.dev refresh.",
           tag: "USD · EUR · TRY",
         },
         {
-          icon: "clock",
-          title: "Active time & lasting ledger",
-          body: "Counts active minutes (pauses up to 5 min included) and saves daily totals in ledger.gob so history survives log pruning.",
-          tag: "Persistent ledger",
+          icon: "gauge",
+          title: "Limits measured on device",
+          body: "Claude's status line (one click to allow, undone exactly), Codex and Antigravity logs. One tile per tool with pace, run-out and reset times.",
+          tag: "No network",
         },
         {
-          icon: "gauge",
-          title: "Quotas, budgets & plan value",
-          body: "Opt-in Claude, Codex and Antigravity limit bars, 80% / 100% budget alerts and how many times your plan paid for itself.",
-          tag: "Opt-in",
+          icon: "layout",
+          title: "Logo tabs, your layout",
+          body: "Overview, Claude, Codex and Antigravity tabs; drag Overview's boxes like a home screen in Settings › Layout, or hide them.",
+          tag: "New · v0.6",
+        },
+        {
+          icon: "cpu",
+          title: "Mac and Docker monitor",
+          body: "CPU, GPU, memory, disk, network, power and fan, read-only (no root, no fan control); Docker through read-only commands. All in the Dashboard window.",
+          tag: "macOS",
         },
         {
           icon: "bot",
-          title: "Zero-CPU idle mascot",
-          body: "Watches log growth with no hooks installed. Bit, Orbit or Bars animate only while a tool works; timer stops when idle.",
-          tag: "Bit · Orbit · Bars",
-        },
-        {
-          icon: "refresh",
-          title: "Manual updates & export",
-          body: "Click-only GitHub Releases update check in Settings, CSV/JSON export, shareable PNG card and ⌥⌘U panel hotkey.",
-          tag: "New · v0.3",
+          title: "Zero-CPU idle character",
+          body: "The Claude character works in the menu bar while an AI works and sleeps when it stops; optional status words, turn timer and end-of-turn sound.",
+          tag: "Lottie",
         },
       ],
     },
@@ -479,8 +487,16 @@ export const COPY: Record<Lang, SiteCopy> = {
           why: "A zero understates cost; tokens still count in full.",
         },
         {
-          rule: "No silent uploads; price and FX downloads can be turned off.",
-          why: "Subscription limits are off by default; update checks run only when you click.",
+          rule: "Limits are measured on the device; live quota over the network is opt-in and off.",
+          why: "Price and FX downloads can be turned off; update checks run only when you click.",
+        },
+        {
+          rule: "~/.claude/settings.json is written only after you allow the status line, with a backup.",
+          why: "An existing status line keeps running behind ours; Undo restores the file exactly.",
+        },
+        {
+          rule: "The Mac monitor and Docker only read: no root, no helper, no fan control.",
+          why: "A meter never changes the machine it watches; an unreadable sensor shows as missing.",
         },
         {
           rule: "macOS, Linux and Windows share one Go core (burnrate-core).",
@@ -545,7 +561,7 @@ export const COPY: Record<Lang, SiteCopy> = {
         },
         {
           q: "Does it read my prompts, code or credentials?",
-          a: "No. Only token counters, model ids, timestamps and folder names are read. Subscription limits are off by default; if enabled, stored sign-ins are read-only and sent only to api.anthropic.com or chatgpt.com without refreshing tokens.",
+          a: "No. Only token counters, model ids, timestamps, folder names and limit readings are read; prompts and replies are never parsed. Limits are measured on the device. Live quota over the network is off by default; if enabled, stored sign-ins are read-only and sent only to api.anthropic.com or chatgpt.com without refreshing tokens.",
         },
         {
           q: "What happens if old log files are deleted?",

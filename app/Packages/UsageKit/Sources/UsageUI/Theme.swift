@@ -84,7 +84,15 @@ extension NSColor {
     }
 }
 
+/// One language's strings in place of the system's; set only by the media renders.
+nonisolated(unsafe) var localizationOverride: Bundle?
+
+/// This package's compiled strings for one language ("tr"), or nil.
+func languageBundle(_ lang: String) -> Bundle? {
+    Bundle.module.path(forResource: lang, ofType: "lproj").flatMap(Bundle.init(path:))
+}
+
 /// Localized string from this package's catalog.
 func L(_ key: String.LocalizationValue) -> String {
-    String(localized: key, bundle: .module)
+    String(localized: key, bundle: localizationOverride ?? .module)
 }
