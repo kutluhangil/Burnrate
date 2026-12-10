@@ -77,15 +77,22 @@ class UsageWindow(Adw.ApplicationWindow):
         return False
 
     def _on_active(self, *_a) -> None:
+        if self.menu_open:
+            return  # the drop-down's own menu took the focus
         if not self.is_active() and self.get_visible() and not self.get_visible_dialog():
             self.hidden_at = time.monotonic()
             self.close()
 
     def _on_menu(self, button, _pspec) -> None:
         self.menu_open = button.get_active()
-        if not self.menu_open and self._stale:
+        if self.menu_open:
+            return
+        if self._stale:
             self._stale = False
             GLib.idle_add(lambda: self.refresh() and False)
+        if self.popup:
+            # Closed by a click elsewhere: the focus left with it. Chosen an item: the focus is back.
+            GLib.timeout_add(150, lambda: self._on_active() and False)
 
     # Building ---------------------------------------------------------------------------------
 
