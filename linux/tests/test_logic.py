@@ -78,6 +78,16 @@ class ChartTest(unittest.TestCase):
 
 
 class PreferencesTest(unittest.TestCase):
+    def test_idle_animation_survives_old_files_and_saves(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "settings.json"
+            path.write_text('{"character": "claude"}', encoding="utf-8")  # written before the setting existed
+            p = Preferences.load(path)
+            self.assertTrue(p.idle_animation)
+            p.idle_animation = False
+            p.save(path)
+            self.assertFalse(Preferences.load(path).idle_animation)
+
     def test_defaults_flags_and_persistence(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "settings.json"

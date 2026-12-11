@@ -131,6 +131,17 @@ class WindowTest(unittest.TestCase):
         win.refresh()
         self.assertNotIn("Sub-agents", _labels(win.body))
 
+    def test_idle_animation_setting(self):
+        from burnrate.config import Preferences
+        from burnrate.ui.app import sprite_animates
+        on, off = Preferences(), Preferences(idle_animation=False)
+        self.assertTrue(on.idle_animation)  # the default keeps the sleeping character moving
+        self.assertTrue(sprite_animates(on, False, True, False))
+        self.assertFalse(sprite_animates(off, False, True, False))  # idle: no timer
+        self.assertTrue(sprite_animates(off, True, True, False))    # a tool works: it moves
+        self.assertFalse(sprite_animates(on, True, False, False))   # no tray
+        self.assertFalse(sprite_animates(on, True, True, True))     # Reduce Motion
+
     def test_every_tile_currency_and_settings(self):
         from burnrate.model import parse_event
         from burnrate.ui.preferences import PreferencesDialog

@@ -51,6 +51,7 @@ class Preferences:
     limit_alerts: bool = True
     plans: dict[str, str] = field(default_factory=dict)
     smooth_character: bool = False  # every tray frame; by default every second or sixth is held
+    idle_animation: bool = True  # the sleeping character moves while no tool works; off: no idle timer
     onboarding_done: bool = False
 
     @classmethod
