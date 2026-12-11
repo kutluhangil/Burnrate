@@ -31,6 +31,14 @@ class TrayTest(unittest.TestCase):
                 self.assertEqual(len(data), 22 * 22 * 4)
                 self.assertTrue(any(data[i] for i in range(0, len(data), 4)), provider)  # some opaque pixels
 
+    def test_pixmap_variant_matches_generic_build(self):
+        from burnrate.tray import sni, sprites
+        pixmaps = [(n, n, sprites.argb_bytes(sprites.render("lottie", 0.3, True, n))) for n in (22, 44)]
+        fast = sni.pixmap_variant(pixmaps)
+        self.assertEqual(fast.get_type_string(), "a(iiay)")
+        self.assertTrue(fast.equal(GLib.Variant("a(iiay)", pixmaps)))
+        self.assertTrue(sni.pixmap_variant([]).equal(GLib.Variant("a(iiay)", [])))
+
     def test_walk_frames_differ(self):
         from burnrate.tray import sprites
         a = sprites.argb_bytes(sprites.render("lottie", 0.1, True, 22))
@@ -95,6 +103,21 @@ class WindowTest(unittest.TestCase):
         self.assertIsNone(win.cost)  # a tool page has no cost tile
         self.assertGreater(len(list(_children(win.body))), 3)
 
+    def test_open_menu_survives_updates(self):
+        from burnrate.ui.window import UsageWindow
+        state = self.state()
+        win = UsageWindow(self.app("Menu", state), state)
+        button = win.more_button
+        button.set_active(True)
+        self.assertTrue(win.menu_open)
+        win.refresh()  # an update while the menu is open keeps the button (and its menu) in place
+        self.assertIs(win.more_button, button)
+        button.set_active(False)
+        self.assertFalse(win.menu_open)
+        while GLib.MainContext.default().iteration(False):
+            pass
+        self.assertIsNot(win.more_button, button)  # the update held back runs once the menu closes
+
     def test_every_tile_currency_and_settings(self):
         from burnrate.model import parse_event
         from burnrate.ui.preferences import PreferencesDialog
@@ -113,6 +136,24 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(list(dialog.pages), ["general", "panel", "layout", "limits", "money", "tools", "tray"])
         dialog.rebuild("layout")
         self.assertEqual(dialog.get_visible_page_name(), "layout")
+
+    def test_budget_takes_cents(self):
+        from burnrate.ui.preferences import PreferencesDialog
+        saved = os.environ.get("XDG_CONFIG_HOME")
+        with tempfile.TemporaryDirectory() as tmp:
+            os.environ["XDG_CONFIG_HOME"] = tmp  # the row saves the setting: never into the real one
+            try:
+                state = self.state()
+                dialog = PreferencesDialog(state, lambda: None, lambda: None)
+                row = dialog._amount("Daily limit", "daily_budget", None)
+                row.set_value(0.4)
+                self.assertAlmostEqual(state.prefs.daily_budget, 0.4)
+                self.assertTrue((Path(tmp) / "burnrate" / "settings.json").exists())
+            finally:
+                if saved is None:
+                    os.environ.pop("XDG_CONFIG_HOME", None)
+                else:
+                    os.environ["XDG_CONFIG_HOME"] = saved
 
     def test_welcome_window(self):
         from burnrate.config import Preferences
@@ -133,6 +174,39 @@ class WindowTest(unittest.TestCase):
             win.start_button.emit("clicked")
             self.assertEqual(done, [True])
             self.assertTrue(prefs.onboarding_done)
+
+    def test_welcome_follows_the_first_scan(self):
+        from burnrate.config import Preferences
+        from burnrate.ui.welcome import WelcomeWindow
+        Adw.init()
+        with tempfile.TemporaryDirectory() as tmp:
+            os.environ["XDG_CONFIG_HOME"] = tmp
+            state = self.state()
+            ready = state.snapshot
+            state.snapshot = None  # first start: the window opens before the core's first snapshot
+            app = Adw.Application(application_id="io.github.kutluhangil.Burnrate.TestWelcomeScan")
+            win = WelcomeWindow(app, Preferences(), tray_available=True, on_done=None, state=state)
+            win.start_button.emit("clicked")
+            self.assertEqual(win.step, 1)
+            self.assertIn("Looking…", _subtitles(win.steps[1]))
+            self.assertNotIn("Not found on this computer", _subtitles(win.steps[1]))
+            state.snapshot = ready
+            win.refresh_data()
+            self.assertEqual(win.step, 1)
+            self.assertIs(win.stack.get_visible_child(), win.steps[1])
+            subtitles = _subtitles(win.steps[1])
+            self.assertNotIn("Looking…", subtitles)
+            self.assertTrue(any(t.startswith("Found") for t in subtitles), subtitles)
+            page = win.steps[1]
+            win.refresh_data()  # nothing changed: the page is kept
+            self.assertIs(win.steps[1], page)
+
+
+def _subtitles(widget):
+    out = [widget.get_subtitle()] if isinstance(widget, Adw.ActionRow) else []
+    for child in _children(widget):
+        out += _subtitles(child)
+    return out
 
 
 def _children(box):

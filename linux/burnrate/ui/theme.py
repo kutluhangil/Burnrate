@@ -33,6 +33,9 @@ window.dottiles headerbar, .dottiles-ground headerbar {{
 }}
 window.dottiles headerbar .title {{ font-weight: 700; }}
 .num {{ font-feature-settings: "tnum"; }}
+window.dottiles.popup {{ background: none; box-shadow: none; }}
+window.dottiles.popup .popup-frame {{ background: {_GROUND}; color: @sand_ink; border-radius: 16px;
+                                     border: 1px solid rgba(29, 24, 19, 0.18); }}
 
 /* Tiles */
 .tile {{ background-color: @glass; border-radius: 18px; padding: 14px; color: white;
@@ -87,8 +90,8 @@ button.accent-pill {{ background-color: #1e8a9c; color: white; border-radius: 99
 .dottiles-prefs .boxed-list, .dottiles-ground .boxed-list {{
   background-color: @glass; color: white; border-radius: 14px; box-shadow: none; border: none;
 }}
-.dottiles-prefs .boxed-list row, .dottiles-ground .boxed-list row {{ color: white; background: none; }}
-.dottiles-prefs .boxed-list row:hover, .dottiles-ground .boxed-list row:hover {{ background-color: rgba(255, 255, 255, 0.05); }}
+.dottiles-prefs .boxed-list > row, .dottiles-ground .boxed-list > row {{ color: white; background: none; }}
+.dottiles-prefs .boxed-list > row:hover, .dottiles-ground .boxed-list > row:hover {{ background-color: rgba(255, 255, 255, 0.05); }}
 .dottiles-prefs .boxed-list .subtitle, .dottiles-ground .boxed-list .subtitle,
 .dottiles-prefs .boxed-list .dim-label, .dottiles-ground .boxed-list .dim-label {{ color: rgba(255, 255, 255, 0.54); }}
 .dottiles-prefs .boxed-list .ok, .dottiles-ground .boxed-list .ok {{ color: #6fe0a8; }}
