@@ -1,5 +1,6 @@
 """Tests that need PyGObject, cairo and a display; they run in the Ubuntu container."""
 
+import dataclasses
 import json
 import os
 import stat
@@ -95,6 +96,52 @@ class WindowTest(unittest.TestCase):
         self.assertIsNone(win.cost)  # a tool page has no cost tile
         self.assertGreater(len(list(_children(win.body))), 3)
 
+    def test_tab_shortcuts(self):
+        from burnrate.ui.window import UsageWindow
+        state = self.state()
+        win = UsageWindow(self.app("Keys", state), state)
+        tools = [t for t in win.tabs if t != "overview"]
+        win.open_nth_tab(2)
+        self.assertEqual(win.tab, tools[0])
+        win.open_nth_tab(1)
+        self.assertEqual(win.tab, "overview")
+        win.open_nth_tab(len(tools) + 2)  # no such tab: nothing changes
+        self.assertEqual(win.tab, "overview")
+
+    def test_cost_tile_shows_the_first_scan(self):
+        from burnrate.ui.window import UsageWindow
+        state = self.state()
+        ready = state.snapshot
+        state.snapshot = dataclasses.replace(ready, scan_state="scanning", scan_progress=0.42)
+        win = UsageWindow(self.app("Scan", state), state)
+        self.assertIn("Scanning 42%", _labels(win.body))
+        state.snapshot = ready
+        win.refresh()
+        self.assertFalse([t for t in _labels(win.body) if t.startswith("Scanning")])
+
+    def test_overview_shows_the_burst(self):
+        from burnrate.ui.window import UsageWindow
+        state = self.state()
+        self.assertIsNotNone(state.snapshot.burst)  # the fixture has a Claude burst
+        win = UsageWindow(self.app("Burst", state), state)
+        texts = _labels(win.body)
+        self.assertIn("Sub-agents", texts)
+        self.assertIn("Claude", texts)
+        state.snapshot = dataclasses.replace(state.snapshot, burst=None)
+        win.refresh()
+        self.assertNotIn("Sub-agents", _labels(win.body))
+
+    def test_idle_animation_setting(self):
+        from burnrate.config import Preferences
+        from burnrate.ui.app import sprite_animates
+        on, off = Preferences(), Preferences(idle_animation=False)
+        self.assertTrue(on.idle_animation)  # the default keeps the sleeping character moving
+        self.assertTrue(sprite_animates(on, False, True, False))
+        self.assertFalse(sprite_animates(off, False, True, False))  # idle: no timer
+        self.assertTrue(sprite_animates(off, True, True, False))    # a tool works: it moves
+        self.assertFalse(sprite_animates(on, True, False, False))   # no tray
+        self.assertFalse(sprite_animates(on, True, True, True))     # Reduce Motion
+
     def test_every_tile_currency_and_settings(self):
         from burnrate.model import parse_event
         from burnrate.ui.preferences import PreferencesDialog
@@ -145,3 +192,11 @@ def _children(box):
 if __name__ == "__main__":
     os.environ.setdefault("GDK_BACKEND", "x11")
     unittest.main()
+
+
+def _labels(widget):
+    """Every label text under a widget."""
+    texts = [widget.get_label()] if isinstance(widget, Gtk.Label) else []
+    for child in _children(widget):
+        texts += _labels(child)
+    return texts

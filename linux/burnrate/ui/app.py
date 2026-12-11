@@ -33,6 +33,13 @@ def tray_stride(working: bool, smooth: bool) -> int:
     return {(True, True): 1, (False, True): 3, (True, False): 2, (False, False): 6}[(working, smooth)]
 
 
+def sprite_animates(prefs: Preferences, working: bool, tray_ok: bool, reduce_motion: bool) -> bool:
+    """Whether the tray character needs a timer: never without a tray, under Reduce Motion or with no
+    character, and while idle only when the sleep animation is on."""
+    return (tray_ok and not reduce_motion and prefs.character != "none"
+            and (working or prefs.idle_animation))
+
+
 class State:
     def __init__(self, prefs: Preferences):
         self.prefs = prefs
@@ -403,7 +410,7 @@ class UsageApp(Adw.Application):
 
     def _update_animation(self):
         tray_ok = bool(self.tray and self.tray.available)
-        sprite_anim = tray_ok and not theme.reduce_motion() and self.prefs.character != "none"
+        sprite_anim = sprite_animates(self.prefs, bool(self.state.working), tray_ok, theme.reduce_motion())
         text_anim = tray_ok and bool(self.state.working) and (self.prefs.show_working_text or self.prefs.show_working_timer)
         if sprite_anim:
             working = bool(self.state.working)
@@ -424,7 +431,7 @@ class UsageApp(Adw.Application):
 
     def _tick(self):
         tray_ok = bool(self.tray and self.tray.available)
-        sprite_anim = tray_ok and not theme.reduce_motion() and self.prefs.character != "none"
+        sprite_anim = sprite_animates(self.prefs, bool(self.state.working), tray_ok, theme.reduce_motion())
         text_anim = tray_ok and bool(self.state.working) and (self.prefs.show_working_text or self.prefs.show_working_timer)
         if sprite_anim:
             clip = sprites.clip_info(bool(self.state.working), self._lead)

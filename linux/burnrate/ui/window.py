@@ -46,7 +46,32 @@ class UsageWindow(Adw.ApplicationWindow):
         self.set_content(view)
         self.connect("map", lambda *_a: self._start_terminal())
         self.connect("unmap", lambda *_a: self._stop_terminal())
+        self.add_controller(self._shortcuts())
         self.refresh()
+
+    def _shortcuts(self) -> Gtk.ShortcutController:
+        """Esc closes the window and Ctrl+1–4 open Overview and the tool tabs, as ⌘1–4 do on the Mac.
+        In the bubble phase, so an open dialog or menu gets Esc first."""
+        keys = Gtk.ShortcutController(propagation_phase=Gtk.PropagationPhase.BUBBLE)
+
+        def add(trigger: str, run) -> None:
+            keys.add_shortcut(Gtk.Shortcut(trigger=Gtk.ShortcutTrigger.parse_string(trigger),
+                                           action=Gtk.CallbackAction.new(lambda *_a: run() or True)))
+
+        add("Escape", self.escape)
+        for n in range(1, 5):
+            add(f"<Control>{n}", lambda n=n: self.open_nth_tab(n))
+        return keys
+
+    def escape(self) -> None:
+        if not self.get_visible_dialog():
+            self.close()
+
+    def open_nth_tab(self, n: int) -> None:
+        """Ctrl+n: Overview first, then the tool tabs in their order."""
+        tabs = ["overview", *self._tool_tabs()]
+        if 1 <= n <= len(tabs):
+            self.open_tab(tabs[n - 1])
 
     # Building ---------------------------------------------------------------------------------
 
@@ -268,9 +293,19 @@ class UsageWindow(Adw.ApplicationWindow):
                 out.append(half)
                 half = None
             out.append(el)
+            if tid == "cost" and s.burst:  # under the cost, as on the Mac: a sub-agent hour well above the usual
+                out.append(self._burst_tile(s.burst, named=True))
         if half is not None:
             out.append(half)
         return out
+
+    def _burst_tile(self, burst, named: bool = False) -> Gtk.Widget:
+        """Sub-agent tokens of the last hour against the usual agent hour; on Overview it names the tool."""
+        factor = f"{burst.factor:.1f}".replace(".", decimal())
+        title = tile_label(_("Sub-agents"), fmt.provider_name(burst.provider)) if named else tile_label(_("Sub-agents"))
+        return tile(title, label(
+            _("{n} tokens in the last hour, {f}× your usual agent hour").format(n=self.tokens(burst.tokens), f=factor),
+            "say", wrap=True))
 
     def _period_picker(self, ids: list[str]) -> Gtk.Widget:
         box = Gtk.Box(spacing=2, homogeneous=True, css_classes=["seg"])
@@ -318,8 +353,12 @@ class UsageWindow(Adw.ApplicationWindow):
             unpriced = p.unpriced_tokens
             self.cost.count(self._shown_cost, p.cost, lambda v: self._cost_string(v, unpriced))
         self._shown_cost = p.cost
+        snap = self.state.snapshot
+        scanning = None
+        if snap.scan_state != "ready":  # the first scan is still reading the logs, as the Mac shows it
+            scanning = label(_("Scanning {p}%").format(p=int(snap.scan_progress * 100)), "foot", "scanning")
         return tile(tile_label(_("API list price"), _(PERIOD_NAMES[self.period])), self.cost,
-                    label(" · ".join(notes), "foot", wrap=True) if notes else None, spacing=8)
+                    label(" · ".join(notes), "foot", wrap=True) if notes else None, scanning, spacing=8)
 
     def _limits_tile(self) -> Gtk.Widget | None:
         boards = [b for b in self._board() if b.id in board.TOOL_TABS or any(c.kind != "derived" for c in b.windows)]
@@ -582,12 +621,8 @@ class UsageWindow(Adw.ApplicationWindow):
                     for i, x in enumerate(main.spend)]
             out.append(tile(tile_label(_("Last windows"), board.window_title(main)), *rows, spacing=8))
 
-        burst = s.burst if s.burst and s.burst.provider == pid else None
-        if burst:
-            factor = f"{burst.factor:.1f}".replace(".", decimal())
-            out.append(tile(tile_label(_("Sub-agents")), label(
-                _("{n} tokens in the last hour, {f}× your usual agent hour").format(n=self.tokens(burst.tokens), f=factor),
-                "say", wrap=True)))
+        if s.burst and s.burst.provider == pid:
+            out.append(self._burst_tile(s.burst))
 
         recent = [r for r in s.recent if r.provider == pid][:5]
         if recent:

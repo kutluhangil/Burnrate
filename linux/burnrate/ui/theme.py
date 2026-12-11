@@ -40,6 +40,7 @@ window.dottiles headerbar .title {{ font-weight: 700; }}
 .tile.click:hover {{ background-color: rgba(10, 10, 12, 0.9); }}
 .tile .label {{ color: rgba(255, 255, 255, 0.54); font-size: 11px; font-weight: 600; }}
 .tile .foot, .tile .note {{ color: rgba(255, 255, 255, 0.54); font-size: 11px; }}
+.tile .foot.scanning {{ color: @live; }}
 .tile .name {{ font-weight: 600; font-size: 12px; }}
 .tile .val {{ font-weight: 700; font-size: 12px; font-feature-settings: "tnum"; }}
 .tile .sub {{ color: rgba(255, 255, 255, 0.54); font-size: 11px; font-feature-settings: "tnum"; }}
