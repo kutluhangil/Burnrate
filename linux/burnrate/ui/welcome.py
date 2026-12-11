@@ -36,8 +36,9 @@ class WelcomeWindow(Adw.Window):
 
         self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.SLIDE_LEFT_RIGHT, vexpand=True)
         self.steps = [self._intro(), self._tools(), self._limits(), self._choices()]
-        for i, page in enumerate(self.steps):
-            self.stack.add_named(page, str(i))
+        for page in self.steps:
+            self.stack.add_child(page)
+        self._data_sig = self._data_signature()
 
         self.pips = Gtk.Box(spacing=5, valign=Gtk.Align.CENTER, hexpand=True)
         self.back_button = Gtk.Button(label=_("Skip"))
@@ -66,28 +67,49 @@ class WelcomeWindow(Adw.Window):
                 box.append(w)
         return Gtk.ScrolledWindow(child=box, hscrollbar_policy=Gtk.PolicyType.NEVER)
 
-    def _intro(self) -> Gtk.Widget:
-        s = self.state.snapshot if self.state else None
+    def _snapshot(self):
+        return self.state.snapshot if self.state else None
+
+    def _today_text(self) -> str:
+        s = self._snapshot()
         today = s.periods.get("today") if s else None
-        cur = self.prefs.display(s.fx if s else None)
+        return f"~{fmt.money(today.cost if today else 0, decimal(), self.prefs.display(s.fx if s else None))}"
+
+    def _data_signature(self) -> tuple:
+        """What the Welcome and Tools steps show; they are rebuilt only when it changes."""
+        s = self._snapshot()
+        if s is None:
+            return (None,)
+        return (s.scan_state == "ready", self._today_text(), tuple(sorted(s.sources.items())),
+                tuple(sorted(s.files.items())))
+
+    def _intro(self) -> Gtk.Widget:
         hero = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, css_classes=["hero"])
         hero.append(label(_("Today"), "dim-label"))
-        hero.append(DotMatrix(f"~{fmt.money(today.cost if today else 0, decimal(), cur)}", 7, 380))
+        hero.append(DotMatrix(self._today_text(), 7, 380))
         return self._page(_("Welcome to Burnrate"), _(
             "Burnrate reads the logs your AI coding tools already write and shows what the work would cost at API "
             "list prices, how many tokens it took and how much of your plan's limits is used. Nothing leaves this "
             "computer."), hero=hero)
 
     def _tools(self) -> Gtk.Widget:
-        s = self.state.snapshot if self.state else None
+        s = self._snapshot()
         sources, files = (s.sources, s.files) if s else ({}, {})
+        # On a first start this window opens before the core's first scan ends: until then a tool
+        # not seen yet is still being looked for, not missing.
+        scanning = s is None or s.scan_state != "ready"
         rows = Gtk.ListBox(css_classes=["boxed-list"], selection_mode=Gtk.SelectionMode.NONE)
         for pid in ORDER:
             found = sources.get(pid) in ("ok", "partial")
-            row = Adw.ActionRow(title=fmt.provider_name(pid), subtitle=_("Found · {n} log files").format(
-                n=files.get(pid, 0)) if found else _("Not found on this computer"))
+            if found:
+                subtitle, mark_text = _("Found · {n} log files").format(n=files.get(pid, 0)), "✓"
+            elif scanning:
+                subtitle, mark_text = _("Looking…"), "…"
+            else:
+                subtitle, mark_text = _("Not found on this computer"), "—"
+            row = Adw.ActionRow(title=fmt.provider_name(pid), subtitle=subtitle)
             row.add_prefix(mark(pid, 16))
-            row.add_suffix(label("✓" if found else "—", "ok" if found else "dim-label"))
+            row.add_suffix(label(mark_text, "ok" if found else "dim-label"))
             rows.append(row)
         return self._page(_("Tools on this computer"), _(
             "Only usage counters, model names, times and folder names are read; prompts and replies never are."), rows)
@@ -156,11 +178,26 @@ class WelcomeWindow(Adw.Window):
 
     def refresh_limits(self) -> None:
         """The status line changed: the Limits step shows its new state."""
-        old = self.steps[2]
-        self.steps[2] = self._limits()
-        self.stack.add_named(self.steps[2], "limits-new")
-        self.stack.remove(old)
+        self._replace(2, self._limits())
+
+    def refresh_data(self) -> None:
+        """A snapshot arrived: the Welcome and Tools steps show it if what they display changed."""
+        sig = self._data_signature()
+        if sig == self._data_sig:
+            return
+        self._data_sig = sig
+        self._replace(0, self._intro())
+        self._replace(1, self._tools())
+
+    def _replace(self, i: int, page: Gtk.Widget) -> None:
+        """Swaps a step's page in place, without the slide between steps."""
+        old, self.steps[i] = self.steps[i], page
+        self.stack.add_child(page)
+        transition = self.stack.get_transition_type()
+        self.stack.set_transition_type(Gtk.StackTransitionType.NONE)
         self._show()
+        self.stack.set_transition_type(transition)
+        self.stack.remove(old)
 
     def set_tray_available(self, tray_available: bool) -> None:
         if tray_available:

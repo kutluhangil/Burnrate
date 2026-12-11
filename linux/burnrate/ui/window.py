@@ -23,6 +23,10 @@ class UsageWindow(Adw.ApplicationWindow):
         super().__init__(application=app, title="Burnrate", default_width=400, default_height=780,
                          css_classes=["dottiles"])
         self.state = state
+        # While the ⋮ menu is open the panel is not rebuilt: that would take the menu away under the
+        # pointer. A rebuild asked for meanwhile runs once the menu closes.
+        self.menu_open = False
+        self._stale = False
         self.prefs = state.prefs
         self.tab = "overview"
         self.period = self.prefs.default_period
@@ -48,6 +52,12 @@ class UsageWindow(Adw.ApplicationWindow):
         self.connect("unmap", lambda *_a: self._stop_terminal())
         self.refresh()
 
+    def _on_menu(self, button, _pspec) -> None:
+        self.menu_open = button.get_active()
+        if not self.menu_open and self._stale:
+            self._stale = False
+            GLib.idle_add(lambda: self.refresh() and False)
+
     # Building ---------------------------------------------------------------------------------
 
     def opened(self) -> None:
@@ -59,6 +69,9 @@ class UsageWindow(Adw.ApplicationWindow):
         self.refresh()
 
     def refresh(self) -> None:
+        if self.menu_open:
+            self._stale = True
+            return
         animate = self._animate and not reduce_motion()
         self._animate = False
         self._grow = animate  # bars and charts grow on opening, a new tab or period, not every update
@@ -168,6 +181,8 @@ class UsageWindow(Adw.ApplicationWindow):
         more.append(_("Quit Burnrate"), "app.quit")
         menu.append_section(None, more)
         more_button = Gtk.MenuButton(icon_name="view-more-symbolic", menu_model=menu, tooltip_text=_("More"))
+        more_button.connect("notify::active", self._on_menu)
+        self.more_button = more_button
         box = line(label(text, "num", hexpand=True), refresh, settings, more_button, spacing=6)
         box.add_css_class("footer")
         return box

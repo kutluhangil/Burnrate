@@ -405,6 +405,7 @@ class PreferencesDialog(Adw.PreferencesDialog):
         """A USD amount edited in the chosen currency."""
         cur = self.prefs.display(fx)
         row = Adw.SpinRow.new_with_range(0, 1_000_000, 1)
+        row.set_digits(2)  # cents: without it the row keeps whole numbers only
         row.set_title(title)
         row.set_subtitle(_("{code} per month").format(code=cur.code) if key else cur.code)
         usd = getattr(self.prefs, name).get(key, 0) if key else getattr(self.prefs, name)
