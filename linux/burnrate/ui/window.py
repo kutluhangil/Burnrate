@@ -293,9 +293,19 @@ class UsageWindow(Adw.ApplicationWindow):
                 out.append(half)
                 half = None
             out.append(el)
+            if tid == "cost" and s.burst:  # under the cost, as on the Mac: a sub-agent hour well above the usual
+                out.append(self._burst_tile(s.burst, named=True))
         if half is not None:
             out.append(half)
         return out
+
+    def _burst_tile(self, burst, named: bool = False) -> Gtk.Widget:
+        """Sub-agent tokens of the last hour against the usual agent hour; on Overview it names the tool."""
+        factor = f"{burst.factor:.1f}".replace(".", decimal())
+        title = tile_label(_("Sub-agents"), fmt.provider_name(burst.provider)) if named else tile_label(_("Sub-agents"))
+        return tile(title, label(
+            _("{n} tokens in the last hour, {f}× your usual agent hour").format(n=self.tokens(burst.tokens), f=factor),
+            "say", wrap=True))
 
     def _period_picker(self, ids: list[str]) -> Gtk.Widget:
         box = Gtk.Box(spacing=2, homogeneous=True, css_classes=["seg"])
@@ -611,12 +621,8 @@ class UsageWindow(Adw.ApplicationWindow):
                     for i, x in enumerate(main.spend)]
             out.append(tile(tile_label(_("Last windows"), board.window_title(main)), *rows, spacing=8))
 
-        burst = s.burst if s.burst and s.burst.provider == pid else None
-        if burst:
-            factor = f"{burst.factor:.1f}".replace(".", decimal())
-            out.append(tile(tile_label(_("Sub-agents")), label(
-                _("{n} tokens in the last hour, {f}× your usual agent hour").format(n=self.tokens(burst.tokens), f=factor),
-                "say", wrap=True)))
+        if s.burst and s.burst.provider == pid:
+            out.append(self._burst_tile(s.burst))
 
         recent = [r for r in s.recent if r.provider == pid][:5]
         if recent:

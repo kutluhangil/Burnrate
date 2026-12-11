@@ -119,6 +119,18 @@ class WindowTest(unittest.TestCase):
         win.refresh()
         self.assertFalse([t for t in _labels(win.body) if t.startswith("Scanning")])
 
+    def test_overview_shows_the_burst(self):
+        from burnrate.ui.window import UsageWindow
+        state = self.state()
+        self.assertIsNotNone(state.snapshot.burst)  # the fixture has a Claude burst
+        win = UsageWindow(self.app("Burst", state), state)
+        texts = _labels(win.body)
+        self.assertIn("Sub-agents", texts)
+        self.assertIn("Claude", texts)
+        state.snapshot = dataclasses.replace(state.snapshot, burst=None)
+        win.refresh()
+        self.assertNotIn("Sub-agents", _labels(win.body))
+
     def test_every_tile_currency_and_settings(self):
         from burnrate.model import parse_event
         from burnrate.ui.preferences import PreferencesDialog
