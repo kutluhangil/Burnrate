@@ -15,7 +15,6 @@ ALLOWED_HOSTS = {"github.com", "objects.githubusercontent.com", "release-assets.
 
 REPOSITORY = "kutluhangil/Burnrate"
 LATEST_URL = f"https://api.github.com/repos/{REPOSITORY}/releases/latest"
-RELEASES_PAGE = f"https://github.com/{REPOSITORY}/releases/latest"
 
 
 @dataclass(frozen=True)

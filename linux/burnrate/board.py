@@ -6,6 +6,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
+from . import fmt
 from .config import Preferences
 from .i18n import _, language
 from .model import LiveSession, Pace, QuotaReport, Snapshot, WindowSpend
@@ -159,9 +160,7 @@ def when(t: datetime, at: datetime | None = None) -> str:
 
 
 def duration(seconds: float) -> str:
-    seconds = int(seconds)
-    h, m = seconds // 3600, seconds % 3600 // 60
-    return f"{m}{_('m')}" if h == 0 else f"{h}{_('h')} {m}{_('m')}"
+    return fmt.duration(int(seconds), _("h"), _("m"))
 
 
 def reset_text(t: datetime, at: datetime | None = None) -> str:

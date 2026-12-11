@@ -26,9 +26,6 @@ func TestWorkingThenIdleThenGone(t *testing.T) {
 	if s := tr.Sessions(sec(20)); s[0].State != model.StateIdle {
 		t.Fatalf("quiet 20 s should be idle: %+v", s)
 	}
-	if !tr.Working(sec(5)) || tr.Working(sec(20)) {
-		t.Fatal("Working")
-	}
 	if s := tr.Sessions(sec(0).Add(IdleFor + time.Second)); len(s) != 0 {
 		t.Fatalf("expired sessions must be dropped: %+v", s)
 	}

@@ -129,13 +129,3 @@ func (t *Tracker) Changed(now time.Time) ([]model.Session, bool) {
 	t.last = cur
 	return cur, true
 }
-
-// Working reports whether any session is working.
-func (t *Tracker) Working(now time.Time) bool {
-	for _, s := range t.Sessions(now) {
-		if s.State == model.StateWorking {
-			return true
-		}
-	}
-	return false
-}
