@@ -134,21 +134,6 @@ struct PanelSnapshotTests {
         return try Snapshot.decoder().decode(Snapshot.self, from: JSONSerialization.data(withJSONObject: json))
     }
 
-    /// The panel with the Mac section, read from a Mac mini M6 under some load.
-    @Test func rendersMacSection() async throws {
-        guard let dir = ProcessInfo.processInfo.environment["BURNRATE_SNAPSHOT_DIR"] else { return }
-        _ = NSApplication.shared
-        let name = UserDefaults.testSuiteName("burnrate-snapshot")
-        let defaults = UserDefaults(suiteName: name)!
-        defer { defaults.removeTestSuite(name) }
-        let store = UsageStore()
-        store.handle(.snapshot(try Self.snapshotWithRecentDays()))
-        let panel = PanelView(store: store, prefs: Preferences(defaults: defaults), actions: PanelActions(openSettings: {}, quit: {}),
-                              mac: MacMonitor(preview: try Self.macSnapshot(), cpuHistory: Self.cpuHistory,
-                                                gpuHistory: Self.gpuHistory))
-        try await render(PanelRoot(panel: panel), to: URL(fileURLWithPath: dir).appendingPathComponent("panel-mac.png"))
-    }
-
     @Test func rendersDockerSection() async throws {
         guard let dir = ProcessInfo.processInfo.environment["BURNRATE_SNAPSHOT_DIR"] else { return }
         _ = NSApplication.shared
@@ -288,6 +273,24 @@ struct PanelSnapshotTests {
 }
 
 extension PanelSnapshotTests {
+    /// The panel with the Mac section (both open and folded), read from a Mac mini M6 under some load.
+    @Test func rendersMacSection() async throws {
+        guard let dir = ProcessInfo.processInfo.environment["BURNRATE_SNAPSHOT_DIR"] else { return }
+        _ = NSApplication.shared
+        let name = UserDefaults.testSuiteName("burnrate-snapshot")
+        let defaults = UserDefaults(suiteName: name)!
+        defer { defaults.removeTestSuite(name) }
+        let store = UsageStore()
+        store.handle(.snapshot(try Self.snapshotWithRecentDays()))
+        let mac = MacMonitor(preview: try Self.macSnapshot(), cpuHistory: Self.cpuHistory, gpuHistory: Self.gpuHistory)
+        for (file, isOpen) in [("panel-mac", true), ("panel-mac-closed", false)] {
+            let prefs = Preferences(defaults: defaults)
+            prefs.macOpen = isOpen
+            let panel = PanelView(store: store, prefs: prefs, actions: PanelActions(openSettings: {}, quit: {}), mac: mac)
+            try await render(PanelRoot(panel: panel), to: URL(fileURLWithPath: dir).appendingPathComponent("\(file).png"))
+        }
+    }
+
     /// Settings › Layout with Limits moved to the top and Docker added.
     @Test func rendersLayoutSettings() async throws {
         guard let dir = ProcessInfo.processInfo.environment["BURNRATE_SNAPSHOT_DIR"] else { return }

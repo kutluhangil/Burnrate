@@ -2,9 +2,10 @@ import MacMonitor
 import SwiftUI
 import UsageCore
 
-/// This Mac at a glance: a "Mac" title with the health score that folds the section, then CPU, GPU,
-/// memory and disk tiles, each with its own temperature in the corner, and small boxes for network,
-/// disk activity, fan and power. A sensor this Mac does not have shows as "—" or not at all, never a guess.
+/// This Mac at a glance: a "Mac" title with the health score that folds the section (showing a
+/// single-line CPU, GPU, memory, disk and power strip while folded), then CPU, GPU, memory and disk
+/// tiles, each with its own temperature in the corner, and small boxes for network, disk activity,
+/// fan and power. A sensor this Mac does not have shows as "—" or not at all, never a guess.
 struct MacSection: View {
     let snapshot: MacSnapshot
     let cpuHistory: [Double]
@@ -20,20 +21,26 @@ struct MacSection: View {
             Button {
                 withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { open.toggle() }
             } label: {
-                HStack(spacing: 6) {
-                    Text(L("Mac")).font(Dot.label).foregroundStyle(Dot.sandInk2)
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 8, weight: .semibold))
-                        .foregroundStyle(Dot.sandInk2)
-                        .rotationEffect(.degrees(open ? 90 : 0))
-                    Spacer(minLength: 4)
-                    DotBadge(text: MacText.health(snapshot.health))
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 6) {
+                        Text(L("Mac")).font(Dot.label).foregroundStyle(Dot.sandInk2)
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 8, weight: .semibold))
+                            .foregroundStyle(Dot.sandInk2)
+                            .rotationEffect(.degrees(open ? 90 : 0))
+                        Spacer(minLength: 4)
+                        DotBadge(text: MacText.health(snapshot.health))
+                    }
+                    .padding(.horizontal, 4)
+                    .help(MacText.healthNote(snapshot.health))
+                    if !open {
+                        MacCompactRow(snapshot: snapshot)
+                            .transition(.opacity.combined(with: .move(edge: .top)))
+                    }
                 }
-                .padding(.horizontal, 4)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help(MacText.healthNote(snapshot.health))
             if open {
                 LazyVGrid(columns: grid, spacing: Dot.gap) {
                     CPUTile(cpu: snapshot.cpu, chip: snapshot.machine.chip, thermal: snapshot.thermal, history: cpuHistory)
@@ -55,6 +62,87 @@ struct MacSection: View {
     private var grid: [GridItem] {
         Array(repeating: GridItem(.flexible(), spacing: Dot.gap), count: columns)
     }
+}
+
+/// Single-line summary bar shown while the Mac section is folded: CPU, GPU, memory, disk and watts.
+private struct MacCompactRow: View {
+    let snapshot: MacSnapshot
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            row(size: 10.5)
+            row(size: 9.5)
+        }
+        .padding(.horizontal, 11)
+        .padding(.vertical, 7)
+        .frame(maxWidth: .infinity)
+        .dotTile(radius: 12)
+    }
+
+    private func row(size: CGFloat) -> some View {
+        HStack(spacing: 0) {
+            item(label: L("CPU"), value: snapshot.cpu.map { MacText.percent($0.usage) } ?? "—",
+                 color: cpuTint(snapshot.cpu, snapshot.thermal, normal: Dot.unit))
+                .help(snapshot.thermal.cpu.map { MacText.celsius($0.average) } ?? "")
+            separator
+            item(label: L("GPU"), value: snapshot.gpuUsage.map(MacText.percent) ?? "—",
+                 color: (snapshot.gpuUsage ?? 0) >= 90 ? Theme.over : Dot.unit)
+                .help(snapshot.thermal.gpu.map { MacText.celsius($0.average) } ?? "")
+            separator
+            item(label: L("Memory"), value: snapshot.memory.map { MacText.percent($0.usedPercent) } ?? "—",
+                 color: memoryTint(snapshot.memory, normal: Dot.unit))
+                .help(snapshot.memory.map { L("\(MacText.bytes($0.usedBytes)) of \(MacText.bytes($0.totalBytes))") } ?? "")
+            separator
+            item(label: L("Disk"), value: snapshot.startup.map { MacText.percent($0.usedPercent) } ?? "—",
+                 color: diskTint(snapshot.startup, snapshot.smart, normal: Dot.unit))
+                .help(snapshot.startup.map { L("\(MacText.diskBytes($0.availableBytes)) free") } ?? "")
+            separator
+            HStack(spacing: 2.5) {
+                Image(systemName: "bolt.fill")
+                    .font(.system(size: size - 1.5, weight: .semibold))
+                    .foregroundStyle(Dot.ink2)
+                Text(verbatim: snapshot.power.systemWatts.map(MacText.watts) ?? "—")
+                    .foregroundStyle(Dot.unit)
+            }
+            .fixedSize(horizontal: true, vertical: false)
+            .help(L("What the whole Mac draws, from the power controller"))
+        }
+        .font(.system(size: size).monospacedDigit())
+        .lineLimit(1)
+    }
+
+    private var separator: some View {
+        Group {
+            Spacer(minLength: 3)
+            Rectangle().fill(Dot.hairline).frame(width: 0.5, height: 10)
+            Spacer(minLength: 3)
+        }
+    }
+
+    private func item(label: String, value: String, color: Color) -> some View {
+        HStack(spacing: 3) {
+            Text(verbatim: label).foregroundStyle(Dot.ink2)
+            Text(verbatim: value).foregroundStyle(color)
+        }
+        .fixedSize(horizontal: true, vertical: false)
+    }
+}
+
+private func cpuTint(_ cpu: CPU?, _ thermal: Thermal, normal: Color = Dot.ink) -> Color {
+    if (cpu?.usage ?? 0) >= 90 || thermal.state == .serious || thermal.state == .critical { return Theme.over }
+    return thermal.state == .fair ? Dot.orange : normal
+}
+
+private func memoryTint(_ memory: Memory?, normal: Color = Dot.ink) -> Color {
+    switch memory?.pressure {
+    case .critical: Theme.over
+    case .warning: Dot.orange
+    default: normal
+    }
+}
+
+private func diskTint(_ volume: Volume?, _ smart: Smart?, normal: Color = Dot.ink) -> Color {
+    (smart?.failing == true || (volume?.availableBytes ?? .max) < MacText.lowDisk) ? Theme.over : normal
 }
 
 /// One small Mac tile: a label with an optional note and temperature, a dot-matrix value and a footer.
@@ -141,10 +229,7 @@ private struct CPUTile: View {
         return [MacText.thermalState(thermal.state), load].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
-    private var color: Color {
-        if (cpu?.usage ?? 0) >= 90 || thermal.state == .serious || thermal.state == .critical { return Theme.over }
-        return thermal.state == .fair ? Dot.orange : Dot.ink
-    }
+    private var color: Color { cpuTint(cpu, thermal) }
 
     private var help: String {
         var lines = cpu.map { [$0.clusters.map { "\($0.name) \(MacText.percent($0.usage))" }.joined(separator: " · ")] } ?? []
@@ -193,13 +278,7 @@ private struct MemoryTile: View {
         } ?? "")
     }
 
-    private var color: Color {
-        switch memory?.pressure {
-        case .critical: Theme.over
-        case .warning: Dot.orange
-        default: Dot.ink
-        }
-    }
+    private var color: Color { memoryTint(memory) }
 }
 
 /// The startup disk: its fill, and the temperature and wear of the drive it sits on, which can be an
@@ -223,10 +302,7 @@ private struct DiskTile: View {
         return smart.name.map { "\($0)\n\(wear)" } ?? wear
     }
 
-    private var color: Color {
-        if smart?.failing == true || (volume?.availableBytes ?? .max) < MacText.lowDisk { return Theme.over }
-        return Dot.ink
-    }
+    private var color: Color { diskTint(volume, smart) }
 }
 
 /// Network, disk activity, fan and power as small boxes; a Mac without a fan has no fan box. Compact
@@ -295,89 +371,5 @@ private struct StatBox: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .dotTile(radius: compact ? 13 : 14)
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// Words and numbers for the Mac section and the menu bar.
-public enum MacText {
-    /// Free space under this turns the disk tile red.
-    static let lowDisk: UInt64 = 20 << 30
-
-    static func percent(_ value: Double) -> String { "\(Int(value.rounded()))%" }
-
-    public static func degrees(_ celsius: Double) -> String { "\(Int(celsius.rounded()))°" }
-
-    static func celsius(_ celsius: Double) -> String { "\(Int(celsius.rounded()))°C" }
-
-    static func watts(_ watts: Double) -> String {
-        watts < 10 ? String(format: "%.1f W", watts) : String(format: "%.0f W", watts)
-    }
-
-    static func load(_ load: [Double]) -> String { load.map { String(format: "%.1f", $0) }.joined(separator: " ") }
-
-    static func bytes(_ bytes: UInt64) -> String {
-        format(Int64(clamping: bytes), .memory)
-    }
-
-    /// Disk sizes in Finder's decimal units: a 2 TB drive reads 2 TB, not 1.8.
-    static func diskBytes(_ bytes: UInt64) -> String {
-        format(Int64(clamping: bytes), .file)
-    }
-
-    /// "34 KB": the arrows beside it already say it is per second.
-    static func rate(_ bytesPerSec: Double) -> String {
-        format(Int64(bytesPerSec.rounded()), .decimal)
-    }
-
-    /// Always digits: "0 KB", never "Zero KB".
-    private static func format(_ count: Int64, _ style: ByteCountFormatter.CountStyle) -> String {
-        let f = ByteCountFormatter()
-        f.countStyle = style
-        f.allowsNonnumericFormatting = false
-        return f.string(fromByteCount: count)
-    }
-
-    /// "M6" from "Apple M6".
-    static func chipName(_ chip: String) -> String? {
-        let name = chip.replacingOccurrences(of: "Apple ", with: "")
-        return name.isEmpty ? nil : name
-    }
-
-    static func health(_ health: Health) -> String { "\(health.score) · \(grade(health.grade))" }
-
-    static func grade(_ grade: Health.Grade) -> String {
-        switch grade {
-        case .excellent: L("Excellent")
-        case .good: L("Good")
-        case .fair: L("Fair")
-        case .poor: L("Poor")
-        }
-    }
-
-    static func healthNote(_ health: Health) -> String {
-        let p = health.penalties
-        let factors = [(L("CPU"), p.cpu), (L("Memory"), p.memory), (L("Disk"), p.disk),
-                       (L("Temperature"), p.thermal), (L("Disk activity"), p.io)]
-        let lost = factors
-            .filter { $0.1 >= 1 }
-            .map { "\($0.0) −\(Int($0.1.rounded()))" }
-        return lost.isEmpty ? L("Health 100: nothing is under strain.") : L("Health: \(lost.joined(separator: ", "))")
-    }
-
-    static func pressure(_ pressure: Pressure) -> String {
-        switch pressure {
-        case .normal: L("normal")
-        case .warning: L("warning")
-        case .critical: L("critical")
-        }
-    }
-
-    static func thermalState(_ state: ThermalState) -> String {
-        switch state {
-        case .nominal: L("normal")
-        case .fair: L("warm")
-        case .serious: L("hot")
-        case .critical: L("throttling")
-        }
     }
 }
