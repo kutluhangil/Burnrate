@@ -74,6 +74,16 @@ MENU_XML = """
 </interface></node>"""
 
 
+def pixmap_variant(pixmaps: list[tuple[int, int, bytes]]) -> GLib.Variant:
+    """IconPixmap as a(iiay), each image handed over as one block of bytes. PyGObject's generic
+    GLib.Variant("a(iiay)", ...) makes one child per byte: about 20 ms for a 44 px icon."""
+    ay = GLib.VariantType.new("ay")
+    return GLib.Variant.new_array(GLib.VariantType.new("(iiay)"), [
+        GLib.Variant.new_tuple(GLib.Variant.new_int32(w), GLib.Variant.new_int32(h),
+                               GLib.Variant.new_from_bytes(ay, GLib.Bytes.new(data), True))
+        for w, h, data in pixmaps])
+
+
 @dataclass
 class MenuItem:
     label: str = ""
@@ -91,13 +101,14 @@ def separator() -> MenuItem:
 class TrayIcon:
     """One status item; `available` turns True once a tray host accepted it."""
 
-    def __init__(self, title: str, on_activate: Callable[[], None]):
+    def __init__(self, title: str, on_activate: Callable[[int, int], None]):
         self.title = title
         self.on_activate = on_activate
         self.available = False
         self.on_available: Callable[[bool], None] | None = None
         self.on_ready: Callable[[bool], None] | None = None
         self._pixmaps: list[tuple[int, int, bytes]] = []
+        self._pixmap_variant = pixmap_variant([])
         self._tooltip = ("", "")
         self._label = ""
         self._menu: list[MenuItem] = []
@@ -188,6 +199,7 @@ class TrayIcon:
 
     def set_icon(self, pixmaps: list[tuple[int, int, bytes]]) -> None:
         self._pixmaps = pixmaps
+        self._pixmap_variant = pixmap_variant(pixmaps)  # built once per frame, not per property read
         self._emit(ITEM_PATH, "org.kde.StatusNotifierItem", "NewIcon", None)
 
     def set_tooltip(self, title: str, body: str) -> None:
@@ -224,26 +236,30 @@ class TrayIcon:
     # org.kde.StatusNotifierItem ----------------------------------------------
 
     def _item_get(self, _bus, _sender, _path, _iface, prop):
-        return {
-            "Category": GLib.Variant("s", "ApplicationStatus"),
-            "Id": GLib.Variant("s", "burnrate"),
-            "Title": GLib.Variant("s", self.title),
-            "Status": GLib.Variant("s", "Active"),
-            "WindowId": GLib.Variant("i", 0),
-            "IconName": GLib.Variant("s", "" if self._pixmaps else "io.github.kutluhangil.Burnrate"),
-            "IconPixmap": GLib.Variant("a(iiay)", self._pixmaps),
-            "OverlayIconName": GLib.Variant("s", ""),
-            "AttentionIconName": GLib.Variant("s", ""),
-            "ToolTip": GLib.Variant("(sa(iiay)ss)", ("", [], *self._tooltip)),
-            "ItemIsMenu": GLib.Variant("b", False),
-            "Menu": GLib.Variant("o", MENU_PATH),
-            "XAyatanaLabel": GLib.Variant("s", self._label),
-            "XAyatanaLabelGuide": GLib.Variant("s", ""),
+        # The host reads every property after each NewIcon, one call per property: build only the
+        # one asked for.
+        make = {
+            "Category": lambda: GLib.Variant("s", "ApplicationStatus"),
+            "Id": lambda: GLib.Variant("s", "burnrate"),
+            "Title": lambda: GLib.Variant("s", self.title),
+            "Status": lambda: GLib.Variant("s", "Active"),
+            "WindowId": lambda: GLib.Variant("i", 0),
+            "IconName": lambda: GLib.Variant("s", "" if self._pixmaps else "io.github.kutluhangil.Burnrate"),
+            "IconPixmap": lambda: self._pixmap_variant,
+            "OverlayIconName": lambda: GLib.Variant("s", ""),
+            "AttentionIconName": lambda: GLib.Variant("s", ""),
+            "ToolTip": lambda: GLib.Variant("(sa(iiay)ss)", ("", [], *self._tooltip)),
+            "ItemIsMenu": lambda: GLib.Variant("b", False),
+            "Menu": lambda: GLib.Variant("o", MENU_PATH),
+            "XAyatanaLabel": lambda: GLib.Variant("s", self._label),
+            "XAyatanaLabelGuide": lambda: GLib.Variant("s", ""),
         }.get(prop)
+        return make() if make else None
 
     def _item_call(self, _bus, _sender, _path, _iface, method, _params, invocation):
         if method in ("Activate", "SecondaryActivate"):
-            GLib.idle_add(lambda: (self.on_activate(), False)[1])
+            x, y = _params.unpack()  # where the icon is, in screen coordinates (0, 0 if the host has none)
+            GLib.idle_add(lambda: (self.on_activate(x, y), False)[1])
         invocation.return_value(None)
 
     # com.canonical.dbusmenu --------------------------------------------------

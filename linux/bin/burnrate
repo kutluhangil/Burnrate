@@ -3,6 +3,10 @@
 import sys
 
 sys.path.insert(0, "/usr/lib/burnrate")
+from burnrate.popup import ensure_preloaded  # noqa: E402
+
+ensure_preloaded()  # before GTK loads: the tray drop-down needs gtk4-layer-shell first
+
 from burnrate.ui.app import main  # noqa: E402
 
 sys.exit(main())

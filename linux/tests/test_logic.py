@@ -258,6 +258,42 @@ class UpdateCheckTest(unittest.TestCase):
         self.assertEqual(evil_asset.assets, ())
 
 
+class PopupTest(unittest.TestCase):
+    def test_placement_follows_the_tray(self):
+        from burnrate.popup import GAP, placement
+        wide = (1920, 0, 2560, 1080)  # a second screen right of the first, its panel on top
+        # under an icon near the top right corner: kept inside the screen
+        self.assertEqual(placement(wide, (4400, 20), (400, 780)), (True, 2560 - 400 - GAP, 780))
+        # under an icon in the middle of the top panel: centred on it
+        self.assertEqual(placement(wide, (3200, 15), (400, 780)), (True, 1280 - 200, 780))
+        # a bottom panel on the first screen, icon at the far left: above it, kept inside
+        self.assertEqual(placement((0, 0, 1920, 1080), (10, 1060), (400, 780)), (False, GAP, 780))
+        # a short screen: the panel shrinks to fit beside a system panel
+        top, _left, height = placement((0, 0, 1280, 720), (1200, 700), (400, 780))
+        self.assertFalse(top)
+        self.assertEqual(height, 720 - 2 * GAP - 90)
+        # no click: top right corner
+        self.assertEqual(placement(wide, None, (400, 780)), (True, 2560 - 400 - GAP, 780))
+
+    def test_preload_is_given_back(self):
+        import os
+        from burnrate import popup
+        saved = dict(os.environ)
+        try:
+            os.environ["BURNRATE_LAYER_SHELL"] = "libother.so"
+            os.environ["LD_PRELOAD"] = "libgtk4-layer-shell.so.0 libother.so"
+            popup.forget_preload()
+            self.assertEqual(os.environ.get("LD_PRELOAD"), "libother.so")
+            self.assertNotIn("BURNRATE_LAYER_SHELL", os.environ)
+            os.environ["BURNRATE_LAYER_SHELL"] = ""
+            os.environ["LD_PRELOAD"] = "libgtk4-layer-shell.so.0"
+            popup.forget_preload()
+            self.assertNotIn("LD_PRELOAD", os.environ)
+        finally:
+            os.environ.clear()
+            os.environ.update(saved)
+
+
 class TranslationTest(unittest.TestCase):
     def test_every_string_is_translated(self):
         tr = json.loads((PKG / "tr.json").read_text(encoding="utf-8"))
