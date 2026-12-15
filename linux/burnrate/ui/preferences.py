@@ -334,6 +334,8 @@ class PreferencesDialog(Adw.PreferencesDialog):
                    _("The Claude character works in the tray while a tool works and sleeps when it stops")),
             switch(_("Smooth animation"), p.smooth_character, lambda v: self._set("smooth_character", v),
                    _("Every frame; uses more CPU")),
+            switch(_("Sleep animation when idle"), p.idle_animation, lambda v: self._set("idle_animation", v),
+                   _("Off: the character holds still until a tool works, and nothing runs while idle")),
             switch(_("Show status words"), p.show_working_text, lambda v: self._set("show_working_text", v),
                    _("Next to the character while a tool works")),
             switch(_("Show elapsed timer"), p.show_working_timer, lambda v: self._set("show_working_timer", v)),
