@@ -8,7 +8,6 @@ from pathlib import Path
 
 import cairo
 
-INK = (0.965, 0.961, 0.957)
 ASSETS_DIR = Path(__file__).resolve().parent / "assets"
 
 

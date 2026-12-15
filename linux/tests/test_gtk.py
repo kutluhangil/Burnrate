@@ -5,6 +5,7 @@ import os
 import stat
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 try:
@@ -118,8 +119,7 @@ class WindowTest(unittest.TestCase):
         from burnrate.config import Preferences
         from burnrate.ui.welcome import WelcomeWindow
         Adw.init()
-        with tempfile.TemporaryDirectory() as tmp:
-            os.environ["XDG_CONFIG_HOME"] = tmp
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"XDG_CONFIG_HOME": tmp}):
             prefs = Preferences()
             done = []
             app = Adw.Application(application_id="io.github.kutluhangil.Burnrate.TestWelcome")

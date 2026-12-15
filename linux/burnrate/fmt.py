@@ -7,7 +7,6 @@ from datetime import date, timedelta
 
 from .model import Day
 
-PROVIDERS = ("claude", "codex", "antigravity", "gemini", "copilot")
 NAMES = {"claude": "Claude", "codex": "Codex", "antigravity": "Antigravity", "gemini": "Gemini CLI", "copilot": "Copilot"}
 COLORS = {                                   # the tool colours of every Burnrate app
     "claude": (1.0, 0.541, 0.361),           # #FF8A5C
@@ -118,10 +117,6 @@ def budget_level(used: float, limit: float) -> int:
     if limit <= 0:
         return 0
     return 100 if used >= limit else 80 if used >= 0.8 * limit else 0
-
-
-def reset_in(seconds: float, hour: str = "h", minute: str = "m") -> str:
-    return duration(int(max(seconds, 60)), hour, minute)
 
 
 def subscription_fee(monthly: float, start: str | None, today: date, fallback_start: str | None = None) -> float:
