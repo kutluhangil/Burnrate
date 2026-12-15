@@ -2,6 +2,7 @@ package quota
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -125,5 +126,27 @@ func TestAntigravityNeedsSignInAndStopsAfterFailure(t *testing.T) {
 	before := runs
 	if p := a.Fetch(context.Background()); p.State != StateError || runs != before {
 		t.Fatalf("a failed agy must not run again: %+v runs %d→%d", p, before, runs)
+	}
+}
+
+func TestAgyKeyringSaved(t *testing.T) {
+	answer := func(out string, err error) func(context.Context) ([]byte, error) {
+		return func(context.Context) ([]byte, error) { return []byte(out), err }
+	}
+	cases := []struct {
+		name string
+		out  string
+		err  error
+		want bool
+	}{
+		{"kde wallet", "([objectpath '/org/freedesktop/secrets/collection/kdewallet/7'], @ao [])\n", nil, true},
+		{"gnome keyring, locked", "(@ao [], [objectpath '/org/freedesktop/secrets/collection/login/3'])\n", nil, true},
+		{"no item", "(@ao [], @ao [])\n", nil, false},
+		{"no gdbus or no secret service", "", errors.New("exec: \"gdbus\": executable file not found"), false},
+	}
+	for _, c := range cases {
+		if got := agyKeyringSaved(answer(c.out, c.err)); got != c.want {
+			t.Errorf("%s: got %v, want %v", c.name, got, c.want)
+		}
 	}
 }

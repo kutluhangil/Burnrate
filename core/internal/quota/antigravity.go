@@ -1,19 +1,21 @@
 package quota
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"time"
 )
 
 // Antigravity asks the Antigravity CLI for its limits (`agy -p /usage --output-format json`).
 // The command runs no model. Without a saved Google sign-in the CLI opens a browser to sign in,
-// so it is run only when one exists (the files are checked, never read), and after a failure it
-// is not run again until the app restarts.
+// so it is run only when one exists (the files or the keyring item are checked, never read), and
+// after a failure it is not run again until the app restarts.
 type Antigravity struct {
 	Binary   func() (string, error)
 	SignedIn func() bool
@@ -21,7 +23,11 @@ type Antigravity struct {
 }
 
 func NewAntigravity() *Antigravity {
-	return &Antigravity{SignedIn: googleSignInSaved, Binary: func() (string, error) {
+	signedIn := googleSignInSaved
+	if runtime.GOOS == "linux" {
+		signedIn = func() bool { return googleSignInSaved() || agyKeyringSaved(searchSecretService) }
+	}
+	return &Antigravity{SignedIn: signedIn, Binary: func() (string, error) {
 		if p, err := exec.LookPath("agy"); err == nil {
 			return p, nil
 		}
@@ -49,6 +55,25 @@ func googleSignInSaved() bool {
 		}
 	}
 	return false
+}
+
+// On Linux the Antigravity CLI keeps its Google sign-in in the desktop keyring (KDE Wallet, GNOME
+// Keyring) as service "gemini", user "antigravity", and writes none of the files above. The Secret
+// Service's SearchItems answers with item paths only: the secret is never read, nothing is
+// unlocked and no prompt is shown.
+func agyKeyringSaved(search func(context.Context) ([]byte, error)) bool {
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	out, err := search(ctx)
+	return err == nil && bytes.Contains(out, []byte("/org/freedesktop/secrets/collection/"))
+}
+
+// searchSecretService runs gdbus, which comes with GLib and so with every GTK desktop.
+func searchSecretService(ctx context.Context) ([]byte, error) {
+	return exec.CommandContext(ctx, "gdbus", "call", "--session",
+		"--dest", "org.freedesktop.secrets", "--object-path", "/org/freedesktop/secrets",
+		"--method", "org.freedesktop.Secret.Service.SearchItems",
+		"{'service': 'gemini', 'username': 'antigravity'}").Output()
 }
 
 type agyUsage struct {
