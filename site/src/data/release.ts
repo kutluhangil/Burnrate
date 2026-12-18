@@ -1,7 +1,7 @@
 export const RELEASE = {
-  version: "0.6.0",
-  tag: "v0.6.0",
-  date: "2026-12-13",
+  version: "0.6.1",
+  tag: "v0.6.1",
+  date: "2026-12-18",
   // Asset names: Burnrate-<v>.dmg, Burnrate-<v>-windows-<arch>-setup.exe, burnrate_<v>_<arch>.deb.
   fileName: "Burnrate",
   packageName: "burnrate",

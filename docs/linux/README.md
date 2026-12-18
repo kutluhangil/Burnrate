@@ -25,8 +25,8 @@ menü gelir. GNOME bu simgeyi Ubuntu'nun **AppIndicators** eklentisiyle gösteri
 
 - **Uygulama:** Python + GTK 4 + libadwaita. Verileri paketle gelen `burnrate-core`
   (`/usr/lib/burnrate/burnrate-core`) okur. Yalnız yerel kayıtlar okunur.
-- **Paket:** `burnrate_0.6.0_arm64.deb` (Apple Silicon'daki VM) ya da `_amd64.deb` (Intel).
-  Sürüm sayfası: <https://github.com/kutluhangil/Burnrate/releases/tag/v0.6.0>.
+- **Paket:** `burnrate_0.6.1_arm64.deb` (Apple Silicon'daki VM) ya da `_amd64.deb` (Intel).
+  Sürüm sayfası: <https://github.com/kutluhangil/Burnrate/releases/tag/v0.6.1>.
 - **Desteklenen:** Ubuntu 24.04 LTS ve sonrası (26.04 LTS önerilen).
 
 ## İş bölümü

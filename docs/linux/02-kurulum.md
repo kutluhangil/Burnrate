@@ -4,7 +4,7 @@
 
 ```bash
 # [VM]
-V=0.6.0
+V=0.6.1
 ARCH=$(dpkg --print-architecture)        # Apple Silicon VM'de arm64, Intel'de amd64
 cd ~/Downloads
 curl -fLO https://github.com/kutluhangil/Burnrate/releases/download/v$V/burnrate_${V}_${ARCH}.deb
@@ -19,7 +19,7 @@ sudo apt install -y ./burnrate_${V}_${ARCH}.deb
 
 ```bash
 # [VM]
-burnrate-core version          # 0.6.0
+burnrate-core version          # 0.6.1
 burnrate-core summary          # bugün, hafta, ay... tablosu (kayıt yoksa sıfırlar)
 ls /usr/share/applications/io.github.kutluhangil.Burnrate.desktop
 ```
@@ -56,8 +56,8 @@ Uygulama tek örnek çalışır: açık bir kopya varsa yeni komut yalnız onu �
 sudo apt install -y git golang-go dpkg-dev python3-gi python3-gi-cairo gir1.2-gtk-4.0 gir1.2-adw-1
 cd ~/Burnrate && git pull
 (cd core && CGO_ENABLED=0 go build -trimpath -o bin/burnrate-core ./cmd/burnrate-core)
-linux/packaging/build-deb.sh 0.6.0 "$(dpkg --print-architecture)" core/bin/burnrate-core dist
-sudo apt install -y ./dist/burnrate_0.6.0_*.deb
+linux/packaging/build-deb.sh 0.6.1 "$(dpkg --print-architecture)" core/bin/burnrate-core dist
+sudo apt install -y ./dist/burnrate_0.6.1_*.deb
 ```
 
 ## Kaldırma

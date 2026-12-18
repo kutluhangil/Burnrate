@@ -161,7 +161,7 @@ The clips live in `assets/lottie/` and are baked to sprite strips for all three 
 
 ## Install
 
-**macOS 26** (Apple silicon and Intel): download `Burnrate-0.6.0.dmg` from
+**macOS 26** (Apple silicon and Intel): download `Burnrate-0.6.1.dmg` from
 [Releases](https://github.com/kutluhangil/Burnrate/releases) and drag the app to Applications.
 The app is ad-hoc signed, so the first launch needs a right-click → **Open**, or:
 
@@ -172,7 +172,7 @@ xattr -dr com.apple.quarantine "/Applications/Burnrate.app"
 **Linux** (Ubuntu 24.04 or newer, amd64 and arm64): download the `.deb` for your machine and install it.
 
 ```sh
-sudo apt install ./burnrate_0.6.0_amd64.deb
+sudo apt install ./burnrate_0.6.1_amd64.deb
 ```
 
 **Arch Linux and Arch Linux ARM** (x86_64 and aarch64): download `PKGBUILD` from the release into an
@@ -186,7 +186,7 @@ The tray needs a StatusNotifierItem host: Ubuntu's AppIndicator extension (on by
 or `gnome-shell-extension-appindicator` on other GNOME desktops. Menu bar text shows where the host
 supports labels.
 
-**Windows 11** (x64 and ARM64): run `Burnrate-0.6.0-windows-<arch>-setup.exe`. It installs for the
+**Windows 11** (x64 and ARM64): run `Burnrate-0.6.1-windows-<arch>-setup.exe`. It installs for the
 current user only, so it needs no administrator rights; a portable `.zip` is there too. The files are
 not code-signed yet, so SmartScreen asks once: **More info → Run anyway**. The panel uses WebView2,
 which Windows 11 already has.
@@ -258,7 +258,7 @@ docker buildx build -f linux/packaging/Dockerfile --target deb --output dist/lin
 
 # Windows: tests on any machine, then cross-build zip + installer for x64 and ARM64 from the Mac
 cd windows && go vet ./... && go test ./... && GOOS=windows go vet ./...
-scripts/build-windows.sh 0.6.0   # needs wails3 (go install …/wails/v3/cmd/wails3@v3.1.0) and makensis
+scripts/build-windows.sh 0.6.1   # needs wails3 (go install …/wails/v3/cmd/wails3@v3.1.0) and makensis
 
 # Strings: regenerate the macOS catalogs from app/l10n/tr.json
 python3 scripts/l10n.py
