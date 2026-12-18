@@ -138,25 +138,21 @@ private struct SessionRow: View {
 private struct StatusDot: View {
     let working: Bool
     let color: Color
-    @State private var pulse = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack {
             if working {
-                Circle().stroke(color, lineWidth: 1.2)
-                    .scaleEffect(pulse ? 2.4 : 1)
-                    .opacity(pulse ? 0 : 0.8)
+                Breathing(active: !reduceMotion, duration: 1.4, curve: .restarting) { pulse in
+                    Circle().stroke(color, lineWidth: 1.2)
+                        .scaleEffect(1 + 1.4 * pulse)
+                        .opacity(0.8 * (1 - pulse))
+                }
             }
             Circle().fill(working ? color : color.opacity(0.7))
                 .shadow(color: working ? color.opacity(0.9) : .clear, radius: 3)
         }
         .frame(width: 6, height: 6)
-        .onChange(of: working, initial: true) { _, on in
-            pulse = false
-            guard on, !reduceMotion else { return }
-            withAnimation(.easeOut(duration: 1.4).repeatForever(autoreverses: false)) { pulse = true }
-        }
         .accessibilityLabel(working ? L("Working") : L("Idle"))
     }
 }

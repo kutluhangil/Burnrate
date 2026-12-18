@@ -16,11 +16,11 @@ struct TerminalPill: View {
     let cursor: Color
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    static let charsPerSecond = 16.0
-    static let linePause = 1.1
+    nonisolated static let charsPerSecond = 16.0
+    nonisolated static let linePause = 1.1
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / Self.charsPerSecond, paused: reduceMotion)) { context in
+        TimelineView(TypingSchedule(lines: lines, still: reduceMotion)) { context in
             let frame = Self.frame(lines, at: reduceMotion ? 2.5 : context.date.timeIntervalSinceReferenceDate)
             VStack(alignment: .leading, spacing: 1) {
                 line(frame.previous, upTo: .max).opacity(0.4)
@@ -77,6 +77,23 @@ struct TerminalPill: View {
                      cursorOn: typed < length || Int(time * 2.4).isMultiple(of: 2))
     }
 
+    /// When `frame(_:at:)` next shows something else: the next letter while a line is typed, then
+    /// the cursor's next blink or the next line, so a finished line costs no redraws in between.
+    nonisolated static func nextChange(_ lines: [TermLine], after time: TimeInterval) -> TimeInterval {
+        let blink = { (rate: Double) in (floor(time * rate) + 1) / rate }
+        guard !lines.isEmpty else { return blink(2) }
+        let durations = lines.map { Double($0.prompt.count + $0.text.count) / charsPerSecond + linePause }
+        var t = time.truncatingRemainder(dividingBy: durations.reduce(0, +))
+        var index = 0
+        while t >= durations[index] {
+            t -= durations[index]
+            index += 1
+        }
+        let typing = Double(lines[index].prompt.count + lines[index].text.count) / charsPerSecond
+        if t < typing { return time + (floor(t * charsPerSecond) + 1) / charsPerSecond - t }
+        return min(blink(2.4), time + durations[index] - t)
+    }
+
     /// The panel's numbers as terminal lines, each short enough for the pill: today's cost and tokens,
     /// each tool's tightest limit, and who is working.
     static func lines(snapshot: Snapshot?, cards: [LimitCard], working: LiveSession?, currency: CurrencyDisplay) -> [TermLine] {
@@ -94,5 +111,21 @@ struct TerminalPill: View {
             lines.append(TermLine(prompt: "› ", text: "\(working.provider) " + L("working"), color: Theme.providerColor(working.provider)))
         }
         return lines
+    }
+}
+
+/// Wakes the terminal only when its frame changes; once, and then never, under Reduce Motion.
+private struct TypingSchedule: TimelineSchedule {
+    let lines: [TermLine]
+    let still: Bool
+
+    func entries(from start: Date, mode _: TimelineScheduleMode) -> AnyIterator<Date> {
+        var next: Date? = start
+        return AnyIterator {
+            guard let now = next else { return nil }
+            let after = TerminalPill.nextChange(lines, after: now.timeIntervalSinceReferenceDate)
+            next = still ? nil : Date(timeIntervalSinceReferenceDate: max(after, now.timeIntervalSinceReferenceDate + 0.001))
+            return now
+        }
     }
 }

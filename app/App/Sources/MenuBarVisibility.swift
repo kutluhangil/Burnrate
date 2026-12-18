@@ -2,6 +2,7 @@ import AppKit
 
 /// Tells whether the menu bar item can be seen at all: not while the displays sleep, the session
 /// is switched away, or the menu bar is hidden by a full-screen app. Nothing should be drawn then.
+/// `onChange` also runs, with the same value, when displays are added or removed.
 @MainActor
 final class MenuBarVisibility {
     private(set) var isVisible = true
@@ -23,6 +24,11 @@ final class MenuBarVisibility {
                 MainActor.assumeIsolated { self?.recheck() }
             })
         }
+        tokens.append(NotificationCenter.default.addObserver(
+            forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self.map { $0.onChange($0.isVisible) } }
+        })
         tokens.append(NotificationCenter.default.addObserver(
             forName: NSWindow.didChangeOcclusionStateNotification, object: nil, queue: .main
         ) { [weak self] note in

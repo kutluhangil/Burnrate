@@ -40,14 +40,15 @@ struct PanelHeader: View {
 /// Black glass pill: the working tool's dot, lit and breathing, or a grey dot when idle.
 private struct StatusPill: View {
     let working: LiveSession?
-    @State private var bright = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let color = working.map { Theme.providerColor($0.provider) } ?? Dot.ink2
         HStack(spacing: 6) {
-            Circle().fill(color).frame(width: 6, height: 6)
-                .shadow(color: working == nil ? .clear : color.opacity(bright ? 0.95 : 0.4), radius: 4)
+            Breathing(active: working != nil && !reduceMotion, duration: 1.4, curve: .reversing) { bright in
+                Circle().fill(color).frame(width: 6, height: 6)
+                    .shadow(color: working == nil ? .clear : color.opacity(0.4 + 0.55 * bright), radius: 4)
+            }
             Text(working == nil ? L("Idle") : L("Working")).font(.system(size: 11))
         }
         .foregroundStyle(Dot.ink)
@@ -55,10 +56,5 @@ private struct StatusPill: View {
         .frame(height: 24)
         .fixedSize()
         .background(Dot.glass, in: .capsule)
-        .onChange(of: working == nil, initial: true) { _, idle in
-            bright = false
-            guard !idle, !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true)) { bright = true }
-        }
     }
 }

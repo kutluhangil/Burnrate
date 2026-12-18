@@ -53,7 +53,8 @@ final class StatusItemController: NSObject {
 
     private var onScreen: Bool { visibility?.isVisible ?? true }
 
-    /// Nothing is drawn while the item cannot be seen, so the animation timer stops then.
+    /// Nothing is drawn while the item cannot be seen, so the animation timer stops then. A change of
+    /// displays is reported too: how many draw the item sets the frame stride.
     private func watchVisibility() {
         visibility = MenuBarVisibility(
             window: { [weak self] in self?.item.button?.window },
@@ -166,7 +167,8 @@ final class StatusItemController: NSObject {
         guard onScreen else { return nil }
         if spriteAnimates {
             let clip = MenuBarSprites.clipInfo(working: store.isWorking, provider: lastProvider)
-            return MenuBarSprites.stride(working: store.isWorking, smooth: prefs.smoothCharacter) / clip.fps
+            return MenuBarSprites.stride(working: store.isWorking, smooth: prefs.smoothCharacter,
+                                         displays: NSScreen.screens.count, fps: clip.fps) / clip.fps
         }
         if textAnimates { return 1.0 }
         return nil

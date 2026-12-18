@@ -98,7 +98,8 @@ private final class SpriteAtlas: @unchecked Sendable {
         guard let source = clip.image.cropping(to: slice),
               let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0,
                                   space: CGColorSpace(name: CGColorSpace.sRGB)!,
-                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue
+                                      | CGBitmapInfo.byteOrder32Little.rawValue) // the display's own format
         else { return nil }
         ctx.interpolationQuality = .high
         ctx.draw(source, in: CGRect(x: 0, y: 0, width: w, height: h))
@@ -124,14 +125,20 @@ public enum MenuBarSprites {
     /// How many sprite frames each shown frame moves on. Every redraw of the menu bar item is
     /// rendered again for each display by AppKit, so the frame rate is most of the item's CPU:
     /// by default the working clip shows every second frame and the sleeping one every sixth.
-    public static func stride(working: Bool, smooth: Bool) -> Double {
-        switch (working, smooth) {
+    /// With more than one display the stride grows so the redraws of all displays together stay
+    /// within `maxRedrawsPerSecond`; on one display nothing changes.
+    public static func stride(working: Bool, smooth: Bool, displays: Int = 1, fps: Double = 12) -> Double {
+        let base: Double = switch (working, smooth) {
         case (true, true): 1
         case (false, true): 3
         case (true, false): 2
         case (false, false): 6
         }
+        return max(base, ceil(fps * Double(max(displays, 1)) / maxRedrawsPerSecond))
     }
+
+    /// Menu bar redraws per second summed over every display.
+    static let maxRedrawsPerSecond = 18.0
 
     public static func clipInfo(working: Bool, provider: String) -> SpriteClipInfo {
         SpriteAtlas.shared.clip(working: working, provider: provider)?.info

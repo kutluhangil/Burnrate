@@ -133,17 +133,13 @@ private struct TabTip: View {
 private struct WorkGlow: ViewModifier {
     let color: Color
     let on: Bool
-    @State private var bright = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
-        content
-            .shadow(color: on ? color.opacity(bright ? 0.95 : 0.35) : .clear, radius: bright ? 6 : 3)
-            .onChange(of: on, initial: true) { _, on in
-                bright = false
-                guard on, !reduceMotion else { return }
-                withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) { bright = true }
-            }
+        Breathing(active: on && !reduceMotion, duration: 1.1, curve: .reversing) { bright in
+            content
+                .shadow(color: on ? color.opacity(0.35 + 0.6 * bright) : .clear, radius: 3 + 3 * bright)
+        }
     }
 }
 
