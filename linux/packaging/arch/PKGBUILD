@@ -13,7 +13,7 @@ options=('!debug')  # the core is built stripped
 optdepends=('gnome-shell-extension-appindicator: tray icon on GNOME'
             'libcanberra: sound when a turn ends')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('4cbbc4a65f5ce92f8ef831165a92183877c9683fb6788ac501626a5805151ae2')
+sha256sums=('6eedbd60b3d7fc0fe7b2f2b9f2e8e29fa085b7b7519cf2fd745d1c42d9686173')
 
 _id=io.github.kutluhangil.Burnrate
 
