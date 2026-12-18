@@ -15,12 +15,20 @@ import (
 // Antigravity asks the Antigravity CLI for its limits (`agy -p /usage --output-format json`).
 // The command runs no model. Without a saved Google sign-in the CLI opens a browser to sign in,
 // so it is run only when one exists (the files or the keyring item are checked, never read), and
-// after a failure it is not run again until the app restarts.
+// after a failure it is left alone for agyRetryAfter (a failure is often a slow start, not a
+// lasting fault, so it must not stay switched off until the app restarts).
 type Antigravity struct {
 	Binary   func() (string, error)
 	SignedIn func() bool
-	broken   string // why agy failed; set once, then the CLI is left alone
+	Now      func() time.Time
+	broken   string    // why agy failed last
+	retryAt  time.Time // not run again before this
 }
+
+const (
+	agyRetryAfter = 30 * time.Minute
+	agyTimeout    = 40 * time.Second
+)
 
 func NewAntigravity() *Antigravity {
 	signedIn := googleSignInSaved
@@ -95,14 +103,18 @@ type agyUsage struct {
 }
 
 func (a *Antigravity) Fetch(ctx context.Context) Provider {
-	if a.broken != "" {
+	now := time.Now
+	if a.Now != nil {
+		now = a.Now
+	}
+	if a.broken != "" && now().Before(a.retryAt) {
 		return Provider{State: StateError, Error: a.broken}
 	}
 	bin, err := a.Binary()
 	if err != nil || (a.SignedIn != nil && !a.SignedIn()) {
 		return Provider{State: StateMissing}
 	}
-	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
+	ctx, cancel := context.WithTimeout(ctx, agyTimeout)
 	defer cancel()
 	out, err := exec.CommandContext(ctx, bin, "-p", "/usage", "--output-format", "json").Output()
 	p := Provider{State: StateError}
@@ -110,9 +122,11 @@ func (a *Antigravity) Fetch(ctx context.Context) Provider {
 		p = parseAgy(out)
 	}
 	if p.State != StateOK {
-		a.broken = "agy /usage did not answer; open Antigravity once, then restart the app"
+		a.broken = "agy /usage did not answer; trying again in 30 minutes"
+		a.retryAt = now().Add(agyRetryAfter)
 		return Provider{State: StateError, Error: a.broken}
 	}
+	a.broken = ""
 	return p
 }
 

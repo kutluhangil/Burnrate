@@ -113,9 +113,10 @@ func TestAntigravityParse(t *testing.T) {
 	}
 }
 
-func TestAntigravityNeedsSignInAndStopsAfterFailure(t *testing.T) {
+func TestAntigravityNeedsSignInAndPausesAfterFailure(t *testing.T) {
 	runs := 0
-	a := &Antigravity{SignedIn: func() bool { return false }, Binary: func() (string, error) { runs++; return "/usr/bin/false", nil }}
+	clock := time.Date(2026, 12, 18, 12, 0, 0, 0, time.UTC)
+	a := &Antigravity{Now: func() time.Time { return clock }, SignedIn: func() bool { return false }, Binary: func() (string, error) { runs++; return "/usr/bin/false", nil }}
 	if p := a.Fetch(context.Background()); p.State != StateMissing {
 		t.Fatalf("no sign-in must not run agy: %+v", p)
 	}
@@ -125,7 +126,11 @@ func TestAntigravityNeedsSignInAndStopsAfterFailure(t *testing.T) {
 	}
 	before := runs
 	if p := a.Fetch(context.Background()); p.State != StateError || runs != before {
-		t.Fatalf("a failed agy must not run again: %+v runs %d→%d", p, before, runs)
+		t.Fatalf("a failed agy must pause: %+v runs %d→%d", p, before, runs)
+	}
+	clock = clock.Add(agyRetryAfter + time.Second)
+	if a.Fetch(context.Background()); runs == before {
+		t.Fatal("after the pause agy must be tried again")
 	}
 }
 
