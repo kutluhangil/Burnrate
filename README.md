@@ -71,7 +71,8 @@ and a turn timer) and falls asleep when nothing runs. A sound can mark the end o
 | **Layout** | Arrange and hide Overview's boxes in Settings › Layout; Docker, Projects and log coverage start hidden. |
 | **Mac monitor** | CPU, GPU, memory, disk, network, power and fan, with sensor averages and Finder-style free space. Read-only: no root, no helper, no fan control. |
 | **Docker** | Containers, Compose projects and disk use through read-only `docker` commands. Off until you add it. |
-| **Dashboard** | A window with Overview, AI (periods, tools, projects, recent sessions, export), Mac (sensors, processes, 7-day history) and Docker tabs, plus Keep Awake. |
+| **Dashboard** | A window with Overview, AI (periods, tools, projects, recent sessions, export), Mac (sensors, processes, 7-day history) and Docker tabs. |
+| **Keep Awake** | macOS: click the coffee cup in the panel's header (or in the Dashboard) and the Mac stops going to sleep while idle, like `caffeinate -i`; click again, or quit, to let it sleep. The display can still sleep. |
 | **History that survives** | A ledger keeps daily totals, so the numbers stay when old logs are pruned. |
 | **Live sessions** | What is working, with tool, project and time; a small terminal in the header types the panel's own numbers. |
 | **USD, EUR or TRY** | Daily rates from [frankfurter.dev](https://frankfurter.dev) (European Central Bank), or a rate you type in. |
@@ -161,7 +162,7 @@ The clips live in `assets/lottie/` and are baked to sprite strips for all three 
 
 ## Install
 
-**macOS 26** (Apple silicon and Intel): download `Burnrate-0.6.1.dmg` from
+**macOS 26** (Apple silicon and Intel): download `Burnrate-0.6.2.dmg` from
 [Releases](https://github.com/kutluhangil/Burnrate/releases) and drag the app to Applications.
 The app is ad-hoc signed, so the first launch needs a right-click → **Open**, or:
 
@@ -172,7 +173,7 @@ xattr -dr com.apple.quarantine "/Applications/Burnrate.app"
 **Linux** (Ubuntu 24.04 or newer, amd64 and arm64): download the `.deb` for your machine and install it.
 
 ```sh
-sudo apt install ./burnrate_0.6.1_amd64.deb
+sudo apt install ./burnrate_0.6.2_amd64.deb
 ```
 
 **Arch Linux and Arch Linux ARM** (x86_64 and aarch64): download `PKGBUILD` from the release into an
@@ -186,7 +187,7 @@ The tray needs a StatusNotifierItem host: Ubuntu's AppIndicator extension (on by
 or `gnome-shell-extension-appindicator` on other GNOME desktops. Menu bar text shows where the host
 supports labels.
 
-**Windows 11** (x64 and ARM64): run `Burnrate-0.6.1-windows-<arch>-setup.exe`. It installs for the
+**Windows 11** (x64 and ARM64): run `Burnrate-0.6.2-windows-<arch>-setup.exe`. It installs for the
 current user only, so it needs no administrator rights; a portable `.zip` is there too. The files are
 not code-signed yet, so SmartScreen asks once: **More info → Run anyway**. The panel uses WebView2,
 which Windows 11 already has.
@@ -228,7 +229,8 @@ abonelik limitlerinin ne kadarının kullanıldığını menü çubuğunda göst
 Mac'te ölçülür (Claude'un durum satırı, Codex ve Antigravity kayıtları); ağ üzerinden canlı kota isteğe
 bağlıdır ve kapalı başlar. Panelde Genel sekmesi ve her araç için logolu bir sekme var; Genel'in kutuları
 Ayarlar › Düzen'de telefon ana ekranı gibi dizilir. Pano penceresinde dönemler, Mac sensörleri ve geçmişi,
-Docker ve dışa aktarma bulunur. Mac izleme salt okunurdur (root yok, fan kontrolü yok), Docker yalnız okuma
+Docker ve dışa aktarma bulunur. macOS panelinin başlığındaki kahve fincanına tıklayınca Mac
+boşta uyumaz (`caffeinate -i` gibi), bir daha tıklayınca uyuyabilir. Mac izleme salt okunurdur (root yok, fan kontrolü yok), Docker yalnız okuma
 komutlarıyla okunur. Kayıtlar salt okunur açılır, istem ve yanıt metinleri okunmaz; fiyatı bilinmeyen model
 sıfır sayılmaz. DotTiles tasarımı üç platformda da aynı: macOS menü çubuğu, Linux GTK 4 penceresi ve tepsisi,
 Windows tepsi paneli (Pano penceresi ve Mac izleme yalnız macOS'ta). Canlı tur ve indirmeler:
@@ -258,7 +260,7 @@ docker buildx build -f linux/packaging/Dockerfile --target deb --output dist/lin
 
 # Windows: tests on any machine, then cross-build zip + installer for x64 and ARM64 from the Mac
 cd windows && go vet ./... && go test ./... && GOOS=windows go vet ./...
-scripts/build-windows.sh 0.6.1   # needs wails3 (go install …/wails/v3/cmd/wails3@v3.1.0) and makensis
+scripts/build-windows.sh 0.6.2   # needs wails3 (go install …/wails/v3/cmd/wails3@v3.1.0) and makensis
 
 # Strings: regenerate the macOS catalogs from app/l10n/tr.json
 python3 scripts/l10n.py
