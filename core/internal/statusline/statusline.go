@@ -286,13 +286,6 @@ func commandOf(raw json.RawMessage) string {
 	return v.Command
 }
 
-func shell(ctx context.Context, command string) *exec.Cmd {
-	if runtime.GOOS == "windows" {
-		return exec.CommandContext(ctx, "cmd", "/C", command)
-	}
-	return exec.CommandContext(ctx, "/bin/sh", "-c", command)
-}
-
 func compact(data []byte) json.RawMessage {
 	var b bytes.Buffer
 	if json.Compact(&b, data) != nil {

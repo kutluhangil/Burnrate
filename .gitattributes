@@ -1,0 +1,2 @@
+# Golden files are compared byte for byte, also on Windows checkouts.
+core/testdata/**/*.json text eol=lf

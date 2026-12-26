@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -71,7 +72,7 @@ func TestInstallChainsAndUninstallRestoresExactly(t *testing.T) {
 		strings.Index(got, `"statusLine"`) > strings.Index(got, `"permissions"`) {
 		t.Errorf("keys moved:\n%s", got)
 	}
-	if info, _ := os.Stat(p.Settings); info.Mode().Perm() != 0o600 {
+	if info, _ := os.Stat(p.Settings); runtime.GOOS != "windows" && info.Mode().Perm() != 0o600 { // Windows has no such bits
 		t.Errorf("mode %v, want 0600", info.Mode().Perm())
 	}
 	s := Check(p)
@@ -203,8 +204,12 @@ func TestHookWithoutPreviousCommandPrintsNothing(t *testing.T) {
 }
 
 func TestCommandQuotes(t *testing.T) {
-	if got := Command("/Apps/It's here/burnrate-core"); got != `'/Apps/It'\''s here/burnrate-core' statusline` {
-		t.Errorf("got %s", got)
+	want := `'/Apps/It'\''s here/burnrate-core' statusline`
+	if runtime.GOOS == "windows" {
+		want = `"/Apps/It's here/burnrate-core" statusline`
+	}
+	if got := Command("/Apps/It's here/burnrate-core"); got != want {
+		t.Errorf("got %s, want %s", got, want)
 	}
 	if !isOurs(Command("/x/burnrate-core")) || isOurs("npx ccstatusline") {
 		t.Error("isOurs")
@@ -213,12 +218,17 @@ func TestCommandQuotes(t *testing.T) {
 
 func TestHookMarksTheChainAndStopsInsideIt(t *testing.T) {
 	p := testPaths(t)
-	write(t, p.Settings, `{"statusLine":{"type":"command","command":"printf %s \"$BURNRATE_STATUSLINE_CHAIN\""}}`)
+	// Quotes in the command must reach the shell as they are.
+	previous, want := `{"statusLine":{"type":"command","command":"printf %s \"$BURNRATE_STATUSLINE_CHAIN\""}}`, "1"
+	if runtime.GOOS == "windows" {
+		previous, want = `{"statusLine":{"type":"command","command":"echo \"%BURNRATE_STATUSLINE_CHAIN%\""}}`, `"1"`
+	}
+	write(t, p.Settings, previous)
 	if err := Install(p, hookCmd); err != nil {
 		t.Fatal(err)
 	}
 	var out, errOut bytes.Buffer
-	if code := Hook(p, strings.NewReader(`{}`), &out, &errOut, time.Now()); code != 0 || out.String() != "1" {
+	if code := Hook(p, strings.NewReader(`{}`), &out, &errOut, time.Now()); code != 0 || strings.TrimSpace(out.String()) != want {
 		t.Fatalf("exit %d, out %q: the chained command should see the mark", code, out.String())
 	}
 	t.Setenv(chainEnv, "1")
