@@ -59,6 +59,8 @@ public struct PanelView: View {
     /// The Mac readings; nil where there is no Mac monitor.
     let mac: MacMonitor?
     let docker: DockerMonitor?
+    /// The header's cup; nil hides it.
+    let keepAwake: KeepAwake?
     @State private var period: String
     @State private var page: String
     @State private var shown = false
@@ -67,12 +69,13 @@ public struct PanelView: View {
 
     /// `page` opens on that page instead of the one the preferences pick.
     public init(store: UsageStore, prefs: Preferences, actions: PanelActions, mac: MacMonitor? = nil,
-                docker: DockerMonitor? = nil, page: String? = nil) {
+                docker: DockerMonitor? = nil, keepAwake: KeepAwake? = nil, page: String? = nil) {
         self.store = store
         self.prefs = prefs
         self.actions = actions
         self.mac = mac
         self.docker = docker
+        self.keepAwake = keepAwake
         _period = State(initialValue: prefs.defaultPeriod)
         _page = State(initialValue: page ?? PanelPage.initial(working: store.leadProvider, follow: prefs.followActiveTool))
     }
@@ -83,7 +86,8 @@ public struct PanelView: View {
             let lead = store.working.max { $0.lastEventAt < $1.lastEventAt }
             PanelHeader(working: lead,
                         terminal: TerminalPill.lines(snapshot: store.snapshot, cards: cards, working: lead,
-                                                     currency: prefs.display(fx: store.snapshot?.fx)))
+                                                     currency: prefs.display(fx: store.snapshot?.fx)),
+                        keepAwake: keepAwake)
                 .padding(.horizontal, Theme.padding)
                 .reveal(0, shown: shown)
             PanelTabs(selection: $page, left: Self.left(cards), working: Set(store.working.map(\.provider)))

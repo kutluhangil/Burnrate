@@ -90,6 +90,7 @@ on only in the one-time migrations (`core/internal/paths`, `UsageUI/LegacyDefaul
 - The panel has tabs: Overview, then Claude, Codex and Antigravity pages (`PanelTabs`, `ProviderPage`).
   It opens on the working tool's page unless "Open on the tool at work" is off.
 - Overview's boxes follow `Preferences.panelOrder` / `hiddenTiles` (`PanelTile`), arranged in Settings › Layout; `showMac`/`showDocker`/`showProjects`/`showCoverage` are views of `hiddenTiles`. Docker starts hidden.
+- Keep Awake (macOS only) is the coffee cup in the panel header and the dashboard (`KeepAwakeButton`), one `KeepAwake` shared by both; off at launch, released on quit.
 - `PanelColumn` keeps header and tabs at the top, the footer at the bottom and scrolls the page past `panelMaxHeight`; `PanelWindow` pins the top edge and animates only the bottom edge when the page height changes (the opening plays once per click).
 - Unknown prices stay unknown: count the tokens, report them as unpriced, never price them as zero.
 - "All" means the available logs plus the ledger, never "lifetime".
@@ -100,4 +101,4 @@ on only in the one-time migrations (`core/internal/paths`, `UsageUI/LegacyDefaul
 - The menu bar mascot is Kutluhan's choice (2026-12-08): Lottie clips in `assets/lottie/`, baked to
   sprite strips for all three platforms by `scripts/bake-lottie.mjs`. Change clips there and re-bake;
   do not hand-edit the PNG strips. Tool logos: `UsageUI/Resources/logo-*.png` (credits in `licenses/README.md`).
-- Commit or push only when Kutluhan explicitly asks, with no AI attribution.
+- Commit and push finished, tested work without asking (Kutluhan's global rule), with no AI attribution.

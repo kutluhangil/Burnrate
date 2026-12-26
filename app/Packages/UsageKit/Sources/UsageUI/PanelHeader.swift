@@ -1,14 +1,16 @@
+import MacMonitor
 import SwiftUI
 import UsageCore
 
 /// The panel's top line: "Burnrate" with today's date (or the working tool and project) on the
-/// sand, a small terminal typing the panel's numbers, and a glass pill that says Working or Idle.
+/// sand, the Keep Awake cup, a small terminal typing the panel's numbers, and a glass pill that says Working or Idle.
 struct PanelHeader: View {
     let working: LiveSession?
     var terminal: [TermLine] = []
+    var keepAwake: KeepAwake?
 
     var body: some View {
-        HStack(alignment: .center, spacing: 10) {
+        HStack(alignment: .center, spacing: 8) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: "Burnrate").font(Dot.title).foregroundStyle(Dot.sandInk)
                 Group {
@@ -26,7 +28,8 @@ struct PanelHeader: View {
                 .contentTransition(.opacity)
             }
             .layoutPriority(1)
-            Spacer(minLength: 6)
+            if let keepAwake { KeepAwakeButton(keepAwake: keepAwake) }
+            Spacer(minLength: 0)
             if !terminal.isEmpty {
                 TerminalPill(lines: terminal, cursor: working.map { Theme.providerColor($0.provider) } ?? Dot.orange)
             }

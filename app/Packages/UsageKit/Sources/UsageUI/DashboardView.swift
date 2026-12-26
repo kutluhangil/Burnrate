@@ -68,7 +68,7 @@ public struct DashboardView: View {
             SandPicker(selection: $tab, options: Tab.allCases.map { ($0, Self.name($0)) })
                 .frame(width: 380)
             Spacer(minLength: 12)
-            if let keepAwake { KeepAwakeButton(keepAwake: keepAwake) }
+            if let keepAwake { KeepAwakeButton(keepAwake: keepAwake, showsTitle: true) }
             FooterButton(icon: "gearshape", label: L("Settings"), action: actions.openSettings)
         }
     }
@@ -90,29 +90,6 @@ public struct DashboardView: View {
         case .mac: L("Mac")
         case .docker: L("Docker")
         }
-    }
-}
-
-/// Keeps the Mac awake (no idle sleep) while on.
-struct KeepAwakeButton: View {
-    let keepAwake: KeepAwake
-
-    var body: some View {
-        Button(action: keepAwake.toggle) {
-            HStack(spacing: 6) {
-                Image(systemName: keepAwake.isOn ? "cup.and.heat.waves.fill" : "cup.and.saucer")
-                Text(L("Keep Awake"))
-            }
-            .font(.system(size: 11.5))
-            .foregroundStyle(keepAwake.isOn ? Dot.ink : Dot.sandInk)
-            .padding(.horizontal, 12)
-            .frame(height: 28)
-            .background(Capsule().fill(keepAwake.isOn ? AnyShapeStyle(Dot.glass) : AnyShapeStyle(Color.white.opacity(0.45))))
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .help(L("Stops the Mac from going to sleep while idle. The display can still sleep."))
-        .accessibilityAddTraits(keepAwake.isOn ? .isSelected : [])
     }
 }
 

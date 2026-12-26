@@ -41,7 +41,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                                    refresh: { [weak self] in self?.refresh() },
                                    export: { [weak self] format in self?.export(format) },
                                    openDashboard: { [weak self] in self?.openDashboard() })
-        let item = StatusItemController(store: store, prefs: prefs, actions: actions, mac: mac, docker: docker)
+        let item = StatusItemController(store: store, prefs: prefs, actions: actions, mac: mac, docker: docker,
+                                        keepAwake: keepAwake)
         statusItem = item
         budget = BudgetWatcher(store: store, prefs: prefs)
         limitWatcher = LimitWatcher(store: store, prefs: prefs)

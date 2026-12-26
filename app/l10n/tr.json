@@ -316,6 +316,7 @@
   "Startup disk health": "Başlangıç diski sağlığı",
   "Status": "Durum",
   "Step %@ of %@": "Adım %1$@ / %2$@",
+  "The Mac stays awake. Click to let it sleep again.": "Mac uyanık kalıyor. Yeniden uyuyabilsin diye tıkla.",
   "Stops the Mac from going to sleep while idle. The display can still sleep.": "Mac boştayken uykuya geçmesini engeller. Ekran yine uyuyabilir.",
   "Sub-agent tokens since %@, against the median of your earlier agent hours.": "%@ saatinden beri alt ajan token'ları, önceki ajan saatlerinin ortancasına göre.",
   "Swap": "Takas",

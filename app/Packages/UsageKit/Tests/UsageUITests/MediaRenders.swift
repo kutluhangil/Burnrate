@@ -31,9 +31,12 @@ struct MediaRenders {
         store.handle(.activity(PanelSnapshotTests.workingSessions))
         let mac = MacMonitor(preview: try PanelSnapshotTests.macSnapshot(), cpuHistory: PanelSnapshotTests.cpuHistory,
                              gpuHistory: PanelSnapshotTests.gpuHistory)
+        let keepAwake = KeepAwake()
+        keepAwake.set(true)
+        defer { keepAwake.set(false) }
         func panel(_ page: String?, height: CGFloat = .infinity) -> some View {
             PanelRoot(panel: PanelView(store: store, prefs: prefs, actions: PanelActions(openSettings: {}, quit: {}),
-                                       mac: mac, page: page), maxHeight: height)
+                                       mac: mac, keepAwake: keepAwake, page: page), maxHeight: height)
         }
 
         // Website hero: the menu bar item above the panel, on a transparent background.

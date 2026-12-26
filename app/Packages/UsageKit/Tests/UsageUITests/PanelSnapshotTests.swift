@@ -331,3 +331,33 @@ extension PanelSnapshotTests {
         }
     }
 }
+
+extension PanelSnapshotTests {
+    /// The header with the Keep Awake cup off and on, beside a short and a long project name.
+    @Test func rendersKeepAwake() async throws {
+        guard let dir = ProcessInfo.processInfo.environment["BURNRATE_SNAPSHOT_DIR"] else { return }
+        _ = NSApplication.shared
+        let terminal = [TermLine(prompt: "$ ", text: "burnrate"), TermLine(prompt: "› ", text: "today ~$35,88", color: Dot.lime)]
+        let off = KeepAwake(), on = KeepAwake()
+        on.set(true)
+        defer { on.set(false) }
+        let view = VStack(spacing: 14) {
+            ForEach(["Neural-Vault", "HackerRank-Orchestrate-Dec26"], id: \.self) { project in
+                let session = LiveSession(provider: "antigravity", project: project, state: "working",
+                                          startedAt: .now, lastEventAt: .now)
+                PanelHeader(working: session, terminal: terminal, keepAwake: off)
+                PanelHeader(working: session, terminal: terminal, keepAwake: on)
+            }
+            PanelHeader(working: nil, terminal: terminal, keepAwake: on)
+            HStack { KeepAwakeButton(keepAwake: off, showsTitle: true); KeepAwakeButton(keepAwake: on, showsTitle: true) }
+        }
+        .padding(Theme.padding)
+        .frame(width: Theme.panelWidth)
+        .sandPanel()
+        for lang in ["en", "tr"] {
+            localizationOverride = lang == "en" ? nil : languageBundle(lang)
+            defer { localizationOverride = nil }
+            try await render(view, to: URL(fileURLWithPath: dir).appendingPathComponent("keep-awake-\(lang).png"))
+        }
+    }
+}

@@ -29,13 +29,14 @@ final class StatusItemController: NSObject {
     private static let hopDuration: TimeInterval = 0.36
     private static let hopHeight: CGFloat = 3
 
-    init(store: UsageStore, prefs: Preferences, actions: PanelActions, mac: MacMonitor, docker: DockerMonitor) {
+    init(store: UsageStore, prefs: Preferences, actions: PanelActions, mac: MacMonitor, docker: DockerMonitor,
+         keepAwake: KeepAwake) {
         self.store = store
         self.prefs = prefs
         self.actions = actions
         self.mac = mac
         self.docker = docker
-        panel = PanelWindow { PanelView(store: store, prefs: prefs, actions: actions, mac: mac, docker: docker) }
+        panel = PanelWindow { PanelView(store: store, prefs: prefs, actions: actions, mac: mac, docker: docker, keepAwake: keepAwake) }
         super.init()
 
         item.autosaveName = "BurnrateStatusItem"

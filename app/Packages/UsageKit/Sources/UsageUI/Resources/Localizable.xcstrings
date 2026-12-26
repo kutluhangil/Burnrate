@@ -3109,6 +3109,16 @@
         }
       }
     },
+    "The Mac stays awake. Click to let it sleep again.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac uyanık kalıyor. Yeniden uyuyabilsin diye tıkla."
+          }
+        }
+      }
+    },
     "The last reading; the window has started over since.": {
       "localizations": {
         "tr": {
