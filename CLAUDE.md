@@ -98,6 +98,8 @@ on only in the one-time migrations (`core/internal/paths`, `UsageUI/LegacyDefaul
   `docs/API.md` and `core/testdata/snapshot-v1.json` together. Bump `v` on breaking changes.
 - The menu bar sprite runs a timer only while a session is working; idle CPU must stay near zero.
 - The macOS app is not sandboxed (it reads `~/.claude`, `~/.codex`, `~/.gemini` and spawns the core).
+  It ships outside the App Store, signed with Developer ID and notarized by `scripts/release-macos.sh`.
+  The planned sandboxed App Store edition: `docs/PLAN-lite-appstore.md`.
 - The menu bar mascot is Kutluhan's choice (2026-12-08): Lottie clips in `assets/lottie/`, baked to
   sprite strips for all three platforms by `scripts/bake-lottie.mjs`. Change clips there and re-bake;
   do not hand-edit the PNG strips. Tool logos: `UsageUI/Resources/logo-*.png` (credits in `licenses/README.md`).
