@@ -77,7 +77,8 @@ private struct LimitTile: View {
 
     private var headline: some View {
         let used = limit.tightest?.usedPercent
-        let text = used.map { (limit.isEstimate ? "~" : "") + "\(Int($0.rounded()))%" } ?? (limit.isClear ? "OK" : "--")
+        let text = limit.isPastPlan ? "OVER"
+            : used.map { (limit.isEstimate ? "~" : "") + "\(Int($0.rounded()))%" } ?? (limit.isClear ? "OK" : "--")
         return PixelText(text: text, pixel: PixelText.fit(text, sizes: [3.5, 3, 2.5], width: 88),
                          color: used.map(Self.ink) ?? (limit.isClear ? Ink.mint : Ink.engraved))
     }
@@ -89,12 +90,20 @@ private struct LimitTile: View {
                     Text(name(card)).readout().lineLimit(1).truncationMode(.tail)
                     Spacer(minLength: 4)
                     DotBar(runs: [(Self.ink(card.usedPercent), Self.lit(card.usedPercent))], count: Self.dots, pitch: 5, dot: 4)
-                    Text(verbatim: String(Int(card.usedPercent.rounded()))).readout().frame(width: 23, alignment: .trailing)
+                    Text(verbatim: card.usedPercent > 100 ? "100+" : String(Int(card.usedPercent.rounded()))).readout()
+                        .frame(width: 27, alignment: .trailing)
                 }
                 .accessibilityElement(children: .combine)
             }
             if limit.isEstimate {
-                planMenu { Text(L("estimate")).readout() }
+                planMenu {
+                    if limit.isPastPlan {
+                        Text(L("Change plan")).font(.system(size: 11, weight: .semibold)).foregroundStyle(Ink.sun)
+                            .help(L("You used more than this plan is thought to hold. Pick the plan you have."))
+                    } else {
+                        Text(L("estimate")).readout()
+                    }
+                }
             } else if let reset = limit.tightest?.resetsAt, reset > now {
                 Text(verbatim: "↻ \(resetText(reset))").readout().lineLimit(1)
                     .help(L("Resets \(reset.formatted(.dateTime.month().day().hour().minute().locale(locale)))"))

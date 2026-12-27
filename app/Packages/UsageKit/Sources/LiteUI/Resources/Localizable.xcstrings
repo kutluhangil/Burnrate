@@ -291,6 +291,16 @@
         }
       }
     },
+    "Change plan": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planı değiştir"
+          }
+        }
+      }
+    },
     "Choose plan": {
       "localizations": {
         "tr": {
@@ -1057,6 +1067,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yıl"
+          }
+        }
+      }
+    },
+    "You used more than this plan is thought to hold. Pick the plan you have.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu planın tahmini sınırından fazlasını kullandın. Gerçek planını seç."
           }
         }
       }

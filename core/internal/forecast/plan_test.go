@@ -33,6 +33,15 @@ func TestAWindowTheUserReallySpentBecomesTheFloor(t *testing.T) {
 	}
 }
 
+func TestAWeeklyCeilingComparesWithEarlierWeeks(t *testing.T) {
+	// $1 an hour for 35 days: eight days alone hold too few whole weeks, and the $35 seed of Pro
+	// would read 480%.
+	w := PlanLimit(NewSeries(hourly(840, 1)...), model.Claude, pro(t, model.Claude), nil, now).Windows[1]
+	if w.ID != "weekly" || math.Abs(w.UsedPercent-100) > 0.1 {
+		t.Fatalf("weekly %+v, want $168 of a $168 floor", w)
+	}
+}
+
 func TestOneFreakHourDoesNotBecomeTheCeiling(t *testing.T) {
 	pts := hourly(192, 2)
 	pts[100].USD = 100

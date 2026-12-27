@@ -133,7 +133,7 @@ Claude Pro $5 a session (5 hours) and $35 a week, Max 5x and Max 20x five and tw
 the 1st at 00:00 UTC: Pro 1500, Pro+ 7000, Max 20000, Business 1900, Enterprise 3900. A window
 the tool measures is left out. A measured window between 15 % and 99 % corrects the seeds of the
 others by the ratio of the ceiling it implies (kept only between 0.1× and 10×); eight days of
-history raise a rolling seed to the 90th percentile of fully covered window sums, never lower it.
+history (35 for a window longer than a day) raise a rolling seed to the 90th percentile of fully covered window sums, never lower it.
 A window whose spending is not fully priced is left out. Always `derived`.
 
 ### `burst`

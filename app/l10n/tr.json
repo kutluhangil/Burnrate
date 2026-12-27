@@ -495,5 +495,7 @@
   "LEVEL": "SEVİYE",
   "Grows with every token in your logs": "Loglarındaki her token'la büyür",
   "See what your AI coding tools use, with a small character at work for each.": "Yapay zekâ kodlama araçlarının kullanımını gör; her biri için küçük bir karakter çalışır.",
-  "Allow the folder of each tool you use.": "Kullandığın her aracın klasörüne izin ver."
+  "Allow the folder of each tool you use.": "Kullandığın her aracın klasörüne izin ver.",
+  "Change plan": "Planı değiştir",
+  "You used more than this plan is thought to hold. Pick the plan you have.": "Bu planın tahmini sınırından fazlasını kullandın. Gerçek planını seç."
 }

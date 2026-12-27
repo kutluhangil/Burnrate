@@ -26,6 +26,9 @@ struct LiteBoard: Equatable {
         /// The fullest window, which decides when the tool stops.
         var tightest: LimitCard? { windows.max { $0.usedPercent < $1.usedPercent } }
         var isEstimate: Bool { tightest?.source == .estimate }
+        /// Spending past the ceiling a plan is thought to have says the plan is wrong, not that
+        /// nothing is left.
+        var isPastPlan: Bool { isEstimate && (tightest?.usedPercent ?? 0) > 100 }
         /// Antigravity only logs a limit once it is hit, so silence means none was.
         var isClear: Bool { windows.isEmpty && id == "antigravity" }
         var canEstimate: Bool { windows.isEmpty && PlanCatalog.tiers.contains { $0.provider == id } }

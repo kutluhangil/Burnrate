@@ -84,7 +84,8 @@ const (
 	maxCalibration   = 99.0 // at and above, the tool is clamping and real use may be past it
 	minCorrection    = 0.1
 	maxCorrection    = 10.0
-	observationHours = 192 // eight days: a weekly window still yields more than one full sum
+	observationHours = 192 // eight days of sessions
+	longObservation  = 840 // 35 days, all the ledger keeps by the hour: a week needs weeks to compare with
 	minObserved      = 8   // fewer windows and the 90th percentile is picking one of three
 )
 
@@ -164,8 +165,12 @@ func calibrate(s *Series, plan Plan, measured *model.Limit) float64 {
 // maximum, so one mispriced hour cannot redefine the plan. Spending little proves nothing, so this
 // only ever raises a seed.
 func observedCeiling(s *Series, minutes int, now time.Time) (float64, bool) {
+	reach := observationHours * time.Hour
+	if minutes > 1440 {
+		reach = longObservation * time.Hour
+	}
 	hours := map[int64]float64{}
-	for _, p := range s.span(now.Add(-observationHours*time.Hour), now) {
+	for _, p := range s.span(now.Add(-reach), now) {
 		if p.Unpriced > 0 {
 			return 0, false
 		}

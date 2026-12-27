@@ -45,6 +45,14 @@ struct LiteBoardTests {
         #expect(LiteBoard.share([], dots: 19).isEmpty)
     }
 
+    @Test func anEstimateOverItsPlanDoubtsThePlan() {
+        func claude(_ used: Double, _ source: LimitCard.Source) -> LiteBoard.ToolLimit {
+            .init(id: "claude", windows: [LimitCard(provider: "claude", window: "weekly", label: "7 days", usedPercent: used,
+                                                    resetsAt: nil, source: source, pace: nil, plan: nil)])
+        }
+        #expect(claude(196, .estimate).isPastPlan && !claude(100, .estimate).isPastPlan && !claude(120, .measured).isPastPlan)
+    }
+
     @Test func aToolWithoutAReadingSaysWhy() {
         let claude = LiteBoard.ToolLimit(id: "claude", windows: []), agy = LiteBoard.ToolLimit(id: "antigravity", windows: [])
         #expect(claude.canEstimate && !claude.isClear && agy.isClear && !agy.canEstimate)
