@@ -15,7 +15,7 @@ enum Ink {
     static let mint = Color(red: 0.525, green: 0.808, blue: 0.671)
     static let rose = Color(red: 0.902, green: 0.608, blue: 0.659)
     static let cloud = Color(white: 0.62)
-    /// A dot of a chart or a badge that is not lit.
+    /// A cell of a meter that is not lit.
     static let off = Color(white: 0.21)
     static let live = Color(red: 0.49, green: 0.89, blue: 0.60)
 }
@@ -138,19 +138,19 @@ struct PixelText: View {
     }
 }
 
-/// A row of dots filled from the left, one run per colour.
+/// A row of dots filled from the left.
 struct DotBar: View {
-    let runs: [(color: Color, dots: Int)]
+    let lit: Int
+    let color: Color
     let count: Int
     var pitch: CGFloat = Slab.pitch
     var dot: CGFloat = Slab.dot
 
     var body: some View {
         Canvas { context, _ in
-            let colors = runs.flatMap { Array(repeating: $0.color, count: $0.dots) }
             for i in 0..<count {
                 context.fill(Path(CGRect(x: CGFloat(i) * pitch, y: 0, width: dot, height: dot)),
-                             with: .color(i < colors.count ? colors[i] : Ink.off))
+                             with: .color(i < lit ? color : Ink.off))
             }
         }
         .frame(width: CGFloat(count) * pitch - (pitch - dot), height: dot)

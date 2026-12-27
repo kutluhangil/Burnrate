@@ -13,15 +13,15 @@ public struct LiteActions {
     }
 }
 
-/// The drop-down slab: what is running, the period, the stage with the total on its ground, then the
-/// limits, the period's numbers, the days, the tools, the sessions and the badges.
+/// The drop-down slab: what is running, the period, the screen with the limits, the days and the
+/// total, then what each tool used.
 public struct LitePanel: View {
     let store: LiteStore
     @Bindable var prefs: LitePreferences
     let folders: FolderAccess
     let keepAwake: KeepAwake
     let actions: LiteActions
-    /// The tallest the panel may be on its screen; the page scrolls inside it past that.
+    /// The tallest the panel may be on its screen; the tools scroll inside it past that.
     let maxHeight: CGFloat
     /// A fixed time, for renders and tests.
     var clock: Date?
@@ -40,20 +40,23 @@ public struct LitePanel: View {
     public var body: some View {
         TimelineView(.everyMinute) { context in
             let now = clock ?? context.date
-            let score = Score(snapshot: store.snapshot, measure: prefs.measure, at: now)
+            let board = LiteBoard(snapshot: store.snapshot, measure: prefs.measure, period: prefs.period, working: store.cast, at: now)
             VStack(spacing: 10) {
                 LiteHeader(store: store, prefs: prefs, hasFolders: hasSource, now: now)
                 PeriodTabs(period: $prefs.period)
-                StageWell(score: score, store: store, prefs: prefs, still: isStill)
+                CityWell(board: board, store: store, prefs: prefs, still: isStill)
+                if hasSource, !board.limits.isEmpty { LimitNotes(limits: board.limits, prefs: prefs, now: now) }
                 if !hasSource {
                     ConnectPrompt(prefs: prefs, openSettings: actions.openSettings)
+                } else if board.tools.isEmpty {
+                    EmptyView()
                 } else if isStill {
-                    page(now, badges: score.badges)
+                    ToolsTile(board: board, currency: currency)
                 } else {
-                    ScrollView { page(now, badges: score.badges) }
+                    ScrollView { ToolsTile(board: board, currency: currency) }
                         .scrollIndicators(.never)
                         .scrollBounceBehavior(.basedOnSize)
-                        .frame(maxHeight: max(maxHeight - Self.chrome, 160))
+                        .frame(maxHeight: max(maxHeight - Self.chrome, 60))
                 }
                 LiteFooter(prefs: prefs, keepAwake: keepAwake, actions: actions, still: isStill)
             }
@@ -65,26 +68,8 @@ public struct LitePanel: View {
         }
     }
 
-    private func page(_ now: Date, badges: [Score.Badge]) -> some View {
-        let board = LiteBoard(snapshot: store.snapshot, measure: prefs.measure, period: prefs.period, at: now)
-        return VStack(spacing: Slab.gap) {
-            if !board.limits.isEmpty { LimitCards(limits: board.limits, prefs: prefs, now: now) }
-            if let period = store.snapshot?.periods[prefs.period] {
-                HStack(spacing: Slab.gap) {
-                    TokensTile(period: period, board: board)
-                    ActiveTile(period: period)
-                }
-                SpendTile(board: board, prefs: prefs, currency: currency)
-                if !board.tools.isEmpty { ToolsTile(board: board, sessions: period.sessions, currency: currency) }
-            }
-            if !store.sessions.isEmpty { SessionsTile(sessions: store.sessions, now: now) }
-            BadgesTile(badges: badges)
-        }
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-    }
-
-    /// The height of everything but the page.
-    private static let chrome: CGFloat = 400
+    /// The height of everything but the tools.
+    private static let chrome: CGFloat = 470
     private var isStill: Bool { clock != nil }
     private var hasSource: Bool { prefs.sampleData || !folders.open.isEmpty }
     private var currency: CurrencyDisplay { prefs.display(fx: store.snapshot?.fx) }

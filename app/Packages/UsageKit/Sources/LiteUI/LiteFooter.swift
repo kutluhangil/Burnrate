@@ -61,7 +61,7 @@ private struct VitalsMeters: View {
     private func meter(_ name: String, _ value: Double?) -> some View {
         HStack(spacing: 6) {
             Text(name).engraved().fixedSize()
-            DotBar(runs: [(Ink.cloud, Int(((value ?? 0) / 100 * Double(Self.dots)).rounded()))], count: Self.dots)
+            DotBar(lit: Int(((value ?? 0) / 100 * Double(Self.dots)).rounded()), color: Ink.cloud, count: Self.dots)
             Text(value.map { ($0 / 100).formatted(.percent.precision(.fractionLength(0)).locale(locale)) } ?? "–").readout()
                 .frame(width: 30, alignment: .trailing)
         }

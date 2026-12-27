@@ -91,16 +91,13 @@ struct LiteRenders {
     @Test func rendersStageSheet() throws {
         guard let path = ProcessInfo.processInfo.environment["BURNRATE_STAGE_SHEET"] else { return }
         let casts = LiteTools.providers.map { [$0] } + [["claude", "codex"], ["claude", "codex", "antigravity"]]
-        func cell(_ stage: Stage) -> some View {
+        func cell(_ tools: [String], _ isWorking: Bool, _ tick: Int) -> some View {
             Canvas { context, _ in
-                for y in 0..<Stage.rows {
-                    for x in 0..<Stage.cols {
-                        let color = stage[x, y].map(Color.init(rgb:)) ?? Ink.unlit
-                        context.fill(Path(CGRect(x: x * 6, y: y * 6, width: 5, height: 5)), with: .color(color))
-                    }
+                Stage(crew: tools.map { .init(tool: $0, isWorking: isWorking) }, tick: tick).eachDot { x, y, rgb in
+                    context.fill(Path(CGRect(x: x * 4, y: y * 4, width: 3, height: 3)), with: .color(Color(rgb: rgb)))
                 }
             }
-            .frame(width: CGFloat(Stage.cols) * 6, height: CGFloat(Stage.rows) * 6).background(Ink.well)
+            .frame(width: Stage.size.width, height: Stage.size.height).background(Ink.well)
         }
         func menu(_ provider: String, _ step: Int?) -> some View {
             let text = step == 1 ? "$120.73 · Brewing…" : nil
@@ -108,10 +105,10 @@ struct LiteRenders {
         }
         let sheet = VStack(spacing: 8) {
             ForEach(casts, id: \.self) { cast in
-                HStack(spacing: 8) { ForEach([2, 5, 9, 14], id: \.self) { cell(Stage(cast: cast, resting: "claude", tick: $0)) } }
+                HStack(spacing: 8) { ForEach([2, 5, 9, 14], id: \.self) { cell(cast, true, $0) } }
             }
             HStack(spacing: 8) {
-                ForEach(LiteTools.providers.dropLast(), id: \.self) { cell(Stage(cast: [], resting: $0, tick: 5)) }
+                ForEach(LiteTools.providers.dropLast(), id: \.self) { cell([$0], false, 5) }
             }
             ForEach([Color(white: 0.15), Color(white: 0.92)], id: \.self) { bar in
                 HStack(spacing: 14) { ForEach(LiteTools.providers, id: \.self) { id in menu(id, 1); menu(id, 2); menu(id, nil) } }
@@ -124,8 +121,8 @@ struct LiteRenders {
         try #require(NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])).write(to: URL(fileURLWithPath: path))
     }
 
-    /// On a short screen the page scrolls and the panel keeps to the height it is given.
-    @Test(arguments: [600.0, 760, 2000]) func panelKeepsToItsHeight(_ most: Double) throws {
+    /// The panel is short, and on a shorter screen the tools scroll inside the height it is given.
+    @Test(arguments: [540.0, 2000]) func panelKeepsToItsHeight(_ most: Double) throws {
         let prefs = LitePreferences(defaults: try #require(UserDefaults(suiteName: "LiteRenders.height")))
         prefs.sampleData = true
         let store = LiteStore()
@@ -133,6 +130,6 @@ struct LiteRenders {
         let panel = LitePanel(store: store, prefs: prefs, folders: FolderAccess(defaults: .standard), keepAwake: KeepAwake(),
                               actions: LiteActions(openSettings: {}, quit: {}), maxHeight: most)
         let height = NSHostingController(rootView: panel).sizeThatFits(in: NSSize(width: 1000, height: 5000)).height
-        #expect(height <= most && height > min(most, 900) - 60, "\(height)")
+        #expect(height <= most && height < 620 && height > min(most, 560) - 30, "\(height)")
     }
 }

@@ -21,7 +21,6 @@ struct LiteBoardTests {
         let now = try Date("2026-12-03T10:15:00+03:00", strategy: .iso8601)
         let board = LiteBoard(snapshot: snapshot, measure: .cost, at: now, calendar: Self.istanbul)
         #expect(board.days.count == LiteBoard.shortSpan && board.days.last?.date == Self.istanbul.startOfDay(for: now))
-        #expect(board.activity.count == 24 && board.activity[21] == 3 && board.activity.last ?? 0 > 0)
         #expect(!board.tools.isEmpty && board.tools.map(\.cost) == board.tools.map(\.cost).sorted(by: >))
         #expect(board.limits.count <= LiteBoard.mostLimits)
         // A window that started over after its reading is not a reading any more.
@@ -37,12 +36,6 @@ struct LiteBoardTests {
         #expect(dots.map(\.id) == ["claude", "codex"] && dots.map(\.dots) == [6, 4])
         let tiny = LiteBoard.DayBar(date: .now, parts: [.init(id: "codex", value: 0.01)])
         #expect(LiteBoard.dots(tiny, peak: 100, rows: 7).map(\.dots) == [1]) // some use is never an empty column
-    }
-
-    @Test func activeTimeSharesFillTheStrip() {
-        let shares = LiteBoard.share([("claude", 1000), ("codex", 1), ("gemini", 1)], dots: 19)
-        #expect(shares.reduce(0) { $0 + $1.dots } == 19 && shares.allSatisfy { $0.dots >= 1 })
-        #expect(LiteBoard.share([], dots: 19).isEmpty)
     }
 
     @Test func anEstimateOverItsPlanIsNoReading() {
@@ -73,9 +66,8 @@ struct LiteBoardTests {
 
     @Test func emptySnapshotIsAnEmptyBoard() {
         let board = LiteBoard(snapshot: nil, measure: .cost, at: .now)
-        #expect(board.tools.isEmpty && board.limits.isEmpty && board.activity.allSatisfy { $0 == 0 })
-        let score = Score(snapshot: nil, measure: .cost, at: .now)
-        #expect(score.level == 0 && score.streak == 0 && score.badges.allSatisfy { !$0.earned })
+        #expect(board.tools.isEmpty && board.limits.isEmpty)
+        #expect(Skyline(days: board.days).houses.joined().isEmpty)
     }
 
     @Test func sampleDataGoesThroughTheDecoder() throws {
@@ -84,14 +76,38 @@ struct LiteBoardTests {
         let board = LiteBoard(snapshot: s, measure: .cost, at: .now)
         #expect(board.tools.map(\.id) == ["claude", "codex", "antigravity"] && board.limits.map(\.id) == ["claude", "codex", "antigravity"])
         #expect(board.limits[0].isEstimate && !board.limits[1].isEstimate && board.limits[2].isClear)
-        let score = Score(snapshot: s, measure: .cost, at: .now)
-        #expect(score.streak == 126 && score.best > 50 && score.badges.count == 8)
+        #expect(board.limits.prefix(2).allSatisfy { $0.windows.map(\.window) == ["session", "weekly"] })
         #expect(events.count == 2 && s.periods.count == 5)
     }
 
-    @Test func longestRunStopsAtAGap() {
-        #expect(Score.longestRun(["2026-12-30", "2026-12-31", "2027-01-01", "2027-01-03"]) == 3)
-        #expect(Score.longestRun([]) == 0)
+    /// Three columns at most: a tool at work is never the one left out.
+    @Test func aToolAtWorkHasAColumn() throws {
+        guard case .snapshot(let s)? = SampleData.events(at: .now).first else { Issue.record("no snapshot"); return }
+        let board = LiteBoard(snapshot: s, measure: .cost, working: ["copilot"], at: .now)
+        #expect(board.limits.map(\.id) == ["claude", "codex", "copilot"])
+    }
+}
+
+struct SkylineTests {
+    private static func day(_ parts: [(String, Double)]) -> LiteBoard.DayBar {
+        .init(date: .now, parts: parts.map { .init(id: $0.0, value: $0.1) })
+    }
+
+    @Test func aHouseIsAsTallAsItsDay() {
+        let days = [[("claude", 100)], [], [("codex", 0.01)], [("claude", 25), ("codex", 25)]]
+        let line = Skyline(days: days.map(Self.day))
+        let heights = line.houses.map { Set($0.map(\.y)).count }
+        #expect(heights == [Skyline.rows, 0, 2, 7]) // some use is never an empty lot
+        let inks = line.houses.map { $0.map(\.ink) }
+        #expect(inks[0].contains(.roof) && inks[3].contains(.today) && !inks[0].contains(.today))
+        #expect(inks[3].contains(.window("claude")) && inks[3].contains(.window("codex")))
+    }
+
+    @Test(arguments: [LiteBoard.shortSpan, LiteBoard.longSpan]) func theHousesFillTheStreet(_ count: Int) {
+        let line = Skyline(days: (1...count).map { Self.day([("claude", Double($0))]) })
+        #expect(line.houses.joined().allSatisfy { (2..<44).contains($0.x) && (0..<Skyline.rows).contains($0.y) })
+        #expect(line.day(atColumn: 2) == 0 && line.day(atColumn: 43) == count - 1)
+        #expect(line.day(atColumn: 1) == nil && line.day(atColumn: 44) == nil)
     }
 }
 
@@ -109,20 +125,20 @@ struct StageTests {
         #expect(Set(LiteTools.providers.map { ToolCharacter.of($0).color }).count == LiteTools.providers.count)
     }
 
-    @Test func theToolsAtWorkAreOnStage() {
-        let two = Stage(cast: ["claude", "antigravity"], resting: "codex", tick: 3)
-        #expect(Self.lit(two, "claude") && Self.lit(two, "antigravity") && !Self.lit(two, "codex"))
-        #expect(Self.lit(Stage(cast: [], resting: "codex", tick: 3), "codex"))
+    @Test func everyToolStandsInItsSlot() {
+        let crew = [("claude", true), ("codex", false), ("antigravity", true)].map { Stage.Player(tool: $0.0, isWorking: $0.1) }
+        for tick in stride(from: 0, to: 100_000, by: 1237) {
+            let stage = Stage(crew: crew, tick: tick, coin: tick % 9)
+            var slots: [UInt32: Set<Int>] = [:]
+            stage.eachDot { x, _, rgb in slots[rgb, default: []].insert(x * 3 / Stage.cols) }
+            for (i, player) in crew.enumerated() { #expect(slots[ToolCharacter.of(player.tool).color]?.contains(i) == true) }
+        }
     }
 
-    /// Any cast, a long run of frames and a coin draw without leaving the grid or its ground.
-    @Test func everyFrameStaysAboveTheGround() {
-        for count in 0...LiteTools.providers.count {
-            for tick in stride(from: 0, to: 100_000, by: 1237) {
-                let stage = Stage(cast: Array(LiteTools.providers.prefix(count)), resting: "gemini", tick: tick, coin: tick % 9)
-                #expect(stage.dots[((Stage.ground + 1) * Stage.cols)...].allSatisfy { $0 == nil })
-            }
-        }
+    @Test func nobodyAtWorkIsAsleep() {
+        let asleep = Stage(crew: [.init(tool: "codex", isWorking: false)], tick: 3)
+        let awake = Stage(crew: [.init(tool: "codex", isWorking: true)], tick: 3)
+        #expect(Self.lit(asleep, "codex") && Self.lit(awake, "codex") && asleep.dots != awake.dots)
     }
 }
 

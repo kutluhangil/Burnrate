@@ -24,14 +24,17 @@ izinle okunması gerçek Lite uygulamasında denendi (2026-12-27): çalışıyor
 İlk sürüm kullanımı hava durumu olarak çiziyordu; Kutluhan konuyla ilgisiz bulduğu için kaldırıldı. Koyu levha,
 nokta matrisi ve ayarlar penceresi kaldı.
 
-- **Sahne:** 46 × 27 nokta. Çalışan her aracın kendi piksel karakteri çalışır: tilki (Claude Code), robot (Codex),
-  uçan daire (Antigravity), tavşan (Gemini CLI), penguen (Copilot CLI). En çok üçü birlikte; çalışan yoksa uyurlar.
+- **Ekran (Kutluhan beş mock içinden "City"yi seçti, 2026-12-27):** üstte her aracın 5 saat ve 7 gün limiti, altında günlerin
+  harcaması ev ev şehir silueti (14 gün; ay ve üstünde 42 gün, üstüne gelince o günün tutarı), sokakta karakterler, en altta toplam.
+- **Karakterler:** her araç kendi limitinin altında durur; çalışıyorsa çalışır, değilse uyur: tilki (Claude Code), robot (Codex),
+  uçan daire (Antigravity), tavşan (Gemini CLI), penguen (Copilot CLI). En çok üç araç görünür, çalışan önce gelir.
   Karakterler özgündür: asıl uygulamanın maskotu ve araç logoları marka riski yüzünden Lite'a girmez.
 - **Menü çubuğu:** aynı karakter, bugünün tutarı ve durum sözü. Zamanlayıcı yalnız bir araç çalışırken döner.
-- **Panel:** dönem sekmeleri, limit kartları, token, aktif süre, günlük harcama, araçlar, oturumlar, rozetler.
+- **Panel:** dönem sekmeleri, ekran, sıfırlanma satırı, araçlar, alt çubuk; yaklaşık 570 pt. Token, aktif süre, oturum ve rozet
+  kutuları panel uzadığı için kaldırıldı.
 - **Limitler:** Codex ve Antigravity loglardan. Claude loga yazmadığı için kullanıcı planını seçerse `--plan` ile
-  tahmin edilir ve `~` ile işaretlenir.
-- **Retro ekler:** rekor, seri ve seviye satırı, sekiz rozet, tur bitince altın, dört ekran (renkli, kehribar, yeşil, buz).
+  tahmin edilir ve `~` ile işaretlenir; tahmin %100'ü aşarsa plan yanlış demektir, sayı yerine "limit bilinmiyor" yazar.
+- **Retro ekler:** tur bitince altın, dört ekran (renkli, kehribar, yeşil, buz).
 - Panel kapalıyken sahne çizilmez. Hareketi Azalt açıksa karakterler durur.
 
 ## Lite'ta ne var, ne yok

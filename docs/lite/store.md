@@ -33,10 +33,9 @@ Burnrate Lite puts a small pixel character in your menu bar for each AI coding t
 It reads the logs that Claude Code, Codex, Antigravity, Gemini CLI and Copilot CLI already keep on your Mac, and shows:
 
 • Tokens, estimated cost and active time for today, this week, this month, this year or all logs
-• Subscription limits with their reset time, for tools that write them into their logs, and an estimate from your plan for Claude
-• Spend by day, split by tool
-• The sessions at work and how long they have run
-• Your busiest day, your streak, your level and eight badges to earn
+• Subscription limits of the last 5 hours and 7 days with their reset time, for tools that write them into their logs, and an estimate from your plan for Claude
+• Your days as a skyline: the taller the house, the more you spent, with windows in the colours of your tools
+• What each tool used and how long it was active
 • Four screens: colour, amber, green and ice
 • CPU and memory at a glance
 • A coffee cup that keeps your Mac awake while a long task runs
@@ -66,10 +65,9 @@ Burnrate Lite, her yapay zekâ kodlama aracı için menü çubuğuna küçük bi
 Claude Code, Codex, Antigravity, Gemini CLI ve Copilot CLI'ın Mac'inde zaten tuttuğu logları okur ve şunları gösterir:
 
 • Bugün, bu hafta, bu ay, bu yıl ya da tüm loglar için token, tahmini maliyet ve etkin süre
-• Loglarına yazan araçlar için sıfırlanma saatiyle abonelik limitleri, Claude için planından tahmin
-• Araçlara ayrılmış günlük harcama
-• Çalışan oturumlar ve ne kadardır çalıştıkları
-• En yoğun günün, serin, seviyen ve kazanılacak sekiz rozet
+• Loglarına yazan araçlar için sıfırlanma saatiyle 5 saatlik ve 7 günlük abonelik limitleri, Claude için planından tahmin
+• Şehir silueti olarak günlerin: ev ne kadar yüksekse o gün o kadar harcadın, pencereler araçlarının renginde
+• Her aracın ne kullandığı ve ne kadar çalıştığı
 • Dört ekran: renkli, kehribar, yeşil ve buz
 • Bir bakışta CPU ve bellek
 • Uzun iş sürerken Mac'i uyanık tutan kahve fincanı

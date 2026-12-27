@@ -1,68 +1,67 @@
-/// One frame of the dot-matrix stage: whoever is at work and what they do, or the last one asleep.
+import CoreGraphics
+
+/// One frame of the street: each tool's character in its own slot, at work or asleep.
 struct Stage {
-    static let cols = 46
-    static let rows = 27
-    /// The ground's row; the dots below it are left for the numbers.
-    static let ground = 20
-    /// The most characters that share the stage.
-    static let most = 3
+    struct Player: Equatable {
+        let tool: String
+        let isWorking: Bool
+    }
+
+    static let cols = 92
+    /// The feet stand on the last row.
+    static let rows = 20
+    static let pitch: CGFloat = 4
+    static let size = CGSize(width: CGFloat(cols) * pitch, height: CGFloat(rows) * pitch)
     /// Frames a coin takes to rise and go.
     static let coinFrames = 8
+    /// Room kept beside a sleeper, so that its snores stay on the street.
+    private static let snoreWidth = 8
+    /// The row under the feet.
+    private static let ground = rows
 
     /// The ink of every dot, row by row; nil is unlit.
     private(set) var dots: [UInt32?] = Array(repeating: nil, count: cols * rows)
 
-    subscript(x: Int, y: Int) -> UInt32? { dots[y * Self.cols + x] }
-
-    /// `cast` holds the tools at work, in the tools' order. With none, `resting` sleeps. `coin` is
-    /// the frame of the coin that a finished turn or a click tosses up.
-    init(cast: [String], resting: String, tick: Int, coin: Int? = nil) {
-        drawStars(tick)
-        drawGround(moving: !cast.isEmpty, tick: tick)
-        let players = cast.prefix(Self.most)
-        let slot = Self.cols / max(players.count, 1)
-        for (i, provider) in players.enumerated() {
-            let props = players.count < Self.most
-            let span = ToolCharacter.width + (props ? Self.propWidth(provider) : 0)
+    /// `coin` is the frame of the coin that a finished turn or a click tosses up, over the first
+    /// character at work.
+    init(crew: [Player], tick: Int, coin: Int? = nil) {
+        let slot = Self.cols / max(crew.count, 1)
+        let tossed = crew.firstIndex(where: \.isWorking) ?? 0
+        for (i, player) in crew.enumerated() {
+            let character = ToolCharacter.of(player.tool)
+            let span = ToolCharacter.width + (player.isWorking ? Self.propWidth(player.tool) : Self.snoreWidth)
             let left = i * slot + (slot - span) / 2
-            let character = ToolCharacter.of(provider)
-            let jump = i == 0 ? Self.jump(coin) : 0
-            // Neighbours are out of step, so the stage does not beat as one.
-            let step = tick / 2 + i
-            if props { drawProp(provider, x: left + ToolCharacter.width, tick: tick) }
-            draw(character.working(step), character.inks, x: left, bottom: Self.ground - 1 - character.lift(step) - jump)
-            if i == 0 { drawCoin(coin, x: left + ToolCharacter.width / 2 - 1) }
-        }
-        if players.isEmpty {
-            let character = ToolCharacter.of(resting), left = (Self.cols - ToolCharacter.width) / 2
+            let coin = i == tossed ? coin : nil
             let jump = Self.jump(coin)
-            draw(jump > 0 ? character.working(1) : character.asleep, character.inks, x: left, bottom: Self.ground - 1 - jump)
-            if coin == nil { drawSnore(x: left + ToolCharacter.width, tick: tick) }
+            if player.isWorking {
+                // Neighbours are out of step, so the street does not beat as one.
+                let step = tick / 2 + i
+                drawProp(player.tool, x: left + ToolCharacter.width, tick: tick)
+                draw(character.working(step), character.inks, x: left, bottom: Self.ground - 1 - character.lift(step) - jump)
+            } else {
+                draw(jump > 0 ? character.working(1) : character.asleep, character.inks, x: left, bottom: Self.ground - 1 - jump)
+                // Asleep at the working rate would snore too fast.
+                let breath = crew.contains(where: \.isWorking) ? tick / 5 : tick
+                if coin == nil { drawSnore(x: left + ToolCharacter.width, tick: breath + i * 3) }
+            }
             drawCoin(coin, x: left + ToolCharacter.width / 2 - 1)
         }
     }
 
+    func eachDot(_ body: (_ x: Int, _ y: Int, _ rgb: UInt32) -> Void) {
+        for (i, rgb) in dots.enumerated() {
+            if let rgb { body(i % Self.cols, i / Self.cols, rgb) }
+        }
+    }
+
     private mutating func put(_ x: Int, _ y: Int, _ rgb: UInt32) {
-        guard x >= 0, y >= 0, x < Self.cols, y <= Self.ground else { return }
+        guard x >= 0, y >= 0, x < Self.cols, y < Self.ground else { return }
         dots[y * Self.cols + x] = rgb
     }
 
     private mutating func draw(_ art: PixelArt, _ inks: [Character: UInt32] = PixelArt.inks, x: Int, bottom: Int) {
         let top = bottom - art.height + 1
         art.eachDot(inks: inks) { put(x + $0, top + $1, $2) }
-    }
-
-    private mutating func drawStars(_ tick: Int) {
-        for s in 0..<11 where wrap(tick / 3 + s * 3, 11) != 0 {
-            put(wrap(s * 17 + 5, Self.cols), 3 + wrap(s * 7, Self.ground - 8), s.isMultiple(of: 3) ? 0x5E6166 : 0x3F4145)
-        }
-    }
-
-    /// Paving that runs past while someone works.
-    private mutating func drawGround(moving: Bool, tick: Int) {
-        for x in 0..<Self.cols {
-            put(x, Self.ground, wrap(x + (moving ? tick : 0), 8) == 0 ? 0x3A3C40 : 0x6A6D72)
-        }
     }
 
     private static func jump(_ coin: Int?) -> Int {

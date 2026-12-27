@@ -40,13 +40,12 @@ extension NSColor {
     }
 }
 
-/// A `PixelArt` at a size; `lit` false draws it as a shadow of itself.
+/// A `PixelArt` at a size.
 struct PixelArtView: View {
     let art: PixelArt
     var inks = PixelArt.inks
     let pixel: CGFloat
     var gap: CGFloat = 0
-    var lit = true
 
     var body: some View {
         Canvas { context, _ in
@@ -55,7 +54,7 @@ struct PixelArtView: View {
                 let dot = CGRect(x: CGFloat(x) * pixel, y: CGFloat(y) * pixel, width: pixel - gap, height: pixel - gap)
                 paths[rgb, default: Path()].addRect(dot)
             }
-            for (rgb, path) in paths { context.fill(path, with: .color(lit ? Color(rgb: rgb) : Ink.off)) }
+            for (rgb, path) in paths { context.fill(path, with: .color(Color(rgb: rgb))) }
         }
         .frame(width: CGFloat(art.width) * pixel - gap, height: CGFloat(art.height) * pixel - gap)
         .accessibilityHidden(true)

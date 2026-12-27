@@ -38,18 +38,18 @@ struct LiteBoard: Equatable {
     static let longSpan = 42
     static let mostLimits = 3
 
-    /// The spending chart's days, oldest first, today last.
+    /// The skyline's days, oldest first, today last.
     let days: [DayBar]
-    /// How busy each hour of the last 24, or each day of a longer period, was: 0–3.
-    let activity: [Int]
-    /// The tools used lately, or with a reading.
+    /// The tools used lately, with a reading or at work now; those at work come before the others
+    /// when there are too many, in the tools' order.
     let limits: [ToolLimit]
     /// The period's tools, largest first.
     let tools: [Snapshot.ProviderTotal]
     /// Models of the period without a price.
     let unpriced: [String]
 
-    init(snapshot: Snapshot?, measure: Measure, period: String = "today", at date: Date, calendar: Calendar = .current) {
+    init(snapshot: Snapshot?, measure: Measure, period: String = "today", working: [String] = [],
+         at date: Date, calendar: Calendar = .current) {
         let daily = snapshot?.daily ?? []
         let byDate = Dictionary(daily.map { ($0.date, $0) }, uniquingKeysWith: { a, _ in a })
         func worth(_ e: Snapshot.DayEntry) -> Double { measure == .cost ? e.cost : Double(e.tokens) }
@@ -63,23 +63,14 @@ struct LiteBoard: Equatable {
             }.filter { $0.value > 0 })
         }
 
-        if period == "today" {
-            let thisHour = calendar.dateInterval(of: .hour, for: date)?.start ?? date
-            let tokens = Dictionary((snapshot?.hourly?.hours ?? []).map { ($0.start, Double($0.tokens)) }, uniquingKeysWith: +)
-            activity = Self.levels((0..<24).reversed().map { tokens[thisHour.addingTimeInterval(-Double($0) * 3600)] ?? 0 })
-        } else {
-            activity = Self.levels((0..<24).reversed().map { back in
-                calendar.date(byAdding: .day, value: -back, to: today)
-                    .flatMap { byDate[Self.key($0, calendar)] }?.providers.values.reduce(0) { $0 + Double($1.tokens) } ?? 0
-            })
-        }
-
         let cards = Dictionary(grouping: LimitBoard.cards(limits: snapshot?.measuredLimits ?? [], quota: nil)
             .filter { $0.source != .stale }, by: \.provider)
         let lately = Set(daily.suffix(35).flatMap { $0.providers.keys })
-        limits = Array(LiteTools.providers.filter { lately.contains($0) || cards[$0] != nil }.prefix(Self.mostLimits).map {
+        let idle = LiteTools.providers.filter { !working.contains($0) && (lately.contains($0) || cards[$0] != nil) }
+        let shown = (working + idle).prefix(Self.mostLimits)
+        limits = LiteTools.providers.filter(shown.contains).map {
             ToolLimit(id: $0, windows: (cards[$0] ?? []).sorted { ($0.minutes ?? .max) < ($1.minutes ?? .max) })
-        })
+        }
         let totals = snapshot?.periods[period]?.byProvider ?? []
         tools = totals.filter { $0.tokens.total > 0 }.sorted { ($0.cost, $0.tokens.total) > ($1.cost, $1.tokens.total) }
         unpriced = tools.contains { $0.unpricedTokens > 0 } ? snapshot?.coverage.unpricedModels ?? [] : []
@@ -89,12 +80,6 @@ struct LiteBoard: Equatable {
     static func key(_ day: Date, _ calendar: Calendar) -> String {
         let c = calendar.dateComponents([.year, .month, .day], from: day)
         return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
-    }
-
-    /// Each value as 0…3 lit dots beside the largest; some use is never an unlit column.
-    static func levels(_ values: [Double]) -> [Int] {
-        let top = values.max() ?? 0
-        return values.map { $0 > 0 ? max(1, Int((3 * $0 / top).rounded(.up))) : 0 }
     }
 
     /// Lit dots per tool in a day's column: its height is the day's total beside the peak, at least
@@ -107,15 +92,6 @@ struct LiteBoard: Equatable {
         let order = exact.indices.sorted { exact[$0] - Double(whole[$0]) > exact[$1] - Double(whole[$1]) }
         for i in order.prefix(lit - whole.reduce(0, +)) { whole[i] += 1 }
         return zip(day.parts, whole).map { (id: $0.id, dots: $1) }.filter { $0.dots > 0 }
-    }
-
-    /// `dots` split by share; every tool keeps one.
-    static func share(_ parts: [(id: String, value: Double)], dots: Int) -> [(id: String, dots: Int)] {
-        let total = parts.reduce(0) { $0 + $1.value }
-        guard total > 0 else { return [] }
-        var out = parts.map { (id: $0.id, dots: max(1, Int(($0.value / total * Double(dots)).rounded()))) }
-        if let widest = out.indices.max(by: { out[$0].dots < out[$1].dots }) { out[widest].dots += dots - out.reduce(0) { $0 + $1.dots } }
-        return out
     }
 }
 
