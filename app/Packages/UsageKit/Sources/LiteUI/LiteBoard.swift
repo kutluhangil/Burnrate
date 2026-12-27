@@ -24,11 +24,11 @@ struct LiteBoard: Equatable {
         /// Shortest window first; empty without a reading or an estimate.
         let windows: [LimitCard]
         /// The fullest window, which decides when the tool stops.
-        var tightest: LimitCard? { windows.max { $0.usedPercent < $1.usedPercent } }
-        var isEstimate: Bool { tightest?.source == .estimate }
-        /// Spending past the ceiling a plan is thought to have says the plan is wrong, not that
-        /// nothing is left.
-        var isPastPlan: Bool { isEstimate && (tightest?.usedPercent ?? 0) > 100 }
+        var tightest: LimitCard? { windows.filter { !Self.isRefuted($0) }.max { $0.usedPercent < $1.usedPercent } }
+        var isEstimate: Bool { windows.contains { $0.source == .estimate } }
+        /// No tool lets a limit be passed, so an estimate over 100 % has the ceiling wrong and says
+        /// nothing about what is left.
+        static func isRefuted(_ card: LimitCard) -> Bool { card.source == .estimate && card.usedPercent > 100 }
         /// Antigravity only logs a limit once it is hit, so silence means none was.
         var isClear: Bool { windows.isEmpty && id == "antigravity" }
         var canEstimate: Bool { windows.isEmpty && PlanCatalog.tiers.contains { $0.provider == id } }

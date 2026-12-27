@@ -77,8 +77,7 @@ private struct LimitTile: View {
 
     private var headline: some View {
         let used = limit.tightest?.usedPercent
-        let text = limit.isPastPlan ? "OVER"
-            : used.map { (limit.isEstimate ? "~" : "") + "\(Int($0.rounded()))%" } ?? (limit.isClear ? "OK" : "--")
+        let text = used.map { (limit.isEstimate ? "~" : "") + "\(Int($0.rounded()))%" } ?? (limit.isClear ? "OK" : "--")
         return PixelText(text: text, pixel: PixelText.fit(text, sizes: [3.5, 3, 2.5], width: 88),
                          color: used.map(Self.ink) ?? (limit.isClear ? Ink.mint : Ink.engraved))
     }
@@ -89,20 +88,15 @@ private struct LimitTile: View {
                 HStack(spacing: 0) {
                     Text(name(card)).readout().lineLimit(1).truncationMode(.tail)
                     Spacer(minLength: 4)
-                    DotBar(runs: [(Self.ink(card.usedPercent), Self.lit(card.usedPercent))], count: Self.dots, pitch: 5, dot: 4)
-                    Text(verbatim: card.usedPercent > 100 ? "100+" : String(Int(card.usedPercent.rounded()))).readout()
-                        .frame(width: 27, alignment: .trailing)
+                    let used = LiteBoard.ToolLimit.isRefuted(card) ? nil : card.usedPercent
+                    DotBar(runs: [(Self.ink(used ?? 0), Self.lit(used ?? 0))], count: Self.dots, pitch: 5, dot: 4)
+                    Text(verbatim: used.map { String(Int($0.rounded())) } ?? "?").readout().frame(width: 23, alignment: .trailing)
                 }
                 .accessibilityElement(children: .combine)
             }
             if limit.isEstimate {
                 planMenu {
-                    if limit.isPastPlan {
-                        Text(L("Change plan")).font(.system(size: 11, weight: .semibold)).foregroundStyle(Ink.sun)
-                            .help(L("You used more than this plan is thought to hold. Pick the plan you have."))
-                    } else {
-                        Text(L("estimate")).readout()
-                    }
+                    Text(limit.tightest == nil ? L("limit unknown") : L("estimate")).readout()
                 }
             } else if let reset = limit.tightest?.resetsAt, reset > now {
                 Text(verbatim: "↻ \(resetText(reset))").readout().lineLimit(1)
@@ -132,7 +126,9 @@ private struct LimitTile: View {
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .fixedSize()
-        .help(L("The logs hold no limits for this tool. Its plan and your own usage give an estimate."))
+        .help(limit.isEstimate && limit.tightest == nil
+            ? L("You used more than this plan is thought to hold, so there is nothing to compare with. Click to change the plan.")
+            : L("The logs hold no limits for this tool. Its plan and your own usage give an estimate."))
     }
 
     private static let dots = 7
