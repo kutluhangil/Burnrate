@@ -88,22 +88,11 @@ VM'lerde gerçek oturum olmadığı için abonelik limitleri yalnız senin Mac'i
 Burnrate → Ayarlar → Panel → **Abonelik limitlerini göster**'i aç; Claude ve Codex çubukları
 bir dakika içinde gelmeli (Antigravity yalnız Google girişi kayıtlıysa). Yanlış bir yüzde ya da sıfırlanma saati görürsen ekran görüntüsünü at.
 
-## 3. Apple Developer ID (macOS'ta "Yine de aç" uyarısı kalksın)
+## 3. Apple Developer ID (tamam, 2026-12-27)
 
-Şu an uygulama ad-hoc imzalı; ilk açılışta sağ tık → Aç gerekiyor.
-
-1. <https://developer.apple.com/programs/enroll/> → bireysel üyelik (yıllık 99 USD). Onay birkaç gün sürebilir.
-2. Onay gelince Xcode → Settings → Accounts → hesabını ekle → **Manage Certificates → + → Developer ID Application**.
-3. Uygulamaya özel parola: <https://account.apple.com> → Oturum Açma ve Güvenlik → Uygulamaya Özel Parolalar.
-4. Terminalde bir kez (değerleri sen gir, bana yazma):
-
-   ```bash
-   xcrun notarytool store-credentials burnrate --apple-id <apple-id> --team-id <TEAM_ID>
-   ```
-
-5. Bana "Developer ID hazır, profil adı burnrate" de: `release-macos.sh`'ye imza + noter onayı +
-   `stapler` (`xcrun notarytool submit --wait`, `xcrun stapler staple`) adımlarını eklerim, sonraki
-   sürüm uyarısız açılır. Widget (WidgetKit) de bundan sonra gelir; uzantı imzası bunu gerektiriyor.
+Senden adım gerekmiyor. `scripts/release-macos.sh` uygulamayı Xcode'daki hesabınla imzalar ve Apple'a
+onaylatır (notarization); sertifikayı Apple bulutta tutar, bu Mac'te anahtar ya da parola yok.
+Xcode oturumu düşerse Settings → Accounts'tan yeniden giriş yapman yeter.
 
 ## 4. Windows kod imzası (isteğe bağlı)
 

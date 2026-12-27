@@ -112,7 +112,7 @@
   const makeState = () => ({
     snapshot, quota: null, docker,
     statusline: { installed: true, settings: "~/.claude/settings.json", chained: false, other_command: false, reading_at: at(-60e3) },
-    sessions: sessions(), problems: {}, prefs: structuredClone(prefs), updated: at(-15e3), version: "0.6.2",
+    sessions: sessions(), problems: {}, prefs: structuredClone(prefs), updated: at(-15e3), version: "0.6.3",
     language: prefs.language === "system" ? lang : prefs.language,
   });
 
@@ -169,7 +169,7 @@
     State: () => makeState(),
     SavePrefs: (next) => { prefs = { ...prefs, ...next }; trayLabel(); simButtons(); return makeState(); },
     Refresh: () => makeState(),
-    CheckUpdate: () => new Promise((resolve) => setTimeout(() => resolve({ state: "up_to_date", version: "0.6.2" }), 550)),
+    CheckUpdate: () => new Promise((resolve) => setTimeout(() => resolve({ state: "up_to_date", version: "0.6.3" }), 550)),
     AllowStatusLine: () => null, UndoStatusLine: () => null, StatusLine: () => null,
     OpenURL: () => {}, Export: () => "", Hide: () => {}, Quit: () => {}, OpenSettings: () => {}, CloseSettings: () => {},
   };

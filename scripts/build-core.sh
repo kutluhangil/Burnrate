@@ -26,5 +26,5 @@ for arch in "${ARCH_LIST[@]}"; do
 done
 mkdir -p "$(dirname "$OUT")"
 if [[ ${#slices[@]} -gt 1 ]]; then lipo -create "${slices[@]}" -output "$OUT"; else cp "${slices[0]}" "$OUT"; fi
-codesign --force --options runtime --sign "${EXPANDED_CODE_SIGN_IDENTITY:-${CODE_SIGN_IDENTITY:--}}" "$OUT"
+codesign --force --options runtime --identifier io.github.kutluhangil.Burnrate.core --sign "${EXPANDED_CODE_SIGN_IDENTITY:-${CODE_SIGN_IDENTITY:--}}" "$OUT"
 echo "built $OUT (${ARCH_LIST[*]}, $VERSION)"

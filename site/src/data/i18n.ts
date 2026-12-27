@@ -281,7 +281,7 @@ export const COPY: Record<Lang, SiteCopy> = {
           name: "macOS",
           req: "macOS 26 · Apple Silicon & Intel evrensel paket",
           files: [{ label: `DMG İndir (v${v})`, file: `${app}-${v}.dmg`, primary: true }],
-          tip: "Ad-hoc imzalı: ilk açılışta sağ tık → Aç, ya da terminalde xattr -dr com.apple.quarantine \"/Applications/Burnrate.app\".",
+          tip: "Developer ID ile imzalı ve Apple onaylı: çift tıkla açılır.",
         },
         {
           id: "windows",
@@ -327,8 +327,8 @@ export const COPY: Record<Lang, SiteCopy> = {
           a: "Hayır. Çekirdek günlük toplamları ve aktif dakika haritasını ledger.gob birikim defterinde tutar. Claude veya Codex eski kayıtları temizlese bile günlük geçmişin kalır.",
         },
         {
-          q: "macOS veya Windows ilk açılışta neden uyarı veriyor?",
-          a: "Proje bağımsız ve ücretsiz açık kaynak geliştiriliyor; ücretli Developer ID / Authenticode sertifikası henüz eklenmedi. Tüm kurulum dosyalarının SHA256 doğrulamaları ve kaynak kod GitHub'da açıktır.",
+          q: "Windows ilk açılışta neden uyarı veriyor?",
+          a: "Windows kurucusunda ücretli Authenticode sertifikası henüz yok; SmartScreen bir kez sorar. macOS sürümü Developer ID ile imzalı ve Apple onaylıdır. Tüm kurulum dosyalarının SHA256 doğrulamaları ve kaynak kod GitHub'da açıktır.",
         },
         {
           q: "Güncellemeleri denetle arka planda sürekli internete çıkıyor mu?",
@@ -522,7 +522,7 @@ export const COPY: Record<Lang, SiteCopy> = {
           name: "macOS",
           req: "macOS 26 · Universal binary (Apple Silicon & Intel)",
           files: [{ label: `Download DMG (v${v})`, file: `${app}-${v}.dmg`, primary: true }],
-          tip: "Ad-hoc signed: right-click → Open on first launch, or run xattr -dr com.apple.quarantine \"/Applications/Burnrate.app\".",
+          tip: "Signed with a Developer ID and notarized by Apple: opens with a double-click.",
         },
         {
           id: "windows",
@@ -568,8 +568,8 @@ export const COPY: Record<Lang, SiteCopy> = {
           a: "Your daily totals and active minute bitmaps survive in ledger.gob, so history stays intact even after Claude Code or Codex prunes old sessions.",
         },
         {
-          q: "Why does macOS Gatekeeper or Windows SmartScreen ask on first launch?",
-          a: "Burnrate is free, independent open-source software and does not yet carry a paid Developer ID or Authenticode certificate. Full source and SHA256SUMS are published on GitHub.",
+          q: "Why does Windows SmartScreen ask on first launch?",
+          a: "The Windows installer does not carry a paid Authenticode certificate yet, so SmartScreen asks once. The macOS app is signed with a Developer ID and notarized by Apple. Full source and SHA256SUMS are published on GitHub.",
         },
         {
           q: "Does Check for updates phone home in the background?",
