@@ -16,39 +16,38 @@ struct LiteBoardTests {
         return try Snapshot.decoder().decode(Snapshot.self, from: Data(contentsOf: url))
     }
 
-    @Test(arguments: [(0.0, 5.0, UsageWeather.clear), (1, 5, .light), (5, 5, .steady), (10, 5, .busy), (20, 5, .heavy), (3, 0, .steady)])
-    func weatherFollowsTheUsualHour(value: Double, typical: Double, expected: UsageWeather) {
-        #expect(UsageWeather(value: value, typical: typical) == expected)
-    }
-
-    @Test func readsTheLastSixHoursFromTheSharedFixture() throws {
+    @Test func arrangesTheSharedFixture() throws {
         let snapshot = try Self.shared()
         let now = try Date("2026-12-03T10:15:00+03:00", strategy: .iso8601)
         let board = LiteBoard(snapshot: snapshot, measure: .cost, at: now, calendar: Self.istanbul)
-        #expect(board.slots.map(\.hour) == [5, 6, 7, 8, 9, 10])
-        #expect(board.slots.map(\.value) == [0, 0, 0, 21.1, 15.3, 6.1])
-        // A quarter of the hour has passed, so $6.1 stands beside a quarter of the usual $6.2.
-        #expect(board.now == .heavy && board.slots[3].weather == .heavy && board.slots[0].weather == .clear)
-        #expect(board.skyline.count == 24 && board.skyline[21] == 1 && board.skyline.last == 6.1 / 21.1)
-        #expect(LiteBoard(snapshot: snapshot, measure: .tokens, at: now, calendar: Self.istanbul).skyline[11] > 0)
-        #expect(board.days.count == 7 && board.days[0].isToday)
-        // Yesterday's two tools overlapped by five minutes, which count once.
-        #expect(board.days[1].activeS == 20400)
-        // No hook and no plan estimate; a limit that ran out before its reset is not a reading.
-        #expect(board.limits.count == 3 && board.limits.allSatisfy(\.isReading))
+        #expect(board.days.count == LiteBoard.shortSpan && board.days.last?.date == Self.istanbul.startOfDay(for: now))
+        #expect(board.activity.count == 24 && board.activity[21] == 3 && board.activity.last ?? 0 > 0)
+        #expect(!board.tools.isEmpty && board.tools.map(\.cost) == board.tools.map(\.cost).sorted(by: >))
+        #expect(board.limits.count <= LiteBoard.mostLimits)
+        // A window that started over after its reading is not a reading any more.
+        #expect(board.limits.flatMap(\.windows).allSatisfy { $0.source != .stale })
+        let year = LiteBoard(snapshot: snapshot, measure: .cost, period: "year", at: now, calendar: Self.istanbul)
+        #expect(year.days.count == LiteBoard.longSpan)
     }
 
-    @Test func dotsOfADaySplitItsLengthByTool() {
-        let day = LiteBoard.DayRow(date: .now, value: 50, activeS: 0, weather: .steady,
-                                   parts: [("claude", 30), ("codex", 19), ("gemini", 1)], isToday: true)
-        let dots = LiteBoard.dots(day, scaleMax: 100, count: 20)
+    @Test func dotsOfADaySplitItsHeightByTool() {
+        let parts = [("claude", 30.0), ("codex", 19), ("gemini", 1)].map { LiteBoard.Part(id: $0, value: $1) }
+        let day = LiteBoard.DayBar(date: .now, parts: parts)
+        let dots = LiteBoard.dots(day, peak: 100, rows: 20)
         #expect(dots.map(\.id) == ["claude", "codex"] && dots.map(\.dots) == [6, 4])
-        let tiny = LiteBoard.DayRow(date: .now, value: 0.01, activeS: 0, weather: .light, parts: [("codex", 0.01)], isToday: false)
-        #expect(LiteBoard.dots(tiny, scaleMax: 100).map(\.dots) == [1]) // some use is never an empty row
+        let tiny = LiteBoard.DayBar(date: .now, parts: [.init(id: "codex", value: 0.01)])
+        #expect(LiteBoard.dots(tiny, peak: 100, rows: 7).map(\.dots) == [1]) // some use is never an empty column
     }
 
-    @Test func scaleEndsOnAnEvenRoundNumber() {
-        #expect([0, 3.2, 43.7, 61, 99, 184].map(LiteBoard.niceCeiling) == [1, 4, 60, 80, 100, 200])
+    @Test func activeTimeSharesFillTheStrip() {
+        let shares = LiteBoard.share([("claude", 1000), ("codex", 1), ("gemini", 1)], dots: 19)
+        #expect(shares.reduce(0) { $0 + $1.dots } == 19 && shares.allSatisfy { $0.dots >= 1 })
+        #expect(LiteBoard.share([], dots: 19).isEmpty)
+    }
+
+    @Test func aToolWithoutAReadingSaysWhy() {
+        let claude = LiteBoard.ToolLimit(id: "claude", windows: []), agy = LiteBoard.ToolLimit(id: "antigravity", windows: [])
+        #expect(claude.canEstimate && !claude.isClear && agy.isClear && !agy.canEstimate)
     }
 
     @Test func shortNumbersFitTheDotFont() {
@@ -60,52 +59,58 @@ struct LiteBoardTests {
         #expect(ShortNumber.text(6.12, measure: .cost, currency: lira, locale: Locale(identifier: "tr_TR")) == "₺306")
     }
 
-    @Test func emptySnapshotIsAClearSky() {
+    @Test func emptySnapshotIsAnEmptyBoard() {
         let board = LiteBoard(snapshot: nil, measure: .cost, at: .now)
-        #expect(board.now == .clear && board.skyline.isEmpty && board.tools.isEmpty && board.limits.isEmpty)
+        #expect(board.tools.isEmpty && board.limits.isEmpty && board.activity.allSatisfy { $0 == 0 })
+        let score = Score(snapshot: nil, measure: .cost, at: .now)
+        #expect(score.level == 0 && score.streak == 0 && score.badges.allSatisfy { !$0.earned })
     }
 
     @Test func sampleDataGoesThroughTheDecoder() throws {
         let events = SampleData.events(at: .now)
         guard case .snapshot(let s)? = events.first else { Issue.record("no snapshot"); return }
         let board = LiteBoard(snapshot: s, measure: .cost, at: .now)
-        #expect(board.tools == ["claude", "codex", "antigravity"] && board.slots.last?.value == 3.4)
+        #expect(board.tools.map(\.id) == ["claude", "codex", "antigravity"] && board.limits.map(\.id) == ["claude", "codex", "antigravity"])
+        #expect(board.limits[0].isEstimate && !board.limits[1].isEstimate && board.limits[2].isClear)
+        let score = Score(snapshot: s, measure: .cost, at: .now)
+        #expect(score.streak == 126 && score.best > 50 && score.badges.count == 8)
         #expect(events.count == 2 && s.periods.count == 5)
+    }
+
+    @Test func longestRunStopsAtAGap() {
+        #expect(Score.longestRun(["2026-12-30", "2026-12-31", "2027-01-01", "2027-01-03"]) == 3)
+        #expect(Score.longestRun([]) == 0)
     }
 }
 
-struct SkySceneTests {
-    static func scene(_ weather: UsageWeather, hour: Double, tick: Int = 0, skyline: [Double] = []) -> SkyScene {
-        SkyScene(sky: weather.sky(working: 1), hour: hour, moonAge: 0.5, skyline: skyline, tick: tick)
-    }
+struct StageTests {
+    private static func lit(_ stage: Stage, _ provider: String) -> Bool { stage.dots.contains(ToolCharacter.of(provider).color) }
 
-    @Test func sunByDayMoonByNightRainWhenBusy() {
-        #expect(Self.scene(.clear, hour: 12).dots.contains(.sun))
-        let night = Self.scene(.clear, hour: 23).dots
-        #expect(night.contains(.moon) && night.contains(.star) && !night.contains(.sun) && !night.contains(.moonDark))
-        let busy = Self.scene(.busy, hour: 12).dots
-        #expect(busy.contains(.rain) && !busy.contains(.sun))
-        #expect(Self.scene(.heavy, hour: 12).dots.contains(.bolt))
-    }
-
-    /// Every weather, hour and a long run of frames draws without leaving the grid or its ground.
-    @Test func everyFrameStaysAboveTheGround() {
-        for weather in UsageWeather.allCases {
-            for tick in stride(from: 0, to: 100_000, by: 1237) {
-                let s = Self.scene(weather, hour: Double(tick % 24), tick: tick, skyline: Array(repeating: 1, count: 24))
-                #expect(s.dots[((SkyScene.ground + 1) * SkyScene.cols)...].allSatisfy { $0 == .off })
+    @Test func everyPictureFitsItsGrid() {
+        for provider in LiteTools.providers {
+            let character = ToolCharacter.of(provider)
+            for art in [character.working(0), character.working(1), character.asleep] {
+                #expect(art.height == ToolCharacter.height && art.rows.allSatisfy { $0.count == ToolCharacter.width }, "\(provider)")
+                #expect(art.rows.joined().allSatisfy { $0 == "." || character.inks[$0] != nil }, "\(provider)")
             }
         }
+        #expect(Set(LiteTools.providers.map { ToolCharacter.of($0).color }).count == LiteTools.providers.count)
     }
 
-    @Test func skylineStandsOnTheHorizon() {
-        let s = Self.scene(.clear, hour: 12, skyline: Array(repeating: 0, count: 23) + [1])
-        #expect((1...SkyScene.skylineRows).allSatisfy { s[SkyScene.cols - 1, SkyScene.ground - $0] == .skyline })
-        #expect(s[0, SkyScene.ground] == .horizon && s[0, SkyScene.ground - 1] != .skyline)
+    @Test func theToolsAtWorkAreOnStage() {
+        let two = Stage(cast: ["claude", "antigravity"], resting: "codex", tick: 3)
+        #expect(Self.lit(two, "claude") && Self.lit(two, "antigravity") && !Self.lit(two, "codex"))
+        #expect(Self.lit(Stage(cast: [], resting: "codex", tick: 3), "codex"))
     }
 
-    @Test func moonAgeTurnsOverAtNewMoon() throws {
-        #expect(abs(Sky.moonAge(try Date("2026-09-26T16:49:00Z", strategy: .iso8601)) - 0.5) < 0.001)
+    /// Any cast, a long run of frames and a coin draw without leaving the grid or its ground.
+    @Test func everyFrameStaysAboveTheGround() {
+        for count in 0...LiteTools.providers.count {
+            for tick in stride(from: 0, to: 100_000, by: 1237) {
+                let stage = Stage(cast: Array(LiteTools.providers.prefix(count)), resting: "gemini", tick: tick, coin: tick % 9)
+                #expect(stage.dots[((Stage.ground + 1) * Stage.cols)...].allSatisfy { $0 == nil })
+            }
+        }
     }
 }
 
@@ -117,6 +122,9 @@ struct LiteSettingsTests {
         defer { defaults.removePersistentDomain(forName: name) }
         let prefs = LitePreferences(defaults: defaults)
         #expect(prefs.coreFlags(providers: ["claude"]) == ["--no-fx", "--disable", "codex,antigravity,gemini,copilot"])
+        prefs.plans["claude"] = "max-5x"
+        #expect(prefs.coreFlags(providers: LiteTools.providers) == ["--no-fx", "--plan", "claude=max-5x"])
+        prefs.plans["claude"] = nil
         prefs.currency = "TRY"
         prefs.updatePrices = false
         #expect(prefs.coreFlags(providers: LiteTools.providers) == ["--offline"])

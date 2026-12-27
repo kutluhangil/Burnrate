@@ -41,6 +41,14 @@ public struct LiteSettings: View {
                     .pickerStyle(.segmented)
                 }
                 toggle(L("Today's number in the menu bar"), $prefs.menuNumber)
+                toggle(L("Status words while a tool works"), $prefs.menuVerb)
+                row(L("Screen")) {
+                    Picker(L("Screen"), selection: $prefs.screen) {
+                        ForEach(ScreenTint.allCases, id: \.self) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                }
+                row(L("Claude plan, to estimate its limits")) { PlanPicker(provider: "claude", prefs: prefs) }
                 toggle(L("CPU and memory"), $prefs.showMac)
                 toggle(L("Sample data"), $prefs.sampleData, detail: L("Made-up usage in place of your logs, to look around."))
             }
@@ -66,12 +74,13 @@ public struct LiteSettings: View {
 
     private var header: some View {
         HStack(alignment: .center, spacing: 14) {
-            GlyphView(glyph: .partly, size: 42)
+            PixelArtView(art: .mark, pixel: 6, gap: 1.2)
             VStack(alignment: .leading, spacing: 3) {
                 Text(welcome ? L("Welcome to Burnrate Lite") : L("Burnrate Lite Settings"))
                     .font(.system(size: 19, weight: .bold)).foregroundStyle(Ink.text)
                 if welcome {
-                    Text(L("See what your AI coding tools use, as weather in your menu bar. Allow the folder of each tool you use."))
+                    Text(L("See what your AI coding tools use, with a small character at work for each.") + " "
+                        + L("Allow the folder of each tool you use."))
                         .font(.system(size: 12)).foregroundStyle(Ink.second).fixedSize(horizontal: false, vertical: true)
                 }
             }

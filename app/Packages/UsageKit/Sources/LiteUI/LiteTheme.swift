@@ -6,32 +6,39 @@ enum Ink {
     static let text = Color(white: 0.97)
     static let second = Color(white: 0.64)
     static let engraved = Color(white: 0.54)
+    static let well = Color(white: 0.105)
     static let unlit = Color(white: 0.155)
     static let sun = Color(red: 0.863, green: 0.702, blue: 0.392)
-    static let moon = Color(red: 0.945, green: 0.898, blue: 0.690)
+    static let ember = Color(rgb: 0xE8915A)
+    static let warn = Color(rgb: 0xE0705A)
     static let rain = Color(red: 0.604, green: 0.659, blue: 0.961)
     static let mint = Color(red: 0.525, green: 0.808, blue: 0.671)
     static let rose = Color(red: 0.902, green: 0.608, blue: 0.659)
     static let cloud = Color(white: 0.62)
-    static let cloudDark = Color(white: 0.42)
+    /// A dot of a chart or a badge that is not lit.
+    static let off = Color(white: 0.21)
     static let live = Color(red: 0.49, green: 0.89, blue: 0.60)
 }
 
-extension SkyLayer {
-    var color: Color {
+/// The panel's picture tube: full colour, or one phosphor for everything.
+public enum ScreenTint: String, CaseIterable, Sendable {
+    case color, amber, green, ice
+
+    var phosphor: Color? {
         switch self {
-        case .off: .clear
-        case .glow: Ink.sun.opacity(0.32)
-        case .star: Color(white: 0.72)
-        case .moonDark: Ink.moon.opacity(0.14)
-        case .moon: Ink.moon
-        case .sun, .ray, .bolt: Ink.sun
-        case .bird: Color(white: 0.5)
-        case .rain: Ink.rain
-        case .cloud: Ink.cloud
-        case .cloudDark, .wind: Ink.cloudDark
-        case .skyline: Color(white: 0.47)
-        case .horizon: Color(white: 0.36)
+        case .color: nil
+        case .amber: Color(rgb: 0xFFB648)
+        case .green: Color(rgb: 0x6CF08B)
+        case .ice: Color(rgb: 0xA9D8FF)
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .color: L("Colour")
+        case .amber: L("Amber")
+        case .green: L("Green")
+        case .ice: L("Ice")
         }
     }
 }
@@ -42,7 +49,10 @@ enum Slab {
     static let inset: CGFloat = 4
     static let pitch: CGFloat = 8
     static let dot: CGFloat = 6
-    static let frame = 1.0 / 6
+    /// Seconds a frame of the stage stays while someone works, and while everyone sleeps.
+    static let frame = 1.0 / 8
+    static let restFrame = 0.6
+    static let gap: CGFloat = 8
 }
 
 extension View {
@@ -57,10 +67,24 @@ extension View {
         .environment(\.colorScheme, .dark)
     }
 
+    /// A surface sunk into the slab.
+    func well(radius: CGFloat = 14) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        return background {
+            shape.fill(Ink.well)
+            shape.strokeBorder(LinearGradient(colors: [.black.opacity(0.6), .white.opacity(0.07)], startPoint: .top, endPoint: .bottom))
+        }
+    }
+
     /// Small capitals pressed into the slab.
     func engraved() -> some View {
         font(.system(size: 9.5, weight: .medium, design: .monospaced)).tracking(0.8).textCase(.uppercase).foregroundStyle(Ink.engraved)
             .shadow(color: .black.opacity(0.6), radius: 0, y: -0.5)
+    }
+
+    /// Everything in the phosphor's one colour.
+    @ViewBuilder func tinted(_ tint: ScreenTint) -> some View {
+        if let phosphor = tint.phosphor { grayscale(1).colorMultiply(phosphor) } else { self }
     }
 
     func readout() -> some View {
@@ -114,47 +138,24 @@ struct PixelText: View {
     }
 }
 
-/// A `DotGlyph` at a size.
-struct GlyphView: View {
-    let glyph: DotGlyph
-    var size: CGFloat = 21
-
-    var body: some View {
-        Canvas { context, canvas in
-            let step = canvas.width / CGFloat(glyph.rows.count)
-            for (y, row) in glyph.rows.enumerated() {
-                for (x, letter) in row.enumerated() {
-                    guard let ink = DotGlyph.inks[letter] else { continue }
-                    let dot = CGRect(x: (CGFloat(x) + 0.1) * step, y: (CGFloat(y) + 0.1) * step, width: step * 0.8, height: step * 0.8)
-                    context.fill(Path(dot), with: .color(ink.color))
-                }
-            }
-        }
-        .frame(width: size, height: size)
-        .accessibilityHidden(true)
-    }
-}
-
-/// A row of dots filled from the left, one run per colour, with an optional white dot at its tip.
+/// A row of dots filled from the left, one run per colour.
 struct DotBar: View {
     let runs: [(color: Color, dots: Int)]
-    var count = LiteBoard.barDots
-    var marksTip = false
+    let count: Int
+    var pitch: CGFloat = Slab.pitch
+    var dot: CGFloat = Slab.dot
 
     var body: some View {
         Canvas { context, _ in
             let colors = runs.flatMap { Array(repeating: $0.color, count: $0.dots) }
             for i in 0..<count {
-                let isTip = marksTip && i == colors.count - 1
-                let color = isTip ? Ink.text : i < colors.count ? colors[i] : Color(white: 0.21)
-                context.fill(Path(CGRect(x: CGFloat(i) * Slab.pitch, y: 0, width: Slab.dot, height: Slab.dot)), with: .color(color))
+                context.fill(Path(CGRect(x: CGFloat(i) * pitch, y: 0, width: dot, height: dot)),
+                             with: .color(i < colors.count ? colors[i] : Ink.off))
             }
         }
-        .frame(width: Self.width(count), height: Slab.dot)
+        .frame(width: CGFloat(count) * pitch - (pitch - dot), height: dot)
         .accessibilityHidden(true)
     }
-
-    static func width(_ count: Int) -> CGFloat { CGFloat(count) * Slab.pitch - (Slab.pitch - Slab.dot) }
 }
 
 /// Localized string from this package's catalog.

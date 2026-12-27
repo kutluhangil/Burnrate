@@ -15,6 +15,14 @@ public struct LiveSession: Decodable, Sendable, Equatable, Identifiable {
     public var id: String { "\(provider)/\(project)/\(startedAt.timeIntervalSince1970)" }
     public var isWorking: Bool { state == "working" }
 
+    /// "CLI", "VS Code"… from how the tool was started; nil when the log does not say.
+    public var clientName: String? {
+        guard let client = client?.lowercased(), !client.isEmpty else { return nil }
+        if client == "cli" { return "CLI" }
+        let known = [("vscode", "VS Code"), ("jetbrains", "JetBrains"), ("desktop", "Desktop"), ("sdk", "SDK"), ("web", "Web")]
+        return known.first { client.contains($0.0) }?.1 ?? client.replacingOccurrences(of: "claude-", with: "").capitalized
+    }
+
     public init(provider: String, project: String, state: String, startedAt: Date, lastEventAt: Date,
                 branch: String? = nil, client: String? = nil) {
         self.provider = provider

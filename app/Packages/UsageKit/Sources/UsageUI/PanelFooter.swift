@@ -86,7 +86,7 @@ private struct SessionRow: View {
                 }
                 .layoutPriority(1)
                 Spacer(minLength: 4)
-                Text(verbatim: SessionRow.clientLabel(session)).font(Theme.row).foregroundStyle(Theme.secondary)
+                Text(verbatim: session.clientName ?? Theme.providerName(session.provider)).font(Theme.row).foregroundStyle(Theme.secondary)
                     .lineLimit(1).fixedSize()
                 Text(verbatim: elapsed)
                     .font(Theme.rowValue)
@@ -119,18 +119,6 @@ private struct SessionRow: View {
             Text(verbatim: label).foregroundStyle(Theme.tertiary).frame(width: 82, alignment: .leading)
             Text(verbatim: value).foregroundStyle(Theme.secondary).lineLimit(1)
         }
-    }
-
-    /// "CLI", "VS Code"… from how the tool was started; the tool's name when it does not say.
-    static func clientLabel(_ s: LiveSession) -> String {
-        guard let client = s.client?.lowercased(), !client.isEmpty else { return Theme.providerName(s.provider) }
-        if client == "cli" { return "CLI" }
-        if client.contains("vscode") { return "VS Code" }
-        if client.contains("jetbrains") { return "JetBrains" }
-        if client.contains("desktop") { return "Desktop" }
-        if client.contains("sdk") { return "SDK" }
-        if client.contains("web") { return "Web" }
-        return client.replacingOccurrences(of: "claude-", with: "").capitalized
     }
 }
 

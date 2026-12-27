@@ -6,7 +6,7 @@ pixel character walks in the menu bar while any of them is working. It has five 
 - `core/`: one Go binary, `burnrate-core`, that parses local logs, prices them, keeps the ledger and
   detects live sessions. It is the only place that knows log formats and prices.
 - `app/`: SwiftUI menu bar app for macOS 26. Runs `burnrate-core watch` as a child process and draws.
-  `app/Lite` is Burnrate Lite, the sandboxed App Store edition (`docs/PLAN-lite-appstore.md`).
+  `app/Shared` is compiled into both apps. `app/Lite` is Burnrate Lite, the sandboxed App Store edition (`docs/PLAN-lite-appstore.md`).
 - `linux/`: GTK 4 / libadwaita app (Python) with a StatusNotifierItem tray. Same child process.
 - `windows/`: Wails v3 tray app (Go + plain HTML/CSS/JS in WebView2). Same child process.
 - `site/`: bilingual (TR / EN) Vite + React 19 + TypeScript + Tailwind v4 landing page and live
@@ -71,7 +71,8 @@ on only in the one-time migrations (`core/internal/paths`, `UsageUI/LegacyDefaul
 - Logs are opened read-only (SQLite `mode=ro`). Read only usage counters, model, timestamps, `cwd`,
   session ids and limit readings; never prompt or response text (so never Antigravity's
   `history.jsonl`). Never touch credentials (`oauth_creds.json`, `auth.json`).
-- Burnrate Lite links only `UsageCore`, `LiteUI`, `DotKit` and `MacVitals`: public API, no logos or mascot, no
+- Burnrate Lite links only `UsageCore`, `LiteUI`, `DotKit` and `MacVitals`: public API, no tool logos and not the full
+  app's mascot (its own pixel characters are in `LiteUI/ToolCharacter.swift`), no
   network beyond prices and rates, folders only through the user's own choice. `scripts/appstore-lite.sh` checks it.
 - `~/.claude/settings.json` is written in one case only: the user clicks Allow for the Claude limits
   status line hook. Back the file up first, keep any existing `statusLine` command running behind

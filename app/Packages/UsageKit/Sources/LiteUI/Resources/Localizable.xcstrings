@@ -11,6 +11,26 @@
         }
       }
     },
+    "%@ more": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ tane daha"
+          }
+        }
+      }
+    },
+    "%@ sessions": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ oturum"
+          }
+        }
+      }
+    },
     "%@ tokens": {
       "localizations": {
         "tr": {
@@ -21,52 +41,122 @@
         }
       }
     },
-    "%@: %@, %@": {
+    "%@, earned": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@: %@, %@"
+            "value": "%@, kazanıldı"
           }
         }
       }
     },
-    "%@: %@, active %@, %@": {
+    "%@, not yet": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@: %@, etkin %@, %@"
+            "value": "%@, henüz değil"
           }
         }
       }
     },
-    "%@: %@. %@. This hour: %@.": {
+    "1 billion tokens": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@: %@. %@. Bu saat: %@."
+            "value": "1 milyar token"
           }
         }
       }
     },
-    "5 hours": {
+    "100 days of use": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "5 saat"
+            "value": "100 gün kullanım"
           }
         }
       }
     },
-    "7 days": {
+    "100 million tokens": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "7 gün"
+            "value": "100 milyon token"
+          }
+        }
+      }
+    },
+    "30 days in a row": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Üst üste 30 gün"
+          }
+        }
+      }
+    },
+    "5 h": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 sa"
+          }
+        }
+      }
+    },
+    "7 d": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 g"
+          }
+        }
+      }
+    },
+    "7 days in a row": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Üst üste 7 gün"
+          }
+        }
+      }
+    },
+    "8 active hours in one day": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir günde 8 aktif saat"
+          }
+        }
+      }
+    },
+    "Active time": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktif süre"
+          }
+        }
+      }
+    },
+    "All": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tümü"
           }
         }
       }
@@ -101,12 +191,52 @@
         }
       }
     },
+    "Allow the folder of each tool you use.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kullandığın her aracın klasörüne izin ver."
+          }
+        }
+      }
+    },
     "Allow…": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "İzin ver…"
+          }
+        }
+      }
+    },
+    "Amber": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kehribar"
+          }
+        }
+      }
+    },
+    "BEST": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "REKOR"
+          }
+        }
+      }
+    },
+    "Badges": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rozetler"
           }
         }
       }
@@ -141,16 +271,6 @@
         }
       }
     },
-    "Busy": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yoğun"
-          }
-        }
-      }
-    },
     "CPU": {
       "localizations": {
         "tr": {
@@ -171,12 +291,12 @@
         }
       }
     },
-    "Calm": {
+    "Choose plan": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sakin"
+            "value": "Planını seç"
           }
         }
       }
@@ -201,6 +321,16 @@
         }
       }
     },
+    "Claude plan, to estimate its limits": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude planı (limit tahmini için)"
+          }
+        }
+      }
+    },
     "Close": {
       "localizations": {
         "tr": {
@@ -217,6 +347,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ klasörünü kapat"
+          }
+        }
+      }
+    },
+    "Colour": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renkli"
           }
         }
       }
@@ -251,6 +391,16 @@
         }
       }
     },
+    "Days in a row with usage": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Üst üste kullanılan gün"
+          }
+        }
+      }
+    },
     "Display": {
       "localizations": {
         "tr": {
@@ -281,6 +431,16 @@
         }
       }
     },
+    "First day": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İlk gün"
+          }
+        }
+      }
+    },
     "Folders": {
       "localizations": {
         "tr": {
@@ -301,12 +461,32 @@
         }
       }
     },
-    "Idle": {
+    "Green": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Boşta"
+            "value": "Yeşil"
+          }
+        }
+      }
+    },
+    "Grows with every token in your logs": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loglarındaki her token'la büyür"
+          }
+        }
+      }
+    },
+    "Ice": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buz"
           }
         }
       }
@@ -331,12 +511,12 @@
         }
       }
     },
-    "Light": {
+    "LEVEL": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hafif"
+            "value": "SEVİYE"
           }
         }
       }
@@ -347,16 +527,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Limitler"
-          }
-        }
-      }
-    },
-    "Live": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Canlı"
           }
         }
       }
@@ -421,22 +591,52 @@
         }
       }
     },
+    "No limit hit in the logs": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loglarda dolan limit yok"
+          }
+        }
+      }
+    },
+    "No price yet for %@; counted as tokens only.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ için henüz fiyat yok; yalnız token olarak sayıldı."
+          }
+        }
+      }
+    },
+    "No reading in the logs yet": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loglarda henüz okuma yok"
+          }
+        }
+      }
+    },
+    "None": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yok"
+          }
+        }
+      }
+    },
     "Nothing running": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Çalışan bir şey yok"
-          }
-        }
-      }
-    },
-    "Now": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Şimdi"
           }
         }
       }
@@ -491,12 +691,12 @@
         }
       }
     },
-    "Period: %@": {
+    "Plan": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dönem: %@"
+            "value": "Plan"
           }
         }
       }
@@ -541,6 +741,16 @@
         }
       }
     },
+    "STREAK": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SERİ"
+          }
+        }
+      }
+    },
     "Sample": {
       "localizations": {
         "tr": {
@@ -561,12 +771,32 @@
         }
       }
     },
-    "See what your AI coding tools use, as weather in your menu bar. Allow the folder of each tool you use.": {
+    "Screen": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yapay zekâ kodlama araçlarının kullanımını menü çubuğunda hava durumu gibi gör. Kullandığın her aracın klasörüne izin ver."
+            "value": "Ekran"
+          }
+        }
+      }
+    },
+    "See what your AI coding tools use, with a small character at work for each.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yapay zekâ kodlama araçlarının kullanımını gör; her biri için küçük bir karakter çalışır."
+          }
+        }
+      }
+    },
+    "Sessions": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oturum"
           }
         }
       }
@@ -591,6 +821,26 @@
         }
       }
     },
+    "Show fewer": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daha az göster"
+          }
+        }
+      }
+    },
+    "Spend by day": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Günlük harcama"
+          }
+        }
+      }
+    },
     "Start": {
       "localizations": {
         "tr": {
@@ -601,12 +851,12 @@
         }
       }
     },
-    "Steady": {
+    "Status words while a tool works": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Olağan"
+            "value": "Araç çalışırken durum sözleri"
           }
         }
       }
@@ -617,16 +867,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mac boştayken uykuya geçmesini engeller. Ekran yine uyuyabilir."
-          }
-        }
-      }
-    },
-    "Stormy": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fırtınalı"
           }
         }
       }
@@ -671,22 +911,22 @@
         }
       }
     },
+    "The logs hold no limits for this tool. Its plan and your own usage give an estimate.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu aracın loglarında limit yazmaz. Planın ve kendi kullanımın bir tahmin verir."
+          }
+        }
+      }
+    },
     "The reader stopped; starting it again": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Okuyucu durdu, yeniden başlatılıyor"
-          }
-        }
-      }
-    },
-    "This hour beside your usual hour": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bu saat, her zamanki saatine göre"
           }
         }
       }
@@ -721,12 +961,12 @@
         }
       }
     },
-    "Time": {
+    "Three tools in one day": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Süre"
+            "value": "Bir günde üç araç"
           }
         }
       }
@@ -761,12 +1001,42 @@
         }
       }
     },
+    "Tokens by day": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Günlük token"
+          }
+        }
+      }
+    },
+    "Tools": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Araçlar"
+          }
+        }
+      }
+    },
     "Update prices daily": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Fiyatları her gün güncelle"
+          }
+        }
+      }
+    },
+    "Week": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hafta"
           }
         }
       }
@@ -781,6 +1051,46 @@
         }
       }
     },
+    "Year": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yıl"
+          }
+        }
+      }
+    },
+    "Your busiest day": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En yoğun günün"
+          }
+        }
+      }
+    },
+    "at API prices": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API fiyatıyla"
+          }
+        }
+      }
+    },
+    "estimate": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tahmini"
+          }
+        }
+      }
+    },
     "h": {
       "localizations": {
         "tr": {
@@ -791,12 +1101,52 @@
         }
       }
     },
+    "idle %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ boşta"
+          }
+        }
+      }
+    },
     "m": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "dk"
+          }
+        }
+      }
+    },
+    "tokens": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "token"
+          }
+        }
+      }
+    },
+    "top %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en çok %@"
+          }
+        }
+      }
+    },
+    "used": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kullanılan"
           }
         }
       }

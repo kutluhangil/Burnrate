@@ -17,6 +17,7 @@ import (
 
 	"github.com/kutluhangil/Burnrate/core/internal/docker"
 	"github.com/kutluhangil/Burnrate/core/internal/engine"
+	"github.com/kutluhangil/Burnrate/core/internal/forecast"
 	"github.com/kutluhangil/Burnrate/core/internal/limits"
 	"github.com/kutluhangil/Burnrate/core/internal/paths"
 	"github.com/kutluhangil/Burnrate/core/internal/quota"
@@ -142,7 +143,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		Sources: []sources.Source{claude.Default(), codex.Default(), antigravity.Default(), gemini.Default(),
 			copilot.Default()},
 		Limits: limits.New(limits.Default(statusline.StateFile())),
-		Plans:  splitPlans(*plan),
+		Plans:  forecast.ParsePlans(*plan),
 	}
 	if *quotas && cmd == "watch" && !*offline {
 		opt.QuotaFetchers = filterFetchers(quota.Default(), opt.Disabled)
@@ -232,17 +233,6 @@ func splitList(s string) []string {
 	for _, p := range strings.Split(s, ",") {
 		if p = strings.TrimSpace(p); p != "" {
 			out = append(out, p)
-		}
-	}
-	return out
-}
-
-// splitPlans reads "claude=max-5x,copilot=pro" into provider → plan id.
-func splitPlans(s string) map[string]string {
-	out := map[string]string{}
-	for _, p := range splitList(s) {
-		if provider, id, ok := strings.Cut(p, "="); ok && provider != "" && id != "" {
-			out[strings.TrimSpace(provider)] = strings.TrimSpace(id)
 		}
 	}
 	return out

@@ -5,7 +5,8 @@ import Observation
 import SwiftUI
 import UsageCore
 
-/// The menu bar item: this hour's weather, today's number if wanted, and the panel under it.
+/// The menu bar item: the character of the tool at work, today's number, what it is up to, and the
+/// panel under it. Its timer runs only while a tool works or the character hops.
 @MainActor
 final class StatusItem: NSObject {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -14,47 +15,87 @@ final class StatusItem: NSObject {
     private let actions: LiteActions
     private let panel: DropPanel
     private var outsideClicks: Any?
-    private var clock: Timer?
+    private var timer: Timer?
+    private var step = 0
+    private var shown: MenuPicture?
+    private var hopsLeft = 0
+    private var lastToss: Date?
+    private var visibility: MenuBarVisibility?
 
     init(store: LiteStore, prefs: LitePreferences, folders: FolderAccess, keepAwake: KeepAwake, actions: LiteActions) {
         self.store = store
         self.prefs = prefs
         self.actions = actions
-        panel = DropPanel {
-            NSHostingController(rootView: LitePanel(store: store, prefs: prefs, folders: folders, keepAwake: keepAwake, actions: actions))
+        panel = DropPanel { maxHeight in
+            NSHostingController(rootView: LitePanel(store: store, prefs: prefs, folders: folders, keepAwake: keepAwake, actions: actions,
+                                                    maxHeight: maxHeight))
         }
         super.init()
         item.autosaveName = "BurnrateLiteStatusItem"
         if let button = item.button {
-            button.imagePosition = .imageLeading
-            button.font = .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
+            button.imagePosition = .imageOnly
             button.target = self
             button.action = #selector(clicked)
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         }
         panel.onClose = { [weak self] in self?.panelClosed() }
+        visibility = MenuBarVisibility(window: { [weak self] in self?.item.button?.window }, onChange: { [weak self] _ in self?.render() })
         observe()
-        // The glyph follows the hour even while nothing is being used.
-        let timer = Timer(timeInterval: 300, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.render() } }
-        timer.tolerance = 60
-        RunLoop.main.add(timer, forMode: .common)
-        clock = timer
     }
 
     private func observe() {
-        withObservationTracking { render() } onChange: { [weak self] in
+        withObservationTracking {
+            if store.tossedAt != lastToss {
+                lastToss = store.tossedAt
+                hopsLeft = 2
+            }
+            render()
+        } onChange: { [weak self] in
             Task { @MainActor in self?.observe() }
         }
     }
 
     private func render() {
         guard let button = item.button else { return }
-        button.image = MenuGlyph.image(snapshot: store.snapshot, at: .now)
+        let isWorking = !store.working.isEmpty
         let today = store.snapshot?.periods["today"].map {
             prefs.measure == .cost ? Format.money($0.cost, in: prefs.display(fx: store.snapshot?.fx)) : Format.tokens($0.tokens.total)
         }
-        button.title = prefs.menuNumber ? today.map { " \($0)" } ?? "" : ""
-        button.setAccessibilityLabel(["Burnrate Lite", today].compactMap(\.self).joined(separator: ", "))
+        let words = WorkingStatus.menuLabel(base: prefs.menuNumber ? today : nil, startedAt: store.lead?.startedAt,
+                                            options: .init(showText: prefs.menuVerb, showTimer: false, language: .system))
+        let picture = MenuPicture(provider: store.star, working: isWorking, step: step, hopping: hopsLeft > 0, text: words)
+        if picture != shown {
+            shown = picture
+            button.image = picture.image()
+        }
+        let label = ["Burnrate Lite", today].compactMap(\.self).joined(separator: ", ")
+        if button.accessibilityLabel() != label { button.setAccessibilityLabel(label) }
+        updateTimer(isWorking: isWorking)
+    }
+
+    /// Reduce Motion keeps the character still; the words still change, so the timer only slows down.
+    private func updateTimer(isWorking: Bool) {
+        let still = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        if still { hopsLeft = 0 }
+        let runs = visibility?.isVisible != false && (hopsLeft > 0 || isWorking && (!still || prefs.menuVerb))
+        guard runs else {
+            timer?.invalidate()
+            timer = nil
+            return
+        }
+        guard timer == nil else { return }
+        let next = Timer(timeInterval: still ? 2 : 1 / MenuPicture.stepsPerSecond, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.advance(still: still) }
+        }
+        next.tolerance = next.timeInterval * 0.3
+        RunLoop.main.add(next, forMode: .common)
+        timer = next
+    }
+
+    private func advance(still: Bool) {
+        if !still { step = (step + 1) % 10_000 }
+        hopsLeft = max(hopsLeft - 1, 0)
+        render()
     }
 
     @objc private func clicked() {
@@ -107,11 +148,13 @@ final class StatusItem: NSObject {
 @MainActor
 final class DropPanel: NSPanel {
     var onClose: (() -> Void)?
-    private let makeContent: () -> NSViewController
+    private let makeContent: (_ maxHeight: CGFloat) -> NSViewController
+    private static let gap: CGFloat = 6
     private var anchor = NSRect.zero
+    private var home: NSScreen? { NSScreen.screens.first { $0.frame.intersects(anchor) } ?? NSScreen.main }
     private var sizing: NSKeyValueObservation?
 
-    init(makeContent: @escaping () -> NSViewController) {
+    init(makeContent: @escaping (_ maxHeight: CGFloat) -> NSViewController) {
         self.makeContent = makeContent
         super.init(contentRect: NSRect(x: 0, y: 0, width: 400, height: 600), styleMask: [.borderless, .nonactivatingPanel],
                    backing: .buffered, defer: true)
@@ -129,7 +172,7 @@ final class DropPanel: NSPanel {
 
     func show(below anchor: NSRect) {
         self.anchor = anchor
-        let content = makeContent()
+        let content = makeContent(anchor.minY - Self.gap - (home?.visibleFrame.minY ?? 0) - 8)
         contentViewController = content
         place(content.view.fittingSize)
         sizing = content.observe(\.preferredContentSize, options: [.new]) { [weak self] _, change in
@@ -146,10 +189,9 @@ final class DropPanel: NSPanel {
 
     /// Centred under the item and kept on its screen, the top edge just below the menu bar.
     private func place(_ size: NSSize) {
-        let screen = NSScreen.screens.first { $0.frame.intersects(anchor) } ?? NSScreen.main
-        let visible = screen?.visibleFrame ?? .zero
+        let visible = home?.visibleFrame ?? .zero
         let x = min(max(anchor.midX - size.width / 2, visible.minX + 8), visible.maxX - size.width - 8)
-        setFrame(NSRect(x: x, y: anchor.minY - 6 - size.height, width: size.width, height: size.height), display: true)
+        setFrame(NSRect(x: x, y: anchor.minY - Self.gap - size.height, width: size.width, height: size.height), display: true)
         invalidateShadow()
     }
 

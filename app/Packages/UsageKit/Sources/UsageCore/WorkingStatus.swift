@@ -1,5 +1,9 @@
 import Foundation
 
+public enum AppLanguage: String, CaseIterable, Sendable {
+    case system, en, tr
+}
+
 /// Rotating playful status verbs (inspired by Claude Code's spinner verbs) and turn timer shown
 /// next to the menu bar text while an AI session is actively working.
 public enum WorkingStatus {

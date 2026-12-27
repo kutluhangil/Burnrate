@@ -1,5 +1,7 @@
 included:
   - App
+  - Lite/Sources
+  - Shared
   - Packages/UsageKit/Sources
   - Packages/UsageKit/Tests
   - Packages/MacMonitor/Sources

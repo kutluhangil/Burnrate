@@ -19,22 +19,27 @@ Ad-hoc imzalı, sandbox'lı küçük bir deneme uygulaması `MacMonitor` ve `bur
 Klasör seçme penceresi, yer iminin yeniden açılışta çalışması ve Antigravity veritabanlarının salt okunur
 izinle okunması gerçek Lite uygulamasında denendi (2026-12-27): çalışıyor, bugünün tutarı asıl Burnrate ile aynı.
 
-## Tasarım
+## Tasarım (2026-12-27, ikinci sürüm)
 
-Kaynak: 21st.dev "Weather" bileşeni (@vijayksingh), SwiftUI ile yeniden yazıldı ve kullanım verisine uyarlandı.
+İlk sürüm kullanımı hava durumu olarak çiziyordu; Kutluhan konuyla ilgisiz bulduğu için kaldırıldı. Koyu levha,
+nokta matrisi ve ayarlar penceresi kaldı.
 
-- Koyu levha, içinde 46 × 28 noktalık gökyüzü. Gökyüzü **bu saati kullanıcının olağan saatiyle** karşılaştırır
-  (`hourly`, son 35 günün ortancası): Sakin, Hafif, Olağan, Yoğun, Fırtınalı. Güneş, ay evresi ve yıldızlar gerçek saatten.
-- Ufuktaki tepeler son 24 saatin kullanımı. Çalışan oturum rüzgâr getirir.
-- Altında son altı saat, tek ölçekte yedi gün (araç rengine bölünmüş), loglardaki limitler, CPU / bellek, kahve fincanı.
-- Panel kapalıyken hiçbir şey çizilmez. Hareketi Azalt açıksa sahne durur.
+- **Sahne:** 46 × 27 nokta. Çalışan her aracın kendi piksel karakteri çalışır: tilki (Claude Code), robot (Codex),
+  uçan daire (Antigravity), tavşan (Gemini CLI), penguen (Copilot CLI). En çok üçü birlikte; çalışan yoksa uyurlar.
+  Karakterler özgündür: asıl uygulamanın maskotu ve araç logoları marka riski yüzünden Lite'a girmez.
+- **Menü çubuğu:** aynı karakter, bugünün tutarı ve durum sözü. Zamanlayıcı yalnız bir araç çalışırken döner.
+- **Panel:** dönem sekmeleri, limit kartları, token, aktif süre, günlük harcama, araçlar, oturumlar, rozetler.
+- **Limitler:** Codex ve Antigravity loglardan. Claude loga yazmadığı için kullanıcı planını seçerse `--plan` ile
+  tahmin edilir ve `~` ile işaretlenir.
+- **Retro ekler:** rekor, seri ve seviye satırı, sekiz rozet, tur bitince altın, dört ekran (renkli, kehribar, yeşil, buz).
+- Panel kapalıyken sahne çizilmez. Hareketi Azalt açıksa karakterler durur.
 
 ## Lite'ta ne var, ne yok
 
-- **Var:** token, maliyet ve süre (Claude Code, Codex, Antigravity, Gemini, Copilot), loglardan okunan limitler,
+- **Var:** token, maliyet ve süre (Claude Code, Codex, Antigravity, Gemini, Copilot), loglardan okunan limitler, plana göre Claude limiti tahmini,
   CPU ve bellek, uyanık tut, üç para birimi, örnek veri (inceleyici ve aracı olmayanlar için).
 - **Yok:** sıcaklık, fan, güç, SMART, süreç listesi, Docker, ağdan canlı kota, Claude status line hook'u, GitHub
-  güncelleme denetimi, menü çubuğu karakteri ve araç logoları. Hook olmadığı için Claude limitleri Lite'ta görünmez.
+  güncelleme denetimi, asıl uygulamanın maskotu ve araç logoları.
 - Olmayan özellikler derlemeye hiç girmez: ayrı çekirdek (`cmd/burnrate-lite-core`), ayrı paketler (`LiteUI`,
   `MacVitals`). `scripts/appstore-lite.sh` bunu bitmiş ikilide denetler.
 

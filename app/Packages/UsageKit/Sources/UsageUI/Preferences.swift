@@ -22,10 +22,6 @@ public enum CompletionSound: String, CaseIterable, Sendable {
     case off, everyTurn, longTurns
 }
 
-public enum AppLanguage: String, CaseIterable, Sendable {
-    case system, en, tr
-}
-
 /// User settings in UserDefaults.
 @MainActor @Observable
 public final class Preferences {

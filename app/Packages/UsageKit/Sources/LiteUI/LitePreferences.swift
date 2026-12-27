@@ -14,8 +14,13 @@ public final class LitePreferences {
     public var currency: String { didSet { defaults.set(currency, forKey: "currency") } }
     /// The daily price list, and exchange rates while a currency other than USD is chosen.
     public var updatePrices: Bool { didSet { defaults.set(updatePrices, forKey: "updatePrices") } }
-    /// Today's number beside the menu bar glyph.
+    /// Today's number beside the menu bar character.
     public var menuNumber: Bool { didSet { defaults.set(menuNumber, forKey: "menuNumber") } }
+    /// "Brewing…" beside the number while a tool works.
+    public var menuVerb: Bool { didSet { defaults.set(menuVerb, forKey: "menuVerb") } }
+    public var screen: ScreenTint { didSet { defaults.set(screen.rawValue, forKey: "screen") } }
+    /// The subscription of a tool whose logs hold no limits, by tool; its windows are then estimated.
+    public var plans: [String: String] { didSet { defaults.set(plans, forKey: "plans") } }
     /// The CPU and memory meters.
     public var showMac: Bool { didSet { defaults.set(showMac, forKey: "showMac") } }
     /// Made-up usage in place of the logs, to look around without any.
@@ -30,6 +35,9 @@ public final class LitePreferences {
         currency = defaults.string(forKey: "currency").flatMap { CurrencyDisplay.codes.contains($0) ? $0 : nil } ?? "USD"
         updatePrices = defaults.object(forKey: "updatePrices") as? Bool ?? true
         menuNumber = defaults.object(forKey: "menuNumber") as? Bool ?? true
+        menuVerb = defaults.object(forKey: "menuVerb") as? Bool ?? true
+        screen = defaults.string(forKey: "screen").flatMap(ScreenTint.init) ?? .color
+        plans = defaults.dictionary(forKey: "plans") as? [String: String] ?? [:]
         showMac = defaults.object(forKey: "showMac") as? Bool ?? true
         sampleData = defaults.bool(forKey: "sampleData")
         setupDone = defaults.bool(forKey: "setupDone")
@@ -44,6 +52,7 @@ public final class LitePreferences {
         var flags: [String] = []
         if !updatePrices { flags.append("--offline") }
         if currency == "USD" { flags.append("--no-fx") }
+        if let plan = PlanCatalog.flag(plans) { flags += ["--plan", plan] }
         let closed = LiteTools.providers.filter { !providers.contains($0) }
         if !closed.isEmpty { flags += ["--disable", closed.joined(separator: ",")] }
         return flags

@@ -15,6 +15,7 @@ import (
 	"syscall"
 
 	"github.com/kutluhangil/Burnrate/core/internal/engine"
+	"github.com/kutluhangil/Burnrate/core/internal/forecast"
 	"github.com/kutluhangil/Burnrate/core/internal/limits"
 	"github.com/kutluhangil/Burnrate/core/internal/paths"
 	"github.com/kutluhangil/Burnrate/core/internal/sources"
@@ -35,6 +36,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	offline := fs.Bool("offline", false, "no price list and no exchange rates")
 	noFX := fs.Bool("no-fx", false, "no exchange rates")
 	disable := fs.String("disable", "", "providers to skip, comma-separated")
+	plan := fs.String("plan", "", "estimate limits from a plan: claude=pro|max-5x|max-20x")
 	exitOnEOF := fs.Bool("exit-on-eof", false, "stop when standard input closes")
 	if len(args) == 0 || args[0] != "watch" {
 		fmt.Fprintln(stderr, "usage: burnrate-lite-core watch [flags]")
@@ -51,6 +53,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		Disabled:   strings.FieldsFunc(*disable, func(r rune) bool { return r == ',' }),
 		Sources: []sources.Source{claude.Default(), codex.Default(), antigravity.Default(), gemini.Default(),
 			copilot.Default()},
+		Plans:  forecast.ParsePlans(*plan),
 		Limits: limits.New(limits.Default("")),
 	})
 	for _, err := range errs {

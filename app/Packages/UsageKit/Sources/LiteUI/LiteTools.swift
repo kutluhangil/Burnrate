@@ -17,9 +17,19 @@ public enum LiteTools {
         }
     }
 
+    /// The name where space is short.
+    static func shortName(_ provider: String) -> String {
+        switch provider {
+        case "claude": "Claude"
+        case "gemini": "Gemini"
+        case "copilot": "Copilot"
+        default: name(provider)
+        }
+    }
+
     static func color(_ provider: String) -> Color {
         switch provider {
-        case "claude": Ink.sun
+        case "claude": Ink.ember
         case "codex": Ink.rain
         case "antigravity": Ink.mint
         case "gemini": Ink.rose

@@ -20,22 +20,24 @@ the tools appear only where they say which logs the app reads; never in the name
 
 **Name:** Burnrate Lite
 
-**Subtitle:** AI coding usage as weather
+**Subtitle:** Pixel meter for AI coding
 
-**Promotional text:** See how many tokens your AI coding tools use and what that would cost, as a small dot-matrix sky in your menu bar.
+**Promotional text:** See how many tokens your AI coding tools use and what that would cost, with a pixel character at work in your menu bar.
 
 **Keywords:** tokens,cost,ai,coding,agent,usage,menu bar,developer,llm,tracker,monitor,spend,awake,terminal,cli
 
 **Description:**
 
-Burnrate Lite turns the usage of your AI coding tools into weather. A quiet hour is a clear sky. A busy one brings rain. The hills on the horizon are your last 24 hours.
+Burnrate Lite puts a small pixel character in your menu bar for each AI coding tool. When the tool works, its character works: a fox at the pot, a robot at the terminal, a saucer in flight. When nothing runs, it sleeps.
 
 It reads the logs that Claude Code, Codex, Antigravity, Gemini CLI and Copilot CLI already keep on your Mac, and shows:
 
 • Tokens, estimated cost and active time for today, this week, this month, this year or all logs
-• The last six hours, each compared with your own usual hour
-• Seven days on one scale, split by tool
-• Subscription limits, for tools that write them into their logs
+• Subscription limits with their reset time, for tools that write them into their logs, and an estimate from your plan for Claude
+• Spend by day, split by tool
+• The sessions at work and how long they have run
+• Your busiest day, your streak, your level and eight badges to earn
+• Four screens: colour, amber, green and ice
 • CPU and memory at a glance
 • A coffee cup that keeps your Mac awake while a long task runs
 
@@ -51,22 +53,24 @@ Claude Code, Codex, Antigravity, Gemini and Copilot are trademarks of their owne
 
 **Ad:** Burnrate Lite
 
-**Alt başlık:** AI kullanımı hava durumu gibi
+**Alt başlık:** Yapay zekâ kullanım ölçeri
 
-**Tanıtım metni:** Yapay zekâ kodlama araçların kaç token kullanıyor, bu ne tutardı? Menü çubuğunda noktalardan küçük bir gökyüzü olarak gör.
+**Tanıtım metni:** Yapay zekâ kodlama araçların kaç token kullanıyor, bu ne tutardı? Menü çubuğunda çalışan piksel bir karakterle gör.
 
 **Anahtar kelimeler:** token,maliyet,yapay zeka,kodlama,ajan,kullanım,menü,geliştirici,takip,harcama,terminal
 
 **Açıklama:**
 
-Burnrate Lite, yapay zekâ kodlama araçlarının kullanımını hava durumuna çevirir. Sakin saatte gökyüzü açık. Yoğun saatte yağmur yağar. Ufuktaki tepeler son 24 saatin.
+Burnrate Lite, her yapay zekâ kodlama aracı için menü çubuğuna küçük bir piksel karakter koyar. Araç çalışınca karakteri de çalışır: tencere başında bir tilki, terminal başında bir robot, havada bir uçan daire. Çalışan yoksa uyur.
 
 Claude Code, Codex, Antigravity, Gemini CLI ve Copilot CLI'ın Mac'inde zaten tuttuğu logları okur ve şunları gösterir:
 
 • Bugün, bu hafta, bu ay, bu yıl ya da tüm loglar için token, tahmini maliyet ve etkin süre
-• Son altı saat, her biri senin olağan saatinle karşılaştırılmış
-• Tek ölçekte yedi gün, araçlara ayrılmış
-• Loglarına yazan araçlar için abonelik limitleri
+• Loglarına yazan araçlar için sıfırlanma saatiyle abonelik limitleri, Claude için planından tahmin
+• Araçlara ayrılmış günlük harcama
+• Çalışan oturumlar ve ne kadardır çalıştıkları
+• En yoğun günün, serin, seviyen ve kazanılacak sekiz rozet
+• Dört ekran: renkli, kehribar, yeşil ve buz
 • Bir bakışta CPU ve bellek
 • Uzun iş sürerken Mac'i uyanık tutan kahve fincanı
 
@@ -82,7 +86,7 @@ Claude Code, Codex, Antigravity, Gemini ve Copilot sahiplerinin markalarıdır. 
 
 Burnrate Lite is a menu bar app. No account or sign-in is needed.
 
-To try it without any of the tools installed: launch the app, turn on "Sample data" in the window that opens, click Start. The panel opens under the weather glyph in the menu bar. Everything shown is then made-up data, marked "Sample".
+To try it without any of the tools installed: launch the app, turn on "Sample data" in the window that opens, click Start. The panel opens under the pixel character in the menu bar. Everything shown is then made-up data, marked "Sample".
 
 To try it with a real log: create the folder ~/.claude/projects/demo, put the line below (with a current UTC time) into ~/.claude/projects/demo/demo.jsonl, then click "Allow…" beside Claude Code and "Allow" in the open panel.
 
@@ -96,4 +100,4 @@ Network: one daily download of a public price list (models.dev) and, if euro or 
 
 "Open at login" is off until the user turns it on (SMAppService). Keep Awake uses a public power assertion that is off at launch and released on quit.
 
-Tool names are used only to say whose log format is read. The app contains none of their logos.
+Tool names are used only to say whose log format is read. The app contains none of their logos or mascots; the pixel characters are original.

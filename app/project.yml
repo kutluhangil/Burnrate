@@ -24,7 +24,7 @@ targets:
   Burnrate:
     type: application
     platform: macOS
-    sources: [App/Sources, App/Resources]
+    sources: [App/Sources, App/Resources, Shared]
     dependencies:
       - package: UsageKit
         product: UsageCore
@@ -57,7 +57,7 @@ targets:
   BurnrateLite:
     type: application
     platform: macOS
-    sources: [Lite/Sources, Lite/Resources]
+    sources: [Lite/Sources, Lite/Resources, Shared]
     dependencies:
       - package: UsageKit
         product: UsageCore

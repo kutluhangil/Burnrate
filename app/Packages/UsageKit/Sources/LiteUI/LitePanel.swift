@@ -13,104 +13,105 @@ public struct LiteActions {
     }
 }
 
-/// The drop-down slab: the period and what is running, the dot-matrix sky with the total on its
-/// ground, the last six hours, the week on one scale, limits, and the Mac with Keep Awake.
+/// The drop-down slab: what is running, the period, the stage with the total on its ground, then the
+/// limits, the period's numbers, the days, the tools, the sessions and the badges.
 public struct LitePanel: View {
     let store: LiteStore
     @Bindable var prefs: LitePreferences
     let folders: FolderAccess
     let keepAwake: KeepAwake
     let actions: LiteActions
+    /// The tallest the panel may be on its screen; the page scrolls inside it past that.
+    let maxHeight: CGFloat
     /// A fixed time, for renders and tests.
     var clock: Date?
 
     public init(store: LiteStore, prefs: LitePreferences, folders: FolderAccess, keepAwake: KeepAwake, actions: LiteActions,
-                clock: Date? = nil) {
+                maxHeight: CGFloat = .infinity, clock: Date? = nil) {
         self.store = store
         self.prefs = prefs
         self.folders = folders
         self.keepAwake = keepAwake
         self.actions = actions
+        self.maxHeight = maxHeight
         self.clock = clock
     }
 
     public var body: some View {
         TimelineView(.everyMinute) { context in
             let now = clock ?? context.date
-            let board = LiteBoard(snapshot: store.snapshot, measure: prefs.measure, at: now)
-            VStack(spacing: 12) {
+            let score = Score(snapshot: store.snapshot, measure: prefs.measure, at: now)
+            VStack(spacing: 10) {
                 LiteHeader(store: store, prefs: prefs, hasFolders: hasSource, now: now)
-                SkyWell(board: board, store: store, prefs: prefs, now: now, still: clock != nil)
-                if hasSource {
-                    HoursRow(slots: board.slots, prefs: prefs, currency: currency)
-                    Rule()
-                    WeekTable(board: board, prefs: prefs, currency: currency)
-                    if !board.limits.isEmpty {
-                        Rule()
-                        LimitRows(cards: board.limits)
-                    }
-                } else {
+                PeriodTabs(period: $prefs.period)
+                StageWell(score: score, store: store, prefs: prefs, still: isStill)
+                if !hasSource {
                     ConnectPrompt(prefs: prefs, openSettings: actions.openSettings)
+                } else if isStill {
+                    page(now, badges: score.badges)
+                } else {
+                    ScrollView { page(now, badges: score.badges) }
+                        .scrollIndicators(.never)
+                        .scrollBounceBehavior(.basedOnSize)
+                        .frame(maxHeight: max(maxHeight - Self.chrome, 160))
                 }
-                Rule()
-                LiteFooter(prefs: prefs, keepAwake: keepAwake, actions: actions, still: clock != nil)
+                LiteFooter(prefs: prefs, keepAwake: keepAwake, actions: actions, still: isStill)
             }
+            .fixedSize(horizontal: false, vertical: true)
             .padding(Slab.padding)
             .frame(width: Slab.width)
             .slab()
+            .tinted(prefs.screen)
         }
     }
 
+    private func page(_ now: Date, badges: [Score.Badge]) -> some View {
+        let board = LiteBoard(snapshot: store.snapshot, measure: prefs.measure, period: prefs.period, at: now)
+        return VStack(spacing: Slab.gap) {
+            if !board.limits.isEmpty { LimitCards(limits: board.limits, prefs: prefs, now: now) }
+            if let period = store.snapshot?.periods[prefs.period] {
+                HStack(spacing: Slab.gap) {
+                    TokensTile(period: period, board: board)
+                    ActiveTile(period: period)
+                }
+                SpendTile(board: board, prefs: prefs, currency: currency)
+                if !board.tools.isEmpty { ToolsTile(board: board, sessions: period.sessions, currency: currency) }
+            }
+            if !store.sessions.isEmpty { SessionsTile(sessions: store.sessions, now: now) }
+            BadgesTile(badges: badges)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    /// The height of everything but the page.
+    private static let chrome: CGFloat = 400
+    private var isStill: Bool { clock != nil }
     private var hasSource: Bool { prefs.sampleData || !folders.open.isEmpty }
     private var currency: CurrencyDisplay { prefs.display(fx: store.snapshot?.fx) }
 }
 
-/// The period as the title (click to change it), one line on what is running, and the clock.
+/// One line on what is running, and the clock.
 private struct LiteHeader: View {
     let store: LiteStore
-    @Bindable var prefs: LitePreferences
+    let prefs: LitePreferences
     let hasFolders: Bool
     let now: Date
     @Environment(\.locale) private var locale
 
     var body: some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 3) {
-                Menu {
-                    Picker(L("Period"), selection: $prefs.period) {
-                        ForEach(Snapshot.periodIDs, id: \.self) { Text(PeriodName.title($0)).tag($0) }
-                    }
-                    .pickerStyle(.inline)
-                    .labelsHidden()
-                } label: {
-                    HStack(spacing: 5) {
-                        Text(PeriodName.title(prefs.period)).font(.system(size: 19, weight: .bold)).foregroundStyle(Ink.text)
-                        Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold)).foregroundStyle(Ink.engraved)
-                    }
-                    .contentShape(Rectangle())
-                }
-                .menuStyle(.button)
-                .buttonStyle(.plain)
-                .menuIndicator(.hidden)
-                .fixedSize()
-                .accessibilityLabel(L("Period: \(PeriodName.title(prefs.period))"))
-                Text(summary).font(.system(size: 11.5)).foregroundStyle(Ink.second).lineLimit(1).truncationMode(.middle)
-            }
+        HStack(spacing: 7) {
+            Rectangle().fill(ledColor).frame(width: Slab.dot, height: Slab.dot).shadow(color: ledColor.opacity(isLive ? 0.8 : 0), radius: 3)
+            Text(summary).font(.system(size: 13, weight: .semibold)).foregroundStyle(Ink.text).lineLimit(1).truncationMode(.middle)
             Spacer(minLength: 12)
-            HStack(spacing: 6) {
-                Circle().fill(ledColor).frame(width: 5, height: 5).shadow(color: ledColor.opacity(isLive ? 0.8 : 0), radius: 3)
-                Text(status).font(.system(size: 11.5)).foregroundStyle(Ink.second)
-                Text(now.formatted(.dateTime.hour().minute().locale(locale))).readout()
-            }
-            .frame(height: 24)
-            .accessibilityElement(children: .combine)
+            if prefs.sampleData { Text(L("Sample")).engraved().fixedSize() }
+            Text(now.formatted(.dateTime.hour().minute().locale(locale))).readout().fixedSize()
         }
         .padding(.horizontal, Slab.inset)
+        .accessibilityElement(children: .combine)
     }
 
     private var isLive: Bool { !store.working.isEmpty }
-    private var ledColor: Color { prefs.sampleData ? Ink.sun : isLive ? Ink.live : Color(white: 0.35) }
-    private var status: String { prefs.sampleData ? L("Sample") : isLive ? L("Live") : L("Idle") }
+    private var ledColor: Color { isLive ? Ink.live : Color(white: 0.35) }
 
     private var summary: String {
         if !hasFolders { return L("No folder open yet") }
@@ -123,8 +124,34 @@ private struct LiteHeader: View {
     }
 }
 
-public enum PeriodName {
-    public static func title(_ id: String) -> String {
+/// The period every number under it counts.
+private struct PeriodTabs: View {
+    @Binding var period: String
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(Snapshot.periodIDs, id: \.self) { id in
+                let isChosen = id == period
+                Button { period = id } label: {
+                    Text(PeriodName.short(id)).font(.system(size: 12, weight: isChosen ? .semibold : .medium))
+                        .foregroundStyle(isChosen ? Color(white: 0.1) : Ink.second)
+                        .frame(maxWidth: .infinity, minHeight: 24)
+                        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(isChosen ? Ink.sun : .clear))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isChosen ? .isSelected : [])
+            }
+        }
+        .padding(3)
+        .well(radius: 11)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(L("Period"))
+    }
+}
+
+enum PeriodName {
+    static func title(_ id: String) -> String {
         switch id {
         case "week": L("This week")
         case "month": L("This month")
@@ -133,95 +160,15 @@ public enum PeriodName {
         default: L("Today")
         }
     }
-}
 
-/// The sunken well: the sky at this hour in the usage's weather, and the period's total on its ground.
-private struct SkyWell: View {
-    let board: LiteBoard
-    let store: LiteStore
-    let prefs: LitePreferences
-    let now: Date
-    let still: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.locale) private var locale
-
-    var body: some View {
-        let period = store.snapshot?.periods[prefs.period]
-        let currency = prefs.display(fx: store.snapshot?.fx)
-        let total = prefs.measure == .cost
-            ? Format.money(period?.cost ?? 0, in: currency, locale: locale)
-            : Format.tokens(period?.tokens.total ?? 0, locale: locale)
-        ZStack(alignment: .bottom) {
-            Self.grid
-            if still || reduceMotion {
-                scene(tick: 0)
-            } else {
-                TimelineView(.periodic(from: .now, by: Slab.frame)) { context in
-                    scene(tick: Int(context.date.timeIntervalSinceReferenceDate / Slab.frame) % 100_000)
-                }
-            }
-            HStack(alignment: .bottom, spacing: 8) {
-                PixelText(text: total, pixel: PixelText.fit(total, sizes: [5, 4.5, 4, 3.5, 3], width: 180))
-                Spacer(minLength: 0)
-                VStack(alignment: .trailing, spacing: 3) {
-                    Text(board.now.word).font(.system(size: 14, weight: .semibold)).foregroundStyle(Ink.text)
-                        .help(L("This hour beside your usual hour"))
-                    Text(readout(period, currency)).readout().lineLimit(1).minimumScaleFactor(0.8)
-                }
-            }
-            .padding(.horizontal, 14)
-            .padding(.bottom, 9)
+    static func short(_ id: String) -> String {
+        switch id {
+        case "week": L("Week")
+        case "month": L("Month")
+        case "year": L("Year")
+        case "all": L("All")
+        default: L("Today")
         }
-        .frame(width: Self.size.width, height: Self.size.height)
-        .background(Color(white: 0.105))
-        .clipShape(shape)
-        .overlay { shape.strokeBorder(.black.opacity(0.55)) }
-        .overlay(alignment: .bottom) { shape.stroke(.white.opacity(0.07)).offset(y: 1).mask { Rectangle().padding(.top, 60) } }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(L("\(PeriodName.title(prefs.period)): \(total). \(readout(period, currency)). This hour: \(board.now.word)."))
-    }
-
-    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 20, style: .continuous) }
-    private static let size = CGSize(width: CGFloat(SkyScene.cols) * Slab.pitch, height: CGFloat(SkyScene.rows) * Slab.pitch)
-
-    private static func dot(_ x: Int, _ y: Int) -> CGRect {
-        CGRect(x: CGFloat(x) * Slab.pitch + 1, y: CGFloat(y) * Slab.pitch + 1, width: Slab.dot, height: Slab.dot)
-    }
-
-    /// Every dot unlit. It never changes, so a frame draws only the lit ones over it.
-    private static var grid: some View {
-        Canvas { context, _ in
-            var path = Path()
-            for y in 0..<SkyScene.rows {
-                for x in 0..<SkyScene.cols { path.addRect(dot(x, y)) }
-            }
-            context.fill(path, with: .color(Ink.unlit))
-        }
-    }
-
-    private func scene(tick: Int) -> some View {
-        let parts = Calendar.current.dateComponents([.hour, .minute], from: now)
-        let hour = Double(parts.hour ?? 12) + Double(parts.minute ?? 0) / 60
-        let scene = SkyScene(sky: board.now.sky(working: store.working.count), hour: hour,
-                             moonAge: Sky.moonAge(now), skyline: board.skyline, tick: tick)
-        return Canvas { context, _ in
-            var paths: [SkyLayer: Path] = [:]
-            for y in 0..<SkyScene.rows {
-                for x in 0..<SkyScene.cols where scene[x, y] != .off {
-                    paths[scene[x, y], default: Path()].addRect(Self.dot(x, y))
-                }
-            }
-            for (layer, path) in paths { context.fill(path, with: .color(layer.color)) }
-        }
-    }
-
-    /// The other measure, then the active time.
-    private func readout(_ period: Snapshot.Period?, _ currency: CurrencyDisplay) -> String {
-        guard let period else { return "" }
-        let other = prefs.measure == .cost
-            ? L("\(Format.tokens(period.tokens.total, locale: locale)) tokens")
-            : Format.money(period.cost, in: currency, locale: locale)
-        return "\(other) · \(Format.duration(period.activeS, hour: L("h"), minute: L("m")))"
     }
 }
 

@@ -1,4 +1,4 @@
-// Draws Burnrate Lite's icon: the app's own dot-matrix sky, a sun over the skyline of a day's use.
+// Draws Burnrate Lite's icon: the app's mark in gold and grey dots, as in its settings window (`PixelArt.mark`).
 // Writes app/Lite/Resources/Assets.xcassets. Usage: swift scripts/make-lite-icon.swift [repo-root]
 import AppKit
 
@@ -6,23 +6,21 @@ let root = URL(fileURLWithPath: CommandLine.arguments.count > 1 ? CommandLine.ar
 let set = root.appendingPathComponent("app/Lite/Resources/Assets.xcassets/AppIcon.appiconset")
 
 func gray(_ white: CGFloat, _ alpha: CGFloat = 1) -> CGColor { CGColor(srgbRed: white, green: white, blue: white, alpha: alpha) }
-let sun = CGColor(srgbRed: 0.90, green: 0.72, blue: 0.38, alpha: 1)
-let rain = CGColor(srgbRed: 0.604, green: 0.659, blue: 0.961, alpha: 1)
-let mint = CGColor(srgbRed: 0.525, green: 0.808, blue: 0.671, alpha: 1)
+let gold = CGColor(srgbRed: 0.90, green: 0.72, blue: 0.38, alpha: 1)
 
-let grid = 15
-let ground = 12 // rows from the top; the horizon
-let bars = [1, 2, 1, 3, 4, 2, 1, 1, 2, 4, 6, 5, 3, 4, 2]
+let mark = ["Y.Y....", ".YYY...", "YYYGG..", ".YGGGG.", "GGGGGGG", ".GGGGG."]
+let grid = 16
+let left = 1, top = 2 // each dot of the mark is two by two dots of the grid
 
 /// The dot at a column and a row from the top.
 func ink(_ x: Int, _ y: Int) -> CGColor {
-    if y == ground { return gray(0.55) }
-    if y > ground { return gray(0.17) }
-    if ground - y <= bars[x] { return [sun, rain, mint][x / 2 % 3] }
-    let dx = x - 5, dy = y - 5
-    if dx * dx + dy * dy <= 6 { return sun }
-    if (dx == 0 && abs(dy) == 4) || (dy == 0 && abs(dx) == 4) || (abs(dx) == 3 && abs(dy) == 3) { return sun }
-    return gray(0.17)
+    let column = (x - left) / 2, row = (y - top) / 2
+    guard x >= left, y >= top, row < mark.count, column < mark[row].count else { return gray(0.17) }
+    return switch Array(mark[row])[column] {
+    case "Y": gold
+    case "G": gray(0.62)
+    default: gray(0.17)
+    }
 }
 
 func render(_ px: Int) -> Data {

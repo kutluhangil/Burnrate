@@ -4,6 +4,7 @@ import (
 	"math"
 	"slices"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/kutluhangil/Burnrate/core/internal/limits"
@@ -53,6 +54,20 @@ var Plans = map[string][]Plan{
 		copilotPlan("pro", "Pro", 1500), copilotPlan("pro-plus", "Pro+", 7000), copilotPlan("max", "Max", 20000),
 		copilotPlan("business", "Business", 1900), copilotPlan("enterprise", "Enterprise", 3900),
 	},
+}
+
+// ParsePlans reads "claude=max-5x,copilot=pro" into provider → plan id.
+func ParsePlans(s string) map[string]string {
+	out := map[string]string{}
+	for p := range strings.SplitSeq(s, ",") {
+		if provider, id, ok := strings.Cut(p, "="); ok {
+			provider, id = strings.TrimSpace(provider), strings.TrimSpace(id)
+			if provider != "" && id != "" {
+				out[provider] = id
+			}
+		}
+	}
+	return out
 }
 
 // FindPlan looks a tier up by provider and id.
