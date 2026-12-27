@@ -1,4 +1,5 @@
 import Foundation
+import UsageCore
 
 /// The Claude Code status line hook, as `burnrate-core statusline status|install|uninstall`
 /// reports it (docs/API.md).

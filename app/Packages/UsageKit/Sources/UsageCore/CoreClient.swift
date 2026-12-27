@@ -14,6 +14,8 @@ public final class CoreClient {
     private var outPipe: Pipe?
     private var buffer = Data()
     private var arguments: [String] = []
+    /// Added to the app's own environment for the core, e.g. the folders a sandboxed app may read.
+    public var environment: [String: String] = [:]
     private var restartDelay: TimeInterval = 2
     private var restartTask: Task<Void, Never>?
     private var stopping = false
@@ -37,7 +39,8 @@ public final class CoreClient {
         stopping = true
         restartTask?.cancel()
         restartTask = nil
-        outPipe?.fileHandleForReading.readabilityHandler = nil
+        // The reader stays until the child closes the pipe: a core that is writing a snapshot larger
+        // than the pipe could otherwise never finish it and exit. `consume` drops what still comes.
         outPipe = nil
         try? stdinPipe?.fileHandleForWriting.close()
         process?.terminate()
@@ -51,6 +54,9 @@ public final class CoreClient {
         let p = Process()
         p.executableURL = executable
         p.arguments = arguments + extra
+        if !environment.isEmpty {
+            p.environment = ProcessInfo.processInfo.environment.merging(environment) { _, new in new }
+        }
         let out = Pipe()
         let input = Pipe()
         p.standardOutput = out
@@ -64,7 +70,6 @@ public final class CoreClient {
             Task { @MainActor in self?.consume(chunk, from: p) }
         }
         p.terminationHandler = { [weak self] proc in
-            out.fileHandleForReading.readabilityHandler = nil
             Task { @MainActor in self?.terminated(proc) }
         }
         do {

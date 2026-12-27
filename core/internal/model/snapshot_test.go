@@ -53,6 +53,9 @@ func TestFixtureDecodesStrictly(t *testing.T) {
 	if est := s.Limits[4]; est.Source != LimitPlan || est.Windows[0].Confidence != Derived {
 		t.Errorf("plan estimate = %+v", est)
 	}
+	if h := s.Hourly; h == nil || h.TypicalCost != 6.2 || len(h.Hours) != 4 || h.Hours[3].Tokens != 8200000 {
+		t.Errorf("hourly = %+v", h)
+	}
 	if s.Burst == nil || s.Burst.Factor != 6.5 || len(s.Recent) != 2 || s.Recent[1].Model != "" {
 		t.Errorf("burst %+v, recent %+v", s.Burst, s.Recent)
 	}

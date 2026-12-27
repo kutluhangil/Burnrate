@@ -16,29 +16,36 @@ Ad-hoc imzalı, sandbox'lı küçük bir deneme uygulaması `MacMonitor` ve `bur
 | Süreç listesi, fan, güç (W), GPU sıcaklığı, SMART | Gelmiyor |
 | CPU sıcaklığı | Geliyor ama özel API (`IOHIDEventSystemClient`); mağaza sürümünde kullanılamaz |
 
-Klasör izni denemede `open` komutuyla verildi. Klasör seçme penceresi ve yer iminin yeniden açılışta
-çalışması Faz 1'de gerçek uygulamada denenecek.
+Klasör seçme penceresi, yer iminin yeniden açılışta çalışması ve Antigravity veritabanlarının salt okunur
+izinle okunması gerçek Lite uygulamasında denendi (2026-12-27): çalışıyor, bugünün tutarı asıl Burnrate ile aynı.
+
+## Tasarım
+
+Kaynak: 21st.dev "Weather" bileşeni (@vijayksingh), SwiftUI ile yeniden yazıldı ve kullanım verisine uyarlandı.
+
+- Koyu levha, içinde 46 × 28 noktalık gökyüzü. Gökyüzü **bu saati kullanıcının olağan saatiyle** karşılaştırır
+  (`hourly`, son 35 günün ortancası): Sakin, Hafif, Olağan, Yoğun, Fırtınalı. Güneş, ay evresi ve yıldızlar gerçek saatten.
+- Ufuktaki tepeler son 24 saatin kullanımı. Çalışan oturum rüzgâr getirir.
+- Altında son altı saat, tek ölçekte yedi gün (araç rengine bölünmüş), loglardaki limitler, CPU / bellek, kahve fincanı.
+- Panel kapalıyken hiçbir şey çizilmez. Hareketi Azalt açıksa sahne durur.
 
 ## Lite'ta ne var, ne yok
 
-- **Var:** token, maliyet ve süre (Claude Code, Codex, Antigravity, Gemini, Copilot), geçmiş, dışa aktarma,
-  loglardan okunan limitler, menü çubuğu karakteri, CPU / bellek / disk / ağ kutuları, kahve tuşu.
-- **Yok:** sıcaklık, fan, güç, SMART, süreç listesi, Docker, ağdan canlı kota, Claude status line hook'u,
-  GitHub güncelleme denetimi. Hook olmadığı için Claude limitleri Lite'ta görünmez.
-- **Farklı:** ilk açılışta klasör seçtirme ekranı; araç logoları yerine renkli nokta ve ad (marka izni gerekmez).
+- **Var:** token, maliyet ve süre (Claude Code, Codex, Antigravity, Gemini, Copilot), loglardan okunan limitler,
+  CPU ve bellek, uyanık tut, üç para birimi, örnek veri (inceleyici ve aracı olmayanlar için).
+- **Yok:** sıcaklık, fan, güç, SMART, süreç listesi, Docker, ağdan canlı kota, Claude status line hook'u, GitHub
+  güncelleme denetimi, menü çubuğu karakteri ve araç logoları. Hook olmadığı için Claude limitleri Lite'ta görünmez.
+- Olmayan özellikler derlemeye hiç girmez: ayrı çekirdek (`cmd/burnrate-lite-core`), ayrı paketler (`LiteUI`,
+  `MacVitals`). `scripts/appstore-lite.sh` bunu bitmiş ikilide denetler.
 
-## Fazlar
+## Durum
 
-1. **İzin:** `BurnrateLite` hedefi (`project.yml`), sandbox yetkileri, klasör seçme ekranı, yer imleri,
-   çekirdeğe klasör yollarını geçirme (`~/.gemini` ve `~/.copilot` için yeni bayrak ya da ortam değişkeni).
-2. **Ayıklama:** olmayan özellikler derlemeye hiç girmez (yalnız arayüzde gizlemek yetmez). `nm` / `strings`
-   denetimi ikilide özel API adı, `docker`, `security` ve GitHub adresi kalmadığını doğrular.
-3. **Arayüz:** logosuz sekmeler, Lite ayarları, TR / EN metinler, testler.
-4. **Mağaza:** gizlilik sayfası, ekran görüntüleri, TR / EN metinler, inceleme notu (neden klasör istiyor,
-   örnek loglarla nasıl denenir), arşiv ve yükleme betiği (örnek: Perde `script/appstore.sh`).
+- [x] Uygulama, izin ekranı, ayarlar, TR / EN, testler, simge, gizlilik bildirimi (`PrivacyInfo.xcprivacy`)
+- [x] Mağaza paketi: `scripts/appstore-lite.sh` → Apple Distribution imzalı `Burnrate Lite.pkg`
+- [x] Mağaza metinleri, inceleme notu, ekran görüntüleri (`docs/lite/`), gizlilik ve destek sayfaları (`site/public/lite/`)
+- [ ] App Store Connect kaydı, `scripts/appstore-lite.sh --upload`, incelemeye gönderme
 
 ## Riskler
 
 - İnceleyici, başka uygulamaların loglarını okumayı ya da ürün adlarını sorgulayabilir. İzni kullanıcının
   vermesi ve adların yalnız aracı tanımlaması savunmamız; onay garanti değil.
-- GPU yüzdesi açık IOKit çağrısıyla ama belgelenmemiş alandan geliyor. İtiraz gelirse çıkarılır.

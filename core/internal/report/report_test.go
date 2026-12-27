@@ -64,3 +64,19 @@ func TestForecast(t *testing.T) {
 		}
 	}
 }
+
+func TestDailyMergesOverlappingTools(t *testing.T) {
+	now := time.Date(2026, 12, 3, 12, 0, 0, 0, time.UTC)
+	l := ledger.New(time.UTC)
+	for _, tool := range []string{"claude", "codex"} {
+		l.Apply(tool, "/"+tool, sources.Result{Events: []sources.Event{
+			{At: now.Add(-4 * time.Minute), Session: tool}, {At: now, Session: tool},
+		}})
+	}
+	s := Build(l, pricing.Embedded(), now)
+	day := s.Daily[0]
+	if day.ActiveS == 0 || day.ActiveS != day.Providers["claude"].ActiveS || day.ActiveS != s.Periods["today"].ActiveS {
+		t.Fatalf("two tools at work together count once: day %d, claude %d, today %d",
+			day.ActiveS, day.Providers["claude"].ActiveS, s.Periods["today"].ActiveS)
+	}
+}

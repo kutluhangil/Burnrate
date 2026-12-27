@@ -6,11 +6,15 @@ let package = Package(
     platforms: [.macOS(.v26)],
     products: [
         .library(name: "MacMonitor", targets: ["MacMonitor"]),
+        .library(name: "MacVitals", targets: ["MacVitals"]),
     ],
     targets: [
-        // Read-only Mac readings: CPU, memory, disks, network, processes, GPU, SMC sensors, power,
-        // SMART and a health score. IOKit, AppleSMC, the HID event system and IOReport; no root.
-        .target(name: "MacMonitor", linkerSettings: [.linkedFramework("IOKit")]),
-        .testTarget(name: "MacMonitorTests", dependencies: ["MacMonitor"], resources: [.copy("Fixtures")]),
+        // CPU load, memory and Keep Awake through public APIs only: all of the Mac that the
+        // sandboxed App Store edition (Burnrate Lite) may link.
+        .target(name: "MacVitals", linkerSettings: [.linkedFramework("IOKit")]),
+        // The full app's read-only readings on top: disks, network, processes, GPU, SMC sensors, power,
+        // SMART and a health score. AppleSMC, the HID event system and IOReport; no root.
+        .target(name: "MacMonitor", dependencies: ["MacVitals"], linkerSettings: [.linkedFramework("IOKit")]),
+        .testTarget(name: "MacMonitorTests", dependencies: ["MacMonitor", "MacVitals"], resources: [.copy("Fixtures")]),
     ]
 )

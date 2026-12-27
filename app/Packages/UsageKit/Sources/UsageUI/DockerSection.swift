@@ -1,6 +1,7 @@
 import Observation
 import SwiftUI
 import UsageCore
+import UsageTools
 
 /// Docker's state, asked from the core (`burnrate-core docker`) only while something wants it: every
 /// 5 seconds with the dashboard open, every 15 with the panel open, every 5 minutes for the alerts.

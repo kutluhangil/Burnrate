@@ -4,19 +4,19 @@ import IOKit
 
 /// CPU load per core and per cluster from the kernel's tick counters; usage is the difference
 /// between two samples.
-final class CPUReader {
+public final class CPUReader {
     /// user, system, idle, nice ticks for one core.
     typealias Ticks = [UInt32]
 
     private let layout: [(name: String, count: Int)]
     private var previous: [Ticks] = []
 
-    init() {
+    public init() {
         layout = Self.readLayout()
         previous = Self.ticks() ?? []
     }
 
-    func sample() -> CPU? {
+    public func sample() -> CPU? {
         guard let now = Self.ticks(), let usage = Self.busyShare(previous, now) else { return nil }
         let cores = Self.coreUsage(previous, now)
         previous = now

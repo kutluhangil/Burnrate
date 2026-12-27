@@ -2,7 +2,7 @@ import Darwin
 import Foundation
 
 /// Memory as Activity Monitor counts it, plus swap and the kernel's pressure level.
-enum MemoryReader {
+public enum MemoryReader {
     /// Page counts from `host_statistics64`, in the units the split needs.
     struct Pages {
         var internalPages: UInt64 = 0
@@ -33,7 +33,7 @@ enum MemoryReader {
         }
     }
 
-    static func sample() -> Memory? {
+    public static func sample() -> Memory? {
         var stats = vm_statistics64()
         var count = mach_msg_type_number_t(MemoryLayout<vm_statistics64>.stride / MemoryLayout<integer_t>.stride)
         let status = withUnsafeMutablePointer(to: &stats) {

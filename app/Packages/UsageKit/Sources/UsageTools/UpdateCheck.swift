@@ -1,4 +1,5 @@
 import Foundation
+import UsageCore
 
 /// Checks GitHub Releases for a newer version of Burnrate only when the user asks.
 public enum UpdateCheck {

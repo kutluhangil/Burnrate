@@ -26,10 +26,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var runningFlags: [String] = []
     private var coreStarted = false
 
+    /// `NSApplication` holds its delegate weakly, so this keeps it.
+    private static let delegate = AppDelegate()
+
     static func main() {
         LegacyDefaults.migrate()
         let app = NSApplication.shared
-        let delegate = AppDelegate()
         app.delegate = delegate
         app.setActivationPolicy(.accessory)
         app.run()

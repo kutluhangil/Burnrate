@@ -1,6 +1,7 @@
 import Darwin
 import Foundation
 import IOKit
+import MacVitals
 
 /// Two cumulative byte counters and when they were read.
 private struct Counters {

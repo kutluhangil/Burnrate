@@ -48,10 +48,11 @@ type Snapshot struct {
 	Periods     map[string]Period `json:"periods"`
 	Daily       []Day             `json:"daily"`
 	Coverage    Coverage          `json:"coverage"`
-	FX          *FX               `json:"fx,omitempty"`    // nil until rates were ever fetched
-	Limits      []Limit           `json:"limits"`          // subscription limits measured on this machine
-	Burst       *Burst            `json:"burst,omitempty"` // an out-of-character hour of sub-agent work
-	Recent      []RecentSession   `json:"recent_sessions"` // the most recently active sessions
+	FX          *FX               `json:"fx,omitempty"`     // nil until rates were ever fetched
+	Limits      []Limit           `json:"limits"`           // subscription limits measured on this machine
+	Burst       *Burst            `json:"burst,omitempty"`  // an out-of-character hour of sub-agent work
+	Recent      []RecentSession   `json:"recent_sessions"`  // the most recently active sessions
+	Hourly      *Hourly           `json:"hourly,omitempty"` // the last 24 clock hours; nil without recent usage
 	// QuotaSpend is Spend for the windows only the network quota knows, so they show what this
 	// machine spent in them too.
 	QuotaSpend []QuotaSpend `json:"quota_spend,omitempty"`
@@ -204,7 +205,9 @@ type ProviderTotal struct {
 }
 
 type Day struct {
-	Date      string              `json:"date"`
+	Date string `json:"date"`
+	// ActiveS merges the tools' overlapping minutes; the entries below count each tool on its own.
+	ActiveS   int64               `json:"active_s,omitempty"`
 	Providers map[string]DayEntry `json:"providers"`
 }
 
@@ -212,6 +215,21 @@ type DayEntry struct {
 	Cost    float64 `json:"cost"`
 	Tokens  int64   `json:"tokens"`
 	ActiveS int64   `json:"active_s"`
+}
+
+// Hourly is the usage of the last 24 clock hours, the running one included, beside the user's own
+// usual hour: the median of every hour with usage in the kept 35 days.
+type Hourly struct {
+	TypicalCost   float64 `json:"typical_cost"`
+	TypicalTokens int64   `json:"typical_tokens"`
+	Hours         []Hour  `json:"hours"` // oldest first; hours without usage are left out
+}
+
+type Hour struct {
+	Start          time.Time `json:"start"`
+	Cost           float64   `json:"cost"`
+	UnpricedTokens int64     `json:"unpriced_tokens"`
+	Tokens         int64     `json:"tokens"`
 }
 
 type Coverage struct {

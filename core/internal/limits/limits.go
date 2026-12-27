@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/kutluhangil/Burnrate/core/internal/model"
+	"github.com/kutluhangil/Burnrate/core/internal/paths"
 )
 
 // Options says where each tool keeps what this package reads.
@@ -31,10 +32,14 @@ func Default(statusLine string) Options {
 	if codex == "" {
 		codex = filepath.Join(home, ".codex")
 	}
+	copilot := os.Getenv("COPILOT_HOME")
+	if copilot == "" {
+		copilot = filepath.Join(home, ".copilot")
+	}
 	return Options{
 		CodexRoots:       []string{filepath.Join(codex, "sessions")},
-		AntigravityGlobs: []string{filepath.Join(home, ".gemini", "antigravity*", "log", "cli-*.log")},
-		CopilotRoot:      filepath.Join(home, ".copilot", "session-state"),
+		AntigravityGlobs: []string{filepath.Join(paths.GeminiDir(), "antigravity*", "log", "cli-*.log")},
+		CopilotRoot:      filepath.Join(copilot, "session-state"),
 		StatusLine:       statusLine,
 	}
 }

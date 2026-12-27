@@ -1,4 +1,5 @@
 import AppKit
+import DotKit
 import Foundation
 import SwiftUI
 import Testing

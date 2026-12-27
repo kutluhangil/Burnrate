@@ -36,6 +36,7 @@ struct SnapshotTests {
         #expect(limits[0].windows[1].pace?.risk == "over" && limits[0].windows[0].pace?.exhaustsAt == nil)
         #expect(limits[4].isEstimate && limits[4].windows.first?.confidence == "derived")
         #expect(snapshot.agentBurst?.factor == 6.5)
+        #expect(snapshot.hourly?.typicalCost == 6.2 && snapshot.hourly?.hours.last?.tokens == 8_200_000)
         #expect(snapshot.recent.map(\.provider) == ["claude", "codex"] && snapshot.recent[1].model == nil)
     }
 
@@ -48,6 +49,6 @@ struct SnapshotTests {
         let snapshot = try Snapshot.decoder().decode(Snapshot.self, from: Data(text.utf8))
         #expect(snapshot.periods.isEmpty)
         #expect(snapshot.measuredLimits.isEmpty) // a core before 0.6 sends no limits
-        #expect(snapshot.recent.isEmpty && snapshot.agentBurst == nil)
+        #expect(snapshot.recent.isEmpty && snapshot.agentBurst == nil && snapshot.hourly == nil)
     }
 }

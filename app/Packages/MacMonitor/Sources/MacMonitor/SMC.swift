@@ -1,5 +1,6 @@
 import Foundation
 import IOKit
+import MacVitals
 
 /// Read-only access to the System Management Controller (AppleSMC). The SMC holds the Mac's
 /// temperature, fan and power sensors as four-character keys (`Tp05`, `F0Ac`, `PSTR`). Reading

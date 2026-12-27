@@ -219,6 +219,7 @@ func daily(l *ledger.Ledger, cat *pricing.Catalog, skip map[string]bool) []model
 	days := []model.Day{}
 	for _, date := range l.SortedDates() {
 		d := model.Day{Date: date, Providers: map[string]model.DayEntry{}}
+		var active ledger.Minutes
 		for id, pd := range l.Days[date].Providers {
 			if skip[id] {
 				continue
@@ -232,8 +233,10 @@ func daily(l *ledger.Ledger, cat *pricing.Catalog, skip map[string]bool) []model
 				}
 			}
 			e.ActiveS = int64(pd.Minutes.Count()) * 60
+			active = active.Or(pd.Minutes)
 			d.Providers[id] = e
 		}
+		d.ActiveS = int64(active.Count()) * 60
 		days = append(days, d)
 	}
 	return days

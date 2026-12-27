@@ -1,5 +1,6 @@
 import Foundation
 import IOKit
+import MacVitals
 
 /// NVMe SMART health of the drive holding the startup volume, internal or an external NVMe enclosure,
 /// through Apple's `NVMeSMARTLib` plug-in (the way Stats reads it, MIT). Read-only: only the SMART log

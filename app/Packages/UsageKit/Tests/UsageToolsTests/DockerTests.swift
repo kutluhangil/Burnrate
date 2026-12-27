@@ -1,6 +1,7 @@
 import Foundation
 import Testing
-@testable import UsageCore
+import UsageCore
+@testable import UsageTools
 
 struct DockerTests {
     /// Written by the Go core's TestGoldenReport, so both sides read the same encoding.

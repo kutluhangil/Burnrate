@@ -32,7 +32,8 @@ Sent at start-up (after the first scan), whenever totals change, and at least on
   "fx": { "date": "2026-12-03", "rates": { "EUR": 0.92362, "TRY": 50.883 } },  // optional
   "limits": [ Limit, ... ],                            // since 0.6; absent from older cores
   "burst": { ... },                                    // since 0.6; optional
-  "recent_sessions": [ RecentSession, ... ]            // since 0.6; absent from older cores
+  "recent_sessions": [ RecentSession, ... ],           // since 0.6; absent from older cores
+  "hourly": { ... }                                    // since 0.7; optional
 }
 ```
 
@@ -67,8 +68,9 @@ takes the workspace of its conversation store; a sub-agent counts toward the con
 started it, for projects and sessions alike. Ledgers kept before v0.2 are filled in once from the
 logs still on disk.
 
-`Day`: `date` (`YYYY-MM-DD`) and `providers`, a map from provider id to
-`{ "cost": number, "tokens": integer, "active_s": integer }`.
+`Day`: `date` (`YYYY-MM-DD`), `active_s` (since 0.7; the tools' overlapping minutes merged) and
+`providers`, a map from provider id to `{ "cost": number, "tokens": integer, "active_s": integer }`,
+where each tool's time is its own.
 
 Source states: `ok` (read), `partial` (read with skipped records), `missing` (no data on this
 machine), `error` (could not read), `disabled` (turned off in settings).
@@ -151,6 +153,18 @@ The 20 most recently active sessions of the last 35 days, newest first: `provide
 (optional), `model` (the one with the most tokens, optional), `started_at`, `last_at`, `tokens`,
 `cost`, `unpriced_tokens`. Session ids are not included. Ledgers kept before v0.6 fill these, and
 the recent usage paces are computed from, once from the logs still on disk.
+
+### `hourly`
+
+The last 24 clock hours in local time, the running one included, oldest first; hours without usage
+are left out. `typical_cost` and `typical_tokens` are the medians over every hour with usage in the
+kept 35 days, so an app can say whether an hour is quiet or busy for this user. Only the macOS Lite
+app reads it.
+
+```json
+{ "typical_cost": 6.2, "typical_tokens": 9800000,
+  "hours": [ { "start": "2026-12-03T10:00:00+03:00", "cost": 6.1, "unpriced_tokens": 0, "tokens": 8200000 } ] }
+```
 
 ## The Claude Code status line hook
 

@@ -1,4 +1,5 @@
 import Foundation
+import MacVitals
 
 /// Runs every reader once per tick. Not thread-safe: `MacMonitor` drives it from one actor.
 final class MacSampler {

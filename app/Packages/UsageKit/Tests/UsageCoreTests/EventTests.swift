@@ -61,7 +61,7 @@ struct ChartTests {
     }
 
     func day(_ d: String, _ cost: Double) -> Snapshot.Day {
-        Snapshot.Day(date: d, providers: ["claude": .init(cost: cost, tokens: 10, activeS: 60)])
+        Snapshot.Day(date: d, activeS: nil, providers: ["claude": .init(cost: cost, tokens: 10, activeS: 60)])
     }
 
     @Test func weekStartsMondayAndFillsGaps() {

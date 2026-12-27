@@ -1,6 +1,7 @@
 import Foundation
 import MacMonitor
 import UsageCore
+import UsageTools
 
 /// A problem on this Mac worth a notification: a hot CPU, a nearly full startup disk, critical
 /// memory pressure or an unhealthy container.

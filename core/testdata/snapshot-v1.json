@@ -131,8 +131,8 @@
     }
   },
   "daily": [
-    { "date": "2026-12-02", "providers": { "claude": { "cost": 107.98, "tokens": 245000000, "active_s": 20100 }, "codex": { "cost": 0.02, "tokens": 400000, "active_s": 600 } } },
-    { "date": "2026-12-03", "providers": { "claude": { "cost": 42.41, "tokens": 62400000, "active_s": 6600 } } }
+    { "date": "2026-12-02", "active_s": 20400, "providers": { "claude": { "cost": 107.98, "tokens": 245000000, "active_s": 20100 }, "codex": { "cost": 0.02, "tokens": 400000, "active_s": 600 } } },
+    { "date": "2026-12-03", "active_s": 6600, "providers": { "claude": { "cost": 42.41, "tokens": 62400000, "active_s": 6600 } } }
   ],
   "coverage": {
     "unpriced_models": ["opus"],
@@ -169,6 +169,11 @@
     { "provider": "claude", "project": "Burnrate", "model": "claude-opus-5-5", "started_at": "2026-12-03T08:02:11+03:00", "last_at": "2026-12-03T10:13:55+03:00", "tokens": 18250000, "cost": 21.4, "unpriced_tokens": 0 },
     { "provider": "codex", "project": "Lunula", "started_at": "2026-12-02T21:40:00+03:00", "last_at": "2026-12-02T23:05:12+03:00", "tokens": 3100000, "cost": 0, "unpriced_tokens": 3100000 }
   ],
+  "hourly": { "typical_cost": 6.2, "typical_tokens": 9800000, "hours": [
+    { "start": "2026-12-02T22:00:00+03:00", "cost": 0, "unpriced_tokens": 3100000, "tokens": 3100000 },
+    { "start": "2026-12-03T08:00:00+03:00", "cost": 21.1, "unpriced_tokens": 0, "tokens": 31560000 },
+    { "start": "2026-12-03T09:00:00+03:00", "cost": 15.3, "unpriced_tokens": 0, "tokens": 23800000 },
+    { "start": "2026-12-03T10:00:00+03:00", "cost": 6.1, "unpriced_tokens": 0, "tokens": 8200000 } ] },
   "quota_spend": [
     { "provider": "claude", "window": "weekly_opus", "spend": [
       { "start": "2026-11-29T12:00:00+03:00", "end": "2026-12-06T12:00:00+03:00", "cost": 120.4, "tokens": 260000000, "unpriced_tokens": 0 } ] }

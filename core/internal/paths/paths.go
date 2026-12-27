@@ -36,6 +36,19 @@ func CacheDir() string {
 	return cacheDir(name, nameLower)
 }
 
+// GeminiDir is where Gemini CLI and Antigravity keep their files: ~/.gemini, or
+// BURNRATE_GEMINI_DIR (the sandboxed macOS app, whose home folder is its container).
+func GeminiDir() string {
+	if d := os.Getenv("BURNRATE_GEMINI_DIR"); d != "" {
+		return d
+	}
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return ""
+	}
+	return filepath.Join(home, ".gemini")
+}
+
 // Ledger is the ledger file.
 func Ledger() string { return filepath.Join(DataDir(), "ledger.gob") }
 

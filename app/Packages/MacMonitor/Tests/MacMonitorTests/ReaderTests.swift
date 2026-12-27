@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 @testable import MacMonitor
+@testable import MacVitals
 
 /// The QuotaDeck sysmon tests, rewritten for the Swift readers.
 struct ReaderTests {

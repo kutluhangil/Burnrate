@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Regenerates the string catalogs from the source and the Turkish translations.
 
-    python3 scripts/l10n.py            write both catalogs
+    python3 scripts/l10n.py            write every catalog
     python3 scripts/l10n.py --check    fail if a key has no translation or a catalog is stale
 
-Keys come from L("…") calls in UsageUI and String(localized: "…") calls in the app.
-Translations live in app/l10n/tr.json, one flat object for both targets.
+Keys come from L("…") calls in UsageUI and LiteUI and String(localized: "…") calls in the two apps.
+Translations live in app/l10n/tr.json, one flat object for every target.
 """
 import glob
 import json
@@ -16,6 +16,8 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app")
 TARGETS = [
     ("L(\"", os.path.join(ROOT, "Packages/UsageKit/Sources/UsageUI"), "Resources/Localizable.xcstrings"),
     ("String(localized: \"", os.path.join(ROOT, "App/Sources"), "../Resources/Localizable.xcstrings"),
+    ("L(\"", os.path.join(ROOT, "Packages/UsageKit/Sources/LiteUI"), "Resources/Localizable.xcstrings"),
+    ("String(localized: \"", os.path.join(ROOT, "Lite/Sources"), "../Resources/Localizable.xcstrings"),
 ]
 # Interpolations that are integers (%lld); everything else is a string (%@).
 INTEGERS = {"period.sessions", "Int(progress * 100)", "percent"}

@@ -4,6 +4,7 @@ import MacMonitor
 import SwiftUI
 import Testing
 @testable import UsageCore
+import UsageTools
 @testable import UsageUI
 
 @MainActor
@@ -41,7 +42,7 @@ struct DashboardTests {
         calendar.timeZone = TimeZone(identifier: "UTC")!
         calendar.firstWeekday = 2
         let now = Date(timeIntervalSince1970: 1_796_774_400) // Wed 9 Dec 2026, 00:00 UTC
-        let daily = [Snapshot.Day(date: "2026-12-08", providers: ["claude": .init(cost: 12.5, tokens: 10, activeS: 60)])]
+        let daily = [Snapshot.Day(date: "2026-12-08", activeS: nil, providers: ["claude": .init(cost: 12.5, tokens: 10, activeS: 60)])]
         let cells = HeatmapTile.grid(daily: daily, now: now, calendar: calendar)
         #expect(cells.count == HeatmapTile.weeks * 7)
         let last = Array(cells.suffix(7))

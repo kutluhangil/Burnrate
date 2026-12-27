@@ -2,6 +2,7 @@ import Foundation
 import Observation
 import SwiftUI
 import UsageCore
+import UsageTools
 
 /// Whether Claude Code's status line feeds Burnrate its limits, and the Allow / Undo that changes
 /// it. Nothing is written to Claude's settings until the user clicks Allow.

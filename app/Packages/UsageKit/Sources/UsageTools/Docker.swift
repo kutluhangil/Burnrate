@@ -1,4 +1,5 @@
 import Foundation
+import UsageCore
 
 /// What `burnrate-core docker` prints (docs/API.md): Docker's containers, Compose projects and disk
 /// use, read with read-only docker commands.

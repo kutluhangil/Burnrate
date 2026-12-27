@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/kutluhangil/Burnrate/core/internal/model"
+	"github.com/kutluhangil/Burnrate/core/internal/paths"
 	"github.com/kutluhangil/Burnrate/core/internal/pricing"
 	"github.com/kutluhangil/Burnrate/core/internal/sources"
 )
@@ -27,11 +28,11 @@ func New(roots ...string) *Source { return &Source{roots: roots} }
 
 // Default reads ~/.gemini/tmp.
 func Default() *Source {
-	home, err := os.UserHomeDir()
-	if err != nil {
+	dir := paths.GeminiDir()
+	if dir == "" {
 		return New()
 	}
-	return New(filepath.Join(home, ".gemini", "tmp"))
+	return New(filepath.Join(dir, "tmp"))
 }
 
 func (s *Source) ID() string { return model.Gemini }

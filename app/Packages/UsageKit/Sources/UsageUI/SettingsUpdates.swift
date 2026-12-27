@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import UsageCore
+import UsageTools
 
 /// Manual update check card in General settings: queries GitHub Releases only on click.
 struct UpdatesCard: View {

@@ -1,6 +1,7 @@
 import Foundation
 import Testing
-@testable import UsageCore
+import UsageCore
+@testable import UsageTools
 
 @Suite("UpdateCheck")
 struct UpdateCheckTests {

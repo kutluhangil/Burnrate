@@ -4,6 +4,7 @@ import MacMonitor
 import SwiftUI
 import Testing
 @testable import UsageCore
+import UsageTools
 @testable import UsageUI
 
 /// Renders the real panel off screen, lets its opening animations finish and saves a PNG, so the

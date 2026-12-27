@@ -16,6 +16,7 @@ import (
 	_ "modernc.org/sqlite" // pure-Go SQLite driver
 
 	"github.com/kutluhangil/Burnrate/core/internal/model"
+	"github.com/kutluhangil/Burnrate/core/internal/paths"
 	"github.com/kutluhangil/Burnrate/core/internal/pricing"
 	"github.com/kutluhangil/Burnrate/core/internal/sources"
 )
@@ -29,13 +30,13 @@ func New(roots ...string) *Source { return &Source{roots: roots} }
 
 // Default reads the app, CLI and IDE stores under ~/.gemini.
 func Default() *Source {
-	home, err := os.UserHomeDir()
-	if err != nil {
+	dir := paths.GeminiDir()
+	if dir == "" {
 		return New()
 	}
 	var roots []string
 	for _, d := range []string{"antigravity", "antigravity-cli", "antigravity-ide"} {
-		roots = append(roots, filepath.Join(home, ".gemini", d, "conversations"))
+		roots = append(roots, filepath.Join(dir, d, "conversations"))
 	}
 	return New(roots...)
 }

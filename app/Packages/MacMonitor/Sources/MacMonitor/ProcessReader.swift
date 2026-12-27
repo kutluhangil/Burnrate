@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import MacVitals
 
 /// Per-process CPU, memory and energy, as far as an unprivileged process can see. Processes owned by
 /// other users (root daemons) refuse `proc_pid_rusage` and are skipped.

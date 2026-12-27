@@ -21,6 +21,8 @@ public struct Snapshot: Decodable, Sendable, Equatable {
     let burst: Burst?
     let recentSessions: [RecentSession]?
     let quotaSpend: [QuotaSpend]?
+    /// The last 24 clock hours beside the user's usual hour; nil without recent usage or before 0.7.
+    public let hourly: Hourly?
     /// Subscription limits measured on this machine, then plan estimates; empty from cores before 0.6.
     public var measuredLimits: [Limit] { limits ?? [] }
     /// The last hour of one tool's sub-agent work, when it is far past this user's usual agent hour.
@@ -118,6 +120,21 @@ public struct Snapshot: Decodable, Sendable, Equatable {
         public var id: String { "\(provider):\(startedAt.timeIntervalSince1970)" }
     }
 
+    public struct Hourly: Decodable, Sendable, Equatable {
+        /// Medians over every hour with usage in the kept 35 days.
+        public let typicalCost: Double
+        public let typicalTokens: Int64
+        /// Oldest first; hours without usage are left out.
+        public let hours: [Hour]
+    }
+
+    public struct Hour: Decodable, Sendable, Equatable {
+        public let start: Date
+        public let cost: Double
+        public let unpricedTokens: Int64
+        public let tokens: Int64
+    }
+
     public struct ExchangeRates: Decodable, Sendable, Equatable {
         public let date: String
         public let rates: [String: Double]
@@ -178,6 +195,8 @@ public struct Snapshot: Decodable, Sendable, Equatable {
 
     public struct Day: Decodable, Sendable, Equatable {
         public let date: String
+        /// The tools' overlapping minutes merged; absent from older cores.
+        public let activeS: Int64?
         public let providers: [String: DayEntry]
     }
 

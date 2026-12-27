@@ -88,6 +88,9 @@ jobs:
         run: |
           xcodegen generate
           xcodebuild -project Burnrate.xcodeproj -scheme Burnrate -configuration Release -derivedDataPath build/DerivedData -quiet build
+      - name: Build Burnrate Lite
+        working-directory: app
+        run: xcodebuild -project Burnrate.xcodeproj -scheme BurnrateLite -configuration Release -derivedDataPath build/DerivedData -quiet build
 
   linux:
     name: Linux app (Python)
