@@ -29,6 +29,14 @@ nokta matrisi ve ayarlar penceresi kaldı.
 - **Kurallar:** 100 bin token bir puan. Günü en çok token kullanan kazanır; öbür dönemlerde kazanılan günler sayılır. İki okuma
   arasında harcanan token bir vuruştur: 250 bine kadar yumruk, 250 binden sonra aracın kendi saldırısı, 800 binden sonra ultra (en çok
   20 saniyede bir). Her alt ajan aynı karakterden bir tane daha demektir (en çok dört). Arada kalan kovalamaca hiçbir şey saymaz.
+- **Karakter animasyonu (2026-12-30):** karakterler büyümeden eklem kazandı (`Puppet`): yirmi hareket (koşu, sıçrama, yumruk, tekme, aparkat,
+  çakma, blok, takla…). 120 bin token üstü yumruk serisi havada biter; özel saldırının ikinci türü topaç gibi dönmedir.
+- **Ultralar:** araç türü başına iki tane (cehennem topu, meteor; hiper ışın, yörünge vuruşu; kara delik, zaman durdu). 800 bin tokenlik tek vuruş
+  ya da dolan enerji çubuğu (4 milyon token, sahnenin altında) başlatır; arası en az 20 saniye, öfkede 12. Rakibin enerjisi varsa ışınlar çarpışır.
+  Alt ajanlar güç verir. Canı %30'un altına inen dövüşçü bir kez "GAZAP"a girer: 8 saniye daha hızlı.
+- **Fare:** tıklama vurur, beşinci hızlı tıklamada dövüşçü ekran camını yumruklar; sürükleyip bırakmak fırlatır; boşluk yıldırım, güneş ya da ay
+  yıldız yağmuru. Hiçbiri can götürmez, puan yazmaz (testle sabit). Uyuyana vurunca birkaç saniye uyanır.
+- **İlk okuma:** loglar okunurken (ilk kurulumda yaklaşık bir dakika) sıfır yerine yüzde görünür, dövüşçüler ısınır.
 - **Haller:** 5 saat limitinin %90'ından sonra öfke, limit dolunca yerde, yenilenince patlayarak kalkış; kombo sayacı (bir dakika
   susunca biter); lider değişince alev yavaş çekimde geçer; çıktısı milyon token başına 15 dolar ve üstü modelde altın aura; 23.00'ten
   sonra kızıl ay ve yükselen lav, puanlar yakınsa "SON RAUNT". Gece yarısı ya da ondan sonraki ilk açılışta tören: en sert vuruş,
@@ -61,6 +69,8 @@ nokta matrisi ve ayarlar penceresi kaldı.
 - [x] Uygulama, izin ekranı, ayarlar, TR / EN, testler, simge, gizlilik bildirimi (`PrivacyInfo.xcprivacy`)
 - [x] Mağaza paketi: `scripts/appstore-lite.sh` → Apple Distribution imzalı `Burnrate Lite.pkg`
 - [x] Mağaza metinleri, inceleme notu, ekran görüntüleri (`docs/lite/`), gizlilik ve destek sayfaları (`site/public/lite/`)
+- [x] Yayın rehberi ve Sign in with Apple belgesiyle karşılaştırma (2026-12-30): yaş derecesi 13+ oldu (sürekli çizgi film şiddeti); hesap olmadığı
+  için Sign in with Apple gerekmiyor; metin sınırları, ekran görüntüsü boyu, gizlilik ve destek sayfaları uygun
 - [ ] App Store Connect kaydı, `scripts/appstore-lite.sh --upload`, incelemeye gönderme
 
 ## Riskler

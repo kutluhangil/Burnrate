@@ -44,7 +44,7 @@ final class Fighter {
     static let width = 14.0
     static let height = 12.0
 
-    enum Kind { case rush, special, ultra }
+    enum Kind { case rush, special, whirl, ultra }
 
     /// A blow being thrown.
     final class Move {
@@ -53,8 +53,10 @@ final class Fighter {
         let tokens: Int64
         let start: Double
         var count = 0
-        /// When a rush reached its foe.
-        var reached: Double?
+        /// When a rush lands its next hit, once it reached its foe.
+        var nextHit: Double?
+        /// The hits of a rush, in turn.
+        var script: [Act] = []
         var hasShot = false
 
         init(_ kind: Kind, at foe: Fighter, tokens: Int64, start: Double) {
@@ -80,7 +82,6 @@ final class Fighter {
     /// Until then gravity leaves it alone.
     var floatUntil = 0.0
     var hurtAt = -1e9
-    var punchAt = -1e9
     var nextBlow: Double
     var nextParry = 0.0
     var move: Move?
@@ -88,6 +89,25 @@ final class Fighter {
     var owed: Int64 = 0
     var isGrounded = true
     var isSlammed = false
+    /// What its body does for a moment, whatever else goes on.
+    var gesture: (act: Act, until: Double)?
+    /// All but beaten, it fights in a fury for a while; once until it goes down.
+    var furyUntil = 0.0
+    var hasSpentFury = false
+
+    // The mouse.
+    /// A sleeper that was hit stays up until then.
+    var wokenUntil = 0.0
+    var pokes = 0
+    var pokedAt = -1e9
+    /// Hit too often, it goes for whoever holds the mouse.
+    var revenge: Revenge?
+    var isHeld = false
+    /// Thrown by the mouse and still flying.
+    var isThrown = false
+
+    struct Revenge { let start, x, y: Double }
+
     var trail: [(x: Double, y: Double)] = []
 
     // Where it means to go while no blow is due.

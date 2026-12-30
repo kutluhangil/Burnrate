@@ -1,10 +1,10 @@
 import SwiftUI
 import UsageCore
 
-/// The first run in five short steps: what the app is, the folders to open, Claude's limits, the
-/// numbers on the screen and the signs in the fight. The menu shows it again.
+/// The first run in six short steps: what the app is, the folders to open, Claude's limits, the
+/// numbers on the screen, the signs in the fight and what the mouse does there. The menu shows it again.
 public struct LiteTour: View {
-    enum Step: Int, CaseIterable { case welcome, folders, limits, screen, fight }
+    enum Step: Int, CaseIterable { case welcome, folders, limits, screen, fight, play }
 
     @Bindable var prefs: LitePreferences
     let folders: FolderAccess
@@ -52,6 +52,7 @@ public struct LiteTour: View {
         case .limits: L("Show Claude's real limits")
         case .screen: L("What the numbers mean")
         case .fight: L("What the fight shows")
+        case .play: L("Join in if you like")
         }
     }
 
@@ -64,6 +65,7 @@ public struct LiteTour: View {
             + L("Open it once to see the real percentages.")
         case .screen: L("From the top of the screen to the bottom.")
         case .fight: L("Every blow is real usage. The day ends at midnight, and the winner is announced.")
+        case .play: L("The fight plays itself while you code. Your clicks only add to the fun: nobody loses health and nobody scores.")
         }
     }
 
@@ -74,6 +76,7 @@ public struct LiteTour: View {
         case .limits: limitsPage
         case .screen: screenPage
         case .fight: fightPage
+        case .play: playPage
         }
     }
 
@@ -147,6 +150,14 @@ public struct LiteTour: View {
                 Portrait(corner: Corner(tool: "codex", isAwake: true, hasCrown: true, hasBelt: true))
             }
             sign(L("Asleep: the tool is not running.")) { Portrait(corner: Corner(tool: "antigravity")) }
+        }
+    }
+
+    private var playPage: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            TourScene(still: still).frame(maxWidth: .infinity)
+            note(L("Click a fighter to hit it, or pull it with the mouse and throw it. Try the sky and the moon too.") + " "
+                + L("The bar at the bottom fills with tokens; a full one brings an ultra."))
         }
     }
 
@@ -225,7 +236,6 @@ private struct TourScene: View {
         .frame(width: ArenaView.size.width)
         .background(Ink.well)
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 }

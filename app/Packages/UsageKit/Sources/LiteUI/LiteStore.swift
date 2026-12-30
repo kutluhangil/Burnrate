@@ -131,6 +131,12 @@ public final class LiteStore {
         return latest?.max { $0.value.tokens < $1.value.tokens }?.key ?? "claude"
     }
 
-    /// How far the first read has come, while it runs.
-    var scanProgress: Double? { snapshot.flatMap { $0.scan.state == "scanning" ? $0.scan.progress : nil } }
+    /// How far the first read has come, while it runs. Until the core's first word that is nothing yet.
+    var scanProgress: Double? {
+        guard let snapshot else { return isSample ? nil : 0 }
+        return snapshot.scan.state == "scanning" ? snapshot.scan.progress : nil
+    }
+
+    /// The same while there are no numbers to show either: a zero would be wrong.
+    var blankProgress: Double? { snapshot?.daily.isEmpty ?? true ? scanProgress : nil }
 }

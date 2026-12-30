@@ -30,6 +30,24 @@ struct Raster {
         for i in dots.indices { dots[i] = Self.mix(dots[i], rgb, alpha) }
     }
 
+    /// Towards a cold grey.
+    mutating func drain(_ share: Double) {
+        guard share > 0 else { return }
+        for i in dots.indices {
+            let c = dots[i], light = ((c >> 16 & 0xFF) * 3 + (c >> 8 & 0xFF) * 5 + (c & 0xFF) * 2) / 10
+            dots[i] = Self.mix(c, light << 16 | light << 8 | min(light + 10, 255), share)
+        }
+    }
+
+    /// A straight line, whole dots.
+    mutating func line(_ x0: Double, _ y0: Double, _ x1: Double, _ y1: Double, _ rgb: UInt32, alpha: Double = 1) {
+        let steps = max(Int(max(abs(x1 - x0), abs(y1 - y0)).rounded(.up)), 1)
+        for i in 0...steps {
+            let k = Double(i) / Double(steps)
+            dot(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, rgb, alpha: alpha)
+        }
+    }
+
     /// A disc; `ink` colours a dot by its distance from the centre (0…1), nil leaves it out.
     mutating func disc(_ x: Double, _ y: Double, _ r: Double, _ ink: (_ d: Double, _ dx: Int, _ dy: Int) -> UInt32?) {
         let reach = Int(r.rounded(.up))
@@ -75,6 +93,8 @@ struct Sprite: Equatable {
     let height: Int
 
     init(_ art: PixelArt) { self.init(rows: art.rows) }
+
+    init(cells: [UInt8], width: Int) { (self.cells, self.width, height) = (cells, width, cells.count / width) }
 
     init(rows: [String]) {
         width = rows.map(\.count).max() ?? 0

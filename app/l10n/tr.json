@@ -524,5 +524,20 @@
   "Click the coffee cup and your Mac stays awake until you click it again.": "Kahve fincanına tıkla: yeniden tıklayana kadar Mac'in uyumaz.",
   "Claude Code keeps its 5-hour and 7-day limits in one file, .claude.json.": "Claude Code 5 saatlik ve 7 günlük limitlerini tek bir dosyada tutar: .claude.json.",
   "Open it once to see the real percentages.": "Gerçek yüzdeleri görmek için bir kez izin ver.",
-  "How much of the 5-hour and 7-day limits is used. A ~ marks an estimate.": "5 saatlik ve 7 günlük limitin ne kadarı doldu. Başında ~ olan sayı tahmindir."
+  "How much of the 5-hour and 7-day limits is used. A ~ marks an estimate.": "5 saatlik ve 7 günlük limitin ne kadarı doldu. Başında ~ olan sayı tahmindir.",
+  "Join in if you like": "İstersen sen de katıl",
+  "The fight plays itself while you code. Your clicks only add to the fun: nobody loses health and nobody scores.": "Sen kod yazdıkça dövüş kendi kendine sürer. Tıklamaların yalnız eğlence: kimse can kaybetmez, kimse puan almaz.",
+  "Click a fighter to hit it, or pull it with the mouse and throw it. Try the sky and the moon too.": "Bir dövüşçüye tıkla, vur; ya da fareyle tutup fırlat. Gökyüzünü ve ayı da dene.",
+  "The bar at the bottom fills with tokens; a full one brings an ultra.": "Alttaki çubuk token'larla dolar; dolunca ultra gelir.",
+  "BEAM CLASH": "IŞIN ÇARPIŞMASI",
+  "RAGE": "ÖFKE",
+  "INFERNO": "CEHENNEM TOPU",
+  "METEOR": "METEOR",
+  "HYPER BEAM": "HİPER IŞIN",
+  "ORBITAL STRIKE": "YÖRÜNGE VURUŞU",
+  "BLACK HOLE": "KARA DELİK",
+  "TIME STOP": "ZAMAN DURDU",
+  "FURY!": "GAZAP!",
+  "Reading your logs": "Loglar okunuyor",
+  "The first time takes about a minute.": "İlk okuma yaklaşık bir dakika sürer."
 }

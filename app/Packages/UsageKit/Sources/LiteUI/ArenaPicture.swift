@@ -4,7 +4,7 @@ import Foundation
 struct ArenaPicture {
     /// A character's pictures, ready to stamp.
     private struct Cast {
-        let frames: [Sprite]
+        let puppet: Puppet
         let asleep: Sprite
         let fallen: Sprite
         let inks: Inks
@@ -13,8 +13,7 @@ struct ArenaPicture {
 
         init(_ tool: String) {
             let character = ToolCharacter.of(tool)
-            // Two steps and a blink every nineteenth: the pattern repeats after 38.
-            frames = (0..<38).map { Sprite(character.working($0)) }
+            puppet = Puppet(tool)
             asleep = Sprite(character.asleep)
             fallen = Self.onItsSide(character.asleep)
             inks = Inks(character.inks)
@@ -34,8 +33,8 @@ struct ArenaPicture {
     private static let crown = Sprite(rows: ["Y..Y..Y", "YY.Y.YY", "YYYYYYY"])
     private static let snore = Sprite(rows: ["GGGG", "..G.", ".G..", "GGGG"])
     private static let common = Inks(PixelArt.inks)
-    private static let gold: UInt32 = 0xDCB364
-    private static let white: UInt32 = 0xFFFBEF
+    static let gold: UInt32 = 0xDCB364
+    static let white: UInt32 = 0xFFFBEF
 
     let place: ArenaPlace
     private let backdrop: Raster
@@ -49,16 +48,21 @@ struct ArenaPicture {
         var r = backdrop
         let tick = Int(fight.clock / 125)
         cracks(&r, tick)
+        scars(&r, fight)
         if place.ground == .ice { snowfall(&r, tick) }
         r.wash(0x08080E, 0.62 * fight.dimming)
         if let pillar = fight.pillar { fire(&r, pillar, fight) }
         for b in fight.fighters.sorted(by: { $0.move == nil && $1.move != nil }) { body(&r, b, fight) }
-        if let u = fight.ultra { power(&r, u, fight) }
+        if let u = fight.ultra {
+            if u.skill == .timeStop { stopped(&r, u, fight) { body(&$0, u.by, fight) } } else { power(&r, u, fight) }
+        }
         if fight.lava > 0 { lava(&r, fight.lava, tick) }
         effects(&r, fight)
         if let h = fight.handover { flame(&r, h, fight) }
+        if fight.party == nil { stores(&r, fight, tick) }
         let flash = fight.clock - fight.flashAt
         if flash < 260 { r.wash(0xFFF8E8, 0.26 * (1 - flash / 260)) }
+        if let glass = fight.glass { crack(&r, glass, fight.clock) }
         return r
     }
 
@@ -91,21 +95,27 @@ struct ArenaPicture {
         let corner = fight.corners[b.team]
         guard let cast = Self.cast[corner.tool] else { return }
         let x = Int(b.x.rounded()), y = Int(b.y.rounded()), tick = Int(fight.time / 90)
-        let wins = fight.party.map { $0.team == b.team } ?? false, isHurt = fight.time - b.hurtAt < 260
+        let wins = fight.party.map { $0.team == b.team } ?? false
         let inks = inks(cast, b, fight, tick)
         if b.isDown || (fight.party != nil && !wins) { return fallen(&r, b, cast.fallen, inks, tick) }
-        let isUp = corner.isAwake || b.owed > 0 || isHurt || wins
-        let step = tick + b.team + b.number, isMoving = abs(b.vx) > 12 || !b.isGrounded
-        let sprite = isUp ? cast.frames[wrap(isMoving ? step : step >> 2, cast.frames.count)] : cast.asleep
+        let isUp = corner.isAwake || b.owed > 0 || wins || b.isHeld || b.revenge != nil || fight.time - b.hurtAt < 260
+            || fight.time < b.wokenUntil
+        guard isUp else {
+            let pose = Pose(sprite: cast.asleep, inks: inks, x: x, y: y, isFlipped: b.face < 0, margin: 0)
+            r.stamp(pose.sprite, inks, x: x, y: y, isFlipped: pose.isFlipped)
+            if b.number == 0 { regalia(&r, corner, pose, nil, isCrowned: corner.hasCrown) }
+            if b.isGrounded { snore(&r, pose, Int(fight.clock / 600) + b.team * 3) }
+            return
+        }
+        let (act, beat) = fight.act(of: b), frame = cast.puppet.frame(act, beat)
         let lift = wins ? [0, 3, 6, 6, 3, 0][(tick >> 1) % 6] : 0
-        let pose = Pose(sprite: sprite, inks: inks, x: x, y: y + lift, isFlipped: b.face < 0)
+        let pose = Pose(sprite: frame.sprite, inks: inks, x: x, y: y + lift, isFlipped: b.face < 0, margin: Puppet.margin)
         behind(&r, b, fight, pose, cast)
-        r.stamp(sprite, inks, x: pose.x, y: pose.y, isFlipped: pose.isFlipped)
-        if corner.isRaging, isUp { steam(&r, pose, tick) }
-        if fight.time - b.punchAt < 90 { fist(&r, b, pose, cast.color) }
-        if b.number == 0 { regalia(&r, corner, pose, isCrowned: fight.party == nil ? corner.hasCrown : wins) }
-        if isUp, b.health < 99.5 { health(&r, b, pose, cast.color) }
-        if !isUp, b.isGrounded { snore(&r, pose, Int(fight.clock / 600) + b.team * 3) }
+        r.stamp(pose.sprite, inks, x: pose.x - pose.margin, y: pose.y, isFlipped: pose.isFlipped)
+        if corner.isRaging { steam(&r, pose, tick) }
+        if fight.time < b.furyUntil || corner.isRaging { arcs(&r, pose, tick, corner.isRaging ? 0xFF8A7A : 0xFFF3D0) }
+        if b.number == 0 { regalia(&r, corner, pose, frame, isCrowned: fight.party == nil ? corner.hasCrown : wins) }
+        if b.health < 99.5 { health(&r, b, pose, cast.color) }
     }
 
     /// The colours it has now: paler for a sub-agent, red in a rage and white when hit.
@@ -133,20 +143,28 @@ struct ArenaPicture {
     /// beam under a lifted foe.
     private func behind(_ r: inout Raster, _ b: Fighter, _ fight: Fight, _ pose: Pose, _ cast: Cast) {
         let corner = fight.corners[b.team], tick = Int(fight.time / 90)
-        if hypot(b.vx, b.vy) > 95 { ghosts(&r, b, pose, cast.color) }
+        if hypot(b.vx, b.vy) > (fight.isWild(b) ? 30 : 95) { ghosts(&r, b, pose, cast.color) }
         if corner.hasAura, corner.isAwake { aura(&r, pose, tick) }
         let isLeader = b.number == 0 && corner.isAwake && fight.leader == b.team && fight.handover == nil
-        if isLeader || fight.ultra?.by === b { burn(&r, pose, cast, tick) }
+        if isLeader || fight.ultra?.by === b || fight.time < b.furyUntil { burn(&r, pose, cast.color, cast.shade, tick) }
+        if corner.isRaging, corner.isAwake { burn(&r, pose, 0xF0453A, 0x8A1C1C, tick + 4) }
         if let foe = b.move?.foe, b.move?.kind == .special, fight.style(b.team) == .pull { beam(&r, pose, from: Int(foe.y), tick) }
     }
 
     /// Where a sprite is stamped.
-    private struct Pose { let sprite: Sprite; let inks: Inks; let x, y: Int; let isFlipped: Bool }
+    private struct Pose {
+        let sprite: Sprite
+        let inks: Inks
+        /// The character's own corner; its sheet is wider by `margin` on both sides.
+        let x, y: Int
+        let isFlipped: Bool
+        let margin: Int
+    }
 
     private func ghosts(_ r: inout Raster, _ b: Fighter, _ pose: Pose, _ rgb: UInt32) {
         let inks = pose.inks.flat(rgb)
         for (i, at) in b.trail.dropFirst().prefix(4).enumerated() {
-            r.stamp(pose.sprite, inks, x: Int(at.x.rounded()), y: Int(at.y.rounded()), isFlipped: pose.isFlipped,
+            r.stamp(pose.sprite, inks, x: Int(at.x.rounded()) - pose.margin, y: Int(at.y.rounded()), isFlipped: pose.isFlipped,
                     alpha: 0.34 - Double(i) * 0.07)
         }
     }
@@ -155,18 +173,18 @@ struct ArenaPicture {
     private func aura(_ r: inout Raster, _ pose: Pose, _ tick: Int) {
         let inks = pose.inks.flat(0xFFD873), alpha = 0.6 + 0.3 * sin(Double(tick) * 0.45)
         for (dx, dy) in [(-1, 0), (1, 0), (0, 1), (0, -1)] {
-            r.stamp(pose.sprite, inks, x: pose.x + dx, y: pose.y + dy, isFlipped: pose.isFlipped, alpha: alpha)
+            r.stamp(pose.sprite, inks, x: pose.x - pose.margin + dx, y: pose.y + dy, isFlipped: pose.isFlipped, alpha: alpha)
         }
         let k = tick % 24
         r.dot(pose.x + (k * 5) % 15, pose.y + 2 + (k * 7) % 11, 0xFFF3D0)
     }
 
-    /// The day's leader smoulders like the boss it is.
-    private func burn(_ r: inout Raster, _ pose: Pose, _ cast: Cast, _ tick: Int) {
+    /// The day's leader smoulders like the boss it is; so does whoever is in a rage or a fury.
+    private func burn(_ r: inout Raster, _ pose: Pose, _ rgb: UInt32, _ shade: UInt32, _ tick: Int) {
         for k in 0..<14 {
             let rise = (tick + k * 5) % 11
             r.dot(Double(pose.x + (k * 5) % 14), Double(pose.y) + Double(rise) * 1.4 + Double(k % 3),
-                  rise > 7 ? cast.shade : k.isMultiple(of: 3) ? 0xFFF3D0 : cast.color)
+                  rise > 7 ? shade : k.isMultiple(of: 3) ? 0xFFF3D0 : rgb)
         }
     }
 
@@ -177,8 +195,15 @@ struct ArenaPicture {
         }
     }
 
-    private func fist(_ r: inout Raster, _ b: Fighter, _ pose: Pose, _ rgb: UInt32) {
-        for k in 0..<4 { for j in 0..<2 { r.dot(pose.x + (b.face > 0 ? 13 + k : -k), pose.y + 5 + j, k > 1 ? 0xF2EEE6 : rgb) } }
+    /// Small lightning that jumps around the body.
+    private func arcs(_ r: inout Raster, _ pose: Pose, _ tick: Int, _ rgb: UInt32) {
+        guard tick % 5 < 3 else { return }
+        var x = pose.x + (tick * 7) % 14, y = pose.y + 12
+        for k in 0..<7 {
+            r.dot(x, y, rgb)
+            x += (tick + k * 3) % 3 - 1
+            y -= 1 + (tick + k) % 2
+        }
     }
 
     private func beam(_ r: inout Raster, _ pose: Pose, from low: Int, _ tick: Int) {
@@ -187,77 +212,27 @@ struct ArenaPicture {
         }
     }
 
-    /// Yesterday's crown and last week's belt.
-    private func regalia(_ r: inout Raster, _ corner: Corner, _ pose: Pose, isCrowned: Bool) {
+    /// Yesterday's crown and last week's belt; asleep there is no frame to say where they go.
+    private func regalia(_ r: inout Raster, _ corner: Corner, _ pose: Pose, _ frame: Puppet.Frame?, isCrowned: Bool) {
+        func side(_ x: Int, _ width: Int) -> Int { pose.x + (pose.isFlipped ? ToolCharacter.width - x - width : x) }
         if isCrowned {
-            let left = corner.tool == "claude" ? (pose.isFlipped ? 0 : 7) : 4
-            r.stamp(Self.crown, Self.common, x: pose.x + left, y: pose.y + 12)
+            let crown = frame?.crown ?? Puppet.Crown(x: corner.tool == "claude" ? 7 : 4, y: 12)
+            r.stamp(Self.crown, Self.common, x: side(crown.x, Self.crown.width), y: pose.y + crown.y)
         }
         guard corner.hasBelt else { return }
-        let sprite = pose.sprite, row = sprite.height - 4
-        let lit = (0..<sprite.width).filter { pose.inks[sprite.cells[row * sprite.width + $0]] != nil }
-            .map { pose.isFlipped ? sprite.width - 1 - $0 : $0 }
-        guard let left = lit.min(), let right = lit.max() else { return }
-        for dx in left...right { r.dot(pose.x + dx, pose.y + 3, dx.isMultiple(of: 3) ? 0xFFE9A8 : Self.gold) }
-        let middle = pose.x + (left + right) / 2
-        for dx in 0...2 { for dy in 2...4 where dx != 1 || dy != 3 { r.dot(middle - 1 + dx, pose.y + dy, 0xFFE9A8) } }
-        r.dot(middle, pose.y + 3, 0xE0705A)
+        let belt = frame?.belt ?? Puppet.Belt(left: 3, right: 10, y: 3), width = belt.right - belt.left + 1
+        let left = side(belt.left, width), middle = left + width / 2, y = pose.y + belt.y
+        for dx in 0..<width { r.dot(left + dx, y, dx.isMultiple(of: 3) ? 0xFFE9A8 : Self.gold) }
+        for dx in -1...1 { for dy in -1...1 where dx != 0 || dy != 0 { r.dot(middle + dx, y + dy, 0xFFE9A8) } }
+        r.dot(middle, y, 0xE0705A)
     }
 
     private func health(_ r: inout Raster, _ b: Fighter, _ pose: Pose, _ rgb: UInt32) {
         let left = Int((b.health / 10).rounded(.up))
-        for k in 0..<10 { r.dot(pose.x + 2 + k, pose.y + 16, k < left ? (b.health <= 30 ? 0xE0705A : rgb) : 0x55565C) }
+        for k in 0..<10 { r.dot(pose.x + 2 + k, pose.y + 17, k < left ? (b.health <= 30 ? 0xE0705A : rgb) : 0x55565C) }
     }
 
-    // MARK: Power
-
-    private func power(_ r: inout Raster, _ u: Fight.Ultra, _ fight: Fight) {
-        let since = fight.time - u.start, rgb = fight.color(u.by.team), hot = Raster.mix(rgb, 0xFFFFFF, 0.55)
-        // The flicker comes from the time, so a frame drawn again is the same.
-        let flick = abs(sin(fight.time * 0.7))
-        func shell(_ d: Double, _ x: Int, _ y: Int) -> UInt32? {
-            d < 0.45 ? Self.white : d < 0.72 ? hot : (x * 7 + y * 5 + Int(fight.time / 40)) % 7 == 0 ? nil : rgb
-        }
-        switch fight.style(u.by.team) {
-        case .fire:
-            guard since < Fight.impact(.fire) else { return }
-            let k = max(0, (since - Fight.charge) / (Fight.impact(.fire) - Fight.charge)), q = k * k
-            let x = u.heart.x + (u.aim.x - u.heart.x) * q, y = u.heart.y + (u.aim.y - u.heart.y) * q
-            r.disc(x, y, 2 + min(1, since / 1000) * 9 + flick, shell)
-        case .beam:
-            if since < Fight.charge {
-                r.disc(u.heart.x, u.heart.y, 1 + since / 1000 * 5 + flick, shell)
-            } else if since < 1850 {
-                ray(&r, u, since, flick, shell)
-                r.disc(u.heart.x, u.heart.y, 8 + flick * 2, shell)
-            }
-        case .pull:
-            guard since < Fight.impact(.pull) else { return }
-            let radius = 2 + min(1, since / 1500) * 9
-            for arm in 0..<4 {
-                for k in 0..<34 {
-                    let a = Double(arm) * 1.57 + Double(k) * 0.13 - fight.time / 130, d = radius + Double(k) * 0.8
-                    r.dot(u.heart.x + cos(a) * d, u.heart.y + sin(a) * d * 0.72, k < 9 ? Self.white : k < 20 ? hot : rgb)
-                }
-            }
-            r.disc(u.heart.x, u.heart.y, radius) { d, _, _ in d > 0.82 ? 0xB48CF0 : 0x08080C }
-        }
-    }
-
-    /// Whole dots around the beam's line, each painted once.
-    private func ray(_ r: inout Raster, _ u: Fight.Ultra, _ since: Double, _ flick: Double, _ shell: (Double, Int, Int) -> UInt32?) {
-        let dx = u.aim.x - u.heart.x, dy = u.aim.y - u.heart.y, length = max(hypot(dx, dy), 1)
-        let far = (since - Fight.charge) * 1.2, half = (since > 1600 ? (1850 - since) / 250 : 1) * (6 + flick * 1.6)
-        guard half > 0 else { return }
-        for y in 0...Int(Fight.top) {
-            for x in 0..<Raster.columns {
-                let rx = Double(x) - u.heart.x, ry = Double(y) - u.heart.y, along = (rx * dx + ry * dy) / length
-                guard along >= 0, along <= far else { continue }
-                let off = abs(rx * dy - ry * dx) / length / half
-                if off <= 1, let rgb = shell(off, x, y) { r.dot(x, y, rgb) }
-            }
-        }
-    }
+    // MARK: Fire and sparks
 
     private func fire(_ r: inout Raster, _ pillar: Fight.Pillar, _ fight: Fight) {
         let k = (fight.time - pillar.start) / 600, half = 11 * (1 - k * 0.7), reach = Int(half.rounded(.up)), beat = Int(fight.time / 45)
@@ -270,7 +245,7 @@ struct ArenaPicture {
     }
 
     /// 0…1, the same for the same dot.
-    private static func noise(_ x: Int, _ y: Int) -> Double {
+    static func noise(_ x: Int, _ y: Int) -> Double {
         var h = UInt32(truncatingIfNeeded: x &* 374_761_393 &+ y &* 668_265_263)
         h = (h ^ (h >> 13)) &* 1_274_126_177
         return Double((h ^ (h >> 16)) & 0xFF) / 255
@@ -281,6 +256,7 @@ struct ArenaPicture {
             let isRocket = fight.style(m.from.team) == .beam, rgb = isRocket ? fight.color(m.from.team) : 0xE88A4A
             r.disc(m.x, m.y, isRocket ? 1.5 : 2.4) { d, _, _ in d < 0.5 ? Self.white : rgb }
         }
+        for smear in fight.smears { arc(&r, smear, fight.time) }
         for s in fight.sparks { r.dot(s.x, s.y, s.rgb) }
         for ring in fight.rings {
             let k = (fight.time - ring.start) / ring.length, radius = ring.radius * (1 - pow(1 - k, 3))
@@ -290,6 +266,8 @@ struct ArenaPicture {
                 r.dot(ring.x + cos(a) * radius, ring.y + sin(a) * radius, i.isMultiple(of: 4) ? 0xFFF3D0 : ring.rgb, alpha: 1 - k)
             }
         }
+        for star in fight.stars { self.star(&r, star, fight.time) }
+        for bolt in fight.bolts { self.bolt(&r, bolt, fight.clock) }
     }
 
     /// The leader's flame crosses over in an arc.

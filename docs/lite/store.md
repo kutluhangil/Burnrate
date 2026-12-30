@@ -9,7 +9,10 @@ the tools appear only where they say which logs the app reads; never in the name
 | SKU | `burnrate-lite` |
 | Category | Developer Tools (secondary: Utilities) |
 | Price | Free |
-| Age rating | 4+ (every answer "None") |
+| Age rating | 13+: "Cartoon or Fantasy Violence" is **Frequent** (the pixel fighters), every other answer "None" (guideline 2.3.6) |
+| Sign in with Apple | Not needed: the app has no account or login of any kind (guideline 4.8) |
+| Export compliance | Uses only the system's HTTPS |
+| Availability | Every country and region |
 | App Privacy | Data Not Collected |
 | Encryption | Exempt (`ITSAppUsesNonExemptEncryption` = false) |
 | Privacy policy | https://burnrate.kutluhangil.dev/lite/privacy.html |
@@ -35,6 +38,7 @@ It reads the logs that Claude Code, Codex, Antigravity, Gemini CLI and Copilot C
 • Tokens, estimated cost and active time for today, this week, this month, this year or all logs
 • Subscription limits of the last 5 hours and 7 days with their reset time, as your tools last recorded it, or an estimate from your plan for Claude
 • Your tools fight for the day: every blow is tokens they really used, sub-agents join in, and at midnight there is a winner
+• Six ultras, beams that clash, a rage near the limit; click a fighter to hit it or throw it across the arena
 • What each tool used and how long it was active
 • Four screens: colour, amber, green and ice
 • CPU and memory at a glance
@@ -67,6 +71,7 @@ Claude Code, Codex, Antigravity, Gemini CLI ve Copilot CLI'ın Mac'inde zaten tu
 • Bugün, bu hafta, bu ay, bu yıl ya da tüm loglar için token, tahmini maliyet ve etkin süre
 • Araçlarının son kaydettiği hâliyle 5 saatlik ve 7 günlük abonelik limitleri ve sıfırlanma saatleri; istersen Claude için planından tahmin
 • Araçların gün için dövüşür: her vuruş gerçekten kullandıkları token, alt ajanlar da katılır, gece yarısı kazanan belli olur
+• Altı ultra, çarpışan ışınlar, limite yaklaşınca öfke; dövüşçüye tıklayıp vur ya da tutup fırlat
 • Her aracın ne kullandığı ve ne kadar çalıştığı
 • Dört ekran: renkli, kehribar, yeşil ve buz
 • Bir bakışta CPU ve bellek
@@ -99,5 +104,7 @@ burnrate-lite-core is a helper inside the bundle that parses the logs. It runs o
 Network: one daily download of a public price list (models.dev) and, if euro or lira is chosen, exchange rates (frankfurter.dev). Nothing is sent about the user. It can be turned off in Settings.
 
 "Open at login" is off until the user turns it on (SMAppService). Keep Awake uses a public power assertion that is off at launch and released on quit.
+
+The fight is an animation of the usage numbers, not a game with goals, purchases or chance. Clicking or dragging a fighter only animates it and changes no number.
 
 Tool names are used only to say whose log format is read. The app contains none of their logos or mascots; the pixel characters are original.

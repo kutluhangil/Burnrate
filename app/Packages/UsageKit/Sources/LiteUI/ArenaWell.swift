@@ -10,6 +10,8 @@ struct ArenaWell: View {
     let now: Date
     let still: Bool
     var rehearsal = 0.0
+    /// How far the first read of the logs has come, while there is nothing to show yet.
+    var reading: Double?
     let savePicture: (Data, String) -> Void
     @State private var isOn = false
     @State private var replay = 0
@@ -19,7 +21,7 @@ struct ArenaWell: View {
     var body: some View {
         let standings = Standings(snapshot: store.snapshot, fighters: Standings.cast(board.limits.map(\.id)), period: prefs.period, at: now)
         VStack(spacing: 0) {
-            ScoreStrip(standings: standings, limits: board.limits)
+            ScoreStrip(standings: standings, limits: board.limits, isBlank: reading != nil)
             ZStack(alignment: .top) {
                 ArenaView(corners: standings.fighters.map { corner($0, standings) }, standings: standings, store: store, now: now,
                           still: still || reduceMotion, rehearsal: rehearsal, isShow: prefs.sampleData, replay: $replay,
@@ -27,7 +29,7 @@ struct ArenaWell: View {
                     .id(prefs.sampleData)
                 PennantRow(standings: standings, now: now) { replay += 1 }
             }
-            total
+            if let reading { progress(reading) } else { total }
         }
         .frame(width: ArenaView.size.width)
         .background(Ink.well)
@@ -45,7 +47,8 @@ struct ArenaWell: View {
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 20, style: .continuous) }
 
     private func corner(_ tool: String, _ standings: Standings) -> Corner {
-        let isAwake = store.cast.contains(tool), windows = board.limits.first { $0.id == tool }?.windows ?? []
+        // While the logs are read the fighters warm up: nobody throws a blow without tokens.
+        let isAwake = reading != nil || store.cast.contains(tool), windows = board.limits.first { $0.id == tool }?.windows ?? []
         let known = windows.filter { !LiteBoard.ToolLimit.isRefuted($0) }
         // An estimate can be wrong about the end, and a tool at work is not out.
         let isOut = !isAwake && known.contains { $0.source != .estimate && $0.usedPercent >= 100 }
@@ -79,8 +82,26 @@ struct ArenaWell: View {
         .help(prefs.measure == .cost ? L("at API prices") : "")
     }
 
+    /// In place of the total until the logs are read.
+    private func progress(_ share: Double) -> some View {
+        HStack(spacing: 8) {
+            PixelText(text: "\(Int(share * 100))%", pixel: 2.5)
+            Spacer(minLength: 0)
+            VStack(alignment: .trailing, spacing: 3) {
+                Text(L("Reading your logs")).foregroundStyle(Ink.text)
+                DotBar(lit: Int(share * 20), color: Ink.sun, count: 20, pitch: 6, dot: 4)
+            }
+            .font(.system(size: 10.5, weight: .semibold))
+            .lineLimit(1)
+        }
+        .padding(.horizontal, 12)
+        .frame(height: 36)
+        .help(L("The first time takes about a minute."))
+    }
+
     private var spoken: String {
-        "\(PeriodName.title(prefs.period)): \(money), " + L("\(tokens) tokens") + ", " + L("\(active) active") + "."
+        if reading != nil { return L("Reading your logs") }
+        return "\(PeriodName.title(prefs.period)): \(money), " + L("\(tokens) tokens") + ", " + L("\(active) active") + "."
     }
 
     private static var scanlines: some View {
@@ -103,6 +124,8 @@ private extension LiveSession {
 struct ScoreStrip: View {
     let standings: Standings
     let limits: [LiteBoard.ToolLimit]
+    /// Nothing is counted yet.
+    var isBlank = false
     private static let width = ArenaView.size.width
 
     var body: some View {
@@ -122,7 +145,7 @@ struct ScoreStrip: View {
         let limit = limits.first { $0.id == tool }, isBest = points > 0 && points == standings.points.max()
         return HStack(spacing: 5) {
             Rectangle().fill(LiteTools.color(tool)).frame(width: 5, height: 17)
-            PixelText(text: String(points), pixel: PixelText.fit(String(points), sizes: [2.1, 1.6, 1.3], width: 41),
+            PixelText(text: isBlank ? "-" : String(points), pixel: PixelText.fit(String(points), sizes: [2.1, 1.6, 1.3], width: 41),
                       color: isBest ? Ink.sun : Ink.text)
             Spacer(minLength: 0)
             if let limit { LimitReadout(limit: limit) }

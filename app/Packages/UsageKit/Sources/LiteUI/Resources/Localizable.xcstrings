@@ -171,6 +171,26 @@
         }
       }
     },
+    "BEAM CLASH": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IŞIN ÇARPIŞMASI"
+          }
+        }
+      }
+    },
+    "BLACK HOLE": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KARA DELİK"
+          }
+        }
+      }
+    },
     "Back": {
       "localizations": {
         "tr": {
@@ -307,6 +327,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "İzin ver'e tıkla, açılan pencerede .claude.json dosyasını seç, orada da İzin ver'e tıkla."
+          }
+        }
+      }
+    },
+    "Click a fighter to hit it, or pull it with the mouse and throw it. Try the sky and the moon too.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir dövüşçüye tıkla, vur; ya da fareyle tutup fırlat. Gökyüzünü ve ayı da dene."
           }
         }
       }
@@ -471,6 +501,16 @@
         }
       }
     },
+    "FURY!": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GAZAP!"
+          }
+        }
+      }
+    },
     "Folders": {
       "localizations": {
         "tr": {
@@ -521,6 +561,16 @@
         }
       }
     },
+    "HYPER BEAM": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HİPER IŞIN"
+          }
+        }
+      }
+    },
     "Hardest blow: %@, %@": {
       "localizations": {
         "tr": {
@@ -551,6 +601,16 @@
         }
       }
     },
+    "INFERNO": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CEHENNEM TOPU"
+          }
+        }
+      }
+    },
     "Ice": {
       "localizations": {
         "tr": {
@@ -567,6 +627,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yazdıklarını ya da yanıtları asla saklamaz, hiçbir şey Mac'inden çıkmaz."
+          }
+        }
+      }
+    },
+    "Join in if you like": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İstersen sen de katıl"
           }
         }
       }
@@ -617,6 +687,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Örnek veriyle gez"
+          }
+        }
+      }
+    },
+    "METEOR": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "METEOR"
           }
         }
       }
@@ -731,6 +811,16 @@
         }
       }
     },
+    "ORBITAL STRIKE": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YÖRÜNGE VURUŞU"
+          }
+        }
+      }
+    },
     "Open at login": {
       "localizations": {
         "tr": {
@@ -841,6 +931,16 @@
         }
       }
     },
+    "RAGE": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ÖFKE"
+          }
+        }
+      }
+    },
     "Read the real limits…": {
       "localizations": {
         "tr": {
@@ -857,6 +957,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Loglar okunuyor, %@"
+          }
+        }
+      }
+    },
+    "Reading your logs": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loglar okunuyor"
           }
         }
       }
@@ -991,6 +1101,16 @@
         }
       }
     },
+    "TIME STOP": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ZAMAN DURDU"
+          }
+        }
+      }
+    },
     "That folder has no logs. Choose %@.": {
       "localizations": {
         "tr": {
@@ -1041,6 +1161,16 @@
         }
       }
     },
+    "The bar at the bottom fills with tokens; a full one brings an ultra.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alttaki çubuk token'larla dolar; dolunca ultra gelir."
+          }
+        }
+      }
+    },
     "The crown is yesterday's winner's, the belt last week's.": {
       "localizations": {
         "tr": {
@@ -1051,12 +1181,32 @@
         }
       }
     },
+    "The fight plays itself while you code. Your clicks only add to the fun: nobody loses health and nobody scores.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sen kod yazdıkça dövüş kendi kendine sürer. Tıklamaların yalnız eğlence: kimse can kaybetmez, kimse puan almaz."
+          }
+        }
+      }
+    },
     "The file could not be opened. Allow it again.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Dosya açılamadı. Yeniden izin ver."
+          }
+        }
+      }
+    },
+    "The first time takes about a minute.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İlk okuma yaklaşık bir dakika sürer."
           }
         }
       }

@@ -79,6 +79,21 @@ struct ArenaScoreTests {
                                                            combo: .init(tool: "claude", value: 2)))
     }
 
+    @Test func untilTheFirstReadThereIsProgressInsteadOfZeros() throws {
+        let store = LiteStore()
+        #expect(store.blankProgress == 0)
+        store.handle(.snapshot(try Self.snapshot([:], at: "2026-12-03T10:00:00+03:00", state: "scanning")))
+        #expect(store.blankProgress == 1)
+        // With numbers from the last run there is something to show.
+        store.handle(.snapshot(try Self.snapshot(["2026-12-03": ["claude": 5]], at: "2026-12-03T10:00:00+03:00", state: "scanning")))
+        #expect(store.blankProgress == nil && store.scanProgress == 1)
+        store.handle(.snapshot(try Self.snapshot([:], at: "2026-12-03T10:00:00+03:00")))
+        #expect(store.blankProgress == nil)
+        let sample = LiteStore()
+        sample.rehearse(SampleData.events())
+        #expect(sample.blankProgress == nil)
+    }
+
     @Test func aLimitThatStartsOverRisesOnce() throws {
         var referee = Referee()
         func read(_ time: String, _ session: Double) throws -> [Referee.Call] {
@@ -173,6 +188,103 @@ struct FightTests {
             if let u = fight.ultra { starts.insert(u.start) }
         }
         #expect((1...3).contains(starts.count))
+    }
+
+    @Test func smallBlowsFillTheStoreForAnUltra() {
+        let fight = Fight(seed: 11)
+        fight.update(corners: Self.corners(), leader: nil, lava: 0)
+        for _ in 0..<60 where fight.ultra == nil {
+            fight.blow(team: 1, tokens: 200_000)
+            Self.play(fight, seconds: 1.5)
+        }
+        #expect(fight.ultra != nil && fight.energy[1] < 0.2)
+    }
+
+    /// Every ultra from its charge to its end, also when two beams meet.
+    @Test func everyUltraLandsAndEnds() {
+        var seen: Set<Skill> = [], clashes = 0
+        for seed in 1...40 {
+            let fight = Fight(seed: UInt64(seed)), team = seed % 3
+            fight.update(corners: Self.corners(), leader: nil, lava: 0)
+            fight.energy = [0.5, 0.5, 0.5]
+            fight.blow(team: team, tokens: 9_000_000)
+            for _ in 0..<60 where fight.ultra == nil { fight.step(40) }
+            guard let u = fight.ultra else { continue }
+            seen.insert(u.skill)
+            clashes += u.isClash ? 1 : 0
+            let place = ArenaPicture(place: ArenaPlace(ground: .volcano, light: .moon))
+            var wasHurt = false
+            for _ in 0..<160 where fight.ultra != nil {
+                fight.step(40)
+                wasHurt = wasHurt || u.foe.isDown || u.foe.health < 100
+                if seed < 13 { _ = place.frame(of: fight) }
+            }
+            #expect(fight.ultra == nil && wasHurt, "\(u.skill) \(seed)")
+        }
+        #expect(seen.count == Skill.allCases.count && clashes > 0)
+    }
+
+    @Test func aLimitNearlyGoneTurnsTheTeamRed() {
+        let fight = Fight(seed: 4)
+        var corners = Self.corners()
+        fight.update(corners: corners, leader: nil, lava: 0)
+        corners[1].isRaging = true
+        fight.update(corners: corners, leader: nil, lava: 0)
+        #expect(fight.cry?.shout == .rage && fight.cry?.team == 1)
+        Self.play(fight, seconds: 2)
+        #expect(fight.cry == nil)
+    }
+
+    // MARK: The mouse
+
+    @Test func aPlaceOnTheScreenIsTheDotDrawnThere() {
+        let floor = ArenaView.dot(CGPoint(x: 0, y: ArenaView.size.height - Double(Raster.floor) * 3))
+        #expect(floor.x == 0 && abs(floor.y) < 1)
+        let corner = ArenaView.dot(CGPoint(x: ArenaView.size.width, y: 0))
+        #expect(abs(corner.x - Fight.width) < 2 && abs(corner.y - Fight.top) < 2)
+    }
+
+    @Test func clicksHitWithoutHurtingAndTheFifthIsAnswered() throws {
+        let fight = Fight(seed: 6)
+        fight.update(corners: Self.corners(false), leader: nil, lava: 0)
+        fight.step(40)
+        let b = try #require(fight.head(1))
+        for _ in 0..<Fight.patience {
+            #expect(fight.fighter(at: b.center.x, b.center.y) === b)
+            fight.poke(b.center.x - 2, b.center.y - 1)
+            #expect(fight.isBusy)
+            Self.play(fight, seconds: 0.2)
+        }
+        #expect(b.revenge != nil)
+        Self.play(fight, seconds: 1)
+        #expect(fight.glass != nil && b.revenge == nil)
+        // Nobody was hurt, nothing was scored, and the arena goes back to sleep.
+        Self.play(fight, seconds: 12)
+        #expect(fight.fighters.allSatisfy { $0.health == 100 } && fight.numbers.isEmpty && !fight.isBusy)
+    }
+
+    @Test func aThrownFighterKnocksOverAnother() throws {
+        let fight = Fight(seed: 6)
+        fight.update(corners: Self.corners(false), leader: nil, lava: 0)
+        fight.step(40)
+        let b = try #require(fight.head(0)), foe = try #require(fight.head(1))
+        #expect(fight.grab(b.center.x, b.center.y) && !fight.grab(60, 60))
+        fight.carry(to: foe.center.x - 24, 12)
+        fight.step(40)
+        #expect(b.isHeld && abs(b.y - 4) < 1)
+        fight.release(900, 0)
+        Self.play(fight, seconds: 0.6)
+        #expect(!b.isHeld && foe.hurtAt > 0 && foe.health == 100)
+    }
+
+    @Test func lightningStrikesWhereNobodyStands() {
+        let fight = Fight(seed: 6)
+        fight.update(corners: Self.corners(false), leader: nil, lava: 0)
+        fight.step(40)
+        fight.poke(20, 60)
+        #expect(fight.bolts.first?.y == 19)
+        Self.play(fight, seconds: 15)
+        #expect(!fight.isBusy)
     }
 
     @Test func aUsedUpLimitLiesDownUntilItRises() throws {

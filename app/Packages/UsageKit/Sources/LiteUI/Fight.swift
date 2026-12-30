@@ -17,7 +17,23 @@ final class Fight {
     struct Spark { var x, y, vx, vy: Double; let rgb: UInt32; var life: Double; let weight: Double }
     struct Ring { let x, y, radius: Double; let rgb: UInt32; let start, length: Double }
     struct Number { let x, y: Double; let team: Int; let text: String; let pixel, start, length: Double }
+    /// The arc a fist or a foot leaves behind.
+    struct Smear { let x, y, face: Double; let act: Act; let start: Double }
+    /// A star where a hit lands.
+    struct Star { let x, y, size, start: Double }
+    /// A bolt from the sky; its start is on the wall clock, like the glass's.
+    struct Bolt { let x, y: Double; let seed: Int; let start: Double }
+    /// Where a fighter hit the screen's glass.
+    struct Crack { let x, y: Double; let start: Double }
+    /// What a great blow left in the floor.
+    struct Scar { let x, half, start: Double }
+    /// Words across the arena.
+    struct Cry { let shout: Shout; let team: Int; let start: Double }
+    enum Shout: Equatable { case ultra(Skill), clash, rage }
     struct Ultra {
+        let skill: Skill
+        /// Both beams meet.
+        let isClash: Bool
         let by: Fighter
         let foe: Fighter
         let tokens: Int64
@@ -25,13 +41,20 @@ final class Fight {
         var aim: (x: Double, y: Double)
         var heart: (x: Double, y: Double)
         var hasHit = false
+        var count = 0
+        /// The cuts of a stopped moment.
+        var cuts: [Cut] = []
     }
+    struct Cut { let x0, y0, x1, y1: Double }
     struct Pillar { let x, start: Double }
     /// The flame on its way from the old leader to the new one; `start` is on the wall clock.
     struct Handover { let from, to: Int; let start: Double }
     /// The day's end; the winner may be a tool that is not in the arena today.
     struct Party { let team: Int?; let until: Double }
 
+    static let scarLength = 14_000.0
+    static let glassLength = 2400.0
+    static let cryLength = 1000.0
     static let handoverLength = 1500.0
     static let partyLength = 12_000.0
 
@@ -45,6 +68,14 @@ final class Fight {
     var sparks: [Spark] = []
     var rings: [Ring] = []
     var numbers: [Number] = []
+    var smears: [Smear] = []
+    var stars: [Star] = []
+    var bolts: [Bolt] = []
+    var scars: [Scar] = []
+    var glass: Crack?
+    var cry: Cry?
+    /// Each tool's store for its next ultra, 0…1, filled by the tokens it throws.
+    var energy: [Double] = []
     var ultra: Ultra?
     var lastUltra = -1e9
     var pillar: Pillar?
@@ -56,6 +87,9 @@ final class Fight {
     private(set) var clock = 0.0
     var shake = 0.0
     var heldUntil = 0.0
+    /// Until then, on the wall clock, everything moves slowly.
+    var slowUntil = 0.0
+    var pokedAt = -1e9
     var flashAt = -1e9
     var dice: Dice
     /// Throws blows of its own, for the sample data and pictures.
@@ -69,8 +103,12 @@ final class Fight {
     /// Whether anything moves; at rest a frame now and then is enough.
     var isBusy: Bool {
         corners.contains(where: \.isAwake) || party != nil || handover != nil || ultra != nil || !shots.isEmpty || !sparks.isEmpty
-            || !rings.isEmpty || !numbers.isEmpty
-            || fighters.contains { $0.owed > 0 || !$0.isGrounded || ($0.isDown && !corners[$0.team].isOut) }
+            || !rings.isEmpty || !numbers.isEmpty || !bolts.isEmpty || glass != nil || cry != nil
+            || fighters.contains(where: isStirring)
+    }
+
+    private func isStirring(_ b: Fighter) -> Bool {
+        b.owed > 0 || b.isHeld || b.revenge != nil || time < b.wokenUntil || !b.isGrounded || (b.isDown && !corners[b.team].isOut)
     }
 
     func style(_ team: Int) -> FightStyle { .of(corners[team].tool) }
@@ -87,11 +125,14 @@ final class Fight {
             fighters = []
             shots = []
             ultra = nil
+            energy = Array(repeating: 0, count: next.count)
         }
+        let angered = isFirst ? [] : next.indices.filter { next[$0].isRaging && next[$0].isAwake && !corners[$0].isRaging }
         corners = next
         self.leader = leader
         self.lava = lava
         muster(isFirst: isFirst)
+        angered.forEach(transform)
     }
 
     private func muster(isFirst: Bool) {
@@ -130,16 +171,27 @@ final class Fight {
         if let h = handover, clock > h.start + Self.handoverLength { land(h) }
         // A heavy blow holds the picture for a moment.
         guard clock >= heldUntil else { return }
-        let slow = handover == nil ? dt : dt * 0.3
+        let slow = handover != nil ? dt * 0.3 : clock < slowUntil ? dt * 0.35 : dt
         time += slow
         stepUltra()
-        let isCharging = ultra.map { time - $0.start < 1000 } ?? false
-        for b in fighters { step(b, isCharging && b !== ultra?.by ? slow * 0.22 : slow) }
+        for b in fighters { step(b, isSlowed(b) ? slow * 0.22 : slow) }
         stepShots(slow)
         stepSparks(slow)
         rings.removeAll { time - $0.start >= $0.length }
         numbers.removeAll { time - $0.start >= $0.length }
         if let p = pillar, time - p.start > 600 { pillar = nil }
+        smears.removeAll { time - $0.start > 130 }
+        stars.removeAll { time - $0.start > 150 }
+        scars.removeAll { time - $0.start > Self.scarLength }
+        bolts.removeAll { clock - $0.start > 260 }
+        if let c = cry, clock - c.start > Self.cryLength { cry = nil }
+        if let g = glass, clock - g.start > Self.glassLength { glass = nil }
+    }
+
+    /// While an ultra charges, everyone but its own side is all but still.
+    private func isSlowed(_ b: Fighter) -> Bool {
+        guard let u = ultra, time - u.start < Self.charge else { return false }
+        return b.team != u.by.team && !(u.isClash && b === u.foe)
     }
 
     private func stepSparks(_ dt: Double) {
@@ -156,144 +208,6 @@ final class Fight {
         }
         sparks.removeAll { $0.life <= 0 }
     }
-
-    private func step(_ b: Fighter, _ dt: Double) {
-        let corner = corners[b.team], isAwake = corner.isAwake || b.owed > 0
-        if corner.isOut, party == nil {
-            b.downUntil = time + 400
-            b.move = nil
-        }
-        if party == nil, let until = b.downUntil, time > until { drop(b) }
-        let isReady = isAwake && !b.isDown && party == nil && time > b.stunUntil
-        if isReady {
-            if let move = b.move {
-                if move.kind != .ultra { perform(b, move) }
-            } else if time > b.nextBlow, let tokens = takeBlow(b) {
-                attack(b, tokens)
-            } else {
-                wander(b, dt)
-            }
-        }
-        if b.health < 100, !b.isDown { b.health = min(100, b.health + dt * 0.002) }
-        fall(b, dt, isReady: isReady)
-        b.trail.insert((b.x, b.y), at: 0)
-        if b.trail.count > 6 { b.trail.removeLast() }
-    }
-
-    /// What it throws next, if anything is due.
-    private func takeBlow(_ b: Fighter) -> Int64? {
-        let rage = corners[b.team].isRaging ? 0.5 : 1
-        if b.owed > 0 {
-            b.nextBlow = time + dice.roll(700, 1500) * rage
-            defer { b.owed = 0 }
-            return b.owed
-        }
-        guard isShow else { return nil }
-        b.nextBlow = time + dice.roll(1100, 3100) * rage
-        let luck = dice.roll()
-        return Int64(luck < 0.1 ? dice.roll(8e5, 15e5) : luck < 0.42 ? dice.roll(2.5e5, 6.5e5) : dice.roll(5e4, 2.3e5))
-    }
-
-    /// Back into the arena from above.
-    private func drop(_ b: Fighter) {
-        b.downUntil = nil
-        b.health = 100
-        b.x = dice.roll(22, 88)
-        b.y = 68
-        b.vx = 0
-        b.vy = -150
-        b.stunUntil = time + 500
-        b.isSlammed = true
-        b.nextBlow = time + 900
-    }
-
-    /// Gravity, rocks, floor and walls.
-    private func fall(_ b: Fighter, _ dt: Double, isReady: Bool) {
-        let s = dt / 1000
-        let isFlying = time < b.floatUntil || (style(b.team) == .pull && isReady)
-        if !isFlying { b.vy -= 190 * s }
-        let was = b.y
-        b.x += b.vx * s
-        b.y += b.vy * s
-        b.isGrounded = false
-        if b.vy <= 0, !isFlying, !b.isSlammed,
-           let rock = Self.rocks.first(where: { was >= $0.top - 0.01 && b.y <= $0.top && b.x + 10 > $0.left && b.x + 4 < $0.right }) {
-            b.y = rock.top
-            b.vy = 0
-            b.isGrounded = true
-        }
-        if b.y <= ground { touchDown(b, isReady: isReady) }
-        if b.x < 1 || b.x > Self.width - 15 {
-            if abs(b.vx) > 70 {
-                burst(b.x < 1 ? 1 : Self.width - 1, b.center.y, 9, 0x8E9196, 10)
-                jolt(3)
-            }
-            b.x = min(max(b.x, 1), Self.width - 15)
-            b.vx *= -0.5
-        }
-        // Only whoever drops in is higher: the flags are up there.
-        if b.y > Self.ceiling, b.vy > 0 {
-            b.y = Self.ceiling
-            b.vy = 0
-        }
-        if b.isGrounded, !isReady || time < b.stunUntil { b.vx *= pow(0.8, dt / 40) }
-    }
-
-    /// Sleepers and the fallen float on the lava.
-    private var ground: Double { max(0, lava - 2) }
-
-    private func touchDown(_ b: Fighter, isReady: Bool) {
-        if b.vy < -110 {
-            burst(b.center.x, ground, b.isSlammed ? 18 : 9, lava > 1 ? 0xE88A4A : 0x8E9196, b.isSlammed ? 24 : 8)
-            jolt(b.isSlammed ? 6 : 2, hold: b.isSlammed ? 60 : 0)
-        }
-        b.y = ground
-        b.vy = time < b.stunUntil && b.vy < -90 ? -b.vy * 0.35 : 0
-        b.isSlammed = false
-        if lava > 1, isReady {
-            // Nobody stands in lava.
-            b.vy = 95
-            for k in 0..<6 {
-                spark(b.center.x, ground + 1, (Double(k) - 2.5) * 16, dice.roll(30, 70),
-                      k.isMultiple(of: 2) ? 0xFFD27A : 0xE0705A, 380, 120)
-            }
-        }
-        b.isGrounded = b.vy == 0
-    }
-
-    /// Between blows nobody stands still: chase, leap, circle and trade parries that cost nothing.
-    private func wander(_ b: Fighter, _ dt: Double) {
-        let isFloating = style(b.team) == .pull, pace = corners[b.team].isRaging ? 1.5 : 1.0
-        if b.eye == nil || b.eye?.isGone == true || b.eye?.isDown == true || time > b.thinkAt {
-            b.eye = pick(for: b)
-            b.thinkAt = time + dice.roll(350, 1050) / pace
-            b.side = dice.chance(0.5) ? -1 : 1
-            b.gap = dice.roll(10, 32)
-            b.high = dice.roll(8, 44)
-            if b.isGrounded, !isFloating, dice.chance(0.75) {
-                b.vy = dice.roll(75, 122)
-                for k in 0..<4 { spark(b.center.x, b.y, (Double(k) - 1.5) * 14, 8, 0x6A6D75, 260) }
-            }
-        }
-        guard let foe = b.eye else {
-            b.vx *= 0.8
-            if isFloating { b.vy = (4 + sin(time / 300) * 2 - b.y) * 4 }
-            return
-        }
-        let goal = min(max(foe.x + b.side * b.gap, 8), Self.width - 22), pull = min(1, dt / 90), most = 75 * pace
-        b.vx += (min(max((goal - b.x) * 5, -most), most) - b.vx) * pull
-        if isFloating { b.vy += (min(max((b.high - b.y) * 4, -60), 60) - b.vy) * pull }
-        b.face = foe.x >= b.x ? 1 : -1
-        if b.distance(to: foe) < 13, time > b.nextParry, corners[foe.team].isAwake { parry(b, foe) }
-    }
-
-    /// Whom it goes for: mostly the nearest, and rather someone awake.
-    func pick(for b: Fighter) -> Fighter? {
-        let all = foes(of: b), awake = all.filter { corners[$0.team].isAwake }
-        let pool = (!awake.isEmpty && dice.chance(0.8) ? awake : all).sorted { $0.distance(to: b) < $1.distance(to: b) }
-        return dice.chance(0.6) ? pool.first : pool.randomElement(using: &dice)
-    }
-
 }
 
 // MARK: Sparks and shakes

@@ -29,17 +29,17 @@ struct LiteRenders {
              title: ["en": "Watch your\ntokens fight", "tr": "Tokenların\ndövüşüyor"],
              line: ["en": "Every blow is real usage. The tool with the most tokens wins the day.",
                     "tr": "Her vuruş gerçek kullanım. En çok token kullanan araç günü kazanır."],
-             hour: 10, thisHour: 1.2, rehearsal: 9),
+             hour: 10, thisHour: 1.2, rehearsal: 25),
         Shot(file: "2-limits",
              title: ["en": "Limits, spend\nand time", "tr": "Limit, harcama\nve süre"],
              line: ["en": "Today, this week or everything in the logs, in dollars, euros or lira.",
                     "tr": "Bugün, bu hafta ya da loglardaki her şey; dolar, euro ya da lira."],
-             hour: 15, thisHour: 7.1, period: "week", rehearsal: 16),
+             hour: 15, thisHour: 7.1, period: "week", rehearsal: 34),
         Shot(file: "3-phosphor",
              title: ["en": "Pick your\nphosphor", "tr": "Fosforunu\nseç"],
              line: ["en": "Colour, amber, green or ice. Click the cup and the Mac stays awake while agents work.",
                     "tr": "Renkli, kehribar, yeşil ya da buz. Fincana tıkla, araçlar çalışırken Mac uyumasın."],
-             hour: 22, thisHour: 0, tokens: true, awake: true, screen: .green, rehearsal: 5),
+             hour: 22, thisHour: 0, tokens: true, awake: true, screen: .green, rehearsal: 24),
     ]
 
     @Test func rendersScreenshots() throws {

@@ -23,6 +23,10 @@ struct ArenaPlace: Equatable {
         }
     }
 
+    /// The sun or the moon.
+    static let light = Lamp(x: 95, y: 50, radius: 10)
+    struct Lamp { let x, y, radius: Double }
+
     /// Rows of lava over the floor: none until 23:00, then up to six at midnight.
     static func lava(at now: Date, calendar: Calendar = .current) -> Double {
         let time = calendar.dateComponents([.hour, .minute], from: now)
@@ -77,15 +81,15 @@ struct ArenaPlace: Equatable {
         }
         switch light {
         case .sun:
-            r.disc(95, 50, 13) { d, _, _ in d > 0.78 ? 0x4A4232 : nil }
-            r.disc(95, 50, 9) { d, _, _ in d > 0.7 ? 0xB08A4A : 0xD0A75A }
+            r.disc(Self.light.x, Self.light.y, 13) { d, _, _ in d > 0.78 ? 0x4A4232 : nil }
+            r.disc(Self.light.x, Self.light.y, 9) { d, _, _ in d > 0.7 ? 0xB08A4A : 0xD0A75A }
         case .moon: moon(&r, 0x4C4A52, 0x3A3940)
         case .redMoon: moon(&r, 0xA8443A, 0x7C2E2A)
         }
     }
 
     private func moon(_ r: inout Raster, _ rgb: UInt32, _ crater: UInt32) {
-        r.disc(95, 50, 10) { _, dx, dy in
+        r.disc(Self.light.x, Self.light.y, Self.light.radius) { _, dx, dy in
             (dx + 3) * (dx + 3) + (dy - 2) * (dy - 2) < 7 || (dx - 4) * (dx - 4) + (dy + 4) * (dy + 4) < 4 ? crater : rgb
         }
     }

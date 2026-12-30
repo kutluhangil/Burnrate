@@ -58,7 +58,7 @@ public struct LitePanel: View {
                 LiteHeader(store: store, prefs: prefs, hasFolders: hasSource, now: now)
                 PeriodTabs(period: $prefs.period)
                 ArenaWell(board: board, store: store, prefs: prefs, now: now, still: isStill, rehearsal: rehearsal,
-                          savePicture: actions.savePicture)
+                          reading: hasSource ? store.blankProgress : nil, savePicture: actions.savePicture)
                 if hasSource, !board.limits.isEmpty {
                     LimitNotes(limits: board.limits, prefs: prefs, now: now,
                                readClaudeLimits: canAskLimits ? actions.readClaudeLimits : nil)

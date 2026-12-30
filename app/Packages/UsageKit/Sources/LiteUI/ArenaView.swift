@@ -27,6 +27,9 @@ struct ArenaView: View {
     @State private var frame = 0
     @State private var ceremony: Ceremony?
     @State private var roundAt: Double?
+    /// Raised to wake the loop when the mouse stirs a sleeping arena.
+    @State private var pulse = 0
+    @State private var isDragging = false
     @Environment(\.locale) private var locale
 
     init(corners: [Corner], standings: Standings, store: LiteStore, now: Date, still: Bool, rehearsal: Double, isShow: Bool,
@@ -55,6 +58,8 @@ struct ArenaView: View {
             draw(&context)
         }
         .frame(width: Self.size.width, height: Self.size.height)
+        .contentShape(Rectangle())
+        .gesture(mouse, isEnabled: !still)
         .overlay(alignment: .top) {
             if let ceremony {
                 CeremonyBanner(ceremony: ceremony) { save(ceremony) }
@@ -68,7 +73,7 @@ struct ArenaView: View {
         .onChange(of: Course(corners, Self.leader(standings), now)) { follow() }
         .onChange(of: store.calls) { answer() }
         .onChange(of: replay) { if let c = store.ceremony(standings) { celebrate(c) } }
-        .task { await run() }
+        .task(id: pulse) { await run() }
     }
 
     /// A change of these must reach the fight.
@@ -91,6 +96,37 @@ struct ArenaView: View {
             if ceremony != nil, fight.party == nil { withAnimation(.easeIn(duration: 0.2)) { ceremony = nil } }
             frame &+= 1
         }
+    }
+
+    // MARK: The mouse
+
+    /// A click hits; pulling a fighter picks it up, and letting go throws it.
+    private var mouse: some Gesture {
+        DragGesture(minimumDistance: 0)
+            .onChanged { value in
+                let at = Self.dot(value.location)
+                if isDragging { return fight.carry(to: at.x, at.y) }
+                guard hypot(value.translation.width, value.translation.height) > 6 else { return }
+                let from = Self.dot(value.startLocation)
+                isDragging = fight.grab(from.x, from.y)
+                if isDragging { stir() }
+            }
+            .onEnded { value in
+                if isDragging {
+                    fight.release(value.velocity.width / Self.pitch, -value.velocity.height / Self.pitch)
+                } else {
+                    let at = Self.dot(value.location)
+                    fight.poke(at.x, at.y)
+                }
+                isDragging = false
+                stir()
+            }
+    }
+
+    /// Answers the mouse at once, also when the loop is taking its long breaths.
+    private func stir() {
+        frame &+= 1
+        pulse &+= 1
     }
 
     private func enter() {
@@ -161,12 +197,18 @@ struct ArenaView: View {
         context.fill(Self.gaps, with: .color(Ink.well))
         numbers(context)
         combos(context)
+        if let cry = fight.cry { shout(context, cry, fight.clock - cry.start) }
         if let roundAt { lastRound(context, fight.clock - roundAt) }
     }
 
     /// A place in the arena on the screen.
     private static func point(_ x: Double, _ y: Double) -> CGPoint {
         CGPoint(x: x * pitch, y: CGFloat(Raster.rows - Raster.floor) * pitch - y * pitch)
+    }
+
+    /// The dot under a place on the screen.
+    static func dot(_ p: CGPoint) -> CGPoint {
+        CGPoint(x: p.x / pitch, y: CGFloat(Raster.rows - Raster.floor) - p.y / pitch)
     }
 
     private func numbers(_ context: GraphicsContext) {
@@ -199,6 +241,30 @@ struct ArenaView: View {
         context.fill(path, with: .color(Color(rgb: rgb)))
     }
 
+    /// A band tears open under the flags with the blow's name on it.
+    private func shout(_ context: GraphicsContext, _ cry: Fight.Cry, _ since: Double) {
+        let open = min(1, since / 110) * min(1, max(0, (Fight.cryLength - since) / 160)), height = 34 * open
+        guard open > 0 else { return }
+        let rgb = cry.shout == .rage ? 0xE0202A : fight.color(cry.team), middle = 46.0
+        let band = CGRect(x: 0, y: middle - height / 2, width: Self.size.width, height: height)
+        var layer = context
+        layer.clip(to: Path(band))
+        layer.fill(Path(band), with: .color(Color(rgb: 0x111114)))
+        var streaks = Path()
+        for i in 0..<16 {
+            let far = (since * 0.9 + Double(i * 71)).truncatingRemainder(dividingBy: band.width + 100)
+            streaks.addRect(CGRect(x: band.width - far, y: middle - 17 + Double(i * 5 % 34), width: 40 + Double(i * 37 % 60), height: 1.5))
+        }
+        layer.fill(streaks, with: .color(Color(rgb: rgb).opacity(0.55)))
+        for y in [band.minY, band.maxY - 2] {
+            layer.fill(Path(CGRect(x: 0, y: y, width: band.width, height: 2)), with: .color(Color(rgb: rgb)))
+        }
+        let text = cry.shout.name, pixel = PixelText.fit(text, sizes: [3.2, 2.8, 2.4, 2], width: 330)
+        let slide = pow(1 - min(1, since / 200), 2) * 160
+        write(text, pixel, at: CGPoint(x: Self.size.width / 2 + slide, y: middle + 3.5 * pixel),
+              rgb: Raster.mix(rgb, 0xFFFFFF, 0.6), in: layer)
+    }
+
     /// It falls into the middle, bounces, stays a moment and goes.
     private func lastRound(_ context: GraphicsContext, _ since: Double) {
         guard since < Self.roundLength else { return }
@@ -207,5 +273,21 @@ struct ArenaView: View {
         var layer = context
         layer.opacity = min(1, (Self.roundLength - since) / 400)
         write(text, pixel, at: CGPoint(x: Self.size.width / 2, y: 112 - 130 * height), rgb: 0xF0806A, in: layer)
+    }
+}
+
+extension Fight.Shout {
+    /// As the arena writes it, in the dot font's capitals.
+    var name: String {
+        switch self {
+        case .clash: L("BEAM CLASH")
+        case .rage: L("RAGE")
+        case .ultra(.inferno): L("INFERNO")
+        case .ultra(.meteor): L("METEOR")
+        case .ultra(.hyperBeam): L("HYPER BEAM")
+        case .ultra(.orbitalStrike): L("ORBITAL STRIKE")
+        case .ultra(.blackHole): L("BLACK HOLE")
+        case .ultra(.timeStop): L("TIME STOP")
+        }
     }
 }
