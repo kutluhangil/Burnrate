@@ -65,6 +65,7 @@ targets:
         product: LiteUI
       - package: MacMonitor
         product: MacVitals
+      - target: BurnrateLiteWidget
     postBuildScripts:
       - name: Build burnrate-lite-core
         script: "\"$SRCROOT/../scripts/build-core.sh\" lite"
@@ -88,3 +89,30 @@ targets:
         CURRENT_PROJECT_VERSION: 1
         CODE_SIGN_ENTITLEMENTS: Lite/BurnrateLite.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  # Reads only the score and the limits that the app leaves in the folder the two share.
+  BurnrateLiteWidget:
+    type: app-extension
+    platform: macOS
+    sources:
+      - Lite/Widget
+      - path: Lite/Resources/PrivacyInfo.xcprivacy
+    dependencies:
+      - package: UsageKit
+        product: LiteUI
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    info:
+      path: Lite/Widget/Info.plist
+      properties:
+        CFBundleDisplayName: Burnrate Lite
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, tr]
+        NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.kutluhangil.BurnrateLite.Widget
+        PRODUCT_NAME: Burnrate Lite Widget
+        MARKETING_VERSION: 1.0.0
+        CURRENT_PROJECT_VERSION: 1
+        CODE_SIGN_ENTITLEMENTS: Lite/Widget/Widget.entitlements

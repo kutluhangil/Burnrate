@@ -27,6 +27,21 @@ public struct LimitCard: Sendable, Equatable, Identifiable {
 
     public var id: String { "\(provider)/\(window)" }
 
+    public init(provider: String, window: String, label: String, usedPercent: Double, resetsAt: Date?, source: Source,
+                pace: Snapshot.Pace?, plan: String?, minutes: Int? = nil, observedAt: Date? = nil, spend: [Snapshot.WindowSpend] = []) {
+        self.provider = provider
+        self.window = window
+        self.label = label
+        self.usedPercent = usedPercent
+        self.resetsAt = resetsAt
+        self.source = source
+        self.pace = pace
+        self.plan = plan
+        self.minutes = minutes
+        self.observedAt = observedAt
+        self.spend = spend
+    }
+
     /// How far through the window `now` is (0…1), when its length and a reset still ahead are known.
     public func elapsed(at now: Date) -> Double? {
         guard let minutes, minutes > 0, let resetsAt, resetsAt > now else { return nil }

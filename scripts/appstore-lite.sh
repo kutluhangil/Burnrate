@@ -13,6 +13,7 @@ OUT=app/build/appstore
 ARCHIVE="$OUT/BurnrateLite.xcarchive"
 APP="$ARCHIVE/Products/Applications/Burnrate Lite.app"
 OPTIONS=app/ExportOptions-AppStore.plist
+GROUP=524A9HK5YP.io.github.kutluhangil.BurnrateLite
 
 fail() { echo "error: $*" >&2; exit 1; }
 
@@ -26,11 +27,16 @@ entitlements() { codesign -d --entitlements - --xml "$1" 2>/dev/null | plutil -p
 
 check_app() { # app bundle
   local app="$1" binary="$1/Contents/MacOS/Burnrate Lite" core="$1/Contents/MacOS/burnrate-lite-core" file word
+  local widget="$1/Contents/PlugIns/Burnrate Lite Widget.appex"
   codesign --verify --deep --strict "$app"
   entitlements "$app" | grep -q '"com.apple.security.app-sandbox" => true' || fail "the app is not sandboxed"
+  entitlements "$widget" | grep -q '"com.apple.security.app-sandbox" => true' || fail "the widget is not sandboxed"
+  for file in "$app" "$widget"; do
+    entitlements "$file" | grep -qF "$GROUP" || fail "${file##*/} lacks the shared folder $GROUP"
+  done
   entitlements "$core" | grep -q '"com.apple.security.inherit" => true' || fail "the core does not inherit the sandbox"
   [[ "$(entitlements "$core" | grep -c '=>')" == 2 ]] || fail "an inheriting helper may hold only app-sandbox and inherit"
-  for file in "$binary" "$core"; do
+  for file in "$binary" "$core" "$widget/Contents/MacOS/Burnrate Lite Widget"; do
     [[ "$(lipo -archs "$file" | wc -w)" -eq 2 ]] || fail "$file is not universal"
     # Private API, subscription sign-ins, other programs and self-updates belong to the full app only.
     # Through a file: `strings | grep -q` under pipefail would report a match as a failure to match.
@@ -40,7 +46,9 @@ check_app() { # app bundle
       if grep -qF -- "$word" "$OUT/strings.txt"; then fail "\"$word\" found in ${file##*/}"; fi
     done
   done
-  [[ -f "$app/Contents/Resources/PrivacyInfo.xcprivacy" ]] || fail "the privacy manifest is missing"
+  for file in "$app" "$widget"; do
+    [[ -f "$file/Contents/Resources/PrivacyInfo.xcprivacy" ]] || fail "${file##*/}: the privacy manifest is missing"
+  done
   [[ -z "$(find "$app" -iname '*logo*' -o -iname '*mascot*')" ]] || fail "another company's logo is in the bundle"
 }
 

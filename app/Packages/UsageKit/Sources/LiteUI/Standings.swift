@@ -51,6 +51,12 @@ struct Standings: Equatable {
         belt = Self.weekWinner((1...7).map { day(sinceMonday + $0) })
     }
 
+    /// A score read earlier, for the widget.
+    init(fighters: [String], points: [Int], leader: String?) {
+        (self.fighters, self.points, self.leader) = (fighters, points, leader)
+        (week, belt, isClose) = ([], nil, false)
+    }
+
     /// The tools for the arena's corners: those with a limit or at work, filled up to three.
     static func cast(_ shown: [String]) -> [String] {
         let missing = corners.filter { !shown.contains($0) }

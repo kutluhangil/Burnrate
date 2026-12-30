@@ -17,6 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var core: CoreClient?
     private var item: StatusItem?
     private var notifier: LimitNotifier?
+    private var feed: WidgetFeed?
     private var window: NSWindow?
     /// What the running core was started with; nil before the first start.
     private var running: Source?
@@ -48,6 +49,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             core = CoreClient(executable: binary) { [weak self] event in self?.store.handle(event) }
         }
         notifier = LimitNotifier(store: store, prefs: prefs) { [weak self] in self?.item?.openPanel() }
+        feed = WidgetFeed(store: store, prefs: prefs)
         follow()
         if !prefs.setupDone { openTour() }
     }
@@ -61,6 +63,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldHandleReopen(_: NSApplication, hasVisibleWindows _: Bool) -> Bool {
         if prefs.setupDone { openSettings() } else { openTour() }
         return false
+    }
+
+    /// A click on the widget.
+    func application(_: NSApplication, open _: [URL]) {
+        if prefs.setupDone { item?.openPanel() } else { openTour() }
     }
 
     /// Starts, restarts or stops the core when the open folders or a setting it depends on change.

@@ -20,7 +20,7 @@ public final class LiteStore {
     private var referee: Referee
     /// The last day whose winner was celebrated.
     private var celebrated: String?
-    private var isSample = false
+    private(set) var isSample = false
     @ObservationIgnored private var warnings: WarningLog
     @ObservationIgnored private let defaults: UserDefaults?
 

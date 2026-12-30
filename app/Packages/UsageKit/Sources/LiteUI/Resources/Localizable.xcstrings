@@ -931,6 +931,16 @@
         }
       }
     },
+    "Open Burnrate Lite to see the score here.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skoru burada görmek için Burnrate Lite'ı aç."
+          }
+        }
+      }
+    },
     "Open at login": {
       "localizations": {
         "tr": {
@@ -1427,6 +1437,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Menü çubuğunda bugünün rakamı"
+          }
+        }
+      }
+    },
+    "Today's score and the limits of your AI coding tools.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yapay zekâ araçlarının bugünkü skoru ve limitleri."
+          }
+        }
+      }
+    },
+    "Token fight": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token dövüşü"
           }
         }
       }

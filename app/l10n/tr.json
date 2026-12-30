@@ -552,5 +552,8 @@
   "It starts over on %@.": "%@ sıfırlanır.",
   "Notifications are off for Burnrate Lite. Allow them in System Settings, Notifications, and try again.": "Burnrate Lite'ın bildirimleri kapalı. Sistem Ayarları, Bildirimler'den izin verip yeniden dene.",
   "Warn me when a limit is nearly used up": "Limit dolmak üzereyken haber ver",
-  "A notification at 90 percent, with the time left. Estimates do not warn.": "Yüzde 90'da kalan süreyi söyleyen bir bildirim. Tahminler uyarmaz."
+  "A notification at 90 percent, with the time left. Estimates do not warn.": "Yüzde 90'da kalan süreyi söyleyen bir bildirim. Tahminler uyarmaz.",
+  "Open Burnrate Lite to see the score here.": "Skoru burada görmek için Burnrate Lite'ı aç.",
+  "Token fight": "Token dövüşü",
+  "Today's score and the limits of your AI coding tools.": "Yapay zekâ araçlarının bugünkü skoru ve limitleri."
 }
