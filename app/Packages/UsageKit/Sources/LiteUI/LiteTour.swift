@@ -110,6 +110,7 @@ public struct LiteTour: View {
                       detail: L("Without the file, the app estimates from your plan and marks the number with ~.")) {
                 PlanPicker(provider: "claude", prefs: prefs).fixedSize()
             }
+            WarningToggle(prefs: prefs)
             note(L("Not using Claude Code? Just continue. Codex and Antigravity need nothing more."))
         }
     }

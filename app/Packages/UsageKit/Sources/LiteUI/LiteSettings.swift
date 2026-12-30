@@ -53,6 +53,7 @@ public struct LiteSettings: View {
             Rule()
             section(L("General")) {
                 LoginToggle()
+                WarningToggle(prefs: prefs)
                 toggle(L("Update prices daily"), $prefs.updatePrices,
                        detail: L("Downloads a public price list, and exchange rates for euro or lira. Sends nothing about you."))
             }
@@ -180,6 +181,20 @@ struct FolderRow: View {
         case (.unreadable, false): L("The folder could not be opened. Allow it again.")
         case (.unreadable, true): L("The file could not be opened. Allow it again.")
         case (nil, _): url == nil ? "~/\(folder.path)" : L("Open, read only")
+        }
+    }
+}
+
+/// Turning it on brings up the system's question once; a no turns it off again.
+struct WarningToggle: View {
+    @Bindable var prefs: LitePreferences
+
+    var body: some View {
+        OptionRow(title: L("Warn me when a limit is nearly used up"),
+                  detail: prefs.areNoticesRefused
+                      ? L("Notifications are off for Burnrate Lite. Allow them in System Settings, Notifications, and try again.")
+                      : L("A notification at 90 percent, with the time left. Estimates do not warn.")) {
+            Toggle(L("Warn me when a limit is nearly used up"), isOn: $prefs.warnLimits).toggleStyle(.switch)
         }
     }
 }

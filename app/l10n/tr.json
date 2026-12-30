@@ -43,7 +43,7 @@
   "5 h": "5 sa",
   "7 d": "7 g",
   "7-day history": "7 günlük geçmiş",
-  "A notification at 80%% and when a limit fills up.": "%%80'de ve limit dolunca bildirim.",
+  "A notification at 80% and when a limit fills up.": "%80'de ve limit dolunca bildirim.",
   "A notification for a CPU above 90°, under 20 GB free, critical memory or an unhealthy container; at most every 30 minutes.": "CPU 90°'nin üstünde, 20 GB'tan az boş alan, kritik bellek ya da sağlıksız konteyner için bildirim; en fazla 30 dakikada bir.",
   "A notification when you get close to a limit and when you reach it, once a day or month. Leave empty for none.": "Sınıra yaklaşınca ve dolunca günde ya da ayda bir bildirim. Boş bırakırsan bildirim yok.",
   "AI": "AI",
@@ -539,5 +539,18 @@
   "TIME STOP": "ZAMAN DURDU",
   "FURY!": "GAZAP!",
   "Reading your logs": "Loglar okunuyor",
-  "The first time takes about a minute.": "İlk okuma yaklaşık bir dakika sürer."
+  "The first time takes about a minute.": "İlk okuma yaklaşık bir dakika sürer.",
+  "%@ is used up": "%@ doldu",
+  "%@ runs out in %@": "%@ %@ sonra dolacak",
+  "%@%% is used.": "%%%@ kullanıldı.",
+  "%@ is at %@%%": "%@ %%%@ oldu",
+  "5-hour limit": "5 saatlik limit",
+  "7-day limit": "7 günlük limit",
+  "monthly limit": "aylık limit",
+  "%@ limit": "%@ limiti",
+  "It starts over in %@.": "%@ sonra sıfırlanır.",
+  "It starts over on %@.": "%@ sıfırlanır.",
+  "Notifications are off for Burnrate Lite. Allow them in System Settings, Notifications, and try again.": "Burnrate Lite'ın bildirimleri kapalı. Sistem Ayarları, Bildirimler'den izin verip yeniden dene.",
+  "Warn me when a limit is nearly used up": "Limit dolmak üzereyken haber ver",
+  "A notification at 90 percent, with the time left. Estimates do not warn.": "Yüzde 90'da kalan süreyi söyleyen bir bildirim. Tahminler uyarmaz."
 }

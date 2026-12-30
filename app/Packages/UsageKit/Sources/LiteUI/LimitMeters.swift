@@ -27,7 +27,7 @@ struct LimitReadout: View {
 
     private func ink(_ used: Double?) -> Color {
         guard let used else { return Ink.second }
-        return used >= 90 ? Color(rgb: 0xF0806A) : used >= 70 ? Ink.sun : Ink.text
+        return used >= LimitWarning.level ? Color(rgb: 0xF0806A) : used >= 70 ? Ink.sun : Ink.text
     }
 }
 

@@ -429,12 +429,12 @@
         }
       }
     },
-    "A notification at 80%% and when a limit fills up.": {
+    "A notification at 80% and when a limit fills up.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%%80'de ve limit dolunca bildirim."
+            "value": "%80'de ve limit dolunca bildirim."
           }
         }
       }

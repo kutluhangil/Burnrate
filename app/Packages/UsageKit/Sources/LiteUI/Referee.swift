@@ -27,7 +27,7 @@ struct Referee {
     private static let longestGap = 90.0
     /// A tool quiet for longer has stopped; its combo is over.
     private static let comboGap = 60.0
-    static let strain = 90.0
+    static let strain = LimitWarning.level
 
     /// Today's marks and yesterday's, oldest first.
     private(set) var marks: [DayMarks]

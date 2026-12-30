@@ -13,7 +13,8 @@ struct ArenaScoreTests {
     }()
 
     /// A snapshot with tokens by day and tool, through the real decoder.
-    static func snapshot(_ days: [String: [String: Int]], at: String, session: Double? = nil, state: String = "ready") throws -> Snapshot {
+    static func snapshot(_ days: [String: [String: Int]], at: String, session: Double? = nil, state: String = "ready",
+                         limits: [[String: Any]]? = nil) throws -> Snapshot {
         let fixture = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../../../../core/testdata/snapshot-v1.json")
         var json = try #require(JSONSerialization.jsonObject(with: Data(contentsOf: fixture)) as? [String: Any])
         json["generated_at"] = at
@@ -25,7 +26,9 @@ struct ArenaScoreTests {
             [["id": "session", "label": "5 hours", "minutes": 300, "used_percent": used, "confidence": "measured",
               "resets_at": "2027-01-01T00:00:00+03:00"] as [String: Any]]
         }
-        json["limits"] = windows.map { [["id": "claude", "source": "statusline", "observed_at": at, "windows": $0] as [String: Any]] } ?? []
+        json["limits"] = limits ?? windows.map {
+            [["id": "claude", "source": "statusline", "observed_at": at, "windows": $0] as [String: Any]]
+        } ?? []
         guard case .snapshot(let s)? = CoreEvent.decode(try JSONSerialization.data(withJSONObject: json)) else {
             throw CocoaError(.coderReadCorrupt)
         }
@@ -237,7 +240,7 @@ struct FightTests {
 
     // MARK: The mouse
 
-    @Test func aPlaceOnTheScreenIsTheDotDrawnThere() {
+    @MainActor @Test func aPlaceOnTheScreenIsTheDotDrawnThere() {
         let floor = ArenaView.dot(CGPoint(x: 0, y: ArenaView.size.height - Double(Raster.floor) * 3))
         #expect(floor.x == 0 && abs(floor.y) < 1)
         let corner = ArenaView.dot(CGPoint(x: ArenaView.size.width, y: 0))

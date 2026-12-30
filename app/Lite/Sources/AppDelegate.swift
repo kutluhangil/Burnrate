@@ -16,6 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let keepAwake = KeepAwake()
     private var core: CoreClient?
     private var item: StatusItem?
+    private var notifier: LimitNotifier?
     private var window: NSWindow?
     /// What the running core was started with; nil before the first start.
     private var running: Source?
@@ -46,6 +47,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let binary = Bundle.main.url(forAuxiliaryExecutable: "burnrate-lite-core") {
             core = CoreClient(executable: binary) { [weak self] event in self?.store.handle(event) }
         }
+        notifier = LimitNotifier(store: store, prefs: prefs) { [weak self] in self?.item?.openPanel() }
         follow()
         if !prefs.setupDone { openTour() }
     }

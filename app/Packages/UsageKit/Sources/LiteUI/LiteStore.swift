@@ -21,6 +21,7 @@ public final class LiteStore {
     /// The last day whose winner was celebrated.
     private var celebrated: String?
     private var isSample = false
+    @ObservationIgnored private var warnings: WarningLog
     @ObservationIgnored private let defaults: UserDefaults?
 
     /// `defaults` keeps the days' best marks; without it nothing is kept.
@@ -29,6 +30,7 @@ public final class LiteStore {
         let marks = defaults?.data(forKey: Key.marks).flatMap { try? JSONDecoder().decode([DayMarks].self, from: $0) }
         referee = Referee(marks: marks ?? [])
         celebrated = defaults?.string(forKey: Key.celebrated)
+        warnings = WarningLog(defaults: defaults)
     }
 
     private enum Key {
@@ -66,6 +68,12 @@ public final class LiteStore {
         problem = nil
         isSample = false
         referee.reset()
+    }
+
+    /// The limits that passed 90 % since the last time; made-up usage warns of nothing.
+    public func takeWarnings(locale: Locale = .current) -> [LimitWarning] {
+        guard !isSample, let snapshot, snapshot.scan.state == "ready" else { return [] }
+        return warnings.take(LimitWarning.due(in: snapshot, at: snapshot.generatedAt, locale: locale))
     }
 
     // MARK: The fight

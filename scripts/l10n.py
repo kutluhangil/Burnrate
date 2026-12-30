@@ -73,8 +73,8 @@ def key_of(raw):
             res += "%lld" if raw[i + 2:k - 1] in INTEGERS else "%@"
             i = k
         else:
-            # LocalizationValue escapes a literal % as %% in the lookup key.
-            res += "%%" if raw[i] == "%" else raw[i]
+            # LocalizationValue escapes a literal % as %% in the lookup key, but only beside an interpolation.
+            res += "%%" if raw[i] == "%" and "\\(" in raw else raw[i]
             i += 1
     return res.replace('\\"', '"')
 

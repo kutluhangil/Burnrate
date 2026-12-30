@@ -23,6 +23,10 @@ public final class LitePreferences {
     public var plans: [String: String] { didSet { defaults.set(plans, forKey: "plans") } }
     /// The CPU and memory meters.
     public var showMac: Bool { didSet { defaults.set(showMac, forKey: "showMac") } }
+    /// A notification when 90 % of a limit is used.
+    public var warnLimits: Bool { didSet { defaults.set(warnLimits, forKey: "warnLimits") } }
+    /// The system did not let the app notify; known only after it was asked.
+    public var areNoticesRefused = false
     /// Made-up usage in place of the logs, to look around without any.
     public var sampleData: Bool { didSet { defaults.set(sampleData, forKey: "sampleData") } }
     /// The first-run window was finished.
@@ -39,6 +43,7 @@ public final class LitePreferences {
         screen = defaults.string(forKey: "screen").flatMap(ScreenTint.init) ?? .color
         plans = defaults.dictionary(forKey: "plans") as? [String: String] ?? [:]
         showMac = defaults.object(forKey: "showMac") as? Bool ?? true
+        warnLimits = defaults.bool(forKey: "warnLimits")
         sampleData = defaults.bool(forKey: "sampleData")
         setupDone = defaults.bool(forKey: "setupDone")
     }
