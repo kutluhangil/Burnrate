@@ -33,14 +33,14 @@ Burnrate Lite puts a small pixel character in your menu bar for each AI coding t
 It reads the logs that Claude Code, Codex, Antigravity, Gemini CLI and Copilot CLI already keep on your Mac, and shows:
 
 • Tokens, estimated cost and active time for today, this week, this month, this year or all logs
-• Subscription limits of the last 5 hours and 7 days with their reset time, for tools that write them into their logs, and an estimate from your plan for Claude
+• Subscription limits of the last 5 hours and 7 days with their reset time, as your tools last recorded it, or an estimate from your plan for Claude
 • Your days as a skyline: the taller the house, the more you spent, with windows in the colours of your tools
 • What each tool used and how long it was active
 • Four screens: colour, amber, green and ice
 • CPU and memory at a glance
 • A coffee cup that keeps your Mac awake while a long task runs
 
-Private by design. You choose which folders the app may read, and it only reads them. No account, no analytics, no tracking. Your prompts and the replies are never kept, and nothing about your usage leaves your Mac.
+Private by design. You choose which folders and files the app may read, and it only reads them. No account, no analytics, no tracking. Your prompts and the replies are never kept, and nothing about your usage leaves your Mac.
 
 Costs are estimates at public API list prices, in US dollars, euros or Turkish lira. They are not a bill.
 
@@ -65,14 +65,14 @@ Burnrate Lite, her yapay zekâ kodlama aracı için menü çubuğuna küçük bi
 Claude Code, Codex, Antigravity, Gemini CLI ve Copilot CLI'ın Mac'inde zaten tuttuğu logları okur ve şunları gösterir:
 
 • Bugün, bu hafta, bu ay, bu yıl ya da tüm loglar için token, tahmini maliyet ve etkin süre
-• Loglarına yazan araçlar için sıfırlanma saatiyle 5 saatlik ve 7 günlük abonelik limitleri, Claude için planından tahmin
+• Araçlarının son kaydettiği hâliyle 5 saatlik ve 7 günlük abonelik limitleri ve sıfırlanma saatleri; istersen Claude için planından tahmin
 • Şehir silueti olarak günlerin: ev ne kadar yüksekse o gün o kadar harcadın, pencereler araçlarının renginde
 • Her aracın ne kullandığı ve ne kadar çalıştığı
 • Dört ekran: renkli, kehribar, yeşil ve buz
 • Bir bakışta CPU ve bellek
 • Uzun iş sürerken Mac'i uyanık tutan kahve fincanı
 
-Gizlilik baştan düşünüldü. Uygulamanın hangi klasörleri okuyacağını sen seçersin, onları yalnızca okur. Hesap, analiz, izleme yok. Yazdıkların ve yanıtlar asla saklanmaz, kullanımınla ilgili hiçbir şey Mac'inden çıkmaz.
+Gizlilik baştan düşünüldü. Uygulamanın hangi klasör ve dosyaları okuyacağını sen seçersin, onları yalnızca okur. Hesap, analiz, izleme yok. Yazdıkların ve yanıtlar asla saklanmaz, kullanımınla ilgili hiçbir şey Mac'inden çıkmaz.
 
 Maliyetler herkese açık API fiyatlarıyla tahmindir; dolar, euro ya da lira olarak gösterilir. Fatura değildir.
 
@@ -91,6 +91,8 @@ To try it with a real log: create the folder ~/.claude/projects/demo, put the li
 {"type":"assistant","timestamp":"2026-12-27T09:00:00.000Z","sessionId":"demo","cwd":"/tmp/demo","requestId":"r1","message":{"id":"m1","model":"claude-opus-5-5","stop_reason":"end_turn","usage":{"input_tokens":1000,"output_tokens":2000}}}
 
 Folder access: the tools keep their logs in hidden folders in the home folder. The app asks for each with the standard open panel, keeps a read-only security-scoped bookmark, and never writes there. A folder is closed again with one click in Settings.
+
+~/.claude.json is optional and asked for on its own, the same way. Claude Code saves the user's subscription limits there. The app decodes only the limit percentages, their reset times and the time of the reading; nothing else in the file is kept, shown or sent.
 
 burnrate-lite-core is a helper inside the bundle that parses the logs. It runs only while the app runs and inherits its sandbox.
 

@@ -5,10 +5,13 @@ import UsageCore
 /// What the panel asks of the app.
 public struct LiteActions {
     public let openSettings: () -> Void
+    /// Asks for the file with Claude Code's limits.
+    public let readClaudeLimits: () -> Void
     public let quit: () -> Void
 
-    public init(openSettings: @escaping () -> Void, quit: @escaping () -> Void) {
+    public init(openSettings: @escaping () -> Void, readClaudeLimits: @escaping () -> Void, quit: @escaping () -> Void) {
         self.openSettings = openSettings
+        self.readClaudeLimits = readClaudeLimits
         self.quit = quit
     }
 }
@@ -45,7 +48,10 @@ public struct LitePanel: View {
                 LiteHeader(store: store, prefs: prefs, hasFolders: hasSource, now: now)
                 PeriodTabs(period: $prefs.period)
                 CityWell(board: board, store: store, prefs: prefs, still: isStill)
-                if hasSource, !board.limits.isEmpty { LimitNotes(limits: board.limits, prefs: prefs, now: now) }
+                if hasSource, !board.limits.isEmpty {
+                    LimitNotes(limits: board.limits, prefs: prefs, now: now,
+                               readClaudeLimits: canAskLimits ? actions.readClaudeLimits : nil)
+                }
                 if !hasSource {
                     ConnectPrompt(prefs: prefs, openSettings: actions.openSettings)
                 } else if board.tools.isEmpty {
@@ -71,6 +77,7 @@ public struct LitePanel: View {
     /// The height of everything but the tools.
     private static let chrome: CGFloat = 470
     private var isStill: Bool { clock != nil }
+    private var canAskLimits: Bool { !prefs.sampleData && folders.open[ToolFolder.claudeLimits.id] == nil }
     private var hasSource: Bool { prefs.sampleData || !folders.open.isEmpty }
     private var currency: CurrencyDisplay { prefs.display(fx: store.snapshot?.fx) }
 }

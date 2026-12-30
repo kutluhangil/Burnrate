@@ -37,7 +37,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_: Notification) {
-        let actions = LiteActions(openSettings: { [weak self] in self?.openSettings() }, quit: { NSApp.terminate(nil) })
+        let actions = LiteActions(openSettings: { [weak self] in self?.openSettings() },
+                                  readClaudeLimits: { [weak self] in self?.readClaudeLimits() },
+                                  quit: { NSApp.terminate(nil) })
         item = StatusItem(store: store, prefs: prefs, folders: folders, keepAwake: keepAwake, actions: actions)
         if let binary = Bundle.main.url(forAuxiliaryExecutable: "burnrate-lite-core") {
             core = CoreClient(executable: binary) { [weak self] event in self?.store.handle(event) }
@@ -80,6 +82,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             core?.environment = source.environment
             core?.start(flags: source.flags)
         }
+    }
+
+    /// The panel floats above the system's open panel, so it steps aside while that asks.
+    private func readClaudeLimits() {
+        item?.closePanel()
+        folders.choose(.claudeLimits)
+        item?.openPanel()
     }
 
     private func openSettings() {

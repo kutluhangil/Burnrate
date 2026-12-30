@@ -82,6 +82,8 @@ struct LimitNotes: View {
     let limits: [LiteBoard.ToolLimit]
     @Bindable var prefs: LitePreferences
     let now: Date
+    /// Asks for the file with Claude Code's measured limits; nil once it is open.
+    let readClaudeLimits: (() -> Void)?
     @Environment(\.locale) private var locale
 
     var body: some View {
@@ -100,7 +102,8 @@ struct LimitNotes: View {
     @ViewBuilder private func note(_ limit: LiteBoard.ToolLimit) -> some View {
         if limit.canEstimate {
             planMenu(limit.id, help: L("The logs hold no limits for this tool. Its plan and your own usage give an estimate.")) {
-                Text(L("Choose plan")).font(.system(size: 11, weight: .semibold)).foregroundStyle(Ink.sun)
+                Text(canRead(limit.id) ? L("Show limits") : L("Choose plan"))
+                    .font(.system(size: 11, weight: .semibold)).foregroundStyle(Ink.sun)
             }
         } else if limit.windows.isEmpty {
             Text(limit.isClear ? L("no limit hit") : L("no reading yet")).readout().lineLimit(1)
@@ -120,8 +123,14 @@ struct LimitNotes: View {
         }
     }
 
+    private func canRead(_ provider: String) -> Bool { provider == "claude" && readClaudeLimits != nil }
+
     private func planMenu(_ provider: String, help: String, @ViewBuilder label: () -> some View) -> some View {
         Menu {
+            if canRead(provider), let readClaudeLimits {
+                Button(L("Read the real limits…"), action: readClaudeLimits)
+                Divider()
+            }
             PlanPicker(provider: provider, prefs: prefs).pickerStyle(.inline)
         } label: {
             label().contentShape(Rectangle())

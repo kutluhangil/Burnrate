@@ -66,7 +66,7 @@ struct LiteRenders {
             let store = LiteStore()
             SampleData.events(at: clock, thisHour: shot.thisHour).forEach(store.handle)
             let panel = LitePanel(store: store, prefs: prefs, folders: folders, keepAwake: awake,
-                                  actions: LiteActions(openSettings: {}, quit: {}), clock: clock)
+                                  actions: LiteActions(openSettings: {}, readClaudeLimits: {}, quit: {}), clock: clock)
             let page = HStack(spacing: 70) {
                 VStack(alignment: .leading, spacing: 22) {
                     Text(shot.title[lang] ?? "").font(.system(size: 58, weight: .bold)).foregroundStyle(.white)
@@ -128,7 +128,7 @@ struct LiteRenders {
         let store = LiteStore()
         SampleData.events().forEach(store.handle)
         let panel = LitePanel(store: store, prefs: prefs, folders: FolderAccess(defaults: .standard), keepAwake: KeepAwake(),
-                              actions: LiteActions(openSettings: {}, quit: {}), maxHeight: most)
+                              actions: LiteActions(openSettings: {}, readClaudeLimits: {}, quit: {}), maxHeight: most)
         let height = NSHostingController(rootView: panel).sizeThatFits(in: NSSize(width: 1000, height: 5000)).height
         #expect(height <= most && height < 620 && height > min(most, 560) - 30, "\(height)")
     }

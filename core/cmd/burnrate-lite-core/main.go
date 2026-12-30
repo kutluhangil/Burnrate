@@ -1,7 +1,8 @@
 // burnrate-lite-core is the core of Burnrate Lite, the sandboxed App Store edition: `watch` alone,
 // over the folders the user opened to the app. The subscription quota calls, the Docker reader and
 // the status line hook are never linked in. The app names the folders with CLAUDE_CONFIG_DIR,
-// CODEX_HOME, COPILOT_HOME and BURNRATE_GEMINI_DIR, and turns off every tool without one.
+// CODEX_HOME, COPILOT_HOME and BURNRATE_GEMINI_DIR, Claude Code's state file (read for its limits
+// alone) with BURNRATE_CLAUDE_CONFIG, and turns off every tool without one.
 package main
 
 import (

@@ -46,7 +46,7 @@ public struct Snapshot: Decodable, Sendable, Equatable {
     public struct Limit: Decodable, Sendable, Equatable {
         /// The provider id.
         public let id: String
-        /// statusline, logs or plan.
+        /// statusline, cache, logs or plan.
         public let source: String
         public let plan: String?
         public let observedAt: Date

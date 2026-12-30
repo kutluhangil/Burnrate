@@ -29,7 +29,7 @@ on only in the one-time migrations (`core/internal/paths`, `UsageUI/LegacyDefaul
   - `internal/sources/{claude,codex,antigravity,gemini,copilot}`, `internal/pricing`, `internal/ledger`,
     `internal/activity`, `internal/report`.
   - `internal/limits`: limits measured on the device (Codex rollouts, Antigravity CLI logs, Copilot
-    errors, the status line hook's state); `internal/statusline`: the Claude Code hook and its
+    errors, the status line hook's state, the limits Claude Code saves in `~/.claude.json`); `internal/statusline`: the Claude Code hook and its
     install / uninstall; `internal/quota`: the opt-in network quota; `internal/forecast`: pace of
     each window, plan estimates (`--plan`), the sub-agent burst and the recent sessions, from the
     ledger's 15-minute slots of the last 35 days. `internal/docker`: `burnrate-core docker`,
@@ -71,6 +71,8 @@ on only in the one-time migrations (`core/internal/paths`, `UsageUI/LegacyDefaul
 - Logs are opened read-only (SQLite `mode=ro`). Read only usage counters, model, timestamps, `cwd`,
   session ids and limit readings; never prompt or response text (so never Antigravity's
   `history.jsonl`). Never touch credentials (`oauth_creds.json`, `auth.json`).
+  `~/.claude.json` also holds the account and settings: decode only `cachedUsageUtilization`'s time,
+  percentages and resets, and never log, keep or show anything else from it.
 - Burnrate Lite links only `UsageCore`, `LiteUI`, `DotKit` and `MacVitals`: public API, no tool logos and not the full
   app's mascot (its own pixel characters are in `LiteUI/ToolCharacter.swift`), no
   network beyond prices and rates, folders only through the user's own choice. `scripts/appstore-lite.sh` checks it.

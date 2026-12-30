@@ -238,8 +238,8 @@ func TestMergeKeepsWindowsThePayloadLeavesOut(t *testing.T) {
 		now = now.Add(5 * time.Minute)
 		s, _ = Merge(s, sc.Bytes(), now)
 	}
-	l, ok := s.Limit()
-	if !ok || len(l.Windows) != 2 {
+	l := s.limit(model.LimitStatusLine, now)
+	if len(l.Windows) != 2 {
 		t.Fatalf("got %+v", l)
 	}
 	if l.Windows[0].ID != "session" || l.Windows[0].UsedPercent != 44 ||
@@ -272,5 +272,103 @@ func TestClaudeReadsHookState(t *testing.T) {
 	}
 	if got := r.Read(time.Now(), model.Claude); len(got) != 0 {
 		t.Fatalf("disabled provider read: %+v", got)
+	}
+}
+
+// claudeConfigFile writes a .claude.json with the given cachedUsageUtilization among other keys.
+func claudeConfigFile(t *testing.T, path, cached string) {
+	t.Helper()
+	body := `{"numStartups":3,"oauthAccount":{"emailAddress":"someone@example.com"},"cachedUsageUtilization":` + cached + `}`
+	if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestClaudeReadsItsOwnSavedLimits(t *testing.T) {
+	path := filepath.Join(t.TempDir(), ".claude.json")
+	at := time.Date(2026, 12, 28, 6, 0, 0, 0, time.UTC)
+	claudeConfigFile(t, path, fmt.Sprintf(`{"fetchedAtMs":%d,"accountUuid":"x","utilization":{
+		"five_hour":{"utilization":3,"resets_at":"2026-12-28T10:50:00.123456+00:00"},
+		"seven_day":{"utilization":94,"resets_at":"2026-12-29T09:00:00+00:00","used_dollars":null},
+		"seven_day_opus":null,"extra_usage":{"utilization":50},"limits":[{"kind":"session","percent":3}]}}`, at.UnixMilli()))
+	r := New(Options{ClaudeConfig: path})
+	now := at.Add(8 * time.Minute)
+	l, ok := find(r.Read(now), model.Claude)
+	if !ok || l.Source != model.LimitCache || !l.ObservedAt.Equal(at) || len(l.Windows) != 2 {
+		t.Fatalf("got %+v %v", l, ok)
+	}
+	s, w := l.Windows[0], l.Windows[1]
+	if s.ID != "session" || s.UsedPercent != 3 || w.ID != "weekly" || w.UsedPercent != 94 || w.Confidence != model.Measured ||
+		!w.ResetsAt.Equal(time.Date(2026, 12, 29, 9, 0, 0, 0, time.UTC)) {
+		t.Fatalf("windows %+v %+v", s, w)
+	}
+
+	// Half a file is what a reader sees while Claude Code writes; the last reading holds.
+	if err := os.WriteFile(path, []byte(`{"numStartups":3,"cachedUsageUtil`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if l, ok := find(r.Read(now), model.Claude); !ok || len(l.Windows) != 2 {
+		t.Fatalf("half a file dropped the reading: %+v", l)
+	}
+	claudeConfigFile(t, path, "null")
+	if l, ok := find(r.Read(now), model.Claude); ok {
+		t.Fatalf("a signed-out file still reads: %+v", l)
+	}
+}
+
+func TestClaudeWindowWithoutResetExpires(t *testing.T) {
+	path := filepath.Join(t.TempDir(), ".claude.json")
+	at := time.Date(2026, 12, 28, 6, 0, 0, 0, time.UTC)
+	claudeConfigFile(t, path, fmt.Sprintf(`{"fetchedAtMs":%d,"utilization":{
+		"five_hour":{"utilization":0,"resets_at":null},"seven_day":{"utilization":12,"resets_at":null}}}`, at.UnixMilli()))
+	r := New(Options{ClaudeConfig: path})
+	if l, _ := find(r.Read(at.Add(time.Hour)), model.Claude); len(l.Windows) != 2 {
+		t.Fatalf("got %+v", l)
+	}
+	if l, _ := find(r.Read(at.Add(6*time.Hour)), model.Claude); len(l.Windows) != 1 || l.Windows[0].ID != "weekly" {
+		t.Fatalf("got %+v", l)
+	}
+}
+
+func TestClaudeNewerReadingWins(t *testing.T) {
+	dir := t.TempDir()
+	hook, own := filepath.Join(dir, "statusline.json"), filepath.Join(dir, ".claude.json")
+	at := time.Date(2026, 12, 28, 6, 0, 0, 0, time.UTC)
+	reset := at.Add(4 * time.Hour).Unix()
+	err := WriteStatusLine(hook, StatusLine{At: at, RateLimits: map[string]StatusWindow{
+		"five_hour": {UsedPercentage: 40, ResetsAt: reset}, "seven_day_opus": {UsedPercentage: 9, ResetsAt: reset}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		fetched time.Time
+		source  string
+		used    float64
+	}{
+		{at.Add(-time.Hour), model.LimitStatusLine, 40},
+		{at.Add(time.Hour), model.LimitCache, 55},
+	} {
+		claudeConfigFile(t, own, fmt.Sprintf(`{"fetchedAtMs":%d,"utilization":{
+			"five_hour":{"utilization":55,"resets_at":"2026-12-28T10:00:00Z"},
+			"seven_day":{"utilization":70,"resets_at":"2026-12-30T10:00:00Z"}}}`, c.fetched.UnixMilli()))
+		l, _ := find(New(Options{StatusLine: hook, ClaudeConfig: own}).Read(at.Add(2*time.Hour)), model.Claude)
+		if l.Source != c.source || len(l.Windows) != 3 || l.Windows[0].UsedPercent != c.used ||
+			l.Windows[1].ID != "weekly" || l.Windows[2].ID != "weekly_opus" {
+			t.Errorf("fetched %v: got %+v", c.fetched, l)
+		}
+	}
+}
+
+func TestClaudeConfigLocation(t *testing.T) {
+	for _, c := range []struct{ named, dir, want string }{
+		{"", "", filepath.Join("home", ".claude.json")},
+		{"", "work, other", filepath.Join("work", ".claude.json")},
+		{"picked.json", "work", "picked.json"},
+	} {
+		t.Setenv("BURNRATE_CLAUDE_CONFIG", c.named)
+		t.Setenv("CLAUDE_CONFIG_DIR", c.dir)
+		if got := claudeConfig("home"); got != c.want {
+			t.Errorf("%+v: got %s", c, got)
+		}
 	}
 }

@@ -32,14 +32,15 @@ nokta matrisi ve ayarlar penceresi kaldı.
 - **Menü çubuğu:** aynı karakter, bugünün tutarı ve durum sözü. Zamanlayıcı yalnız bir araç çalışırken döner.
 - **Panel:** dönem sekmeleri, ekran, sıfırlanma satırı, araçlar, alt çubuk; yaklaşık 570 pt. Token, aktif süre, oturum ve rozet
   kutuları panel uzadığı için kaldırıldı.
-- **Limitler:** Codex ve Antigravity loglardan. Claude loga yazmadığı için kullanıcı planını seçerse `--plan` ile
+- **Limitler:** Codex ve Antigravity loglardan. Claude'unki, Claude Code'un kendi kaydından (`~/.claude.json`, yalnız limit yüzdeleri ve
+  sıfırlanma saatleri; Kutluhan onayladı, 2026-12-30); dosya izni ayrı ve bir kez istenir. İzin yoksa ve plan seçiliyse `--plan` ile
   tahmin edilir ve `~` ile işaretlenir; tahmin %100'ü aşarsa plan yanlış demektir, sayı yerine "limit bilinmiyor" yazar.
 - **Retro ekler:** tur bitince altın, dört ekran (renkli, kehribar, yeşil, buz).
 - Panel kapalıyken sahne çizilmez. Hareketi Azalt açıksa karakterler durur.
 
 ## Lite'ta ne var, ne yok
 
-- **Var:** token, maliyet ve süre (Claude Code, Codex, Antigravity, Gemini, Copilot), loglardan okunan limitler, plana göre Claude limiti tahmini,
+- **Var:** token, maliyet ve süre (Claude Code, Codex, Antigravity, Gemini, Copilot), loglardan ve `~/.claude.json`'dan okunan limitler, plana göre Claude limiti tahmini,
   CPU ve bellek, uyanık tut, üç para birimi, örnek veri (inceleyici ve aracı olmayanlar için).
 - **Yok:** sıcaklık, fan, güç, SMART, süreç listesi, Docker, ağdan canlı kota, Claude status line hook'u, GitHub
   güncelleme denetimi, asıl uygulamanın maskotu ve araç logoları.

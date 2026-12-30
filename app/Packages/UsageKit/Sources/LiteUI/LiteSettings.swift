@@ -23,7 +23,8 @@ public struct LiteSettings: View {
             section(L("Folders")) {
                 ForEach(ToolFolder.all) { FolderRow(folder: $0, folders: folders) }
                 note(L("Burnrate Lite reads token counts, model names, times and project folder names.") + " "
-                    + L("It never keeps your prompts or the replies, and nothing leaves your Mac."))
+                    + L("It never keeps your prompts or the replies, and nothing leaves your Mac.") + " "
+                    + L("The limits file also holds your Claude account details; the app takes only the percentages and reset times."))
             }
             Rule()
             section(L("Display")) {
@@ -168,26 +169,28 @@ private struct FolderRow: View {
             .opacity(url == nil ? 0.4 : 1)
             .frame(width: 18, alignment: .leading)
             VStack(alignment: .leading, spacing: 1) {
-                Text(folder.name).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Ink.text)
+                Text(folder.title).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Ink.text)
                 Text(state(url)).font(.system(size: 11)).foregroundStyle(folders.problems[folder.id] == nil ? Ink.second : Ink.sun)
                     .lineLimit(1).truncationMode(.middle)
             }
             Spacer()
             if url == nil {
                 Button(L("Allow…")) { folders.choose(folder) }.buttonStyle(SlabButton())
-                    .accessibilityLabel(L("Allow the \(folder.name) folder"))
+                    .accessibilityLabel(folder.isFile ? L("Allow the file with Claude Code's limits") : L("Allow the \(folder.name) folder"))
             } else {
                 Button(L("Close")) { folders.forget(folder) }.buttonStyle(SlabButton())
-                    .accessibilityLabel(L("Close the \(folder.name) folder"))
+                    .accessibilityLabel(folder.isFile ? L("Close the file with Claude Code's limits") : L("Close the \(folder.name) folder"))
             }
         }
     }
 
     private func state(_ url: URL?) -> String {
-        switch folders.problems[folder.id] {
-        case .wrongFolder: L("That folder has no logs. Choose \(folder.path).")
-        case .unreadable: L("The folder could not be opened. Allow it again.")
-        case nil: url == nil ? "~/\(folder.path)" : L("Open, read only")
+        switch (folders.problems[folder.id], folder.isFile) {
+        case (.wrongFolder, false): L("That folder has no logs. Choose \(folder.path).")
+        case (.wrongFolder, true): L("That is another file. Choose \(folder.path).")
+        case (.unreadable, false): L("The folder could not be opened. Allow it again.")
+        case (.unreadable, true): L("The file could not be opened. Allow it again.")
+        case (nil, _): url == nil ? "~/\(folder.path)" : L("Open, read only")
         }
     }
 }

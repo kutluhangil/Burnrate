@@ -1,7 +1,7 @@
 import AppKit
 import Observation
 
-/// The folders the user opened to the sandboxed app. The choice is kept as a read-only
+/// The folders, and Claude Code's limits file, that the user opened to the sandboxed app. The choice is kept as a read-only
 /// security-scoped bookmark, so it is asked once; the core runs inside the same sandbox and reads
 /// through the access held here.
 @MainActor @Observable
@@ -31,20 +31,25 @@ public final class FolderAccess {
     /// Asks with the system's open panel, already inside the usual folder: one click on Allow.
     public func choose(_ folder: ToolFolder) {
         let panel = NSOpenPanel()
-        panel.canChooseFiles = false
-        panel.canChooseDirectories = true
+        let filter = FileFilter(name: folder.path)
+        panel.canChooseFiles = folder.isFile
+        panel.canChooseDirectories = !folder.isFile
+        if folder.isFile { panel.delegate = filter }
         panel.allowsMultipleSelection = false
         panel.showsHiddenFiles = true
-        panel.directoryURL = Self.home.appending(path: folder.path, directoryHint: .isDirectory)
+        panel.directoryURL = Self.home.appending(path: folder.path, directoryHint: folder.isFile ? .notDirectory : .isDirectory)
         panel.prompt = L("Allow")
-        panel.message = L("Choose the \(folder.path) folder in your home folder. Burnrate Lite only reads it.")
-        guard panel.runModal() == .OK, let url = panel.url else { return }
+        panel.message = folder.isFile
+            ? L("Choose \(folder.path) in your home folder. Burnrate Lite takes only the limit percentages and their reset times from it.")
+            : L("Choose the \(folder.path) folder in your home folder. Burnrate Lite only reads it.")
+        let answer = withExtendedLifetime(filter) { panel.runModal() } // the panel holds its delegate weakly
+        guard answer == .OK, let url = panel.url else { return }
         allow(url, for: folder)
     }
 
     /// Keeps `url` for a tool, if it looks like that tool's folder.
     func allow(_ url: URL, for folder: ToolFolder) {
-        guard folder.landmarks.contains(where: { FileManager.default.fileExists(atPath: url.appending(path: $0).path) }) else {
+        guard folder.matches(url) else {
             problems[folder.id] = .wrongFolder
             return
         }
@@ -85,4 +90,13 @@ public final class FolderAccess {
         guard let entry = getpwuid(getuid()), let dir = entry.pointee.pw_dir else { return .homeDirectory }
         return URL(filePath: String(cString: dir), directoryHint: .isDirectory)
     }
+}
+
+/// Leaves one file name to choose in the open panel, among all the others in the home folder.
+private final class FileFilter: NSObject, NSOpenSavePanelDelegate {
+    private let name: String
+
+    init(name: String) { self.name = name }
+
+    func panel(_: Any, shouldEnable url: URL) -> Bool { url.hasDirectoryPath || url.lastPathComponent == name }
 }

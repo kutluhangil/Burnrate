@@ -93,7 +93,7 @@ Plan estimates (`source: "plan"`, below) follow, so a tool can appear twice.
 
 | Field | Meaning |
 |---|---|
-| `source` | `statusline` (Claude Code's status line, through Burnrate's hook), `logs` (the tool's own logs) or `plan` (an estimate from the plan the user picked) |
+| `source` | `statusline` (Claude Code's status line, through Burnrate's hook), `cache` (the last limits Claude Code saved for itself), `logs` (the tool's own logs) or `plan` (an estimate from the plan the user picked) |
 | `plan` | The plan the tool names (Codex: `plus`, `go`, …) or the user picked, optional |
 | `observed_at` | When the reading was taken |
 | `windows[].id` | `session` (up to 6 hours), `weekly`, `monthly`, decided by the window's length, never by the slot the tool used; `m<minutes>` for other lengths; `model:<name>` for a model that ran out |
@@ -108,7 +108,12 @@ Plan estimates (`source: "plan"`, below) follow, so a tool can appear twice.
 Where each comes from:
 
 - **Claude**: the status line hook (below) keeps the `rate_limits` Claude Code sends its status line:
-  `five_hour` → `session`, `seven_day` → `weekly`. Nothing until the user allows the hook.
+  `five_hour` → `session`, `seven_day` → `weekly`. Without the hook, `cachedUsageUtilization` in
+  Claude Code's own state file (`$CLAUDE_CONFIG_DIR/.claude.json`, else `~/.claude.json`; the
+  `BURNRATE_CLAUDE_CONFIG` variable names another file) gives the same windows as of Claude Code's last
+  check. With both, the newer reading counts and the other adds only windows it lacks. That file
+  also holds the account and settings: only the percentages, resets and the time of the check are
+  decoded, and nothing else is kept. A window without a reset is dropped once its length has passed.
 - **Codex**: the newest `rate_limits` in a `token_count` record of a rollout from the last 31 days
   that names a window (`primary` or `secondary` with `window_minutes`).
 - **Antigravity**: a `QUOTA_EXHAUSTED` reply in a CLI log (`~/.gemini/antigravity*/log/cli-*.log`)

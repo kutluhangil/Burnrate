@@ -91,6 +91,16 @@
         }
       }
     },
+    "Allow the file with Claude Code's limits": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code limitlerinin durduğu dosyaya izin ver"
+          }
+        }
+      }
+    },
     "Allow the folder of each tool you use.": {
       "localizations": {
         "tr": {
@@ -181,6 +191,16 @@
         }
       }
     },
+    "Choose %@ in your home folder. Burnrate Lite takes only the limit percentages and their reset times from it.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ana klasöründeki %@ dosyasını seç. Burnrate Lite ondan yalnızca limit yüzdelerini ve sıfırlanma saatlerini alır."
+          }
+        }
+      }
+    },
     "Choose plan": {
       "localizations": {
         "tr": {
@@ -197,6 +217,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ana klasöründeki %@ klasörünü seç. Burnrate Lite onu yalnızca okur."
+          }
+        }
+      }
+    },
+    "Claude Code limits": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code limitleri"
           }
         }
       }
@@ -237,6 +267,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ klasörünü kapat"
+          }
+        }
+      }
+    },
+    "Close the file with Claude Code's limits": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code limitlerinin durduğu dosyayı kapat"
           }
         }
       }
@@ -561,6 +601,16 @@
         }
       }
     },
+    "Read the real limits…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerçek limitleri oku…"
+          }
+        }
+      }
+    },
     "Reading the logs, %@": {
       "localizations": {
         "tr": {
@@ -641,6 +691,16 @@
         }
       }
     },
+    "Show limits": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limiti göster"
+          }
+        }
+      }
+    },
     "Start": {
       "localizations": {
         "tr": {
@@ -691,6 +751,16 @@
         }
       }
     },
+    "That is another file. Choose %@.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O başka bir dosya. %@ dosyasını seç."
+          }
+        }
+      }
+    },
     "The Mac stays awake. Click to let it sleep again.": {
       "localizations": {
         "tr": {
@@ -701,12 +771,32 @@
         }
       }
     },
+    "The file could not be opened. Allow it again.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosya açılamadı. Yeniden izin ver."
+          }
+        }
+      }
+    },
     "The folder could not be opened. Allow it again.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Klasör açılamadı. Yeniden izin ver."
+          }
+        }
+      }
+    },
+    "The limits file also holds your Claude account details; the app takes only the percentages and reset times.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limit dosyasında Claude hesap bilgilerin de durur; uygulama yalnızca yüzdeleri ve sıfırlanma saatlerini alır."
           }
         }
       }

@@ -480,5 +480,14 @@
   "Busiest day: %@, %@.": "En yoğun gün: %@, %@.",
   "no limit hit": "dolan limit yok",
   "no reading yet": "henüz okuma yok",
-  "measured": "ölçüldü"
+  "measured": "ölçüldü",
+  "Choose %@ in your home folder. Burnrate Lite takes only the limit percentages and their reset times from it.": "Ana klasöründeki %@ dosyasını seç. Burnrate Lite ondan yalnızca limit yüzdelerini ve sıfırlanma saatlerini alır.",
+  "The limits file also holds your Claude account details; the app takes only the percentages and reset times.": "Limit dosyasında Claude hesap bilgilerin de durur; uygulama yalnızca yüzdeleri ve sıfırlanma saatlerini alır.",
+  "Allow the file with Claude Code's limits": "Claude Code limitlerinin durduğu dosyaya izin ver",
+  "Close the file with Claude Code's limits": "Claude Code limitlerinin durduğu dosyayı kapat",
+  "That is another file. Choose %@.": "O başka bir dosya. %@ dosyasını seç.",
+  "The file could not be opened. Allow it again.": "Dosya açılamadı. Yeniden izin ver.",
+  "Claude Code limits": "Claude Code limitleri",
+  "Show limits": "Limiti göster",
+  "Read the real limits…": "Gerçek limitleri oku…"
 }

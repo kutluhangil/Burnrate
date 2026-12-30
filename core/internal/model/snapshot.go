@@ -58,10 +58,11 @@ type Snapshot struct {
 	QuotaSpend []QuotaSpend `json:"quota_spend,omitempty"`
 }
 
-// Limit sources: Claude Code's status line (through Burnrate's hook), the tool's own logs, or
-// the plan the user picked, which is an estimate.
+// Limit sources: Claude Code's status line (through Burnrate's hook), the last reading Claude Code
+// saved for itself, the tool's own logs, or the plan the user picked, which is an estimate.
 const (
 	LimitStatusLine = "statusline"
+	LimitCache      = "cache"
 	LimitLogs       = "logs"
 	LimitPlan       = "plan"
 )

@@ -1,6 +1,6 @@
 // Package limits reads the tools' subscription limits from this machine alone, without the
-// network: Claude Code's rate_limits as Burnrate's status line hook saved them, the rate_limits
-// Codex writes into its rollout logs, the per-model QUOTA_EXHAUSTED replies in Antigravity's CLI
+// network: Claude Code's rate_limits as Burnrate's status line hook saved them, the last limits
+// Claude Code saved for itself in .claude.json, the rate_limits Codex writes into its rollout logs, the per-model QUOTA_EXHAUSTED replies in Antigravity's CLI
 // logs and the quota_exceeded errors in Copilot CLI's session events. Only limit readings are
 // kept; prompt and reply text is never decoded.
 package limits
@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"sync"
 	"time"
 
@@ -23,6 +24,7 @@ type Options struct {
 	AntigravityGlobs []string // CLI log patterns (~/.gemini/antigravity*/log/cli-*.log)
 	CopilotRoot      string   // ~/.copilot/session-state
 	StatusLine       string   // the status line hook's state file
+	ClaudeConfig     string   // Claude Code's own state file (~/.claude.json)
 }
 
 // Default returns the locations on this machine. statusLine is the hook's state file.
@@ -41,7 +43,25 @@ func Default(statusLine string) Options {
 		AntigravityGlobs: []string{filepath.Join(paths.GeminiDir(), "antigravity*", "log", "cli-*.log")},
 		CopilotRoot:      filepath.Join(copilot, "session-state"),
 		StatusLine:       statusLine,
+		ClaudeConfig:     claudeConfig(home),
 	}
+}
+
+// claudeConfig is where Claude Code keeps its state: inside CLAUDE_CONFIG_DIR when that is set,
+// beside ~/.claude otherwise. BURNRATE_CLAUDE_CONFIG names the file itself (the sandboxed macOS
+// app, where the user opens it on its own).
+func claudeConfig(home string) string {
+	if f := os.Getenv("BURNRATE_CLAUDE_CONFIG"); f != "" {
+		return f
+	}
+	dir, _, _ := strings.Cut(os.Getenv("CLAUDE_CONFIG_DIR"), ",") // the first, as Claude Code does
+	if dir = strings.TrimSpace(dir); dir == "" {
+		dir = home
+	}
+	if dir == "" {
+		return ""
+	}
+	return filepath.Join(dir, ".claude.json")
 }
 
 // Reader reads limits and remembers what each file gave, so a read only opens files that changed.

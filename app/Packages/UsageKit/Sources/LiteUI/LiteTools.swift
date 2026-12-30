@@ -38,21 +38,28 @@ public enum LiteTools {
     }
 }
 
-/// A folder the user opens to the app: where one or two of the tools keep their logs.
+/// What the user opens to the app: the folder where one or two of the tools keep their logs, or the
+/// one file that holds Claude Code's limits.
 public struct ToolFolder: Identifiable, Sendable, Equatable {
     public let id: String
     public let name: String
-    /// The usual folder in the home folder.
+    /// Its usual place in the home folder.
     public let path: String
     /// The variable that names the folder to the core.
     let variable: String
     let providers: [String]
-    /// One of these inside says it is the right folder.
-    let landmarks: [String]
+    /// One of these inside says it is the right folder; a file is known by its own name.
+    var landmarks: [String] = []
+    var isFile = false
 
-    public static let all = [
+    /// Claude Code's state file sits beside its folder, so it is asked for on its own.
+    public static let claudeLimits = ToolFolder(id: "claude-limits", name: "Claude Code limits", path: ".claude.json",
+                                                variable: "BURNRATE_CLAUDE_CONFIG", providers: ["claude"], isFile: true)
+
+    public static let all: [ToolFolder] = [
         ToolFolder(id: "claude", name: "Claude Code", path: ".claude", variable: "CLAUDE_CONFIG_DIR",
                    providers: ["claude"], landmarks: ["projects"]),
+        claudeLimits,
         ToolFolder(id: "codex", name: "Codex", path: ".codex", variable: "CODEX_HOME",
                    providers: ["codex"], landmarks: ["sessions", "archived_sessions"]),
         ToolFolder(id: "gemini", name: "Antigravity, Gemini CLI", path: ".gemini", variable: "BURNRATE_GEMINI_DIR",
@@ -60,4 +67,11 @@ public struct ToolFolder: Identifiable, Sendable, Equatable {
         ToolFolder(id: "copilot", name: "Copilot CLI", path: ".copilot", variable: "COPILOT_HOME",
                    providers: ["copilot"], landmarks: ["session-state"]),
     ]
+
+    var title: String { isFile ? L("Claude Code limits") : name }
+
+    func matches(_ url: URL) -> Bool {
+        isFile ? url.lastPathComponent == path
+            : landmarks.contains { FileManager.default.fileExists(atPath: url.appending(path: $0).path) }
+    }
 }

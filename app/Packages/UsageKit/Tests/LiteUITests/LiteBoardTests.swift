@@ -164,5 +164,7 @@ struct LiteSettingsTests {
         defer { try? FileManager.default.removeItem(at: empty) }
         folders.allow(empty, for: ToolFolder.all[0])
         #expect(folders.problems["claude"] == .wrongFolder && folders.open.isEmpty)
+        #expect(!ToolFolder.claudeLimits.matches(empty.appending(path: "settings.json")))
+        #expect(ToolFolder.claudeLimits.matches(empty.appending(path: ".claude.json")))
     }
 }

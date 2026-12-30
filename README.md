@@ -64,7 +64,7 @@ and a turn timer) and falls asleep when nothing runs. A sound can mark the end o
 | **Five periods** | Today, Week (from Monday), Month, Year and All. The panel opens on the one you choose. |
 | **API-equivalent cost** | Input, output, cache reads, 5-minute and 1-hour cache writes, and long-context tiers, per model, in dot-matrix numerals that count up. |
 | **Fresh prices** | A built-in catalog of 92 models, refreshed once a day from [models.dev](https://models.dev). The refresh can be turned off. |
-| **Limits, measured here** | Claude's 5-hour and weekly use from its status line (one click to allow, undone exactly), Codex's windows from its rollout logs, Antigravity's model limits from its CLI logs. One tile per tool on Overview, counted as used. |
+| **Limits, measured here** | Claude's 5-hour and weekly use from Claude Code's own saved reading, kept fresher by its status line (one click to allow, undone exactly), Codex's windows from its rollout logs, Antigravity's model limits from its CLI logs. One tile per tool on Overview, counted as used. |
 | **Pace** | Each window's projected use at reset, when it would run out, and the spend of past windows, from a 35-day ledger of 15-minute slots. |
 | **Live quota (opt-in)** | Off by default: asks api.anthropic.com, chatgpt.com and `agy /usage` every 15 minutes with the saved sign-in, read-only. |
 | **Tabs** | Overview, then Claude, Codex and Antigravity, each marked by its logo with a dock-style hover and a name bubble. |
@@ -90,8 +90,9 @@ and a turn timer) and falls asleep when nothing runs. A sound can mark the end o
 |---|---|
 | Logs are opened read-only (SQLite `mode=ro`). | A meter must never change what it measures. |
 | Only token counts, model names, timestamps, folder names and session ids are read. | Prompts and replies are never parsed, stored or shown. |
+| From `~/.claude.json` only the saved limit percentages, their reset times and the time of that reading are taken. | Claude Code keeps the account and settings in the same file; they are nobody else's business. |
 | Credentials are never opened unless you turn on Live quota. | Token counts and most limits are already in the logs. |
-| `~/.claude/settings.json` is written only after you click Allow for the limits status line: backed up first, any existing status line keeps running behind ours, and Undo restores it exactly. The hook keeps only the limit readings. | Claude writes its limits nowhere else; the change stays small and reversible. |
+| `~/.claude/settings.json` is written only after you click Allow for the limits status line: backed up first, any existing status line keeps running behind ours, and Undo restores it exactly. The hook keeps only the limit readings. | The status line has the freshest reading; the change stays small and reversible. |
 | With Live quota on, the saved Claude Code and Codex sign-in is read, never refreshed or written, and sent only to `api.anthropic.com` and `chatgpt.com`. Antigravity is asked through its own CLI (`agy /usage`). | The one feature that has to go online stays opt-in and narrow. |
 | The Mac monitor reads sensors without root or a helper; a sensor it cannot read shows as missing. Docker is read with `info`, `ps`, `stats --no-stream` and `system df` only. | A meter never changes the machine it watches. |
 | The other network requests are the daily models.dev price list, the daily frankfurter.dev rates (both can be turned off), and the click-only GitHub Releases update check. | Usage data never leaves the machine. |
@@ -120,6 +121,7 @@ flowchart LR
     P["models.dev prices · frankfurter rates<br/>daily, optional"] --> C
     C["burnrate-core watch"] <--> L[("ledger.gob<br/>daily totals, cursors")]
     S["Claude Code status line<br/>rate_limits only"] --> C
+    J["~/.claude.json<br/>saved limits only"] --> C
     D["docker CLI<br/>read-only"] --> C
     C -- "NDJSON: snapshot · activity · done · error · quota" --> M["macOS app<br/>SwiftUI menu bar + Mac monitor"]
     C -- "NDJSON" --> X["Linux app<br/>GTK 4 + tray"]
@@ -222,7 +224,7 @@ package installs it at `/usr/lib/burnrate/burnrate-core`, and on Windows it sits
 Burnrate, Claude Code, Codex, Antigravity ve Gemini CLI'ın diskteki kayıtlarını okuyup bugün, bu hafta,
 bu ay, bu yıl ve tüm geçmiş için kullanılan token'ı, bunun API liste fiyatıyla tutarını, aktif süreyi ve
 abonelik limitlerinin ne kadarının kullanıldığını menü çubuğunda gösteren küçük bir uygulama. Limitler bu
-Mac'te ölçülür (Claude'un durum satırı, Codex ve Antigravity kayıtları); ağ üzerinden canlı kota isteğe
+Mac'te ölçülür (Claude Code'un kaydettiği limitler ve durum satırı, Codex ve Antigravity kayıtları); ağ üzerinden canlı kota isteğe
 bağlıdır ve kapalı başlar. Panelde Genel sekmesi ve her araç için logolu bir sekme var; Genel'in kutuları
 Ayarlar › Düzen'de telefon ana ekranı gibi dizilir. Pano penceresinde dönemler, Mac sensörleri ve geçmişi,
 Docker ve dışa aktarma bulunur. macOS panelinin başlığındaki kahve fincanına tıklayınca Mac
