@@ -3,6 +3,16 @@ import Testing
 @testable import UsageCore
 
 struct EventTests {
+    @Test func activityCarriesSubAgentsAndTheModelsPrice() throws {
+        let line = #"{"type":"activity","sessions":[{"provider":"claude","project":"p","state":"working","#
+            + #""started_at":"2026-12-03T10:00:00Z","last_event_at":"2026-12-03T10:01:00Z","output_price":20}],"agents":{"claude":2}}"#
+        guard case .activity(let sessions, let agents)? = CoreEvent.decode(Data(line.utf8)) else {
+            Issue.record("not an activity")
+            return
+        }
+        #expect(agents == ["claude": 2] && sessions.first?.outputPrice == 20)
+    }
+
     @Test func decodesEveryEventType() throws {
         let fixture = try Data(contentsOf: SnapshotTests.fixture)
         let compact = try JSONSerialization.data(withJSONObject: JSONSerialization.jsonObject(with: fixture))
@@ -14,7 +24,7 @@ struct EventTests {
             {"type":"activity","sessions":[{"provider":"claude","project":"Demo","state":"working",\
             "started_at":"2026-12-03T10:04:12.123456789+03:00","last_event_at":"2026-12-03T10:15:02+03:00"}]}
             """.utf8)
-        guard case .activity(let sessions)? = CoreEvent.decode(activity) else { Issue.record("activity"); return }
+        guard case .activity(let sessions, _)? = CoreEvent.decode(activity) else { Issue.record("activity"); return }
         #expect(sessions.count == 1 && sessions[0].isWorking && sessions[0].project == "Demo")
         #expect(sessions[0].branch == nil && sessions[0].client == nil)
 
@@ -23,7 +33,7 @@ struct EventTests {
             "started_at":"2026-12-03T10:04:12+03:00","last_event_at":"2026-12-03T10:15:02+03:00",\
             "branch":"main","client":"claude-vscode"}]}
             """.utf8)
-        guard case .activity(let withMeta)? = CoreEvent.decode(described) else { Issue.record("branch"); return }
+        guard case .activity(let withMeta, _)? = CoreEvent.decode(described) else { Issue.record("branch"); return }
         #expect(withMeta.first?.branch == "main" && withMeta.first?.client == "claude-vscode")
         #expect(withMeta.first?.isWorking == false)
 
@@ -38,7 +48,7 @@ struct EventTests {
     }
 
     @Test func emptyActivityMeansNothingRuns() {
-        guard case .activity(let s)? = CoreEvent.decode(Data(#"{"type":"activity","sessions":[]}"#.utf8)) else {
+        guard case .activity(let s, _)? = CoreEvent.decode(Data(#"{"type":"activity","sessions":[]}"#.utf8)) else {
             Issue.record("activity"); return
         }
         #expect(s.isEmpty)

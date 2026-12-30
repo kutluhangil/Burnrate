@@ -49,9 +49,6 @@ enum Slab {
     static let inset: CGFloat = 4
     static let pitch: CGFloat = 8
     static let dot: CGFloat = 6
-    /// Seconds a frame of the stage stays while someone works, and while everyone sleeps.
-    static let frame = 1.0 / 8
-    static let restFrame = 0.6
     static let gap: CGFloat = 8
 }
 
@@ -111,31 +108,38 @@ struct PixelText: View {
     private static let bold: CGFloat = 1.5
 
     var body: some View {
-        let glyphs = text.map(DotFont.glyph)
-        let columns = glyphs.reduce(0) { $0 + $1[0].count } + max(glyphs.count - 1, 0)
-        Canvas { context, _ in
-            var path = Path()
-            var left = 0
-            for glyph in glyphs {
-                for (y, row) in glyph.enumerated() {
-                    for (x, bit) in row.enumerated() where bit == "1" {
-                        path.addRect(CGRect(x: CGFloat(left + x) * pixel, y: CGFloat(y) * pixel, width: pixel * Self.bold, height: pixel))
-                    }
+        let size = Self.size(text, pixel: pixel)
+        Canvas { context, _ in context.fill(Self.path(text, pixel: pixel), with: .color(color)) }
+            .frame(width: size.width, height: size.height)
+            .accessibilityElement()
+            .accessibilityLabel(Text(verbatim: text))
+    }
+
+    static func size(_ text: String, pixel: CGFloat) -> CGSize {
+        CGSize(width: (CGFloat(max(columns(text) - 1, 0)) + bold - 1) * pixel, height: CGFloat(DotFont.rows) * pixel)
+    }
+
+    static func path(_ text: String, pixel: CGFloat) -> Path {
+        var path = Path()
+        var left = 0
+        for glyph in text.map(DotFont.glyph) {
+            for (y, row) in glyph.enumerated() {
+                for (x, bit) in row.enumerated() where bit == "1" {
+                    path.addRect(CGRect(x: CGFloat(left + x) * pixel, y: CGFloat(y) * pixel, width: pixel * bold, height: pixel))
                 }
-                left += glyph[0].count + 1
             }
-            context.fill(path, with: .color(color))
+            left += glyph[0].count + 1
         }
-        .frame(width: (CGFloat(columns) + Self.bold - 1) * pixel, height: CGFloat(DotFont.rows) * pixel)
-        .accessibilityElement()
-        .accessibilityLabel(Text(verbatim: text))
+        return path
     }
 
     /// The largest pixel of `sizes` (largest first) at which `text` fits `width`.
     static func fit(_ text: String, sizes: [CGFloat], width: CGFloat) -> CGFloat {
-        let columns = text.map { DotFont.glyph($0)[0].count + 1 }.reduce(0, +)
-        return sizes.first { CGFloat(columns) * $0 <= width } ?? sizes.last ?? 2
+        sizes.first { CGFloat(columns(text)) * $0 <= width } ?? sizes.last ?? 2
     }
+
+    /// Every glyph with the gap after it.
+    private static func columns(_ text: String) -> Int { text.reduce(0) { $0 + DotFont.glyph($1)[0].count + 1 } }
 }
 
 /// A row of dots filled from the left.

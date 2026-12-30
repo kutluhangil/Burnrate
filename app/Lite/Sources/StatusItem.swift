@@ -19,7 +19,7 @@ final class StatusItem: NSObject {
     private var step = 0
     private var shown: MenuPicture?
     private var hopsLeft = 0
-    private var lastToss: Date?
+    private var lastHop: Date?
     private var visibility: MenuBarVisibility?
 
     init(store: LiteStore, prefs: LitePreferences, folders: FolderAccess, keepAwake: KeepAwake, actions: LiteActions) {
@@ -45,8 +45,8 @@ final class StatusItem: NSObject {
 
     private func observe() {
         withObservationTracking {
-            if store.tossedAt != lastToss {
-                lastToss = store.tossedAt
+            if store.hoppedAt != lastHop {
+                lastHop = store.hoppedAt
                 hopsLeft = 2
             }
             render()

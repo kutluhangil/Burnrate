@@ -7,41 +7,119 @@ import UsageCore
 public final class LiteStore {
     public private(set) var snapshot: Snapshot?
     public private(set) var sessions: [LiveSession] = []
+    /// Sub-agents at work by tool.
+    private(set) var agents: [String: Int] = [:]
     public private(set) var problem: String?
-    /// When a turn last finished or the stage was clicked: a coin goes up.
-    public private(set) var tossedAt: Date?
+    /// When a turn last finished: the menu bar's character hops.
+    public private(set) var hoppedAt: Date?
 
-    public init() {}
+    /// What happened since the arena last looked.
+    private(set) var calls: [Referee.Call] = []
+    /// The arena is on screen; blows nobody sees are not kept.
+    @ObservationIgnored var isWatched = false
+    private var referee: Referee
+    /// The last day whose winner was celebrated.
+    private var celebrated: String?
+    private var isSample = false
+    @ObservationIgnored private let defaults: UserDefaults?
+
+    /// `defaults` keeps the days' best marks; without it nothing is kept.
+    public init(defaults: UserDefaults? = nil) {
+        self.defaults = defaults
+        let marks = defaults?.data(forKey: Key.marks).flatMap { try? JSONDecoder().decode([DayMarks].self, from: $0) }
+        referee = Referee(marks: marks ?? [])
+        celebrated = defaults?.string(forKey: Key.celebrated)
+    }
+
+    private enum Key {
+        static let marks = "arenaMarks"
+        static let celebrated = "arenaCelebrated"
+    }
 
     public func handle(_ event: CoreEvent) {
         switch event {
         case .snapshot(let s):
+            if s.scan.state == "ready" {
+                problem = nil
+                judge(s)
+            }
             snapshot = s
-            if s.scan.state == "ready" { problem = nil }
-        case .activity(let s): sessions = s
+        case .activity(let s, let a): (sessions, agents) = (s, a)
         case .problem(let p) where p.source == "core": problem = p.message
-        case .done: toss()
+        case .done: hoppedAt = .now
         case .problem, .quota: break
         }
+    }
+
+    /// Shows made-up usage; nothing of it is kept.
+    public func rehearse(_ events: [CoreEvent]) {
+        isSample = true
+        events.forEach(handle)
     }
 
     /// Forgets the last readings, before the core starts over other folders.
     public func reset() {
         snapshot = nil
         sessions = []
+        agents = [:]
+        calls = []
         problem = nil
+        isSample = false
+        referee.reset()
     }
 
-    public func toss() { tossedAt = .now }
+    // MARK: The fight
+
+    private func judge(_ s: Snapshot) {
+        guard !isSample else { return }
+        let before = referee.marks
+        for call in referee.read(s, working: Set(cast)) {
+            switch call {
+            case .blow: if isWatched { calls.append(call) }
+            case .lead(let from, let to):
+                // Only the last change of the lead matters to someone who was away.
+                var origin = from
+                calls.removeAll { if case .lead(let first, _) = $0 { origin = first; return true } else { return false } }
+                if origin != to { calls.append(.lead(from: origin, to: to)) }
+            case .rise: if !calls.contains(call) { calls.append(call) }
+            }
+        }
+        if referee.marks != before { defaults?.set(try? JSONEncoder().encode(referee.marks), forKey: Key.marks) }
+    }
+
+    /// Hands the calls over to the arena.
+    func takeCalls() -> [Referee.Call] {
+        defer { calls = [] }
+        return calls
+    }
+
+    func combo(_ tool: String) -> Int { referee.combo(tool) }
+
+    /// Yesterday's ceremony, whether it was shown or not.
+    func ceremony(_ standings: Standings, calendar: Calendar = .current) -> Ceremony? {
+        Ceremony(standings, marks: { isSample ? nil : referee.marks(on: $0) }, calendar: calendar)
+    }
+
+    /// Yesterday's ceremony once. The first run only notes the day: that fight was before its time.
+    func takeCeremony(_ standings: Standings, calendar: Calendar = .current) -> Ceremony? {
+        guard !isSample, let snapshot, snapshot.scan.state == "ready", let day = standings.week.last else { return nil }
+        let key = LiteBoard.key(day.date, calendar), previous = celebrated
+        guard key != previous else { return nil }
+        celebrated = key
+        defaults?.set(key, forKey: Key.celebrated)
+        return previous == nil || key < previous ?? "" ? nil : ceremony(standings, calendar: calendar)
+    }
+
+    // MARK: Who works
 
     public var working: [LiveSession] { sessions.filter(\.isWorking) }
 
     /// The last tool to write, among those at work.
     public var lead: LiveSession? { working.max { $0.lastEventAt < $1.lastEventAt } }
 
-    /// The tools at work, in the tools' order.
+    /// The tools at work, in the tools' order. A tool waiting for its sub-agents works too.
     var cast: [String] {
-        let busy = Set(working.map(\.provider))
+        let busy = Set(working.map(\.provider)).union(agents.filter { $0.value > 0 }.keys)
         return LiteTools.providers.filter(busy.contains)
     }
 

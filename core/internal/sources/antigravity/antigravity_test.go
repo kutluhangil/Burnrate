@@ -193,6 +193,9 @@ func TestSubAgentJoinsParentSession(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
+			if res.Agent != (name == "sub-agent") {
+				t.Errorf("agent = %v", res.Agent)
+			}
 			if len(res.Records) != 1 || res.Records[0].Session != tc.want || res.Events[0].Session != tc.want {
 				t.Fatalf("session = %+v, want %s", res.Records, tc.want)
 			}

@@ -21,6 +21,26 @@
         }
       }
     },
+    "%@ points": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ puan"
+          }
+        }
+      }
+    },
+    "%@ takes the week's belt": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haftanın kemeri: %@"
+          }
+        }
+      }
+    },
     "%@ tokens": {
       "localizations": {
         "tr": {
@@ -41,12 +61,32 @@
         }
       }
     },
+    "5h": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5s"
+          }
+        }
+      }
+    },
     "7 d": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "7 g"
+          }
+        }
+      }
+    },
+    "7d": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7g"
           }
         }
       }
@@ -161,16 +201,6 @@
         }
       }
     },
-    "Busiest day: %@, %@.": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En yoğun gün: %@, %@."
-          }
-        }
-      }
-    },
     "CPU": {
       "localizations": {
         "tr": {
@@ -247,6 +277,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Claude planı (limit tahmini için)"
+          }
+        }
+      }
+    },
+    "Click to save as a picture": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resim olarak kaydetmek için tıkla"
           }
         }
       }
@@ -351,6 +391,16 @@
         }
       }
     },
+    "Ends in %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitişe %@"
+          }
+        }
+      }
+    },
     "Folders": {
       "localizations": {
         "tr": {
@@ -381,6 +431,16 @@
         }
       }
     },
+    "Hardest blow: %@, %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En sert vuruş: %@, %@"
+          }
+        }
+      }
+    },
     "Ice": {
       "localizations": {
         "tr": {
@@ -407,6 +467,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Uyanık Tut"
+          }
+        }
+      }
+    },
+    "LAST ROUND": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SON RAUNT"
+          }
+        }
+      }
+    },
+    "Last 7 days": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son 7 gün"
+          }
+        }
+      }
+    },
+    "Longest combo: x%@, %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En uzun kombo: x%@, %@"
           }
         }
       }
@@ -961,6 +1051,16 @@
         }
       }
     },
+    "limit": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "limit"
+          }
+        }
+      }
+    },
     "limit unknown": {
       "localizations": {
         "tr": {
@@ -991,6 +1091,16 @@
         }
       }
     },
+    "mo": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ay"
+          }
+        }
+      }
+    },
     "no limit hit": {
       "localizations": {
         "tr": {
@@ -1007,6 +1117,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "henüz okuma yok"
+          }
+        }
+      }
+    },
+    "won the day, %@ points": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "günü kazandı, %@ puan"
           }
         }
       }

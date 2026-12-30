@@ -69,6 +69,21 @@ func TestReadParsesUsageAndEvents(t *testing.T) {
 	}
 }
 
+func TestSubAgentFilesAreMarked(t *testing.T) {
+	dir, path := copyFixture(t)
+	s := New(dir)
+	if res, _ := s.Read(path, sources.Cursor{}); res.Agent {
+		t.Error("a session is no sub-agent")
+	}
+	child := filepath.Join(filepath.Dir(path), "agent-a1b2.jsonl")
+	if err := os.Rename(path, child); err != nil {
+		t.Fatal(err)
+	}
+	if res, _ := s.Read(child, sources.Cursor{}); !res.Agent {
+		t.Error("agent-*.jsonl is a sub-agent's log")
+	}
+}
+
 func TestReadIsIncremental(t *testing.T) {
 	dir, path := copyFixture(t)
 	s := New(dir)

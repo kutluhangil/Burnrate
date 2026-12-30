@@ -11,6 +11,8 @@ public struct LiveSession: Decodable, Sendable, Equatable, Identifiable {
     public let branch: String?
     /// How the tool was started (`cli`, `claude-vscode`…), when the tool logs it.
     public let client: String?
+    /// List price of the model it runs, in USD per million output tokens, when known.
+    public let outputPrice: Double?
 
     public var id: String { "\(provider)/\(project)/\(startedAt.timeIntervalSince1970)" }
     public var isWorking: Bool { state == "working" }
@@ -24,7 +26,7 @@ public struct LiveSession: Decodable, Sendable, Equatable, Identifiable {
     }
 
     public init(provider: String, project: String, state: String, startedAt: Date, lastEventAt: Date,
-                branch: String? = nil, client: String? = nil) {
+                branch: String? = nil, client: String? = nil, outputPrice: Double? = nil) {
         self.provider = provider
         self.project = project
         self.state = state
@@ -32,6 +34,7 @@ public struct LiveSession: Decodable, Sendable, Equatable, Identifiable {
         self.lastEventAt = lastEventAt
         self.branch = branch
         self.client = client
+        self.outputPrice = outputPrice
     }
 }
 
@@ -97,13 +100,14 @@ private enum ProviderCodingKeys: String, CodingKey {
 /// Everything `burnrate-core watch` writes, one JSON object per line.
 public enum CoreEvent: Sendable, Equatable {
     case snapshot(Snapshot)
-    case activity([LiveSession])
+    /// The live sessions, and the sub-agents at work by provider.
+    case activity([LiveSession], agents: [String: Int] = [:])
     case done(TurnDone)
     case problem(CoreProblem)
     case quota(QuotaReport)
 
     private struct Envelope: Decodable { let type: String }
-    private struct ActivityBody: Decodable { let sessions: [LiveSession] }
+    private struct ActivityBody: Decodable { let sessions: [LiveSession]; let agents: [String: Int]? }
 
     /// Decodes one line; unknown event types and malformed lines give nil.
     public static func decode(_ line: Data) -> CoreEvent? {
@@ -114,7 +118,7 @@ public enum CoreEvent: Sendable, Equatable {
             guard let s = try? decoder.decode(Snapshot.self, from: line), s.v == Snapshot.version else { return nil }
             return .snapshot(s)
         case "activity":
-            return (try? decoder.decode(ActivityBody.self, from: line)).map { .activity($0.sessions) }
+            return (try? decoder.decode(ActivityBody.self, from: line)).map { .activity($0.sessions, agents: $0.agents ?? [:]) }
         case "done":
             return (try? decoder.decode(TurnDone.self, from: line)).map { .done($0) }
         case "quota":

@@ -30,7 +30,7 @@ public final class UsageStore {
             snapshot = s
             lastUpdate = .now
             if s.scan.state == "ready" { problems["core"] = nil }
-        case .activity(let s):
+        case .activity(let s, _):
             sessions = s
         case .done(let d):
             doneCount += 1

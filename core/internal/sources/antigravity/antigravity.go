@@ -90,7 +90,7 @@ func (s *Source) Read(path string, from sources.Cursor) (sources.Result, error) 
 	if st.root != "" {
 		session = st.root
 	}
-	var res sources.Result
+	res := sources.Result{Agent: session != conversation}
 	if st.workspace != "" {
 		res.Project = sources.Project(strings.TrimRight(st.workspace, "/"))
 	}

@@ -3,6 +3,7 @@ package codex
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/klauspost/compress/zstd"
@@ -75,6 +76,24 @@ func TestUnpromptedSessionIsNotActivity(t *testing.T) {
 	}
 	if len(res.Events) != 0 || len(res.Records) != 0 || res.Project != "Demo" {
 		t.Errorf("events %d records %d project %q", len(res.Events), len(res.Records), res.Project)
+	}
+}
+
+func TestSubAgentThreadIsKnownAcrossReads(t *testing.T) {
+	root := t.TempDir()
+	path := filepath.Join(root, "rollout-2026-12-08T12-03-08-child.jsonl")
+	meta := `{"timestamp":"2026-12-08T09:03:08.000Z","type":"session_meta","payload":{"id":"child","cwd":"/x/Demo","thread_source":"subagent"}}` + "\n"
+	if err := os.WriteFile(path, []byte(meta), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s := New(root)
+	first, _ := s.Read(path, sources.Cursor{})
+	if next, _ := s.Read(path, first.Cursor); !first.Agent || !next.Agent {
+		t.Errorf("agent = %v, then %v", first.Agent, next.Agent)
+	}
+	_ = os.WriteFile(path, []byte(strings.Replace(meta, "subagent", "user", 1)), 0o644)
+	if res, _ := s.Read(path, sources.Cursor{}); res.Agent {
+		t.Error("a thread the user started is no sub-agent")
 	}
 }
 

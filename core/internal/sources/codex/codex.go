@@ -83,7 +83,9 @@ type line struct {
 		ID    string `json:"id"`
 		Model string `json:"model"`
 		Cwd   string `json:"cwd"`
-		Info  *struct {
+		// "subagent" for a thread another one started, "user" otherwise.
+		ThreadSource string `json:"thread_source"`
+		Info         *struct {
 			Total *tokens `json:"total_token_usage"`
 			Last  *tokens `json:"last_token_usage"`
 		} `json:"info"`
@@ -96,6 +98,7 @@ type state struct {
 	Model    string `json:"m,omitempty"`
 	Total    int64  `json:"t,omitempty"` // last cumulative total, to skip repeated token_count events
 	HasTotal bool   `json:"ht,omitempty"`
+	Agent    bool   `json:"a,omitempty"`
 }
 
 var (
@@ -162,6 +165,7 @@ func (s *Source) Read(path string, from sources.Cursor) (sources.Result, error) 
 			if p.ID != "" {
 				st.Session = p.ID
 			}
+			st.Agent = st.Agent || p.ThreadSource == "subagent"
 			if p.Cwd != "" {
 				res.Project = sources.Project(p.Cwd)
 			}
@@ -185,6 +189,7 @@ func (s *Source) Read(path string, from sources.Cursor) (sources.Result, error) 
 	if compressed {
 		offset = info.Size()
 	}
+	res.Agent = st.Agent
 	stateJSON, _ := json.Marshal(st)
 	size, mod := info.Size(), info.ModTime()
 	if err != nil {

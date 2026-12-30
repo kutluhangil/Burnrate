@@ -477,7 +477,6 @@
   "limit unknown": "limit bilinmiyor",
   "You used more than this plan is thought to hold, so there is nothing to compare with. Click to change the plan.": "Bu planın tahmini sınırından fazlasını kullandın, bu yüzden kıyaslanacak bir limit yok. Planı değiştirmek için tıkla.",
   "%@ active": "%@ aktif",
-  "Busiest day: %@, %@.": "En yoğun gün: %@, %@.",
   "no limit hit": "dolan limit yok",
   "no reading yet": "henüz okuma yok",
   "measured": "ölçüldü",
@@ -489,5 +488,17 @@
   "The file could not be opened. Allow it again.": "Dosya açılamadı. Yeniden izin ver.",
   "Claude Code limits": "Claude Code limitleri",
   "Show limits": "Limiti göster",
-  "Read the real limits…": "Gerçek limitleri oku…"
+  "Read the real limits…": "Gerçek limitleri oku…",
+  "LAST ROUND": "SON RAUNT",
+  "%@ points": "%@ puan",
+  "Ends in %@": "Bitişe %@",
+  "won the day, %@ points": "günü kazandı, %@ puan",
+  "%@ takes the week's belt": "Haftanın kemeri: %@",
+  "Click to save as a picture": "Resim olarak kaydetmek için tıkla",
+  "Hardest blow: %@, %@": "En sert vuruş: %@, %@",
+  "Longest combo: x%@, %@": "En uzun kombo: x%@, %@",
+  "limit": "limit",
+  "5h": "5s",
+  "7d": "7g",
+  "mo": "ay"
 }

@@ -67,6 +67,7 @@ type Result struct {
 	TurnEnd time.Time // last "turn finished" marker seen (Claude end_turn, Codex task_complete)
 	Branch  string    // git branch of the session's folder, latest seen; empty when unknown
 	Client  string    // how the tool was started (cli, claude-vscode…), latest seen
+	Agent   bool      // the file is the log of a sub-agent
 }
 
 // Key hashes identifying parts into a record key.

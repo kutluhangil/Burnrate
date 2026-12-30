@@ -8,7 +8,7 @@ public enum SampleData {
     public static func events(at now: Date = .now, thisHour: Double = 3.4, calendar: Calendar = .current) -> [CoreEvent] {
         let sessions = [
             LiveSession(provider: "claude", project: "atlas-web", state: "working", startedAt: now.addingTimeInterval(-540),
-                        lastEventAt: now, client: "cli"),
+                        lastEventAt: now, client: "cli", outputPrice: 20),
             LiveSession(provider: "codex", project: "atlas-api", state: "working", startedAt: now.addingTimeInterval(-1260),
                         lastEventAt: now.addingTimeInterval(-4), client: "cli"),
             LiveSession(provider: "antigravity", project: "field-notes", state: "waiting", startedAt: now.addingTimeInterval(-4000),
@@ -16,13 +16,13 @@ public enum SampleData {
         ]
         guard let data = try? JSONSerialization.data(withJSONObject: snapshot(now, thisHour, calendar)),
               let event = CoreEvent.decode(data) else { return [] }
-        return [event, .activity(sessions)]
+        return [event, .activity(sessions, agents: ["claude": 1])]
     }
 
     private static let tools = ["claude", "codex", "antigravity"]
     /// Dollars by day back from today, one column a tool.
     private static let week: [[Double]] = [
-        [31.4, 8.2, 4.1], [22.8, 14.6, 0], [41.9, 6.3, 7.7], [12.1, 0, 3.2], [4.6, 0, 0], [27.5, 19.8, 5.4], [18.3, 9.1, 0],
+        [31.4, 8.2, 4.1], [14.6, 22.8, 0], [41.9, 6.3, 7.7], [8.1, 0, 12.2], [4.6, 0, 0], [19.8, 27.5, 5.4], [18.3, 9.1, 0],
     ]
     /// Dollars by clock hour back from the one before this.
     private static let hours: [Double] = [

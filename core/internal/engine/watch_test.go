@@ -94,6 +94,9 @@ func TestWatchStreamsActivityAndDone(t *testing.T) {
 	if len(sessions) != 1 || sessions[0].(map[string]any)["state"] != "working" || sessions[0].(map[string]any)["project"] != "Demo" {
 		t.Fatalf("activity = %v", act)
 	}
+	if s := sessions[0].(map[string]any); s["model"] != "claude-opus-5-5" || s["output_price"] != 20.0 || act["agents"] != nil {
+		t.Fatalf("activity = %v", act)
+	}
 	time.Sleep(1100 * time.Millisecond)
 	appendLine(line(time.Now(), "end_turn"))
 	done := waitFor(func(m map[string]any) bool { return m["type"] == "done" }, "done")

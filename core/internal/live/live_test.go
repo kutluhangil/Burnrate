@@ -17,7 +17,7 @@ func TestWorkingThenIdleThenGone(t *testing.T) {
 		t.Fatal("no turn end yet")
 	}
 	s, changed := tr.Changed(sec(1))
-	if !changed || len(s) != 1 || s[0].State != model.StateWorking || s[0].Project != "Demo" {
+	if !changed || len(s.Sessions) != 1 || s.Sessions[0].State != model.StateWorking || s.Sessions[0].Project != "Demo" {
 		t.Fatalf("sessions = %+v", s)
 	}
 	if _, changed := tr.Changed(sec(2)); changed {
@@ -81,6 +81,11 @@ func TestDescribeKeepsBranchAndClient(t *testing.T) {
 	if _, changed := tr.Changed(now); !changed {
 		t.Fatal("a new branch should count as a change")
 	}
+	tr.Runs("a.jsonl", "claude-opus-5-5", 20)
+	tr.Runs("missing.jsonl", "x", 1)
+	if got, changed := tr.Changed(now); !changed || got.Sessions[0].Model != "claude-opus-5-5" || got.Sessions[0].OutputPrice != 20 {
+		t.Fatalf("a new model should count as a change: %+v", got.Sessions)
+	}
 }
 
 func TestSessionKeepsItsFirstProject(t *testing.T) {
@@ -89,5 +94,25 @@ func TestSessionKeepsItsFirstProject(t *testing.T) {
 	tr.Grew("a", "claude", "-Users-me", sec(1), sec(1), time.Time{})
 	if s := tr.Sessions(sec(2)); s[0].Project != "~" {
 		t.Fatalf("project = %q, want ~", s[0].Project)
+	}
+}
+
+func TestSubAgentsAreCountedWhileTheyWork(t *testing.T) {
+	tr := New()
+	tr.Agent("a", "claude", sec(0), false)
+	tr.Agent("b", "claude", sec(5), false)
+	tr.Agent("c", "codex", sec(5), false)
+	if a, changed := tr.Changed(sec(6)); !changed || a.Agents["claude"] != 2 || a.Agents["codex"] != 1 {
+		t.Fatalf("agents = %+v", a.Agents)
+	}
+	if _, changed := tr.Changed(sec(7)); changed {
+		t.Fatal("nothing changed")
+	}
+	tr.Agent("b", "claude", sec(8), true)
+	if a, changed := tr.Changed(sec(9)); !changed || a.Agents["claude"] != 1 {
+		t.Fatalf("a finished agent still counts: %+v", a.Agents)
+	}
+	if a, _ := tr.Changed(sec(6).Add(AgentFor)); a.Agents != nil {
+		t.Fatalf("quiet agents still count: %+v", a.Agents)
 	}
 }

@@ -7,16 +7,20 @@ public struct LiteActions {
     public let openSettings: () -> Void
     /// Asks for the file with Claude Code's limits.
     public let readClaudeLimits: () -> Void
+    /// Saves a picture (PNG) under a name where the user chooses.
+    public let savePicture: (Data, String) -> Void
     public let quit: () -> Void
 
-    public init(openSettings: @escaping () -> Void, readClaudeLimits: @escaping () -> Void, quit: @escaping () -> Void) {
+    public init(openSettings: @escaping () -> Void, readClaudeLimits: @escaping () -> Void,
+                savePicture: @escaping (Data, String) -> Void, quit: @escaping () -> Void) {
         self.openSettings = openSettings
         self.readClaudeLimits = readClaudeLimits
+        self.savePicture = savePicture
         self.quit = quit
     }
 }
 
-/// The drop-down slab: what is running, the period, the screen with the limits, the days and the
+/// The drop-down slab: what is running, the period, the screen with the score, the fight and the
 /// total, then what each tool used.
 public struct LitePanel: View {
     let store: LiteStore
@@ -28,9 +32,11 @@ public struct LitePanel: View {
     let maxHeight: CGFloat
     /// A fixed time, for renders and tests.
     var clock: Date?
+    /// Seconds into a made-up fight that a render shows.
+    var rehearsal = 0.0
 
     public init(store: LiteStore, prefs: LitePreferences, folders: FolderAccess, keepAwake: KeepAwake, actions: LiteActions,
-                maxHeight: CGFloat = .infinity, clock: Date? = nil) {
+                maxHeight: CGFloat = .infinity, clock: Date? = nil, rehearsal: Double = 0) {
         self.store = store
         self.prefs = prefs
         self.folders = folders
@@ -38,16 +44,18 @@ public struct LitePanel: View {
         self.actions = actions
         self.maxHeight = maxHeight
         self.clock = clock
+        self.rehearsal = rehearsal
     }
 
     public var body: some View {
         TimelineView(.everyMinute) { context in
             let now = clock ?? context.date
-            let board = LiteBoard(snapshot: store.snapshot, measure: prefs.measure, period: prefs.period, working: store.cast, at: now)
+            let board = LiteBoard(snapshot: store.snapshot, period: prefs.period, working: store.cast)
             VStack(spacing: 10) {
                 LiteHeader(store: store, prefs: prefs, hasFolders: hasSource, now: now)
                 PeriodTabs(period: $prefs.period)
-                CityWell(board: board, store: store, prefs: prefs, still: isStill)
+                ArenaWell(board: board, store: store, prefs: prefs, now: now, still: isStill, rehearsal: rehearsal,
+                          savePicture: actions.savePicture)
                 if hasSource, !board.limits.isEmpty {
                     LimitNotes(limits: board.limits, prefs: prefs, now: now,
                                readClaudeLimits: canAskLimits ? actions.readClaudeLimits : nil)

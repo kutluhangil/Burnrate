@@ -211,7 +211,7 @@ at least every 60 s) and `error` events. Disabled providers report `disabled` in
 
 ## `activity`
 
-Sent whenever the set of live sessions or their state changes.
+Sent whenever the set of live sessions or their state changes, or the number of sub-agents at work.
 
 ```json
 {
@@ -222,15 +222,22 @@ Sent whenever the set of live sessions or their state changes.
       "project": "Neural-Vault",
       "state": "working",
       "started_at": "2026-12-03T10:04:12+03:00",
-      "last_event_at": "2026-12-03T10:15:02+03:00"
+      "last_event_at": "2026-12-03T10:15:02+03:00",
+      "model": "claude-opus-5-5",
+      "output_price": 20
     }
-  ]
+  ],
+  "agents": { "claude": 2 }
 }
 ```
 
 `state`: `working` (log grew in the last 8 s) or `idle` (open session, waiting for the user).
 Optional `branch` (git branch) and `client` (how the tool was started: `cli`, `claude-vscode`…) appear
 when the tool logs them (Claude Code today). Readers that do not know them ignore them.
+Since 0.7, optional: `model` (of the session's latest request) with `output_price` (its list price in
+USD per million output tokens, when known), and `agents`, the sub-agents at work by provider: logs of
+Claude Code sidechains, Codex sub-agent threads and Antigravity child conversations that grew in the
+last 30 s and have not ended. Only the macOS Lite app reads them.
 An empty list means nothing is running.
 
 ## `done`

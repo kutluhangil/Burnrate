@@ -24,9 +24,18 @@ izinle okunması gerçek Lite uygulamasında denendi (2026-12-27): çalışıyor
 İlk sürüm kullanımı hava durumu olarak çiziyordu; Kutluhan konuyla ilgisiz bulduğu için kaldırıldı. Koyu levha,
 nokta matrisi ve ayarlar penceresi kaldı.
 
-- **Ekran (Kutluhan beş mock içinden "City"yi seçti, 2026-12-27):** üstte her aracın 5 saat ve 7 gün limiti, altında günlerin
-  harcaması ev ev şehir silueti (14 gün; ay ve üstünde 42 gün, üstüne gelince o günün tutarı), sokakta karakterler, en altta toplam.
-- **Karakterler:** her araç kendi limitinin altında durur; çalışıyorsa çalışır, değilse uyur: tilki (Claude Code), robot (Codex),
+- **Ekran (Token Dövüşü, 2026-12-30; 2026-12-27'de seçilen "City"nin yerine):** üstte ince şerit (her aracın puanı, 5 saat ve
+  7 gün limiti), son yedi günün kazananları bayrak olarak, altında dövüş sahnesi, en altta toplam.
+- **Kurallar:** 100 bin token bir puan. Günü en çok token kullanan kazanır; öbür dönemlerde kazanılan günler sayılır. İki okuma
+  arasında harcanan token bir vuruştur: 250 bine kadar yumruk, 250 binden sonra aracın kendi saldırısı, 800 binden sonra ultra (en çok
+  20 saniyede bir). Her alt ajan aynı karakterden bir tane daha demektir (en çok dört). Arada kalan kovalamaca hiçbir şey saymaz.
+- **Haller:** 5 saat limitinin %90'ından sonra öfke, limit dolunca yerde, yenilenince patlayarak kalkış; kombo sayacı (bir dakika
+  susunca biter); lider değişince alev yavaş çekimde geçer; çıktısı milyon token başına 15 dolar ve üstü modelde altın aura; 23.00'ten
+  sonra kızıl ay ve yükselen lav, puanlar yakınsa "SON RAUNT". Gece yarısı ya da ondan sonraki ilk açılışta tören: en sert vuruş,
+  en uzun kombo, tıklayınca paylaşılacak resim. Dünün kazananı taç, geçen haftanınki (pazartesi-pazar) kemer takar. Bayraklara
+  tıklayınca dünün töreni yeniden oynar. Arena her gün değişir (volkan, buz, uzay); gündüz güneş, gece ay.
+- **Saklanan:** yalnız son iki günün en sert vuruşu ve en uzun kombosu (`UserDefaults`); kazananlar her açılışta loglardan hesaplanır.
+- **Karakterler:** çalışan araç dövüşür, çalışmayan köşesinde uyur: tilki (Claude Code), robot (Codex),
   uçan daire (Antigravity), tavşan (Gemini CLI), penguen (Copilot CLI). En çok üç araç görünür, çalışan önce gelir.
   Karakterler özgündür: asıl uygulamanın maskotu ve araç logoları marka riski yüzünden Lite'a girmez.
 - **Menü çubuğu:** aynı karakter, bugünün tutarı ve durum sözü. Zamanlayıcı yalnız bir araç çalışırken döner.
@@ -36,7 +45,7 @@ nokta matrisi ve ayarlar penceresi kaldı.
   sıfırlanma saatleri; Kutluhan onayladı, 2026-12-30); dosya izni ayrı ve bir kez istenir. İzin yoksa ve plan seçiliyse `--plan` ile
   tahmin edilir ve `~` ile işaretlenir; tahmin %100'ü aşarsa plan yanlış demektir, sayı yerine "limit bilinmiyor" yazar.
 - **Retro ekler:** tur bitince altın, dört ekran (renkli, kehribar, yeşil, buz).
-- Panel kapalıyken sahne çizilmez. Hareketi Azalt açıksa karakterler durur.
+- Panel kapalıyken sahne çizilmez. Hareketi Azalt açıksa karakterler durur. Kimse çalışmıyorsa sahne saniyede iki kare bile çizmez.
 
 ## Lite'ta ne var, ne yok
 

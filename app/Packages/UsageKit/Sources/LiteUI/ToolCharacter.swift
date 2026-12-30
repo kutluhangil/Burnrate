@@ -1,4 +1,4 @@
-/// Who plays a tool on the stage and in the menu bar. The characters are Burnrate Lite's own: the
+/// Who plays a tool in the arena and in the menu bar. The characters are Burnrate Lite's own: the
 /// tools' mascots and logos belong to their makers.
 struct ToolCharacter: Sendable {
     /// Its colour and the colour's shade.
@@ -6,8 +6,6 @@ struct ToolCharacter: Sendable {
     let shade: UInt32
     /// Two steps of the same work.
     private let steps: [PixelArt]
-    /// Rows its feet are off the ground, step by step.
-    let lifts: [Int]
 
     static let width = 14
     static let height = 12
@@ -22,8 +20,6 @@ struct ToolCharacter: Sendable {
         return wrap(tick, 19) == 0 ? Self.shut(art) : art
     }
 
-    func lift(_ tick: Int) -> Int { lifts[wrap(tick, lifts.count)] }
-
     /// Asleep: eyes shut and sunk by a row.
     var asleep: PixelArt {
         PixelArt(rows: [String(repeating: ".", count: Self.width)] + Self.shut(steps[0]).rows.dropLast())
@@ -34,10 +30,9 @@ struct ToolCharacter: Sendable {
         PixelArt(rows: art.rows.map { $0.replacing("E", with: "B").replacing("V", with: "D") })
     }
 
-    private init(color: UInt32, shade: UInt32, lifts: [Int] = [0], _ steps: [String]...) {
+    private init(color: UInt32, shade: UInt32, _ steps: [String]...) {
         self.color = color
         self.shade = shade
-        self.lifts = lifts
         self.steps = steps.map(PixelArt.init)
     }
 
@@ -110,7 +105,7 @@ struct ToolCharacter: Sendable {
     ])
 
     /// Antigravity: a saucer that floats.
-    private static let saucer = ToolCharacter(color: 0x86CEAB, shade: 0x4F9676, lifts: [2, 2, 3, 3, 4, 4, 3, 3], [
+    private static let saucer = ToolCharacter(color: 0x86CEAB, shade: 0x4F9676, [
         "....GGGGGG....",
         "...G......G...",
         "..G..AAAA..G..",

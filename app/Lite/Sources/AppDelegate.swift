@@ -12,7 +12,7 @@ import UsageCore
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let prefs = LitePreferences()
     private let folders = FolderAccess()
-    private let store = LiteStore()
+    private let store = LiteStore(defaults: .standard)
     private let keepAwake = KeepAwake()
     private var core: CoreClient?
     private var item: StatusItem?
@@ -39,6 +39,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_: Notification) {
         let actions = LiteActions(openSettings: { [weak self] in self?.openSettings() },
                                   readClaudeLimits: { [weak self] in self?.readClaudeLimits() },
+                                  savePicture: { [weak self] in self?.savePicture($0, name: $1) },
                                   quit: { NSApp.terminate(nil) })
         item = StatusItem(store: store, prefs: prefs, folders: folders, keepAwake: keepAwake, actions: actions)
         if let binary = Bundle.main.url(forAuxiliaryExecutable: "burnrate-lite-core") {
@@ -75,7 +76,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         running = source
         if source.sample {
             core?.stop()
-            SampleData.events().forEach(store.handle)
+            store.rehearse(SampleData.events())
         } else if source.environment.isEmpty {
             core?.stop()
         } else {
@@ -89,6 +90,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         item?.closePanel()
         folders.choose(.claudeLimits)
         item?.openPanel()
+    }
+
+    /// Writes only where the user says. The panel steps aside for the system's save panel too.
+    private func savePicture(_ data: Data, name: String) {
+        item?.closePanel()
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.png]
+        panel.nameFieldStringValue = name
+        NSApp.activate()
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            try data.write(to: url)
+        } catch {
+            NSAlert(error: error).runModal()
+        }
     }
 
     private func openSettings() {

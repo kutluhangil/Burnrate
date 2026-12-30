@@ -33,6 +33,7 @@ type fileState struct {
 	lastRead  time.Time
 	lastCheck time.Time
 	pending   bool   // grew since the last read (throttled sources)
+	agent     bool   // a sub-agent's log
 	live      string // live-session key: the path, or the parent conversation of a sub-agent
 }
 
@@ -136,8 +137,8 @@ func (e *Engine) Watch(ctx context.Context, out io.Writer) error {
 			return err
 		}
 		snapDirty = snapDirty || changed
-		if sessions, ok := w.tracker.Changed(now); ok {
-			if err := w.emit(model.Activity{Type: "activity", Sessions: sessions}); err != nil {
+		if activity, ok := w.tracker.Changed(now); ok {
+			if err := w.emit(activity); err != nil {
 				return err
 			}
 		}
@@ -213,6 +214,9 @@ func (w *watcher) poll(now time.Time) (bool, error) {
 		if whole && now.Sub(fs.lastRead) < wholeReadMin {
 			if grew {
 				w.tracker.Grew(liveKey(fs, p, sources.Result{}), fs.src.ID(), w.e.project(p), now, time.Time{}, time.Time{})
+				if fs.agent {
+					w.tracker.Agent(p, fs.src.ID(), now, false)
+				}
 			}
 			continue
 		}
@@ -234,9 +238,17 @@ func (w *watcher) poll(now time.Time) (bool, error) {
 		if !grew && res.TurnEnd.IsZero() && (lastEvent.IsZero() || now.Sub(lastEvent) > live.WorkingFor) {
 			continue
 		}
+		fs.agent = res.Agent
 		key := liveKey(fs, p, res)
 		d := w.tracker.Grew(key, fs.src.ID(), w.e.project(p), now, lastEvent, res.TurnEnd)
 		w.tracker.Describe(key, res.Branch, res.Client)
+		if name := latestModel(res.Records); name != "" {
+			price, _ := w.e.cat.Lookup(name)
+			w.tracker.Runs(key, name, price.Output)
+		}
+		if fs.agent {
+			w.tracker.Agent(p, fs.src.ID(), now, !res.TurnEnd.IsZero() && !res.TurnEnd.Before(lastEvent))
+		}
 		if d != nil {
 			if err := w.emit(d); err != nil {
 				return changed, err
@@ -244,6 +256,17 @@ func (w *watcher) poll(now time.Time) (bool, error) {
 		}
 	}
 	return changed, nil
+}
+
+// latestModel is the model of the newest request; empty without any.
+func latestModel(records []sources.Record) string {
+	var last sources.Record
+	for _, r := range records {
+		if !r.At.Before(last.At) {
+			last = r
+		}
+	}
+	return last.Model
 }
 
 // read applies new data from one file to the ledger.

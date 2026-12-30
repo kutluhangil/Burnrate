@@ -38,7 +38,7 @@ on only in the one-time migrations (`core/internal/paths`, `UsageUI/LegacyDefaul
     `testdata/docker-v1.json`: written by the Go docker test, decoded by the Swift tests.
 - `app/`: XcodeGen (`project.yml`). Swift package `Packages/UsageKit`: `UsageCore` (models,
   formatting, `CoreClient`), `UsageTools` (Docker, status line hook, update check; full app only), `DotKit` (the dot
-  font), `UsageUI` (panel, dashboard window, sprites, settings, system alerts) and `LiteUI` (Burnrate Lite).
+  font), `UsageUI` (panel, dashboard window, sprites, settings, system alerts) and `LiteUI` (Burnrate Lite; its token fight: `Referee` reads the snapshots, `Standings` keeps score, `Fight*` moves, `ArenaPicture` paints).
   `Packages/MacMonitor`: `MacVitals` (CPU, memory, Keep Awake; public API, shared with Lite) and `MacMonitor`: read-only Mac readings (CPU, memory, disks, network, processes, GPU, SMC
   temperatures and fans, IOReport power, SMART, health score), the 7-day history and Keep Awake;
   sampled only on demand: dashboard and panel 2 s, menu bar temperature 10 s, alerts/history 5 min.

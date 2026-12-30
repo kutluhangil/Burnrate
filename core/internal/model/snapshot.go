@@ -243,6 +243,8 @@ type Coverage struct {
 type Activity struct {
 	Type     string    `json:"type"`
 	Sessions []Session `json:"sessions"`
+	// Agents counts the sub-agents at work by provider; providers without one are left out.
+	Agents map[string]int `json:"agents,omitempty"`
 }
 
 type Session struct {
@@ -253,6 +255,9 @@ type Session struct {
 	LastEventAt time.Time `json:"last_event_at"`
 	Branch      string    `json:"branch,omitempty"` // git branch, when the tool logs it
 	Client      string    `json:"client,omitempty"` // how the tool was started: cli, claude-vscode…
+	Model       string    `json:"model,omitempty"`  // the model of its latest request
+	// OutputPrice is that model's list price in USD per million output tokens, when known.
+	OutputPrice float64 `json:"output_price,omitempty"`
 }
 
 type Done struct {

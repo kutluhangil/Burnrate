@@ -34,7 +34,7 @@ It reads the logs that Claude Code, Codex, Antigravity, Gemini CLI and Copilot C
 
 • Tokens, estimated cost and active time for today, this week, this month, this year or all logs
 • Subscription limits of the last 5 hours and 7 days with their reset time, as your tools last recorded it, or an estimate from your plan for Claude
-• Your days as a skyline: the taller the house, the more you spent, with windows in the colours of your tools
+• Your tools fight for the day: every blow is tokens they really used, sub-agents join in, and at midnight there is a winner
 • What each tool used and how long it was active
 • Four screens: colour, amber, green and ice
 • CPU and memory at a glance
@@ -66,7 +66,7 @@ Claude Code, Codex, Antigravity, Gemini CLI ve Copilot CLI'ın Mac'inde zaten tu
 
 • Bugün, bu hafta, bu ay, bu yıl ya da tüm loglar için token, tahmini maliyet ve etkin süre
 • Araçlarının son kaydettiği hâliyle 5 saatlik ve 7 günlük abonelik limitleri ve sıfırlanma saatleri; istersen Claude için planından tahmin
-• Şehir silueti olarak günlerin: ev ne kadar yüksekse o gün o kadar harcadın, pencereler araçlarının renginde
+• Araçların gün için dövüşür: her vuruş gerçekten kullandıkları token, alt ajanlar da katılır, gece yarısı kazanan belli olur
 • Her aracın ne kullandığı ve ne kadar çalıştığı
 • Dört ekran: renkli, kehribar, yeşil ve buz
 • Bir bakışta CPU ve bellek
@@ -90,7 +90,7 @@ To try it with a real log: create the folder ~/.claude/projects/demo, put the li
 
 {"type":"assistant","timestamp":"2026-12-27T09:00:00.000Z","sessionId":"demo","cwd":"/tmp/demo","requestId":"r1","message":{"id":"m1","model":"claude-opus-5-5","stop_reason":"end_turn","usage":{"input_tokens":1000,"output_tokens":2000}}}
 
-Folder access: the tools keep their logs in hidden folders in the home folder. The app asks for each with the standard open panel, keeps a read-only security-scoped bookmark, and never writes there. A folder is closed again with one click in Settings.
+Folder access: the tools keep their logs in hidden folders in the home folder. The app asks for each with the standard open panel, keeps a read-only security-scoped bookmark, and never writes there. The only file the app writes for the user is the picture of a day's winner, where they choose to save it in the standard save panel (hence the read-write entitlement for files the user selects). A folder is closed again with one click in Settings.
 
 ~/.claude.json is optional and asked for on its own, the same way. Claude Code saves the user's subscription limits there. The app decodes only the limit percentages, their reset times and the time of the reading; nothing else in the file is kept, shown or sent.
 

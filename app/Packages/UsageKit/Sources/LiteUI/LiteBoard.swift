@@ -8,16 +8,6 @@ public enum Measure: String, CaseIterable, Sendable {
 
 /// The snapshot arranged for the panel. Plain values, so it is tested without a view.
 struct LiteBoard: Equatable {
-    struct Part: Equatable { let id: String; let value: Double }
-
-    struct DayBar: Equatable, Identifiable {
-        let date: Date
-        /// Value by tool, in the tools' order; only tools with some.
-        let parts: [Part]
-        var id: Date { date }
-        var value: Double { parts.reduce(0) { $0 + $1.value } }
-    }
-
     /// One tool's subscription limits.
     struct ToolLimit: Equatable, Identifiable {
         let id: String
@@ -34,12 +24,8 @@ struct LiteBoard: Equatable {
         var canEstimate: Bool { windows.isEmpty && PlanCatalog.tiers.contains { $0.provider == id } }
     }
 
-    static let shortSpan = 14
-    static let longSpan = 42
     static let mostLimits = 3
 
-    /// The skyline's days, oldest first, today last.
-    let days: [DayBar]
     /// The tools used lately, with a reading or at work now; those at work come before the others
     /// when there are too many, in the tools' order.
     let limits: [ToolLimit]
@@ -48,21 +34,8 @@ struct LiteBoard: Equatable {
     /// Models of the period without a price.
     let unpriced: [String]
 
-    init(snapshot: Snapshot?, measure: Measure, period: String = "today", working: [String] = [],
-         at date: Date, calendar: Calendar = .current) {
+    init(snapshot: Snapshot?, period: String = "today", working: [String] = []) {
         let daily = snapshot?.daily ?? []
-        let byDate = Dictionary(daily.map { ($0.date, $0) }, uniquingKeysWith: { a, _ in a })
-        func worth(_ e: Snapshot.DayEntry) -> Double { measure == .cost ? e.cost : Double(e.tokens) }
-        let today = calendar.startOfDay(for: date)
-        let isShort = period == "today" || period == "week"
-        days = (0..<(isShort ? Self.shortSpan : Self.longSpan)).reversed().compactMap { back in
-            guard let day = calendar.date(byAdding: .day, value: -back, to: today) else { return nil }
-            let entries = byDate[Self.key(day, calendar)]?.providers ?? [:]
-            return DayBar(date: day, parts: LiteTools.providers.compactMap { id in
-                entries[id].map { Part(id: id, value: worth($0)) }
-            }.filter { $0.value > 0 })
-        }
-
         let cards = Dictionary(grouping: LimitBoard.cards(limits: snapshot?.measuredLimits ?? [], quota: nil)
             .filter { $0.source != .stale }, by: \.provider)
         let lately = Set(daily.suffix(35).flatMap { $0.providers.keys })
@@ -80,18 +53,6 @@ struct LiteBoard: Equatable {
     static func key(_ day: Date, _ calendar: Calendar) -> String {
         let c = calendar.dateComponents([.year, .month, .day], from: day)
         return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
-    }
-
-    /// Lit dots per tool in a day's column: its height is the day's total beside the peak, at least
-    /// one dot, and the tools split it by their share (largest remainders).
-    static func dots(_ day: DayBar, peak: Double, rows: Int) -> [(id: String, dots: Int)] {
-        guard day.value > 0, peak > 0 else { return [] }
-        let lit = min(max(Int((day.value / peak * Double(rows)).rounded()), 1), rows)
-        let exact = day.parts.map { $0.value / day.value * Double(lit) }
-        var whole = exact.map { Int($0) }
-        let order = exact.indices.sorted { exact[$0] - Double(whole[$0]) > exact[$1] - Double(whole[$1]) }
-        for i in order.prefix(lit - whole.reduce(0, +)) { whole[i] += 1 }
-        return zip(day.parts, whole).map { (id: $0.id, dots: $1) }.filter { $0.dots > 0 }
     }
 }
 

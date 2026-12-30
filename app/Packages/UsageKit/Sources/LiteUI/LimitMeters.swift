@@ -1,83 +1,47 @@
 import SwiftUI
 import UsageCore
 
-/// The limits at the top of the screen: a meter for each window, a column for each tool. The tool's
-/// character stands under its column.
-struct LimitMeters: View {
-    let limits: [LiteBoard.ToolLimit]
+/// A tool's two limits in the corner of the strip.
+struct LimitReadout: View {
+    let limit: LiteBoard.ToolLimit
 
     var body: some View {
-        // On the bottom line, so that a tool with a weekly limit alone has it beside the others'.
-        HStack(alignment: .bottom, spacing: 0) {
-            ForEach(limits) { limit in
-                VStack(spacing: 8) {
-                    if limit.windows.isEmpty {
-                        LimitMeter(tool: limit.id, name: "", used: nil, text: limit.isClear ? "OK" : "--", isClear: limit.isClear)
-                    } else {
-                        ForEach(limit.windows.prefix(2)) { card in
-                            let used = LiteBoard.ToolLimit.isRefuted(card) ? nil : card.usedPercent
-                            LimitMeter(tool: limit.id, name: WindowName.short(card), used: used,
-                                       text: used.map { (card.source == .estimate ? "~" : "") + "\(Int($0.rounded()))%" } ?? "--")
-                        }
+        Grid(alignment: .trailing, horizontalSpacing: 4, verticalSpacing: 0) {
+            if limit.windows.isEmpty {
+                Text(L("limit")).foregroundStyle(Ink.second)
+                Text(verbatim: limit.isClear ? "OK" : "--").foregroundStyle(limit.isClear ? LiteTools.color(limit.id) : Ink.second)
+            } else {
+                ForEach(limit.windows.prefix(2)) { card in
+                    let used = LiteBoard.ToolLimit.isRefuted(card) ? nil : card.usedPercent
+                    GridRow {
+                        Text(WindowName.strip(card)).foregroundStyle(Ink.second)
+                        Text(verbatim: used.map { (card.source == .estimate ? "~" : "") + "\(Int($0.rounded()))%" } ?? "--").foregroundStyle(ink(used))
                     }
                 }
-                .frame(maxWidth: .infinity)
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel(Text(verbatim: LiteTools.name(limit.id) + ", " + reading(limit)))
-                .help(LiteTools.name(limit.id))
             }
         }
+        .font(.system(size: 9.5, design: .monospaced))
+        .lineLimit(1)
+        .fixedSize()
     }
 
-    private func reading(_ limit: LiteBoard.ToolLimit) -> String {
-        if limit.windows.isEmpty { return limit.isClear ? L("No limit hit in the logs") : L("No reading in the logs yet") }
-        return limit.windows.prefix(2).map { card in
-            let value = LiteBoard.ToolLimit.isRefuted(card) ? L("limit unknown") : "\(Int(card.usedPercent.rounded()))%"
-            return "\(WindowName.short(card)): \(value)"
+    private func ink(_ used: Double?) -> Color {
+        guard let used else { return Ink.second }
+        return used >= 90 ? Color(rgb: 0xF0806A) : used >= 70 ? Ink.sun : Ink.text
+    }
+}
+
+extension LiteBoard.ToolLimit {
+    var spoken: String {
+        if windows.isEmpty { return isClear ? L("No limit hit in the logs") : L("No reading in the logs yet") }
+        return windows.prefix(2).map { card in
+            "\(WindowName.short(card)): " + (Self.isRefuted(card) ? L("limit unknown") : "\(Int(card.usedPercent.rounded()))%")
         }.joined(separator: ", ")
     }
 }
 
-/// One window: its name, how much of it is used and a strip of cells.
-private struct LimitMeter: View {
-    let tool: String
-    let name: String
-    let used: Double?
-    let text: String
-    var isClear = false
-    private static let cells = 15
-    private static let pitch: CGFloat = 7
-
-    var body: some View {
-        VStack(spacing: 4) {
-            HStack(spacing: 5) {
-                Rectangle().fill(LiteTools.color(tool)).frame(width: Slab.dot, height: Slab.dot)
-                Text(name).readout().lineLimit(1)
-                Spacer(minLength: 2)
-                PixelText(text: text, pixel: 1.9, color: ink)
-            }
-            .frame(height: 14)
-            Canvas { context, _ in
-                let lit = isClear ? Self.cells : used.map { min(Int(($0 / 100 * Double(Self.cells)).rounded(.up)), Self.cells) } ?? 0
-                for i in 0..<Self.cells {
-                    context.fill(Path(CGRect(x: CGFloat(i) * Self.pitch, y: 0, width: 5, height: 7)), with: .color(i < lit ? bar : Ink.off))
-                }
-            }
-            .frame(width: CGFloat(Self.cells) * Self.pitch - 2, height: 7)
-        }
-        .frame(width: CGFloat(Self.cells) * Self.pitch - 2)
-    }
-
-    private var ink: Color {
-        guard let used else { return isClear ? Ink.mint : Ink.engraved }
-        return used >= 90 ? Ink.warn : used >= 70 ? Ink.sun : Ink.text
-    }
-
-    private var bar: Color { (used ?? 0) >= 90 ? Ink.warn : LiteTools.color(tool) }
-}
-
-/// Under the screen, a column for each tool: when its fuller window starts over, or where its
-/// estimate comes from.
+/// Under the screen, a column for each corner of the arena: when the tool's fuller window starts
+/// over, or where its estimate comes from.
 struct LimitNotes: View {
     let limits: [LiteBoard.ToolLimit]
     @Bindable var prefs: LitePreferences
@@ -88,10 +52,12 @@ struct LimitNotes: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            ForEach(limits) { limit in
+            ForEach(Standings.cast(limits.map(\.id)), id: \.self) { tool in
                 HStack(spacing: 5) {
-                    Rectangle().fill(LiteTools.color(limit.id)).frame(width: Slab.dot, height: Slab.dot)
-                    note(limit)
+                    if let limit = limits.first(where: { $0.id == tool }) {
+                        Rectangle().fill(LiteTools.color(tool)).frame(width: Slab.dot, height: Slab.dot)
+                        note(limit)
+                    }
                 }
                 .frame(maxWidth: .infinity)
             }
@@ -161,6 +127,16 @@ struct LimitNotes: View {
 }
 
 private enum WindowName {
+    /// Two letters for the strip.
+    static func strip(_ card: LimitCard) -> String {
+        switch card.window {
+        case "session": L("5h")
+        case "weekly": L("7d")
+        case "monthly": L("mo")
+        default: String(card.label.prefix(3))
+        }
+    }
+
     static func short(_ card: LimitCard) -> String {
         switch card.window {
         case "session": L("5 h")

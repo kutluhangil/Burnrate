@@ -119,7 +119,8 @@ func (s *Source) Read(path string, from sources.Cursor) (sources.Result, error) 
 		return sources.Result{Cursor: from}, err
 	}
 
-	var res sources.Result
+	// Sub-agents write agent-<id>.jsonl files of their own.
+	res := sources.Result{Agent: strings.HasPrefix(filepath.Base(path), "agent-")}
 	offset, err := sources.EachLine(f, start, func(raw []byte) {
 		if !bytes.Contains(raw, markAssistant) && !bytes.Contains(raw, markUser) {
 			return
