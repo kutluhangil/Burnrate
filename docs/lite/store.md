@@ -84,7 +84,7 @@ Claude Code, Codex, Antigravity, Gemini ve Copilot sahiplerinin markalarıdır. 
 
 Burnrate Lite is a menu bar app. No account or sign-in is needed.
 
-To try it without any of the tools installed: launch the app, turn on "Sample data" in the window that opens, click Start. The panel opens under the pixel character in the menu bar. Everything shown is then made-up data, marked "Sample".
+To try it without any of the tools installed: launch the app, click Continue in the window that opens, turn on "Sample data" on its second page, then click Continue to the last page and Start. The panel opens under the pixel character in the menu bar. Everything shown is then made-up data, marked "Sample".
 
 To try it with a real log: create the folder ~/.claude/projects/demo, put the line below (with a current UTC time) into ~/.claude/projects/demo/demo.jsonl, then click "Allow…" beside Claude Code and "Allow" in the open panel.
 

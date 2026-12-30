@@ -135,12 +135,14 @@ final class StatusItem: NSObject {
         guard let button = item.button else { return }
         let menu = NSMenu()
         menu.addItem(withTitle: String(localized: "Settings…"), action: #selector(openSettings), keyEquivalent: ",").target = self
+        menu.addItem(withTitle: String(localized: "How it works…"), action: #selector(openTour), keyEquivalent: "").target = self
         menu.addItem(.separator())
         menu.addItem(withTitle: String(localized: "Quit Burnrate Lite"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         menu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.height + 4), in: button)
     }
 
     @objc private func openSettings() { actions.openSettings() }
+    @objc private func openTour() { actions.openTour() }
 }
 
 /// A borderless panel under the menu bar item. Its content exists only while it is open, so a closed

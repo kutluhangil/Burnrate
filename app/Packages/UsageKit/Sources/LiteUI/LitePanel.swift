@@ -5,15 +5,18 @@ import UsageCore
 /// What the panel asks of the app.
 public struct LiteActions {
     public let openSettings: () -> Void
+    /// Shows the first run's steps again.
+    public let openTour: () -> Void
     /// Asks for the file with Claude Code's limits.
     public let readClaudeLimits: () -> Void
     /// Saves a picture (PNG) under a name where the user chooses.
     public let savePicture: (Data, String) -> Void
     public let quit: () -> Void
 
-    public init(openSettings: @escaping () -> Void, readClaudeLimits: @escaping () -> Void,
+    public init(openSettings: @escaping () -> Void, openTour: @escaping () -> Void, readClaudeLimits: @escaping () -> Void,
                 savePicture: @escaping (Data, String) -> Void, quit: @escaping () -> Void) {
         self.openSettings = openSettings
+        self.openTour = openTour
         self.readClaudeLimits = readClaudeLimits
         self.savePicture = savePicture
         self.quit = quit

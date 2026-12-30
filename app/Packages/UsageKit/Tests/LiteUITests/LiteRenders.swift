@@ -70,7 +70,7 @@ struct LiteRenders {
             let store = LiteStore()
             store.rehearse(SampleData.events(at: clock, thisHour: shot.thisHour))
             let panel = LitePanel(store: store, prefs: prefs, folders: folders, keepAwake: awake,
-                                  actions: LiteActions(openSettings: {}, readClaudeLimits: {}, savePicture: { _, _ in }, quit: {}),
+                                  actions: Self.noActions,
                                   clock: clock, rehearsal: shot.rehearsal)
             let page = HStack(spacing: 70) {
                 VStack(alignment: .leading, spacing: 22) {
@@ -154,6 +154,34 @@ struct LiteRenders {
         try data.write(to: URL(fileURLWithPath: "\(dir)/ceremony.png"))
     }
 
+    /// The first run's steps: `BURNRATE_TOUR_DIR=/tmp/tour`, with BURNRATE_MEDIA_LANG as above.
+    @Test func rendersTour() throws {
+        let env = ProcessInfo.processInfo.environment
+        guard let dir = env["BURNRATE_TOUR_DIR"] else { return }
+        let lang = env["BURNRATE_MEDIA_LANG"] ?? "en"
+        if lang != "en" { localizationOverride = Bundle.module.path(forResource: lang, ofType: "lproj").flatMap(Bundle.init(path:)) }
+        defer { localizationOverride = nil }
+        let name = "burnrate-lite-tour"
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        try FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+        for step in LiteTour.Step.allCases {
+            let tour = LiteTour(prefs: LitePreferences(defaults: defaults), folders: FolderAccess(defaults: defaults),
+                                step: step, still: true) {}
+            // Its switches and pickers are AppKit's, which ImageRenderer leaves out.
+            let view = NSHostingView(rootView: tour.environment(\.locale, Locale(identifier: lang)))
+            view.appearance = NSAppearance(named: .darkAqua)
+            view.frame = NSRect(origin: .zero, size: view.fittingSize)
+            view.layoutSubtreeIfNeeded()
+            let image = try #require(view.bitmapImageRepForCachingDisplay(in: view.bounds))
+            view.cacheDisplay(in: view.bounds, to: image)
+            try #require(image.representation(using: .png, properties: [:]))
+                .write(to: URL(fileURLWithPath: "\(dir)/\(lang)-\(step.rawValue + 1).png"))
+        }
+    }
+
+    private static let noActions = LiteActions(openSettings: {}, openTour: {}, readClaudeLimits: {}, savePicture: { _, _ in }, quit: {})
+
     /// The panel is short, and on a shorter screen the tools scroll inside the height it is given.
     @Test(arguments: [540.0, 2000]) func panelKeepsToItsHeight(_ most: Double) throws {
         let prefs = LitePreferences(defaults: try #require(UserDefaults(suiteName: "LiteRenders.height")))
@@ -161,7 +189,7 @@ struct LiteRenders {
         let store = LiteStore()
         store.rehearse(SampleData.events())
         let panel = LitePanel(store: store, prefs: prefs, folders: FolderAccess(defaults: .standard), keepAwake: KeepAwake(),
-                              actions: LiteActions(openSettings: {}, readClaudeLimits: {}, savePicture: { _, _ in }, quit: {}),
+                              actions: Self.noActions,
                               maxHeight: most)
         let height = NSHostingController(rootView: panel).sizeThatFits(in: NSSize(width: 1000, height: 5000)).height
         #expect(height <= most && height < 620 && height > min(most, 560) - 30, "\(height)")

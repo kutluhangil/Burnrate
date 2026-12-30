@@ -38,6 +38,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_: Notification) {
         let actions = LiteActions(openSettings: { [weak self] in self?.openSettings() },
+                                  openTour: { [weak self] in self?.openTour() },
                                   readClaudeLimits: { [weak self] in self?.readClaudeLimits() },
                                   savePicture: { [weak self] in self?.savePicture($0, name: $1) },
                                   quit: { NSApp.terminate(nil) })
@@ -46,7 +47,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             core = CoreClient(executable: binary) { [weak self] event in self?.store.handle(event) }
         }
         follow()
-        if !prefs.setupDone { openSettings() }
+        if !prefs.setupDone { openTour() }
     }
 
     func applicationWillTerminate(_: Notification) {
@@ -56,7 +57,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Opening the app again while it runs (Finder, Launchpad) shows its window.
     func applicationShouldHandleReopen(_: NSApplication, hasVisibleWindows _: Bool) -> Bool {
-        openSettings()
+        if prefs.setupDone { openSettings() } else { openTour() }
         return false
     }
 
@@ -108,15 +109,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func openSettings() {
+        show(LiteSettings(prefs: prefs, folders: folders) { [weak self] in self?.closeWindow() },
+             title: String(localized: "Burnrate Lite Settings"))
+    }
+
+    /// The first run's steps; the last one ends at the open panel.
+    private func openTour() {
+        show(LiteTour(prefs: prefs, folders: folders) { [weak self] in
+            self?.prefs.setupDone = true
+            self?.closeWindow()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { self?.item?.openPanel() }
+        }, title: String(localized: "Welcome to Burnrate Lite"))
+    }
+
+    private func show(_ view: some View, title: String) {
         item?.closePanel()
         window?.close()
-        let welcome = !prefs.setupDone
-        let host = NSHostingController(rootView: LiteSettings(prefs: prefs, folders: folders, welcome: welcome) { [weak self] in
-            self?.finishSettings(welcome: welcome)
-        })
+        let host = NSHostingController(rootView: view)
         host.sizingOptions = .preferredContentSize
         let window = NSWindow(contentViewController: host)
-        window.title = welcome ? String(localized: "Welcome to Burnrate Lite") : String(localized: "Burnrate Lite Settings")
+        window.title = title
         window.styleMask = [.titled, .closable, .fullSizeContentView]
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
@@ -129,11 +141,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         window.makeKeyAndOrderFront(nil)
     }
 
-    private func finishSettings(welcome: Bool) {
-        prefs.setupDone = true
+    private func closeWindow() {
         window?.close()
         window = nil
-        guard welcome else { return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in self?.item?.openPanel() }
     }
 }

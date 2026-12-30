@@ -2,18 +2,15 @@ import ServiceManagement
 import SwiftUI
 import UsageCore
 
-/// The folders and the options, in one window. The first run shows the same window with a welcome
-/// on top: opening a folder is the only thing the app needs.
+/// The folders and the options, in one window.
 public struct LiteSettings: View {
     @Bindable var prefs: LitePreferences
     let folders: FolderAccess
-    let welcome: Bool
     let done: () -> Void
 
-    public init(prefs: LitePreferences, folders: FolderAccess, welcome: Bool, done: @escaping () -> Void) {
+    public init(prefs: LitePreferences, folders: FolderAccess, done: @escaping () -> Void) {
         self.prefs = prefs
         self.folders = folders
-        self.welcome = welcome
         self.done = done
     }
 
@@ -76,15 +73,7 @@ public struct LiteSettings: View {
     private var header: some View {
         HStack(alignment: .center, spacing: 14) {
             PixelArtView(art: .mark, pixel: 6, gap: 1.2)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(welcome ? L("Welcome to Burnrate Lite") : L("Burnrate Lite Settings"))
-                    .font(.system(size: 19, weight: .bold)).foregroundStyle(Ink.text)
-                if welcome {
-                    Text(L("See what your AI coding tools use, with a small character at work for each.") + " "
-                        + L("Allow the folder of each tool you use."))
-                        .font(.system(size: 12)).foregroundStyle(Ink.second).fixedSize(horizontal: false, vertical: true)
-                }
-            }
+            Text(L("Burnrate Lite Settings")).font(.system(size: 19, weight: .bold)).foregroundStyle(Ink.text)
         }
     }
 
@@ -98,7 +87,7 @@ public struct LiteSettings: View {
                 Link(L("Support"), destination: LiteLinks.support).foregroundStyle(Ink.rain)
                 Text(verbatim: Self.version).foregroundStyle(Ink.engraved)
                 Spacer()
-                Button(welcome ? L("Start") : L("Done"), action: done).buttonStyle(SlabButton(prominent: true))
+                Button(L("Done"), action: done).buttonStyle(SlabButton(prominent: true))
                     .keyboardShortcut(.defaultAction)
             }
             .font(.system(size: 11.5))
@@ -136,7 +125,7 @@ public enum LiteLinks {
     public static let support = URL(string: "https://burnrate.kutluhangil.dev/lite/support.html")!
 }
 
-private struct OptionRow<Control: View>: View {
+struct OptionRow<Control: View>: View {
     let title: String
     var detail: String?
     @ViewBuilder let control: Control
@@ -156,7 +145,7 @@ private struct OptionRow<Control: View>: View {
 }
 
 /// One tool's folder: closed until the user allows it, and closed again with one click.
-private struct FolderRow: View {
+struct FolderRow: View {
     let folder: ToolFolder
     let folders: FolderAccess
 

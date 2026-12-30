@@ -15,6 +15,7 @@ struct LiteFooter: View {
             CupButton(keepAwake: keepAwake, still: still)
             Menu {
                 Button(L("Settings…"), action: actions.openSettings)
+                Button(L("How it works…"), action: actions.openTour)
                 Divider()
                 Button(L("Quit Burnrate Lite"), action: actions.quit)
             } label: {
@@ -82,10 +83,10 @@ private struct CupButton: View {
             Group {
                 if on && !still && !reduceMotion {
                     TimelineView(.periodic(from: .now, by: 0.6)) { context in
-                        cup(on: true, tick: Int(context.date.timeIntervalSinceReferenceDate / 0.6))
+                        CupPicture(isOn: true, tick: Int(context.date.timeIntervalSinceReferenceDate / 0.6))
                     }
                 } else {
-                    cup(on: on, tick: 0)
+                    CupPicture(isOn: on, tick: 0)
                 }
             }
             .frame(width: 32, height: 26)
@@ -99,15 +100,21 @@ private struct CupButton: View {
         .accessibilityLabel(L("Keep Awake"))
         .accessibilityAddTraits(on ? [.isToggle, .isSelected] : .isToggle)
     }
+}
 
-    private func cup(on: Bool, tick: Int) -> some View {
+/// The cup itself; `tick` moves the steam.
+struct CupPicture: View {
+    let isOn: Bool
+    let tick: Int
+
+    var body: some View {
         Canvas { context, _ in
-            for (y, row) in Self.rows(on: on, tick: tick).enumerated() {
+            for (y, row) in Self.rows(on: isOn, tick: tick).enumerated() {
                 for (x, letter) in row.enumerated() where letter != "." {
                     let color: Color = switch letter {
                     case "F": Ink.sun
                     case "~": Ink.second
-                    default: on ? Ink.text : Ink.second
+                    default: isOn ? Ink.text : Ink.second
                     }
                     context.fill(Path(CGRect(x: CGFloat(x) * 2, y: CGFloat(y) * 2, width: 2, height: 2)), with: .color(color))
                 }

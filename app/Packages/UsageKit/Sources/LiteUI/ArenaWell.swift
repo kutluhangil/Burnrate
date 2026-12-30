@@ -100,7 +100,7 @@ private extension LiveSession {
 }
 
 /// Each tool's points beside its limits, and a line that the three pull between them.
-private struct ScoreStrip: View {
+struct ScoreStrip: View {
     let standings: Standings
     let limits: [LiteBoard.ToolLimit]
     private static let width = ArenaView.size.width
@@ -151,7 +151,7 @@ private struct ScoreStrip: View {
 }
 
 /// The winners of the last seven days as flags, and the time left today.
-private struct PennantRow: View {
+struct PennantRow: View {
     let standings: Standings
     let now: Date
     let replay: () -> Void
@@ -162,7 +162,7 @@ private struct PennantRow: View {
             Button(action: replay) {
                 HStack(spacing: 7) {
                     Text(L("Last 7 days"))
-                    HStack(spacing: 3) { ForEach(standings.week, id: \.date, content: flag) }
+                    HStack(spacing: 3) { ForEach(standings.week, id: \.date) { Pennant(tool: $0.tool) } }
                 }
                 .contentShape(Rectangle())
             }
@@ -178,17 +178,6 @@ private struct PennantRow: View {
         .padding(.top, 4)
     }
 
-    private func flag(_ day: Standings.Winner) -> some View {
-        Canvas { context, _ in
-            var path = Path()
-            for (row, width) in [8.0, 6, 4, 2].enumerated() {
-                path.addRect(CGRect(x: (8 - width) / 2, y: Double(row) * 2.4, width: width, height: 2.4))
-            }
-            context.fill(path, with: .color(day.tool.map(LiteTools.color) ?? Ink.off))
-        }
-        .frame(width: 8, height: 9.6)
-    }
-
     /// Each day's winner, a line each.
     private var tooltip: String {
         standings.week.reversed().map { day in
@@ -200,5 +189,21 @@ private struct PennantRow: View {
         let calendar = Calendar.current
         let end = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) ?? now
         return Format.duration(Int64(end.timeIntervalSince(now)), hour: L("h"), minute: L("m"))
+    }
+}
+
+/// A day's flag in its winner's colour, grey for a day without use.
+struct Pennant: View {
+    let tool: String?
+
+    var body: some View {
+        Canvas { context, _ in
+            var path = Path()
+            for (row, width) in [8.0, 6, 4, 2].enumerated() {
+                path.addRect(CGRect(x: (8 - width) / 2, y: Double(row) * 2.4, width: width, height: 2.4))
+            }
+            context.fill(path, with: .color(tool.map(LiteTools.color) ?? Ink.off))
+        }
+        .frame(width: 8, height: 9.6)
     }
 }

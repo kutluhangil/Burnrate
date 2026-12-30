@@ -11,6 +11,16 @@
         }
       }
     },
+    "How it works…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nasıl çalışır…"
+          }
+        }
+      }
+    },
     "Quit Burnrate Lite": {
       "localizations": {
         "tr": {

@@ -141,16 +141,6 @@
         }
       }
     },
-    "Allow the folder of each tool you use.": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kullandığın her aracın klasörüne izin ver."
-          }
-        }
-      }
-    },
     "Allow…": {
       "localizations": {
         "tr": {
@@ -167,6 +157,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kehribar"
+          }
+        }
+      }
+    },
+    "Asleep: the tool is not running.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uyuyorsa o araç şu an çalışmıyor."
+          }
+        }
+      }
+    },
+    "Back": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geri"
           }
         }
       }
@@ -251,6 +261,16 @@
         }
       }
     },
+    "Claude Code keeps its 5-hour and 7-day limits in one file, .claude.json.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code 5 saatlik ve 7 günlük limitlerini tek bir dosyada tutar: .claude.json."
+          }
+        }
+      }
+    },
     "Claude Code limits": {
       "localizations": {
         "tr": {
@@ -277,6 +297,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Claude planı (limit tahmini için)"
+          }
+        }
+      }
+    },
+    "Click Allow, choose .claude.json in the window that opens, and click Allow there too.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İzin ver'e tıkla, açılan pencerede .claude.json dosyasını seç, orada da İzin ver'e tıkla."
+          }
+        }
+      }
+    },
+    "Click the coffee cup and your Mac stays awake until you click it again.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kahve fincanına tıkla: yeniden tıklayana kadar Mac'in uyumaz."
           }
         }
       }
@@ -327,6 +367,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Renkli"
+          }
+        }
+      }
+    },
+    "Continue": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devam"
           }
         }
       }
@@ -391,12 +441,32 @@
         }
       }
     },
+    "Each sub-agent joins as one more of the same character.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her alt ajan, aynı karakterden bir tane daha demektir."
+          }
+        }
+      }
+    },
     "Ends in %@": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Bitişe %@"
+          }
+        }
+      }
+    },
+    "Every blow is real usage. The day ends at midnight, and the winner is announced.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her vuruş gerçek kullanımdır. Gün gece yarısı biter ve kazanan açıklanır."
           }
         }
       }
@@ -411,12 +481,32 @@
         }
       }
     },
+    "From the top of the screen to the bottom.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekranın üstünden altına doğru."
+          }
+        }
+      }
+    },
     "General": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Genel"
+          }
+        }
+      }
+    },
+    "Golden glow: a big model is at work.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altın ışık: büyük bir model çalışıyor."
           }
         }
       }
@@ -437,6 +527,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "En sert vuruş: %@, %@"
+          }
+        }
+      }
+    },
+    "How it works…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nasıl çalışır…"
+          }
+        }
+      }
+    },
+    "How much of the 5-hour and 7-day limits is used. A ~ marks an estimate.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 saatlik ve 7 günlük limitin ne kadarı doldu. Başında ~ olan sayı tahmindir."
           }
         }
       }
@@ -601,6 +711,16 @@
         }
       }
     },
+    "Not using Claude Code? Just continue. Codex and Antigravity need nothing more.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code kullanmıyorsan devam et. Codex ve Antigravity için başka izin gerekmez."
+          }
+        }
+      }
+    },
     "Nothing running": {
       "localizations": {
         "tr": {
@@ -631,12 +751,32 @@
         }
       }
     },
+    "Open it once to see the real percentages.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerçek yüzdeleri görmek için bir kez izin ver."
+          }
+        }
+      }
+    },
     "Open the folder of a tool you use and its usage shows up here. Nothing leaves your Mac.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Kullandığın aracın klasörünü aç, kullanımı burada görünsün. Hiçbir şey Mac'inden çıkmaz."
+          }
+        }
+      }
+    },
+    "Open your tools' folders": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Araçlarının klasörlerini aç"
           }
         }
       }
@@ -667,6 +807,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plan"
+          }
+        }
+      }
+    },
+    "Points: 100,000 tokens are one point. The leader's are gold.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puan: 100.000 token bir puandır. Önde olanın puanı altın renktedir."
           }
         }
       }
@@ -751,16 +901,6 @@
         }
       }
     },
-    "See what your AI coding tools use, with a small character at work for each.": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yapay zekâ kodlama araçlarının kullanımını gör; her biri için küçük bir karakter çalışır."
-          }
-        }
-      }
-    },
     "Settings…": {
       "localizations": {
         "tr": {
@@ -777,6 +917,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Göster"
+          }
+        }
+      }
+    },
+    "Show Claude's real limits": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude'un gerçek limitlerini göster"
           }
         }
       }
@@ -807,6 +957,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Araç çalışırken durum sözleri"
+          }
+        }
+      }
+    },
+    "Step %@ of %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adım %1$@ / %2$@"
           }
         }
       }
@@ -861,6 +1021,36 @@
         }
       }
     },
+    "The app lives in the menu bar: click the character there to open it.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uygulama menü çubuğunda durur: açmak için oradaki karaktere tıkla."
+          }
+        }
+      }
+    },
+    "The app sees nothing until you allow it. Allow the folder of each tool you use.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sen izin vermeden uygulama hiçbir şey göremez. Kullandığın her aracın klasörüne izin ver."
+          }
+        }
+      }
+    },
+    "The crown is yesterday's winner's, the belt last week's.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taç dünün, kemer geçen haftanın kazananında."
+          }
+        }
+      }
+    },
     "The file could not be opened. Allow it again.": {
       "localizations": {
         "tr": {
@@ -907,6 +1097,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Okuyucu durdu, yeniden başlatılıyor"
+          }
+        }
+      }
+    },
+    "The tokens just used. x8 means the eighth blow without a break.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O anda harcanan token. x8, ara vermeden sekizinci vuruş demektir."
+          }
+        }
+      }
+    },
+    "The winners of the last seven days. Click them to see yesterday's ceremony again.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son yedi günün kazananları. Tıklarsan dünün töreni yeniden oynar."
           }
         }
       }
@@ -971,6 +1181,16 @@
         }
       }
     },
+    "Turning red: more than 90 percent of the 5-hour limit is used.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kızarıyorsa 5 saatlik limitin yüzde 90'ından fazlası dolmuştur."
+          }
+        }
+      }
+    },
     "Update prices daily": {
       "localizations": {
         "tr": {
@@ -1001,6 +1221,46 @@
         }
       }
     },
+    "What the fight shows": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dövüşte ne oluyor"
+          }
+        }
+      }
+    },
+    "What the numbers mean": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sayılar ne anlatıyor"
+          }
+        }
+      }
+    },
+    "What your usage would cost at API prices. It is an estimate, not a bill.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kullanımın API fiyatlarıyla ne tutardı. Fatura değil, tahmindir."
+          }
+        }
+      }
+    },
+    "Without the file, the app estimates from your plan and marks the number with ~.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosya olmadan uygulama planına göre tahmin eder ve sayının başına ~ koyar."
+          }
+        }
+      }
+    },
     "Year": {
       "localizations": {
         "tr": {
@@ -1017,6 +1277,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu planın tahmini sınırından fazlasını kullandın, bu yüzden kıyaslanacak bir limit yok. Planı değiştirmek için tıkla."
+          }
+        }
+      }
+    },
+    "Your AI coding tools fight for the day, and the one that uses the most tokens wins.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yapay zekâ kodlama araçların her gün dövüşür, en çok token harcayan günü kazanır."
           }
         }
       }
