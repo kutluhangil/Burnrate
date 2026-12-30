@@ -63,7 +63,8 @@ final class StatusItem: NSObject {
         }
         let words = WorkingStatus.menuLabel(base: prefs.menuNumber ? today : nil, startedAt: store.lead?.startedAt,
                                             options: .init(showText: prefs.menuVerb, showTimer: false, language: .system))
-        let picture = MenuPicture(provider: store.star, working: isWorking, step: step, hopping: hopsLeft > 0, text: words)
+        let picture = MenuPicture(provider: store.star, working: isWorking, step: step, hopping: hopsLeft > 0, text: words,
+                                  coat: prefs.coat(store.star))
         if picture != shown {
             shown = picture
             button.image = picture.image()
@@ -134,6 +135,7 @@ final class StatusItem: NSObject {
         closePanel()
         guard let button = item.button else { return }
         let menu = NSMenu()
+        menu.addItem(withTitle: String(localized: "Levels and badges…"), action: #selector(openHonours), keyEquivalent: "").target = self
         menu.addItem(withTitle: String(localized: "Week's card…"), action: #selector(openWeek), keyEquivalent: "").target = self
         menu.addItem(.separator())
         menu.addItem(withTitle: String(localized: "Settings…"), action: #selector(openSettings), keyEquivalent: ",").target = self
@@ -144,6 +146,7 @@ final class StatusItem: NSObject {
     }
 
     @objc private func openSettings() { actions.openSettings() }
+    @objc private func openHonours() { actions.openHonours() }
     @objc private func openWeek() { actions.openWeek() }
     @objc private func openTour() { actions.openTour() }
 }

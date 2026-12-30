@@ -36,6 +36,9 @@ struct Corner: Equatable {
     var hasCrown = false
     /// It won last week.
     var hasBelt = false
+    /// Its level, which gives it a belt of a colour.
+    var level = 1
+    var coat = Coat.own
 }
 
 /// One character in the arena: a tool or one of its sub-agents. Lengths are in arena dots, x to the

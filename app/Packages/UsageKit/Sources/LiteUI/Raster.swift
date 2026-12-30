@@ -120,6 +120,14 @@ struct Inks: Equatable {
         return copy
     }
 
+    /// The character's coat (A) and shade (B) in other colours.
+    func dyed(_ color: UInt32, _ shade: UInt32) -> Inks {
+        var copy = self
+        copy.table[Int(UInt8(ascii: "A"))] = color
+        copy.table[Int(UInt8(ascii: "B"))] = shade
+        return copy
+    }
+
     /// Every ink part of the way to `rgb`.
     func tinted(_ rgb: UInt32, _ share: Double) -> Inks {
         var copy = self

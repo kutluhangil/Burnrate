@@ -14,6 +14,11 @@ struct ToolCharacter: Sendable {
         PixelArt.inks.merging(["A": color, "B": shade]) { $1 }
     }
 
+    /// The same in a coat.
+    func inks(_ coat: Coat, _ tick: Int = 0) -> [Character: UInt32] {
+        coat.dye(tick).map { inks.merging(["A": $0.color, "B": $0.shade]) { $1 } } ?? inks
+    }
+
     /// At work: the steps in turn, with a blink now and then.
     func working(_ tick: Int) -> PixelArt {
         let art = steps[wrap(tick, steps.count)]

@@ -15,13 +15,19 @@ public struct MenuPicture: Equatable {
     private let art: PixelArt
     private let isHopping: Bool
     private let text: String?
+    private let coat: Coat
+    /// Moves the prism's colours.
+    private let tick: Int
 
-    public init(provider: String, working: Bool, step: Int, hopping: Bool = false, text: String? = nil) {
+    public init(provider: String, working: Bool, step: Int, hopping: Bool = false, text: String? = nil,
+                coat: Coat = .own) {
         let character = ToolCharacter.of(provider)
         self.provider = provider
         art = working || hopping ? character.working(step) : character.asleep
         isHopping = hopping
         self.text = text
+        self.coat = coat
+        tick = coat == .prism && working ? step * 3 : 0
     }
 
     @MainActor
@@ -33,7 +39,7 @@ public struct MenuPicture: Equatable {
         let wordsSize = words?.size() ?? .zero
         let sprite = NSSize(width: Double(ToolCharacter.width) * Self.pixel, height: Double(ToolCharacter.height + Self.hop) * Self.pixel)
         let width = sprite.width + (words == nil ? 0 : Self.gap + wordsSize.width.rounded(.up))
-        let top = isHopping ? 0 : Self.hop, inks = ToolCharacter.of(provider).inks
+        let top = isHopping ? 0 : Self.hop, inks = ToolCharacter.of(provider).inks(coat, tick)
         return NSImage(size: NSSize(width: width, height: sprite.height), flipped: true) { [art] _ in
             art.eachDot(inks: inks) { x, y, rgb in
                 NSColor(rgb: rgb).setFill()

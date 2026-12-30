@@ -154,6 +154,9 @@ struct ArenaView: View {
             case .blow(let tool, let tokens): team(tool).map { fight.blow(team: $0, tokens: tokens) }
             case .rise(let tool): team(tool).map { fight.rise(team: $0) }
             case .lead(let from, let to): if let from = team(from), let to = team(to) { fight.passFlame(from: from, to: to) }
+            case .news(.level(let tool, let level)):
+                fight.announce(.level(LiteTools.shortName(tool), level), team: team(tool) ?? 0)
+            case .news(.badge(let badge)): fight.announce(.badge(badge))
             }
         }
     }
@@ -243,9 +246,9 @@ struct ArenaView: View {
 
     /// A band tears open under the flags with the blow's name on it.
     private func shout(_ context: GraphicsContext, _ cry: Fight.Cry, _ since: Double) {
-        let open = min(1, since / 110) * min(1, max(0, (Fight.cryLength - since) / 160)), height = 34 * open
+        let open = min(1, since / 110) * min(1, max(0, (cry.shout.length - since) / 160)), height = 34 * open
         guard open > 0 else { return }
-        let rgb = cry.shout == .rage ? 0xE0202A : fight.color(cry.team), middle = 46.0
+        let rgb = cry.shout.ink ?? fight.color(cry.team), middle = 46.0
         let band = CGRect(x: 0, y: middle - height / 2, width: Self.size.width, height: height)
         var layer = context
         layer.clip(to: Path(band))
@@ -277,11 +280,22 @@ struct ArenaView: View {
 }
 
 extension Fight.Shout {
+    /// The band's colour, if it is not the team's.
+    var ink: UInt32? {
+        switch self {
+        case .rage: 0xE0202A
+        case .badge: ArenaPicture.gold
+        case .ultra, .clash, .level: nil
+        }
+    }
+
     /// As the arena writes it, in the dot font's capitals.
     var name: String {
         switch self {
         case .clash: L("BEAM CLASH")
         case .rage: L("RAGE")
+        case .level(let tool, let level): L("\(tool.uppercased(with: Locale(identifier: "en_US"))) LEVEL \(String(level))")
+        case .badge(let badge): L("BADGE: \(badge.title.uppercased(with: stringsLocale))")
         case .ultra(.inferno): L("INFERNO")
         case .ultra(.meteor): L("METEOR")
         case .ultra(.hyperBeam): L("HYPER BEAM")

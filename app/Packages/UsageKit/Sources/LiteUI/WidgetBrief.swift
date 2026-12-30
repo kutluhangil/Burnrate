@@ -22,6 +22,8 @@ public struct WidgetBrief: Codable, Equatable, Sendable {
         let tool: String
         var points: Int
         var isAwake: Bool
+        let level: Int
+        let coat: Coat
         var limits: [Limit]
     }
 
@@ -47,7 +49,8 @@ public struct WidgetBrief: Codable, Equatable, Sendable {
                 Limit(window: $0.window, label: $0.label, used: $0.usedPercent.rounded(), isEstimate: $0.source == .estimate,
                       resetsAt: $0.resetsAt)
             }
-            return Side(tool: tool, points: points, isAwake: store.cast.contains(tool), limits: limits)
+            return Side(tool: tool, points: points, isAwake: store.cast.contains(tool), level: store.honours.levels[tool] ?? 1,
+                        coat: prefs.coat(tool), limits: limits)
         }
         let isToday = snapshot.periods["today"]?.start.map { $0 == LiteBoard.key(now, calendar) } ?? true
         let today = isToday ? snapshot.periods["today"] : nil, money = prefs.display(fx: snapshot.fx)

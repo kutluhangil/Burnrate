@@ -43,7 +43,7 @@ private struct SmallFace: View {
             ForEach(brief.sides, id: \.tool) { side in
                 let character = ToolCharacter.of(side.tool), points = String(side.points)
                 HStack(spacing: 8) {
-                    PixelArtView(art: side.isAwake ? character.working(1) : character.asleep, inks: character.inks, pixel: 2)
+                    PixelArtView(art: side.isAwake ? character.working(1) : character.asleep, inks: character.inks(side.coat), pixel: 2)
                     PixelText(text: points, pixel: PixelText.fit(points, sizes: [2.6, 2, 1.6], width: 50),
                               color: side.tool == brief.leader ? Ink.sun : Ink.text)
                     Spacer(minLength: 0)
@@ -91,7 +91,7 @@ private struct WideFace: View {
     /// half, and everyone stands in it.
     private var scene: CGImage? {
         let fight = Fight(seed: UInt64(max(date.timeIntervalSince1970, 0) / 60))
-        fight.update(corners: brief.sides.map { Corner(tool: $0.tool, isAwake: $0.isAwake) },
+        fight.update(corners: brief.sides.map { Corner(tool: $0.tool, isAwake: $0.isAwake, level: $0.level, coat: $0.coat) },
                      leader: brief.sides.firstIndex { $0.tool == brief.leader }, lava: 0)
         for _ in 0..<5 { fight.step(40) }
         fight.pose()

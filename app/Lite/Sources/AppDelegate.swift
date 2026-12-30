@@ -41,6 +41,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_: Notification) {
         let actions = LiteActions(openSettings: { [weak self] in self?.openSettings() },
                                   openTour: { [weak self] in self?.openTour() },
+                                  openHonours: { [weak self] in self?.openHonours() },
                                   openWeek: { [weak self] in self?.openWeek() },
                                   readClaudeLimits: { [weak self] in self?.readClaudeLimits() },
                                   savePicture: { [weak self] in self?.savePicture($0, name: $1) },
@@ -121,6 +122,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func openSettings() {
         show(LiteSettings(prefs: prefs, folders: folders) { [weak self] in self?.closeWindow() },
              title: String(localized: "Burnrate Lite Settings"))
+    }
+
+    private func openHonours() {
+        show(HonoursView(store: store, prefs: prefs), title: String(localized: "Levels and badges"))
     }
 
     private func openWeek() {

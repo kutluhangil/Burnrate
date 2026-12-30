@@ -18,6 +18,8 @@ public final class LiteStore {
     /// The arena is on screen; blows nobody sees are not kept.
     @ObservationIgnored var isWatched = false
     private var referee: Referee
+    /// The levels and badges kept so far.
+    private var kept = Honours()
     /// The last day whose winner was celebrated.
     private var celebrated: String?
     private(set) var isSample = false
@@ -31,11 +33,13 @@ public final class LiteStore {
         referee = Referee(marks: marks ?? [])
         celebrated = defaults?.string(forKey: Key.celebrated)
         warnings = WarningLog(defaults: defaults)
+        kept = defaults?.data(forKey: Key.honours).flatMap { try? JSONDecoder().decode(Honours.self, from: $0) } ?? Honours()
     }
 
     private enum Key {
         static let marks = "arenaMarks"
         static let celebrated = "arenaCelebrated"
+        static let honours = "arenaHonours"
     }
 
     public func handle(_ event: CoreEvent) {
@@ -89,10 +93,29 @@ public final class LiteStore {
                 var origin = from
                 calls.removeAll { if case .lead(let first, _) = $0 { origin = first; return true } else { return false } }
                 if origin != to { calls.append(.lead(from: origin, to: to)) }
-            case .rise: if !calls.contains(call) { calls.append(call) }
+            case .rise, .news: if !calls.contains(call) { calls.append(call) }
             }
         }
         if referee.marks != before { defaults?.set(try? JSONEncoder().encode(referee.marks), forKey: Key.marks) }
+        honour(s)
+    }
+
+    private func honour(_ s: Snapshot) {
+        let before = kept
+        for news in kept.take(Honours(snapshot: s, marks: referee.marks)) {
+            // Of several levels at once only the last one counts.
+            if case .level(let tool, _) = news {
+                calls.removeAll { if case .news(.level(tool, _)) = $0 { true } else { false } }
+            }
+            calls.append(.news(news))
+        }
+        if kept != before { defaults?.set(try? JSONEncoder().encode(kept), forKey: Key.honours) }
+    }
+
+    /// The levels and badges; made-up usage has made-up ones.
+    var honours: Honours {
+        guard isSample, let snapshot else { return kept }
+        return Honours(snapshot: snapshot, marks: [])
     }
 
     /// Hands the calls over to the arena.

@@ -1,6 +1,16 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ LEVEL %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ SEVİYE %@"
+          }
+        }
+      }
+    },
     "%@ active": {
       "localizations": {
         "tr": {
@@ -101,12 +111,72 @@
         }
       }
     },
+    "%@ tokens to level %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@. seviyeye %1$@ token kaldı"
+          }
+        }
+      }
+    },
     "%@%% is used.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "%%%@ kullanıldı."
+          }
+        }
+      }
+    },
+    "%@: from level %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: %@. seviyede açılır"
+          }
+        }
+      }
+    },
+    "100M tokens in a day": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir günde 100M token"
+          }
+        }
+      }
+    },
+    "10M tokens in a day": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir günde 10M token"
+          }
+        }
+      }
+    },
+    "1B tokens in all": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toplam 1B token"
+          }
+        }
+      }
+    },
+    "25 blows without a break": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ara vermeden 25 vuruş"
           }
         }
       }
@@ -167,6 +237,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "7g"
+          }
+        }
+      }
+    },
+    "A blow of 1M tokens": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1M tokenlık bir vuruş"
           }
         }
       }
@@ -261,6 +341,16 @@
         }
       }
     },
+    "BADGE: %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ROZET: %@"
+          }
+        }
+      }
+    },
     "BEAM CLASH": {
       "localizations": {
         "tr": {
@@ -287,6 +377,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Geri"
+          }
+        }
+      }
+    },
+    "Billionaire": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Milyarder"
+          }
+        }
+      }
+    },
+    "Black belt": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siyah kuşak"
+          }
+        }
+      }
+    },
+    "Blue belt": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mavi kuşak"
+          }
+        }
+      }
+    },
+    "Brown belt": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kahverengi kuşak"
           }
         }
       }
@@ -591,6 +721,16 @@
         }
       }
     },
+    "Earned": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kazanıldı"
+          }
+        }
+      }
+    },
     "Ends in %@": {
       "localizations": {
         "tr": {
@@ -611,12 +751,32 @@
         }
       }
     },
+    "Every token counts towards a level. Levels bring belts, and level 10, 25 and 50 a new coat.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her token seviyeye sayılır. Seviyeler kuşak getirir; 10, 25 ve 50. seviye yeni bir renk açar."
+          }
+        }
+      }
+    },
     "FURY!": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "GAZAP!"
+          }
+        }
+      }
+    },
+    "First win": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İlk zafer"
           }
         }
       }
@@ -641,12 +801,32 @@
         }
       }
     },
+    "Full house": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tam kadro"
+          }
+        }
+      }
+    },
     "General": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Genel"
+          }
+        }
+      }
+    },
+    "Gold": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altın"
           }
         }
       }
@@ -671,6 +851,16 @@
         }
       }
     },
+    "Green belt": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeşil kuşak"
+          }
+        }
+      }
+    },
     "HYPER BEAM": {
       "localizations": {
         "tr": {
@@ -687,6 +877,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "En sert vuruş: %@, %@"
+          }
+        }
+      }
+    },
+    "Hat-trick": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Üçleme"
+          }
+        }
+      }
+    },
+    "Heavy hand": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ağır el"
           }
         }
       }
@@ -727,6 +937,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Buz"
+          }
+        }
+      }
+    },
+    "Iron month": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demir ay"
           }
         }
       }
@@ -807,6 +1027,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Geçen hafta"
+          }
+        }
+      }
+    },
+    "Levels and badges": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seviyeler ve rozetler"
+          }
+        }
+      }
+    },
+    "Levels and badges…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seviyeler ve rozetler…"
           }
         }
       }
@@ -941,6 +1181,16 @@
         }
       }
     },
+    "Not yet": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz değil"
+          }
+        }
+      }
+    },
     "Nothing running": {
       "localizations": {
         "tr": {
@@ -977,6 +1227,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "YÖRÜNGE VURUŞU"
+          }
+        }
+      }
+    },
+    "One tool wins 3 days in a row": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir araç 3 gün üst üste kazansın"
           }
         }
       }
@@ -1051,6 +1311,26 @@
         }
       }
     },
+    "Orange belt": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turuncu kuşak"
+          }
+        }
+      }
+    },
+    "Own colour": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kendi rengi"
+          }
+        }
+      }
+    },
     "Period": {
       "localizations": {
         "tr": {
@@ -1081,12 +1361,32 @@
         }
       }
     },
+    "Prism": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prizma"
+          }
+        }
+      }
+    },
     "Privacy Policy": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Gizlilik Politikası"
+          }
+        }
+      }
+    },
+    "Purple belt": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mor kuşak"
           }
         }
       }
@@ -1251,6 +1551,16 @@
         }
       }
     },
+    "Silver": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gümüş"
+          }
+        }
+      }
+    },
     "Start": {
       "localizations": {
         "tr": {
@@ -1267,6 +1577,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Araç çalışırken durum sözleri"
+          }
+        }
+      }
+    },
+    "Steady week": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sağlam hafta"
           }
         }
       }
@@ -1307,6 +1627,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "ZAMAN DURDU"
+          }
+        }
+      }
+    },
+    "Take a tool to level 50": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir aracı 50. seviyeye çıkar"
           }
         }
       }
@@ -1421,6 +1751,16 @@
         }
       }
     },
+    "The highest level": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En yüksek seviye"
+          }
+        }
+      }
+    },
     "The limits file also holds your Claude account details; the app takes only the percentages and reset times.": {
       "localizations": {
         "tr": {
@@ -1501,6 +1841,16 @@
         }
       }
     },
+    "Three tools on one day": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aynı gün üç araç"
+          }
+        }
+      }
+    },
     "Today": {
       "localizations": {
         "tr": {
@@ -1561,12 +1911,32 @@
         }
       }
     },
+    "Unstoppable": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durdurulamaz"
+          }
+        }
+      }
+    },
     "Update prices daily": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Fiyatları her gün güncelle"
+          }
+        }
+      }
+    },
+    "Warm-up": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isınma"
           }
         }
       }
@@ -1651,6 +2021,26 @@
         }
       }
     },
+    "Wildfire": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orman yangını"
+          }
+        }
+      }
+    },
+    "Win a day": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir günü kazan"
+          }
+        }
+      }
+    },
     "Without the file, the app estimates from your plan and marks the number with ~.": {
       "localizations": {
         "tr": {
@@ -1661,12 +2051,42 @@
         }
       }
     },
+    "Work 30 days in a row": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 gün üst üste çalış"
+          }
+        }
+      }
+    },
+    "Work 7 days in a row": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 gün üst üste çalış"
+          }
+        }
+      }
+    },
     "Year": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Yıl"
+          }
+        }
+      }
+    },
+    "Yellow belt": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sarı kuşak"
           }
         }
       }
@@ -1697,6 +2117,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "API fiyatıyla"
+          }
+        }
+      }
+    },
+    "en": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tr"
           }
         }
       }
@@ -1737,6 +2167,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "1 günle haftanın lideri"
+          }
+        }
+      }
+    },
+    "level %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "seviye %@"
           }
         }
       }

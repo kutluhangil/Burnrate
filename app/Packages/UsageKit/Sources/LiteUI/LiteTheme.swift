@@ -167,5 +167,9 @@ func L(_ key: String.LocalizationValue) -> String {
     String(localized: key, bundle: localizationOverride ?? .module)
 }
 
+/// The language the strings are in, whose capitals differ: i becomes İ in Turkish. Its own code is
+/// one of the strings.
+var stringsLocale: Locale { Locale(identifier: L("en")) }
+
 /// One language's strings in place of the system's; set only by the media renders.
 nonisolated(unsafe) var localizationOverride: Bundle?

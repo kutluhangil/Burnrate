@@ -18,6 +18,7 @@ struct Referee {
         /// The tool's 5-hour limit was all but gone and has started over.
         case rise(String)
         case lead(from: String, to: String)
+        case news(Honours.News)
     }
 
     private struct Reading { let day: String; let at: Date; let tokens: [String: Int64] }

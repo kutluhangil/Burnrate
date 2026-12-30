@@ -120,7 +120,9 @@ struct ArenaPicture {
 
     /// The colours it has now: paler for a sub-agent, red in a rage and white when hit.
     private func inks(_ cast: Cast, _ b: Fighter, _ fight: Fight, _ tick: Int) -> Inks {
-        var inks = b.number == 0 ? cast.inks : cast.inks.tinted(0xFFFFFF, 0.26)
+        var inks = cast.inks
+        if let dye = fight.corners[b.team].coat.dye(Int(fight.clock / 60)) { inks = inks.dyed(dye.color, dye.shade) }
+        if b.number > 0 { inks = inks.tinted(0xFFFFFF, 0.26) }
         if fight.corners[b.team].isRaging { inks = inks.tinted(0xE0202A, 0.55 + 0.15 * sin(Double(tick) * 0.9)) }
         return fight.time - b.hurtAt < 90 ? inks.flat(0xFFF6E8) : inks
     }
@@ -212,16 +214,24 @@ struct ArenaPicture {
         }
     }
 
-    /// Yesterday's crown and last week's belt; asleep there is no frame to say where they go.
+    /// Yesterday's crown, last week's belt or the level's; asleep there is no frame to say where they go.
     private func regalia(_ r: inout Raster, _ corner: Corner, _ pose: Pose, _ frame: Puppet.Frame?, isCrowned: Bool) {
         func side(_ x: Int, _ width: Int) -> Int { pose.x + (pose.isFlipped ? ToolCharacter.width - x - width : x) }
         if isCrowned {
             let crown = frame?.crown ?? Puppet.Crown(x: corner.tool == "claude" ? 7 : 4, y: 12)
             r.stamp(Self.crown, Self.common, x: side(crown.x, Self.crown.width), y: pose.y + crown.y)
         }
-        guard corner.hasBelt else { return }
+        let rank = Rank.of(corner.level)
+        guard corner.hasBelt || rank != nil else { return }
         let belt = frame?.belt ?? Puppet.Belt(left: 3, right: 10, y: 3), width = belt.right - belt.left + 1
         let left = side(belt.left, width), middle = left + width / 2, y = pose.y + belt.y
+        if !corner.hasBelt, let rank {
+            // Tied in front, with an end that hangs down; the black one's is gold.
+            for dx in 0..<width { r.dot(left + dx, y, rank.color) }
+            r.dot(middle, y, Raster.mix(rank.color, 0xFFFFFF, 0.5))
+            r.dot(middle, y - 1, rank == .black ? Self.gold : rank.color)
+            return
+        }
         for dx in 0..<width { r.dot(left + dx, y, dx.isMultiple(of: 3) ? 0xFFE9A8 : Self.gold) }
         for dx in -1...1 { for dy in -1...1 where dx != 0 || dy != 0 { r.dot(middle + dx, y + dy, 0xFFE9A8) } }
         r.dot(middle, y, 0xE0705A)

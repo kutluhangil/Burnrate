@@ -21,6 +21,26 @@
         }
       }
     },
+    "Levels and badges": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seviyeler ve rozetler"
+          }
+        }
+      }
+    },
+    "Levels and badges…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seviyeler ve rozetler…"
+          }
+        }
+      }
+    },
     "Quit Burnrate Lite": {
       "localizations": {
         "tr": {

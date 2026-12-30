@@ -29,7 +29,20 @@ final class Fight {
     struct Scar { let x, half, start: Double }
     /// Words across the arena.
     struct Cry { let shout: Shout; let team: Int; let start: Double }
-    enum Shout: Equatable { case ultra(Skill), clash, rage }
+    enum Shout: Equatable {
+        case ultra(Skill), clash, rage
+        /// A tool's name and its new level.
+        case level(String, Int)
+        case badge(Badge)
+
+        /// Milliseconds on the screen; news is there to be read.
+        var length: Double {
+            switch self {
+            case .ultra, .clash, .rage: 1000
+            case .level, .badge: 2200
+            }
+        }
+    }
     struct Ultra {
         let skill: Skill
         /// Both beams meet.
@@ -54,7 +67,6 @@ final class Fight {
 
     static let scarLength = 14_000.0
     static let glassLength = 2400.0
-    static let cryLength = 1000.0
     static let handoverLength = 1500.0
     static let partyLength = 12_000.0
 
@@ -74,6 +86,8 @@ final class Fight {
     var scars: [Scar] = []
     var glass: Crack?
     var cry: Cry?
+    /// Bands that wait for their turn.
+    var news: [Cry] = []
     /// Each tool's store for its next ultra, 0…1, filled by the tokens it throws.
     var energy: [Double] = []
     var ultra: Ultra?
@@ -103,7 +117,7 @@ final class Fight {
     /// Whether anything moves; at rest a frame now and then is enough.
     var isBusy: Bool {
         corners.contains(where: \.isAwake) || party != nil || handover != nil || ultra != nil || !shots.isEmpty || !sparks.isEmpty
-            || !rings.isEmpty || !numbers.isEmpty || !bolts.isEmpty || glass != nil || cry != nil
+            || !rings.isEmpty || !numbers.isEmpty || !bolts.isEmpty || glass != nil || cry != nil || !news.isEmpty
             || fighters.contains(where: isStirring)
     }
 
@@ -184,7 +198,8 @@ final class Fight {
         stars.removeAll { time - $0.start > 150 }
         scars.removeAll { time - $0.start > Self.scarLength }
         bolts.removeAll { clock - $0.start > 260 }
-        if let c = cry, clock - c.start > Self.cryLength { cry = nil }
+        if let c = cry, clock - c.start > c.shout.length { cry = nil }
+        stepNews()
         if let g = glass, clock - g.start > Self.glassLength { glass = nil }
     }
 

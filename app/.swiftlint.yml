@@ -1,6 +1,7 @@
 included:
   - App
   - Lite/Sources
+  - Lite/Widget
   - Shared
   - Packages/UsageKit/Sources
   - Packages/UsageKit/Tests

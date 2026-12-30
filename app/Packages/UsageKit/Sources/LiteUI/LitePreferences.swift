@@ -21,6 +21,8 @@ public final class LitePreferences {
     public var screen: ScreenTint { didSet { defaults.set(screen.rawValue, forKey: "screen") } }
     /// The subscription of a tool whose logs hold no limits, by tool; its windows are then estimated.
     public var plans: [String: String] { didSet { defaults.set(plans, forKey: "plans") } }
+    /// What the characters wear, by tool.
+    public var coats: [String: String] { didSet { defaults.set(coats, forKey: "coats") } }
     /// The CPU and memory meters.
     public var showMac: Bool { didSet { defaults.set(showMac, forKey: "showMac") } }
     /// A notification when 90 % of a limit is used.
@@ -42,11 +44,14 @@ public final class LitePreferences {
         menuVerb = defaults.object(forKey: "menuVerb") as? Bool ?? true
         screen = defaults.string(forKey: "screen").flatMap(ScreenTint.init) ?? .color
         plans = defaults.dictionary(forKey: "plans") as? [String: String] ?? [:]
+        coats = defaults.dictionary(forKey: "coats") as? [String: String] ?? [:]
         showMac = defaults.object(forKey: "showMac") as? Bool ?? true
         warnLimits = defaults.bool(forKey: "warnLimits")
         sampleData = defaults.bool(forKey: "sampleData")
         setupDone = defaults.bool(forKey: "setupDone")
     }
+
+    public func coat(_ tool: String) -> Coat { coats[tool].flatMap(Coat.init) ?? .own }
 
     public func display(fx: Snapshot.ExchangeRates?) -> CurrencyDisplay {
         CurrencyDisplay.resolve(code: currency, manual: nil, fx: fx)

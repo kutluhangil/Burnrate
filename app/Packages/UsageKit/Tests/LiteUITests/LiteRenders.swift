@@ -180,7 +180,7 @@ struct LiteRenders {
         }
     }
 
-    private static let noActions = LiteActions(openSettings: {}, openTour: {}, openWeek: {},
+    private static let noActions = LiteActions(openSettings: {}, openTour: {}, openHonours: {}, openWeek: {},
                                                readClaudeLimits: {}, savePicture: { _, _ in }, quit: {})
 
     /// The panel is short, and on a shorter screen the tools scroll inside the height it is given.

@@ -55,7 +55,8 @@ struct ArenaWell: View {
         return Corner(tool: tool, isAwake: isAwake, agents: store.agents[tool] ?? 0, isOut: isOut,
                       isRaging: !isOut && known.contains { $0.window == "session" && $0.usedPercent >= Referee.strain },
                       hasAura: store.working.contains { $0.provider == tool && $0.runsBigModel },
-                      combo: store.combo(tool), hasCrown: standings.champion == tool, hasBelt: standings.belt == tool)
+                      combo: store.combo(tool), hasCrown: standings.champion == tool, hasBelt: standings.belt == tool,
+                      level: store.honours.levels[tool] ?? 1, coat: prefs.coat(tool))
     }
 
     // MARK: The total
