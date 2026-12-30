@@ -134,6 +134,8 @@ final class StatusItem: NSObject {
         closePanel()
         guard let button = item.button else { return }
         let menu = NSMenu()
+        menu.addItem(withTitle: String(localized: "Week's card…"), action: #selector(openWeek), keyEquivalent: "").target = self
+        menu.addItem(.separator())
         menu.addItem(withTitle: String(localized: "Settings…"), action: #selector(openSettings), keyEquivalent: ",").target = self
         menu.addItem(withTitle: String(localized: "How it works…"), action: #selector(openTour), keyEquivalent: "").target = self
         menu.addItem(.separator())
@@ -142,6 +144,7 @@ final class StatusItem: NSObject {
     }
 
     @objc private func openSettings() { actions.openSettings() }
+    @objc private func openWeek() { actions.openWeek() }
     @objc private func openTour() { actions.openTour() }
 }
 

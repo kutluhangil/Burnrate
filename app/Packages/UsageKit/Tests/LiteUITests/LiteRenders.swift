@@ -180,7 +180,8 @@ struct LiteRenders {
         }
     }
 
-    private static let noActions = LiteActions(openSettings: {}, openTour: {}, readClaudeLimits: {}, savePicture: { _, _ in }, quit: {})
+    private static let noActions = LiteActions(openSettings: {}, openTour: {}, openWeek: {},
+                                               readClaudeLimits: {}, savePicture: { _, _ in }, quit: {})
 
     /// The panel is short, and on a shorter screen the tools scroll inside the height it is given.
     @Test(arguments: [540.0, 2000]) func panelKeepsToItsHeight(_ most: Double) throws {

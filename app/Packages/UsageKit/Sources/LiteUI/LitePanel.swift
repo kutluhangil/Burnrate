@@ -7,16 +7,19 @@ public struct LiteActions {
     public let openSettings: () -> Void
     /// Shows the first run's steps again.
     public let openTour: () -> Void
+    /// Shows the week's card, to save or share.
+    public let openWeek: () -> Void
     /// Asks for the file with Claude Code's limits.
     public let readClaudeLimits: () -> Void
     /// Saves a picture (PNG) under a name where the user chooses.
     public let savePicture: (Data, String) -> Void
     public let quit: () -> Void
 
-    public init(openSettings: @escaping () -> Void, openTour: @escaping () -> Void, readClaudeLimits: @escaping () -> Void,
-                savePicture: @escaping (Data, String) -> Void, quit: @escaping () -> Void) {
+    public init(openSettings: @escaping () -> Void, openTour: @escaping () -> Void, openWeek: @escaping () -> Void,
+                readClaudeLimits: @escaping () -> Void, savePicture: @escaping (Data, String) -> Void, quit: @escaping () -> Void) {
         self.openSettings = openSettings
         self.openTour = openTour
+        self.openWeek = openWeek
         self.readClaudeLimits = readClaudeLimits
         self.savePicture = savePicture
         self.quit = quit

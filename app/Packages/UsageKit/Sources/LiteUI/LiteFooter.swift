@@ -14,6 +14,8 @@ struct LiteFooter: View {
             Spacer(minLength: 0)
             CupButton(keepAwake: keepAwake, still: still)
             Menu {
+                Button(L("Week's card…"), action: actions.openWeek)
+                Divider()
                 Button(L("Settings…"), action: actions.openSettings)
                 Button(L("How it works…"), action: actions.openTour)
                 Divider()

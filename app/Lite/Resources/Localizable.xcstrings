@@ -41,6 +41,26 @@
         }
       }
     },
+    "Week's card": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haftanın kartı"
+          }
+        }
+      }
+    },
+    "Week's card…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haftanın kartı…"
+          }
+        }
+      }
+    },
     "Welcome to Burnrate Lite": {
       "localizations": {
         "tr": {

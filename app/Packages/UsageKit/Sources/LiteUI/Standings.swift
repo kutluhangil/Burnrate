@@ -23,7 +23,17 @@ struct Standings: Equatable {
     let belt: String?
     let isClose: Bool
 
-    struct Winner: Equatable { let date: Date; let tool: String?; let tokens: Int64 }
+    /// A day's winner and its tokens; no tool for a day without use.
+    struct Winner: Equatable {
+        let date: Date
+        let tool: String?
+        let tokens: Int64
+
+        init(date: Date, entries: [String: Snapshot.DayEntry]) {
+            let best = Standings.winner(entries)
+            (self.date, tool, tokens) = (date, best?.key, best?.value.tokens ?? 0)
+        }
+    }
 
     init(snapshot: Snapshot?, fighters: [String], period: String = "today", at now: Date, calendar: Calendar = .current) {
         self.fighters = fighters
@@ -43,12 +53,11 @@ struct Standings: Equatable {
         }
         func day(_ back: Int) -> Winner {
             let date = calendar.date(byAdding: .day, value: -back, to: today) ?? today
-            let best = Self.winner(days[LiteBoard.key(date, calendar)] ?? [:])
-            return Winner(date: date, tool: best?.key, tokens: best?.value.tokens ?? 0)
+            return Winner(date: date, entries: days[LiteBoard.key(date, calendar)] ?? [:])
         }
         week = (1...7).reversed().map(day)
         let sinceMonday = (calendar.component(.weekday, from: today) + 5) % 7
-        belt = Self.weekWinner((1...7).map { day(sinceMonday + $0) })
+        belt = Self.ranking((1...7).map { day(sinceMonday + $0) }).first
     }
 
     /// A score read earlier, for the widget.
@@ -68,10 +77,10 @@ struct Standings: Equatable {
         entries.filter { $0.value.tokens > 0 }.max { ($0.value.tokens, $1.key) < ($1.value.tokens, $0.key) }
     }
 
-    /// Most days won; between equals, the more tokens on them.
-    private static func weekWinner(_ days: [Winner]) -> String? {
+    /// The tools that won a day, the one with the most days first; between equals, the more tokens on them.
+    static func ranking(_ days: [Winner]) -> [String] {
         Dictionary(grouping: days.filter { $0.tool != nil }, by: { $0.tool ?? "" })
             .mapValues { (days: $0.count, tokens: $0.reduce(0) { $0 + $1.tokens }) }
-            .max { ($0.value.days, $0.value.tokens, $1.key) < ($1.value.days, $1.value.tokens, $0.key) }?.key
+            .sorted { ($0.value.days, $0.value.tokens, $1.key) > ($1.value.days, $1.value.tokens, $0.key) }.map(\.key)
     }
 }

@@ -91,6 +91,16 @@
         }
       }
     },
+    "%@ tokens at API prices": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ token, API fiyatıyla"
+          }
+        }
+      }
+    },
     "%@%% is used.": {
       "localizations": {
         "tr": {
@@ -491,6 +501,26 @@
         }
       }
     },
+    "Copied": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopyalandı"
+          }
+        }
+      }
+    },
+    "Copy": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopyala"
+          }
+        }
+      }
+    },
     "Cost": {
       "localizations": {
         "tr": {
@@ -771,6 +801,16 @@
         }
       }
     },
+    "Last week": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geçen hafta"
+          }
+        }
+      }
+    },
     "Longest combo: x%@, %@": {
       "localizations": {
         "tr": {
@@ -907,6 +947,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Çalışan bir şey yok"
+          }
+        }
+      }
+    },
+    "Nothing was used in that week.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O hafta hiç kullanım yok."
           }
         }
       }
@@ -1121,6 +1171,16 @@
         }
       }
     },
+    "Save…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaydet…"
+          }
+        }
+      }
+    },
     "Screen": {
       "localizations": {
         "tr": {
@@ -1137,6 +1197,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ayarlar…"
+          }
+        }
+      }
+    },
+    "Share…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paylaş…"
           }
         }
       }
@@ -1167,6 +1237,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Limiti göster"
+          }
+        }
+      }
+    },
+    "Show the cost": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maliyeti göster"
           }
         }
       }
@@ -1511,6 +1591,26 @@
         }
       }
     },
+    "Week's card": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haftanın kartı"
+          }
+        }
+      }
+    },
+    "Week's card…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haftanın kartı…"
+          }
+        }
+      }
+    },
     "Welcome to Burnrate Lite": {
       "localizations": {
         "tr": {
@@ -1621,6 +1721,26 @@
         }
       }
     },
+    "leads the week with %@ days": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ günle haftanın lideri"
+          }
+        }
+      }
+    },
+    "leads the week with 1 day": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 günle haftanın lideri"
+          }
+        }
+      }
+    },
     "limit": {
       "localizations": {
         "tr": {
@@ -1701,12 +1821,42 @@
         }
       }
     },
+    "tokens in all": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "toplam token"
+          }
+        }
+      }
+    },
     "won the day, %@ points": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "günü kazandı, %@ puan"
+          }
+        }
+      }
+    },
+    "won the week with %@ days": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ günle haftayı kazandı"
+          }
+        }
+      }
+    },
+    "won the week with 1 day": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 günle haftayı kazandı"
           }
         }
       }

@@ -118,6 +118,11 @@ public final class LiteStore {
         return previous == nil || key < previous ?? "" ? nil : ceremony(standings, calendar: calendar)
     }
 
+    /// The week `back` weeks ago, for its card.
+    func week(back: Int, at now: Date = .now, calendar: Calendar = .current) -> WeekReport? {
+        WeekReport(snapshot: snapshot, back: back, marks: { isSample ? nil : referee.marks(on: $0) }, at: now, calendar: calendar)
+    }
+
     // MARK: Who works
 
     public var working: [LiveSession] { sessions.filter(\.isWorking) }

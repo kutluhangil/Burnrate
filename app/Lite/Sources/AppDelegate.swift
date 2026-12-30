@@ -41,6 +41,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_: Notification) {
         let actions = LiteActions(openSettings: { [weak self] in self?.openSettings() },
                                   openTour: { [weak self] in self?.openTour() },
+                                  openWeek: { [weak self] in self?.openWeek() },
                                   readClaudeLimits: { [weak self] in self?.readClaudeLimits() },
                                   savePicture: { [weak self] in self?.savePicture($0, name: $1) },
                                   quit: { NSApp.terminate(nil) })
@@ -120,6 +121,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func openSettings() {
         show(LiteSettings(prefs: prefs, folders: folders) { [weak self] in self?.closeWindow() },
              title: String(localized: "Burnrate Lite Settings"))
+    }
+
+    private func openWeek() {
+        show(WeekView(store: store, prefs: prefs) { [weak self] in self?.savePicture($0, name: $1) },
+             title: String(localized: "Week's card"))
     }
 
     /// The first run's steps; the last one ends at the open panel.

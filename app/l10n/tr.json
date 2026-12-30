@@ -555,5 +555,20 @@
   "A notification at 90 percent, with the time left. Estimates do not warn.": "Yüzde 90'da kalan süreyi söyleyen bir bildirim. Tahminler uyarmaz.",
   "Open Burnrate Lite to see the score here.": "Skoru burada görmek için Burnrate Lite'ı aç.",
   "Token fight": "Token dövüşü",
-  "Today's score and the limits of your AI coding tools.": "Yapay zekâ araçlarının bugünkü skoru ve limitleri."
+  "Today's score and the limits of your AI coding tools.": "Yapay zekâ araçlarının bugünkü skoru ve limitleri.",
+  "Week's card…": "Haftanın kartı…",
+  "Week's card": "Haftanın kartı",
+  "leads the week with 1 day": "1 günle haftanın lideri",
+  "leads the week with %@ days": "%@ günle haftanın lideri",
+  "won the week with 1 day": "1 günle haftayı kazandı",
+  "won the week with %@ days": "%@ günle haftayı kazandı",
+  "%@ tokens at API prices": "%@ token, API fiyatıyla",
+  "tokens in all": "toplam token",
+  "Last week": "Geçen hafta",
+  "Show the cost": "Maliyeti göster",
+  "Nothing was used in that week.": "O hafta hiç kullanım yok.",
+  "Copied": "Kopyalandı",
+  "Copy": "Kopyala",
+  "Save…": "Kaydet…",
+  "Share…": "Paylaş…"
 }

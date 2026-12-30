@@ -29,7 +29,9 @@ struct Referee {
     private static let comboGap = 60.0
     static let strain = LimitWarning.level
 
-    /// Today's marks and yesterday's, oldest first.
+    /// Two weeks of days, for the ceremony and the week's card.
+    private static let keptDays = 14
+    /// The days' marks, oldest first.
     private(set) var marks: [DayMarks]
     private var last: Reading?
     private var strained: Set<String> = []
@@ -74,7 +76,7 @@ struct Referee {
         if tokens > today.hardest?.value ?? 0 { today.hardest = .init(tool: tool, value: tokens) }
         let combo = Int64(combo(tool))
         if combo > today.combo?.value ?? 0 { today.combo = .init(tool: tool, value: combo) }
-        marks = (marks.filter { $0.day != day } + [today]).suffix(2)
+        marks = (marks.filter { $0.day != day } + [today]).suffix(Self.keptDays)
     }
 
     private mutating func rises(_ snapshot: Snapshot) -> [Call] {
