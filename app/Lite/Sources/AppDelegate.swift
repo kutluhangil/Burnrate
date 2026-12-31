@@ -5,7 +5,7 @@ import Observation
 import SwiftUI
 import UsageCore
 
-/// Burnrate Lite: the sandboxed App Store edition. It lives in the menu bar and reads only the
+/// Tokenjutsu: the sandboxed App Store edition. It lives in the menu bar and reads only the
 /// folders the user opened to it.
 @main
 @MainActor
@@ -48,7 +48,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                                   quit: { NSApp.terminate(nil) })
         NSApp.mainMenu = MainMenu.make(target: self, settings: #selector(openSettings), about: #selector(openAbout))
         item = StatusItem(store: store, prefs: prefs, folders: folders, keepAwake: keepAwake, actions: actions)
-        if let binary = Bundle.main.url(forAuxiliaryExecutable: "burnrate-lite-core") {
+        if let binary = Bundle.main.url(forAuxiliaryExecutable: "tokenjutsu-core") {
             core = CoreClient(executable: binary) { [weak self] event in self?.store.handle(event) }
         }
         notifier = LimitNotifier(store: store, prefs: prefs) { [weak self] in self?.item?.openPanel() }
@@ -130,7 +130,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     @objc private func openSettings() {
         show(LiteSettings(prefs: prefs, folders: folders) { [weak self] in self?.closeWindow() },
-             title: String(localized: "Burnrate Lite Settings"))
+             title: String(localized: "Tokenjutsu Settings"))
     }
 
     private func openHonours() {
@@ -148,7 +148,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             self?.prefs.setupDone = true
             self?.closeWindow()
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { self?.item?.openPanel() }
-        }, title: String(localized: "Welcome to Burnrate Lite"))
+        }, title: String(localized: "Welcome to Tokenjutsu"))
     }
 
     private func show(_ view: some View, title: String) {

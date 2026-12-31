@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The tools Burnrate Lite can read. They are told apart by a name and a coloured dot; their logos
+/// The tools Tokenjutsu can read. They are told apart by a name and a coloured dot; their logos
 /// belong to their makers and are not in the app.
 public enum LiteTools {
     /// Provider ids in display order.

@@ -15,9 +15,9 @@ Apple belgeleri 2026-12-31'de okundu: App Review Guidelines (son güncelleme 16 
 - [x] Araç logoları ve maskotları yok; adlar yalnız log biçimini anlatır (5.2)
 - [x] Açık kaynak lisans metinleri pakette
 - [x] Metinler sınır içinde; anahtar kelimeler ikiden uzun
-- [x] Altı ekran görüntüsü, 2880 × 1800
+- [x] Beş ekran görüntüsü, 2880 × 1800, gerçek panel (2.3.3)
 - [x] `ITSAppUsesNonExemptEncryption` = false
-- [ ] **Ad: başka geliştiricinin ürün adı (4.1(c)), AR-01**
+- [x] Kendine özgü ad: Tokenjutsu (4.1(c)), AR-01
 - [ ] App Store Connect kaydı ve paket yüklemesi
 - [ ] Yaş derecesi soruları: çizgi film şiddeti “Frequent”, beklenen sonuç 13+
 - [ ] Uygulama gizliliği: Data Not Collected
@@ -27,6 +27,6 @@ Apple belgeleri 2026-12-31'de okundu: App Review Guidelines (son güncelleme 16 
 ## Önerilen
 
 - [x] Hareketi Azalt, kontrast, titreme sınırı
-- [x] Türkçe ve İngilizce
+- [x] Uygulama Türkçe ve İngilizce, mağaza sayfası İngilizce
 - [ ] VoiceOver ile tam gezinti
 - [ ] TestFlight ile birkaç gün deneme

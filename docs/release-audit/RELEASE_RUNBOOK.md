@@ -4,11 +4,11 @@ Hiçbir adım kendiliğinden yükleme yapmaz.
 
 | # | Ne | Nerede | Ön koşul | Başarı ölçütü | Elle mi |
 |---|---|---|---|---|---|
-| 1 | Mağaza adına karar ver | — | AR-01 | Ad seçildi | Kutluhan |
-| 2 | Adı kodda, metinlerde, sitede ve görsellerde değiştir | Repo | 1 | Testler geçer | Hayır |
+| 1 | Mağaza adına karar ver (yapıldı: Tokenjutsu) | — | AR-01 | Ad seçildi | Kutluhan |
+| 2 | Adı kodda, metinlerde, sitede ve görsellerde değiştir (yapıldı) | Repo | 1 | Testler geçer | Hayır |
 | 3 | Elle test (aşağıda) | Mac | Takım imzalı önizleme | Bütün maddeler geçer | Kutluhan |
 | 4 | `scripts/appstore-lite.sh` | Mac, repo kökü | Temiz `main`, yeşil CI | “Ready: … .pkg” | Hayır |
-| 5 | App Store Connect kaydı, metinler, görseller, yaş derecesi, gizlilik | App Store Connect | 1 | “Prepare for Submission” eksiksiz | Hayır, oturum açıksa |
+| 5 | App Store Connect kaydı, metinler, görseller, yaş derecesi, gizlilik | App Store Connect | 1 | Ad kabul edilir, “Prepare for Submission” eksiksiz | Hayır, oturum açıksa |
 | 6 | Tüccar durumu, sözleşmeler, telefon | App Store Connect | — | Uyarı kalmaz | Kutluhan |
 | 7 | `scripts/appstore-lite.sh --upload` | Mac | Kutluhan'ın açık onayı | Derleme listede “Ready” | Onay |
 | 8 | TestFlight, en az iki gün | TestFlight | 7 | Çökme yok | Kutluhan |
@@ -18,7 +18,7 @@ Yeni yüklemeden önce `app/project.yml`'de uygulamanın ve widget'ın `CURRENT_
 
 ## Elle test
 
-Önizleme: `app/build/LiteNext/Build/Products/Release/Burnrate Lite.app`
+Önizleme: `app/build/LiteNext/Build/Products/Release/Tokenjutsu.app`
 
 1. Aç, tanıtımı bitir, `~/.claude` klasörüne ve `.claude.json` dosyasına izin ver. Yüzde ilerler, sonra tutar görünür.
 2. Uygulamadan çık, yeniden aç. İzin yeniden sorulmaz, limitler gelir.
@@ -30,6 +30,7 @@ Yeni yüklemeden önce `app/project.yml`'de uygulamanın ve widget'ın `CURRENT_
 8. Ayarlar açıkken ⌘W, sonra ⌘Q.
 9. Wi-Fi kapalıyken aç. Sayılar birkaç saniyede gelir.
 10. VoiceOver ile paneli gez.
+11. Panelin ••• menüsünden para birimini değiştir; Ayarlar'da dili değiştir, uygulamayı yeniden aç.
 
 ## Geri dönüş
 

@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PROGRAMS = {
-    "core.txt": [("core", ["./cmd/burnrate-core", "./cmd/burnrate-lite-core"], ["darwin", "linux", "windows"])],
+    "core.txt": [("core", ["./cmd/burnrate-core", "./cmd/tokenjutsu-core"], ["darwin", "linux", "windows"])],
     "windows.txt": [("core", ["./cmd/burnrate-core"], ["windows"]), ("windows", ["."], ["windows"])],
 }
 RULE = "=" * 78

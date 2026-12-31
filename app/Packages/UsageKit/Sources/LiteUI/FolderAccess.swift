@@ -40,8 +40,8 @@ public final class FolderAccess {
         panel.directoryURL = Self.home.appending(path: folder.path, directoryHint: folder.isFile ? .notDirectory : .isDirectory)
         panel.prompt = L("Allow")
         panel.message = folder.isFile
-            ? L("Choose \(folder.path) in your home folder. Burnrate Lite takes only the limit percentages and their reset times from it.")
-            : L("Choose the \(folder.path) folder in your home folder. Burnrate Lite only reads it.")
+            ? L("Choose \(folder.path) in your home folder. Tokenjutsu takes only the limit percentages and their reset times from it.")
+            : L("Choose the \(folder.path) folder in your home folder. Tokenjutsu only reads it.")
         let answer = withExtendedLifetime(filter) { panel.runModal() } // the panel holds its delegate weakly
         guard answer == .OK, let url = panel.url else { return }
         allow(url, for: folder)

@@ -1,4 +1,4 @@
-/// Who plays a tool in the arena and in the menu bar. The characters are Burnrate Lite's own: the
+/// Who plays a tool in the arena and in the menu bar. The characters are Tokenjutsu's own: the
 /// tools' mascots and logos belong to their makers.
 struct ToolCharacter: Sendable {
     /// Its colour and the colour's shade.

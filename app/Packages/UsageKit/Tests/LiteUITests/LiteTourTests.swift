@@ -7,7 +7,7 @@ import Testing
 struct LiteTourTests {
     /// Return moves on from every step, and only the last one ends the tour.
     @Test func returnWalksToTheEnd() async throws {
-        let name = "burnrate-lite-tests-\(UUID().uuidString)"
+        let name = "tokenjutsu-tests-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
         var ends = 0

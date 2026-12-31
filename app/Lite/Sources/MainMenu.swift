@@ -7,10 +7,10 @@ import LiteUI
 enum MainMenu {
     static func make(target: AnyObject, settings: Selector, about: Selector) -> NSMenu {
         let app = NSMenu()
-        app.addItem(withTitle: String(localized: "About Burnrate Lite"), action: about, keyEquivalent: "").target = target
+        app.addItem(withTitle: String(localized: "About Tokenjutsu"), action: about, keyEquivalent: "").target = target
         app.addItem(withTitle: String(localized: "Settings…"), action: settings, keyEquivalent: ",").target = target
-        app.addItem(withTitle: String(localized: "Hide Burnrate Lite"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
-        app.addItem(withTitle: String(localized: "Quit Burnrate Lite"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        app.addItem(withTitle: String(localized: "Hide Tokenjutsu"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        app.addItem(withTitle: String(localized: "Quit Tokenjutsu"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
 
         let edit = NSMenu(title: String(localized: "Edit"))
         edit.addItem(withTitle: String(localized: "Copy"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")

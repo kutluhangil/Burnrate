@@ -1,6 +1,6 @@
 import Foundation
 
-/// Runs `burnrate-core watch` as a child process and delivers its events on the main actor.
+/// Runs the core's `watch` as a child process and delivers its events on the main actor.
 /// The child gets a pipe on standard input and exits when it closes, so it never outlives the
 /// app. If it stops unexpectedly it is restarted with a growing delay (2 s … 60 s), which starts over
 /// after a run of a minute.
@@ -112,7 +112,7 @@ public final class CoreClient {
         buffer.removeAll(keepingCapacity: false)
         // A core that dies soon after each start must not be started every two seconds.
         if launchedAt.duration(to: .now) > .seconds(60) { restartDelay = 2 }
-        handler(.problem(CoreProblem(source: "core", message: "burnrate-core exited (\(proc.terminationStatus))")))
+        handler(.problem(CoreProblem(source: "core", message: "\(executable.lastPathComponent) exited (\(proc.terminationStatus))")))
         scheduleRestart()
     }
 

@@ -1,11 +1,11 @@
 # Performans raporu
 
-Burnrate Lite 1.0.0 (1), `io.github.kutluhangil.BurnrateLite`. Denetim: 2026-12-31, macOS 27.3, Xcode 27.3 (27C47), Swift 6.4.4, Go 1.27.5. Mac mini M6, 32 GB. Ölçüm sırasında başka projeler makineyi yoruyordu (yük ortalaması 10–140); süreler bu yüzden üst sınır sayılmalı.
+Tokenjutsu 1.0.0 (1), `io.github.kutluhangil.Tokenjutsu`. Denetim: 2026-12-31, macOS 27.3, Xcode 27.3 (27C47), Swift 6.4.4, Go 1.27.5. Mac mini M6, 32 GB. Ölçüm sırasında başka projeler makineyi yoruyordu (yük ortalaması 10–140); süreler bu yüzden üst sınır sayılmalı.
 Veri: gerçek loglar, toplam 12,4 milyar token.
 
 ## Çekirdek: önce ve sonra
 
-`burnrate-lite-core watch`, ayrı ev klasörüyle; “ağ yok” = yanıt vermeyen vekil sunucu.
+`tokenjutsu-core watch`, ayrı ev klasörüyle; “ağ yok” = yanıt vermeyen vekil sunucu.
 
 | Durum | Önce, ilk anlık görüntü | Sonra |
 |---|---|---|

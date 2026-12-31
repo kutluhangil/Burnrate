@@ -31,7 +31,7 @@ final class StatusItem: NSObject {
                                                     maxHeight: maxHeight))
         }
         super.init()
-        item.autosaveName = "BurnrateLiteStatusItem"
+        item.autosaveName = "TokenjutsuStatusItem"
         if let button = item.button {
             button.imagePosition = .imageOnly
             button.target = self
@@ -69,7 +69,7 @@ final class StatusItem: NSObject {
             shown = picture
             button.image = picture.image()
         }
-        let label = ["Burnrate Lite", today].compactMap(\.self).joined(separator: ", ")
+        let label = ["Tokenjutsu", today].compactMap(\.self).joined(separator: ", ")
         if button.accessibilityLabel() != label { button.setAccessibilityLabel(label) }
         updateTimer(isWorking: isWorking)
     }
@@ -141,7 +141,7 @@ final class StatusItem: NSObject {
         menu.addItem(withTitle: String(localized: "Settings…"), action: #selector(openSettings), keyEquivalent: ",").target = self
         menu.addItem(withTitle: String(localized: "How it works…"), action: #selector(openTour), keyEquivalent: "").target = self
         menu.addItem(.separator())
-        menu.addItem(withTitle: String(localized: "Quit Burnrate Lite"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        menu.addItem(withTitle: String(localized: "Quit Tokenjutsu"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         menu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.height + 4), in: button)
     }
 

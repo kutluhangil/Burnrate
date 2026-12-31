@@ -116,8 +116,8 @@ struct WeekCard: View {
                 }
                 Text(report.boss.isBeaten ? L("Weekly boss beaten") : L("Weekly boss: \(String(report.boss.percent))% left"))
                 HStack(spacing: 7) {
-                    PixelArtView(art: .mark, pixel: 2.4, gap: 0.4)
-                    Text(verbatim: "Burnrate Lite").fontWeight(.semibold)
+                    PixelArtView(art: .mark, pixel: 1.6, gap: 0.2)
+                    Text(verbatim: "Tokenjutsu").fontWeight(.semibold)
                 }
             }
         }
@@ -209,7 +209,7 @@ public struct WeekView: View {
         .buttonStyle(SlabButton(prominent: true))
     }
 
-    private func name(_ card: WeekCard) -> String { "Burnrate \(LiteBoard.key(card.report.monday, .current)).png" }
+    private func name(_ card: WeekCard) -> String { "Tokenjutsu \(LiteBoard.key(card.report.monday, .current)).png" }
 }
 
 /// The card as a picture, drawn when it is asked for.

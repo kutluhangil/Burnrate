@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
-# Builds Burnrate Lite, the sandboxed App Store edition, checks it against the store's rules and
+# Builds Tokenjutsu, the sandboxed App Store edition, checks it against the store's rules and
 # writes the signed installer package to app/build/appstore/.
 #   ./scripts/appstore-lite.sh            archive, check, sign (nothing is uploaded)
 #   ./scripts/appstore-lite.sh --check <app>   only the checks, on a built app
 #   ./scripts/appstore-lite.sh --upload   send that archive to App Store Connect (its record must exist)
-# Needs the Apple account in Xcode › Settings › Accounts. Raise CURRENT_PROJECT_VERSION of BurnrateLite
+# Needs the Apple account in Xcode › Settings › Accounts. Raise CURRENT_PROJECT_VERSION of Tokenjutsu
 # in app/project.yml before every upload.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 OUT=app/build/appstore
-ARCHIVE="$OUT/BurnrateLite.xcarchive"
-APP="$ARCHIVE/Products/Applications/Burnrate Lite.app"
+ARCHIVE="$OUT/Tokenjutsu.xcarchive"
+APP="$ARCHIVE/Products/Applications/Tokenjutsu.app"
 OPTIONS=app/ExportOptions-AppStore.plist
-GROUP=524A9HK5YP.io.github.kutluhangil.BurnrateLite
+GROUP=524A9HK5YP.io.github.kutluhangil.Tokenjutsu
 
 fail() { echo "error: $*" >&2; exit 1; }
 
@@ -26,8 +26,8 @@ export_archive() { # options plist, output folder
 entitlements() { codesign -d --entitlements - --xml "$1" 2>/dev/null | plutil -p -; }
 
 check_app() { # app bundle
-  local app="$1" binary="$1/Contents/MacOS/Burnrate Lite" core="$1/Contents/MacOS/burnrate-lite-core" file word
-  local widget="$1/Contents/PlugIns/Burnrate Lite Widget.appex"
+  local app="$1" binary="$1/Contents/MacOS/Tokenjutsu" core="$1/Contents/MacOS/tokenjutsu-core" file word
+  local widget="$1/Contents/PlugIns/Tokenjutsu Widget.appex"
   codesign --verify --deep --strict "$app"
   entitlements "$app" | grep -q '"com.apple.security.app-sandbox" => true' || fail "the app is not sandboxed"
   entitlements "$widget" | grep -q '"com.apple.security.app-sandbox" => true' || fail "the widget is not sandboxed"
@@ -36,7 +36,7 @@ check_app() { # app bundle
   done
   entitlements "$core" | grep -q '"com.apple.security.inherit" => true' || fail "the core does not inherit the sandbox"
   [[ "$(entitlements "$core" | grep -c '=>')" == 2 ]] || fail "an inheriting helper may hold only app-sandbox and inherit"
-  for file in "$binary" "$core" "$widget/Contents/MacOS/Burnrate Lite Widget"; do
+  for file in "$binary" "$core" "$widget/Contents/MacOS/Tokenjutsu Widget"; do
     [[ "$(lipo -archs "$file" | wc -w)" -eq 2 ]] || fail "$file is not universal"
     # Private API, subscription sign-ins, other programs and self-updates belong to the full app only.
     # Through a file: `strings | grep -q` under pipefail would report a match as a failure to match.
@@ -65,13 +65,13 @@ fi
 if [[ "${1:-}" == --check ]]; then mkdir -p "$OUT"; check_app "$2"; echo "ok"; exit; fi
 [[ $# -eq 0 ]] || fail "unknown option: $1"
 
-echo "==> Building Burnrate Lite (Release, arm64 + x86_64)"
+echo "==> Building Tokenjutsu (Release, arm64 + x86_64)"
 rm -rf "$OUT" && mkdir -p "$OUT"
 python3 scripts/l10n.py --check
 python3 scripts/licenses.py --check
-(cd core && go run golang.org/x/vuln/cmd/govulncheck@latest ./cmd/burnrate-lite-core) || fail "a known vulnerability is in the core"
+(cd core && go run golang.org/x/vuln/cmd/govulncheck@latest ./cmd/tokenjutsu-core) || fail "a known vulnerability is in the core"
 (cd app && xcodegen generate --quiet)
-xcodebuild archive -project app/Burnrate.xcodeproj -scheme BurnrateLite -configuration Release \
+xcodebuild archive -project app/Burnrate.xcodeproj -scheme Tokenjutsu -configuration Release \
   -derivedDataPath app/build/DerivedData -archivePath "$ARCHIVE" -destination 'generic/platform=macOS' \
   ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO -quiet
 echo "==> Checking the archive"
@@ -79,10 +79,10 @@ check_app "$APP"
 
 echo "==> Signing for the App Store"
 export_archive "$OPTIONS" "$OUT"
-PKG="$OUT/Burnrate Lite.pkg"
+PKG="$OUT/Tokenjutsu.pkg"
 pkgutil --check-signature "$PKG" | sed -n 2,3p
 rm -rf "$OUT/unpacked"
 pkgutil --expand-full "$PKG" "$OUT/unpacked"
-check_app "$(find "$OUT/unpacked" -name 'Burnrate Lite.app' -maxdepth 4 | head -1)"
+check_app "$(find "$OUT/unpacked" -name 'Tokenjutsu.app' -maxdepth 4 | head -1)"
 rm -rf "$OUT/unpacked"
 echo "Ready: $PKG"

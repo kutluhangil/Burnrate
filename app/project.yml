@@ -54,7 +54,7 @@ targets:
         INFOPLIST_KEY_LSUIElement: YES
   # The sandboxed App Store edition (docs/PLAN-lite-appstore.md). It must never link UsageTools,
   # UsageUI or MacMonitor; scripts/appstore-lite.sh checks the finished binary.
-  BurnrateLite:
+  Tokenjutsu:
     type: application
     platform: macOS
     sources: [Lite/Sources, Lite/Resources, Shared, { path: ../licenses/core.txt, buildPhase: resources }]
@@ -65,15 +65,15 @@ targets:
         product: LiteUI
       - package: MacMonitor
         product: MacVitals
-      - target: BurnrateLiteWidget
+      - target: TokenjutsuWidget
     postBuildScripts:
-      - name: Build burnrate-lite-core
+      - name: Build tokenjutsu-core
         script: "\"$SRCROOT/../scripts/build-core.sh\" lite"
         basedOnDependencyAnalysis: false
     info:
       path: Lite/Info.plist
       properties:
-        CFBundleDisplayName: Burnrate Lite
+        CFBundleDisplayName: Tokenjutsu
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSUIElement: true
@@ -83,14 +83,14 @@ targets:
         ITSAppUsesNonExemptEncryption: false
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.kutluhangil.BurnrateLite
-        PRODUCT_NAME: Burnrate Lite
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.kutluhangil.Tokenjutsu
+        PRODUCT_NAME: Tokenjutsu
         MARKETING_VERSION: 1.0.0
         CURRENT_PROJECT_VERSION: 1
-        CODE_SIGN_ENTITLEMENTS: Lite/BurnrateLite.entitlements
+        CODE_SIGN_ENTITLEMENTS: Lite/Tokenjutsu.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
   # Reads only the score and the limits that the app leaves in the folder the two share.
-  BurnrateLiteWidget:
+  TokenjutsuWidget:
     type: app-extension
     platform: macOS
     sources:
@@ -104,15 +104,15 @@ targets:
     info:
       path: Lite/Widget/Info.plist
       properties:
-        CFBundleDisplayName: Burnrate Lite
+        CFBundleDisplayName: Tokenjutsu
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [en, tr]
         NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.kutluhangil.BurnrateLite.Widget
-        PRODUCT_NAME: Burnrate Lite Widget
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.kutluhangil.Tokenjutsu.Widget
+        PRODUCT_NAME: Tokenjutsu Widget
         MARKETING_VERSION: 1.0.0
         CURRENT_PROJECT_VERSION: 1
         CODE_SIGN_ENTITLEMENTS: Lite/Widget/Widget.entitlements

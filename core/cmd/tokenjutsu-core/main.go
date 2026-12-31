@@ -1,4 +1,4 @@
-// burnrate-lite-core is the core of Burnrate Lite, the sandboxed App Store edition: `watch` alone,
+// tokenjutsu-core is the core of Tokenjutsu, the sandboxed App Store edition: `watch` alone,
 // over the folders the user opened to the app. The subscription quota calls, the Docker reader and
 // the status line hook are never linked in. The app names the folders with CLAUDE_CONFIG_DIR,
 // CODEX_HOME, COPILOT_HOME and BURNRATE_GEMINI_DIR, Claude Code's state file (read for its limits
@@ -40,7 +40,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	plan := fs.String("plan", "", "estimate limits from a plan: claude=pro|max-5x|max-20x")
 	exitOnEOF := fs.Bool("exit-on-eof", false, "stop when standard input closes")
 	if len(args) == 0 || args[0] != "watch" {
-		fmt.Fprintln(stderr, "usage: burnrate-lite-core watch [flags]")
+		fmt.Fprintln(stderr, "usage: tokenjutsu-core watch [flags]")
 		return 2
 	}
 	if err := fs.Parse(args[1:]); err != nil {
@@ -58,7 +58,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		Limits: limits.New(limits.Default("")),
 	})
 	for _, err := range errs {
-		fmt.Fprintln(stderr, "burnrate-lite-core:", err)
+		fmt.Fprintln(stderr, "tokenjutsu-core:", err)
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -69,7 +69,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		}()
 	}
 	if err := e.Watch(ctx, stdout); err != nil {
-		fmt.Fprintln(stderr, "burnrate-lite-core:", err)
+		fmt.Fprintln(stderr, "tokenjutsu-core:", err)
 		return 1
 	}
 	return 0

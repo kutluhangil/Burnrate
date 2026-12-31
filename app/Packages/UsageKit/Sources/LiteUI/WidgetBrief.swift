@@ -5,11 +5,11 @@ import UsageCore
 /// folder the two share, and the widget only reads it.
 public struct WidgetBrief: Codable, Equatable, Sendable {
     /// The folder's group; the team's prefix keeps other developers' apps out.
-    public static let group = "524A9HK5YP.io.github.kutluhangil.BurnrateLite"
+    public static let group = "524A9HK5YP.io.github.kutluhangil.Tokenjutsu"
     /// Its kind in WidgetKit.
-    public static let kind = "BurnrateLiteScore"
+    public static let kind = "TokenjutsuScore"
     /// Where a click on the widget leads.
-    public static let link = URL(string: "burnrate-lite:panel")!
+    public static let link = URL(string: "tokenjutsu:panel")!
 
     struct Limit: Codable, Equatable {
         let window, label: String

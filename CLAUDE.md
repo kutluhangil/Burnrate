@@ -6,7 +6,7 @@ pixel character walks in the menu bar while any of them is working. It has five 
 - `core/`: one Go binary, `burnrate-core`, that parses local logs, prices them, keeps the ledger and
   detects live sessions. It is the only place that knows log formats and prices.
 - `app/`: SwiftUI menu bar app for macOS 26. Runs `burnrate-core watch` as a child process and draws.
-  `app/Shared` is compiled into both apps. `app/Lite` is Burnrate Lite, the sandboxed App Store edition (`docs/PLAN-lite-appstore.md`).
+  `app/Shared` is compiled into both apps. `app/Lite` is Tokenjutsu, the sandboxed App Store edition (`docs/PLAN-lite-appstore.md`).
 - `linux/`: GTK 4 / libadwaita app (Python) with a StatusNotifierItem tray. Same child process.
 - `windows/`: Wails v3 tray app (Go + plain HTML/CSS/JS in WebView2). Same child process.
 - `site/`: bilingual (TR / EN) Vite + React 19 + TypeScript + Tailwind v4 landing page and live
@@ -24,7 +24,7 @@ on only in the one-time migrations (`core/internal/paths`, `UsageUI/LegacyDefaul
   `.jsonl.zst`) and `modernc.org/sqlite` (pure Go, no CGO; Antigravity databases and the ledger).
   Nothing else without asking.
   - `cmd/burnrate-core`: `watch`, `summary`, `json`, `quota`, `limits`, `statusline`, `version`.
-  - `cmd/burnrate-lite-core`: `watch` alone, for Burnrate Lite. Never import `quota`, `docker` or `statusline` there.
+  - `cmd/tokenjutsu-core`: `watch` alone, for Tokenjutsu. Never import `quota`, `docker` or `statusline` there.
   - `internal/model`: the snapshot schema.
   - `internal/sources/{claude,codex,antigravity,gemini,copilot}`, `internal/pricing`, `internal/ledger`,
     `internal/activity`, `internal/report`.
@@ -38,7 +38,7 @@ on only in the one-time migrations (`core/internal/paths`, `UsageUI/LegacyDefaul
     `testdata/docker-v1.json`: written by the Go docker test, decoded by the Swift tests.
 - `app/`: XcodeGen (`project.yml`). Swift package `Packages/UsageKit`: `UsageCore` (models,
   formatting, `CoreClient`), `UsageTools` (Docker, status line hook, update check; full app only), `DotKit` (the dot
-  font), `UsageUI` (panel, dashboard window, sprites, settings, system alerts) and `LiteUI` (Burnrate Lite; its token fight: `Referee` reads the snapshots, `Standings` keeps score, `Fight*` moves, `Puppet` poses the characters, `Arena{Picture,Power,Juice}` paint, `FightMouse` answers clicks (never points or health); `WeekBoss`/`FightBoss`/`BossFigure` the weekly boss (its health is the week's tokens only), `Honours` levels and badges, `WeekReport`/`WeekCard` the shareable week, `LimitWarning` the 90 % notice, `WidgetBrief`/`WidgetFace` what `app/Lite/Widget` shows from the app group's `widget.json`; the first run is `LiteTour`, also "How it works…" in its menus; `AboutPanel` shows the open source licences, `FittedPage` lets tall windows scroll on low screens).
+  font), `UsageUI` (panel, dashboard window, sprites, settings, system alerts) and `LiteUI` (Tokenjutsu; its token fight: `Referee` reads the snapshots, `Standings` keeps score, `Fight*` moves, `Puppet` poses the characters, `Arena{Picture,Power,Juice}` paint, `FightMouse` answers clicks (never points or health); `WeekBoss`/`FightBoss`/`BossFigure` the weekly boss (its health is the week's tokens only), `Honours` levels and badges, `WeekReport`/`WeekCard` the shareable week, `LimitWarning` the 90 % notice, `WidgetBrief`/`WidgetFace` what `app/Lite/Widget` shows from the app group's `widget.json`; the first run is `LiteTour`, also "How it works…" in its menus; `AboutPanel` shows the open source licences, `FittedPage` lets tall windows scroll on low screens).
   `Packages/MacMonitor`: `MacVitals` (CPU, memory, Keep Awake; public API, shared with Lite) and `MacMonitor`: read-only Mac readings (CPU, memory, disks, network, processes, GPU, SMC
   temperatures and fans, IOReport power, SMART, health score), the 7-day history and Keep Awake;
   sampled only on demand: dashboard and panel 2 s, menu bar temperature 10 s, alerts/history 5 min.
@@ -50,7 +50,9 @@ on only in the one-time migrations (`core/internal/paths`, `UsageUI/LegacyDefaul
   window and the tray. `build/` holds the manifest, version info and NSIS script.
 - `scripts/`: release, icon and string tooling. `licenses.py` writes `licenses/{core,windows}.txt`, the licence
   texts every package ships; run it after changing a Go module (CI runs `--check`).
-- `docs/release-audit/`: the App Store readiness audit of Burnrate Lite (2026-12-31) and the release runbook.
+- `docs/lite/`: Tokenjutsu's App Store texts and pictures (English only). `LiteRenders.rendersScreenshots` draws the pictures: the real
+  panel in front of the scenes in `assets/lite-store/`.
+- `docs/release-audit/`: the App Store readiness audit of Tokenjutsu (2026-12-31) and the release runbook.
 
 ## Commands
 | Task | Command |
@@ -60,7 +62,7 @@ on only in the one-time migrations (`core/internal/paths`, `UsageUI/LegacyDefaul
 | Swift tests | `cd app/Packages/UsageKit && swift test` and `cd app/Packages/MacMonitor && swift test` |
 | Lint | `cd app && swiftlint lint --strict` |
 | Build the app | `cd app && xcodegen generate && xcodebuild -project Burnrate.xcodeproj -scheme Burnrate -configuration Debug -derivedDataPath build/DerivedData -quiet build` |
-| Burnrate Lite store package | `scripts/appstore-lite.sh` (archive, checks, signed pkg), then `--upload` |
+| Tokenjutsu store package | `scripts/appstore-lite.sh` (archive, checks, signed pkg), then `--upload` |
 | Linux tests (Mac, no GTK) | `cd linux && python3 -m unittest discover -s tests` |
 | Linux tests + .deb | built on the server's Docker (`docker --context macmini …`), never on Docker Desktop |
 | Linux screenshots | `docker --context macmini buildx build -f linux/packaging/Dockerfile --target screenshots --output <dir> .` |
@@ -75,7 +77,7 @@ on only in the one-time migrations (`core/internal/paths`, `UsageUI/LegacyDefaul
   `history.jsonl`). Never touch credentials (`oauth_creds.json`, `auth.json`).
   `~/.claude.json` also holds the account and settings: decode only `cachedUsageUtilization`'s time,
   percentages and resets, and never log, keep or show anything else from it.
-- Burnrate Lite links only `UsageCore`, `LiteUI`, `DotKit` and `MacVitals`: public API, no tool logos and not the full
+- Tokenjutsu links only `UsageCore`, `LiteUI`, `DotKit` and `MacVitals`: public API, no tool logos and not the full
   app's mascot (its own pixel characters are in `LiteUI/ToolCharacter.swift`), no
   network beyond prices and rates, folders only through the user's own choice. `scripts/appstore-lite.sh` checks it.
 - `~/.claude/settings.json` is written in one case only: the user clicks Allow for the Claude limits
@@ -113,7 +115,7 @@ on only in the one-time migrations (`core/internal/paths`, `UsageUI/LegacyDefaul
 - The menu bar sprite runs a timer only while a session is working; idle CPU must stay near zero.
 - The macOS app is not sandboxed (it reads `~/.claude`, `~/.codex`, `~/.gemini` and spawns the core).
   It ships outside the App Store, signed with Developer ID and notarized by `scripts/release-macos.sh`.
-  The App Store edition is the separate Burnrate Lite.
+  The App Store edition is the separate Tokenjutsu.
 - The menu bar mascot is Kutluhan's choice (2026-12-08): Lottie clips in `assets/lottie/`, baked to
   sprite strips for all three platforms by `scripts/bake-lottie.mjs`. Change clips there and re-bake;
   do not hand-edit the PNG strips. Tool logos: `UsageUI/Resources/logo-*.png` (credits in `licenses/README.md`).

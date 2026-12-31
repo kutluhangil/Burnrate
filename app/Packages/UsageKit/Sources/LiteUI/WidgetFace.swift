@@ -20,8 +20,8 @@ public struct WidgetFace: View {
                 if isWide { WideFace(brief: brief, date: date) } else { SmallFace(brief: brief) }
             } else {
                 VStack(spacing: 10) {
-                    PixelArtView(art: .mark, pixel: 6, gap: 1.2)
-                    Text(L("Open Burnrate Lite to see the score here.")).font(.system(size: 12)).foregroundStyle(Ink.second)
+                    PixelArtView(art: .mark, pixel: 4, gap: 0.8)
+                    Text(L("Open Tokenjutsu to see the score here.")).font(.system(size: 12)).foregroundStyle(Ink.second)
                         .multilineTextAlignment(.center)
                 }
                 .padding(16)

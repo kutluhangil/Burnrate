@@ -511,36 +511,6 @@
         }
       }
     },
-    "Burnrate Lite Settings": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Burnrate Lite Ayarları"
-          }
-        }
-      }
-    },
-    "Burnrate Lite is independent of them.": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Burnrate Lite onlardan bağımsızdır."
-          }
-        }
-      }
-    },
-    "Burnrate Lite reads token counts, model names, times and project folder names.": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Burnrate Lite token sayılarını, model adlarını, saatleri ve proje klasörü adlarını okur."
-          }
-        }
-      }
-    },
     "CPU": {
       "localizations": {
         "tr": {
@@ -561,12 +531,12 @@
         }
       }
     },
-    "Choose %@ in your home folder. Burnrate Lite takes only the limit percentages and their reset times from it.": {
+    "Choose %@ in your home folder. Tokenjutsu takes only the limit percentages and their reset times from it.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ana klasöründeki %@ dosyasını seç. Burnrate Lite ondan yalnızca limit yüzdelerini ve sıfırlanma saatlerini alır."
+            "value": "Ana klasöründeki %@ dosyasını seç. Tokenjutsu ondan yalnızca limit yüzdelerini ve sıfırlanma saatlerini alır."
           }
         }
       }
@@ -581,12 +551,12 @@
         }
       }
     },
-    "Choose the %@ folder in your home folder. Burnrate Lite only reads it.": {
+    "Choose the %@ folder in your home folder. Tokenjutsu only reads it.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ana klasöründeki %@ klasörünü seç. Burnrate Lite onu yalnızca okur."
+            "value": "Ana klasöründeki %@ klasörünü seç. Tokenjutsu onu yalnızca okur."
           }
         }
       }
@@ -1131,6 +1101,16 @@
         }
       }
     },
+    "Language": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dil"
+          }
+        }
+      }
+    },
     "Last 7 days": {
       "localizations": {
         "tr": {
@@ -1361,12 +1341,12 @@
         }
       }
     },
-    "Notifications are off for Burnrate Lite. Allow them in System Settings, Notifications, and try again.": {
+    "Notifications are off for Tokenjutsu. Allow them in System Settings, Notifications, and try again.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Burnrate Lite'ın bildirimleri kapalı. Sistem Ayarları, Bildirimler'den izin verip yeniden dene."
+            "value": "Tokenjutsu'nun bildirimleri kapalı. Sistem Ayarları, Bildirimler'den izin verip yeniden dene."
           }
         }
       }
@@ -1391,12 +1371,12 @@
         }
       }
     },
-    "Open Burnrate Lite to see the score here.": {
+    "Open Tokenjutsu to see the score here.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skoru burada görmek için Burnrate Lite'ı aç."
+            "value": "Skoru burada görmek için Tokenjutsu'yu aç."
           }
         }
       }
@@ -1541,12 +1521,12 @@
         }
       }
     },
-    "Quit Burnrate Lite": {
+    "Quit Tokenjutsu": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Burnrate Lite'tan Çık"
+            "value": "Tokenjutsu'dan Çık"
           }
         }
       }
@@ -1597,6 +1577,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sıfırlanma: %@"
+          }
+        }
+      }
+    },
+    "Same as the Mac": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac ile aynı"
           }
         }
       }
@@ -1697,6 +1687,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Maliyeti göster"
+          }
+        }
+      }
+    },
+    "Shows the next time you open the app.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uygulamayı bir sonraki açışında görünür."
           }
         }
       }
@@ -2071,6 +2071,36 @@
         }
       }
     },
+    "Tokenjutsu Settings": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokenjutsu Ayarları"
+          }
+        }
+      }
+    },
+    "Tokenjutsu is independent of them.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokenjutsu onlardan bağımsızdır."
+          }
+        }
+      }
+    },
+    "Tokenjutsu reads token counts, model names, times and project folder names.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokenjutsu token sayılarını, model adlarını, saatleri ve proje klasörü adlarını okur."
+          }
+        }
+      }
+    },
     "Tokens": {
       "localizations": {
         "tr": {
@@ -2201,12 +2231,12 @@
         }
       }
     },
-    "Welcome to Burnrate Lite": {
+    "Welcome to Tokenjutsu": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Burnrate Lite'a hoş geldin"
+            "value": "Tokenjutsu'ya hoş geldin"
           }
         }
       }
@@ -2341,12 +2371,12 @@
         }
       }
     },
-    "Your Mac is holding this back. Allow Burnrate Lite in System Settings, General, Login Items.": {
+    "Your Mac is holding this back. Allow Tokenjutsu in System Settings, General, Login Items.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac'in buna izin vermiyor. Sistem Ayarları, Genel, Oturum Açma Öğeleri'nden Burnrate Lite'a izin ver."
+            "value": "Mac'in buna izin vermiyor. Sistem Ayarları, Genel, Oturum Açma Öğeleri'nden Tokenjutsu'ya izin ver."
           }
         }
       }

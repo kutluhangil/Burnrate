@@ -10,7 +10,7 @@ let package = Package(
     ],
     targets: [
         // CPU load, memory and Keep Awake through public APIs only: all of the Mac that the
-        // sandboxed App Store edition (Burnrate Lite) may link.
+        // sandboxed App Store edition (Tokenjutsu) may link.
         .target(name: "MacVitals", linkerSettings: [.linkedFramework("IOKit")]),
         // The full app's read-only readings on top: disks, network, processes, GPU, SMC sensors, power,
         // SMART and a health score. AppleSMC, the HID event system and IOReport; no root.

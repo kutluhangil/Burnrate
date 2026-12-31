@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import UsageCore
 
-/// Burnrate Lite's settings in UserDefaults.
+/// Tokenjutsu's settings in UserDefaults.
 @MainActor @Observable
 public final class LitePreferences {
     @ObservationIgnored private let defaults: UserDefaults
@@ -10,9 +10,9 @@ public final class LitePreferences {
     /// The period the big number shows: today, week, month, year or all.
     public var period: String { didSet { defaults.set(period, forKey: "period") } }
     public var measure: Measure { didSet { defaults.set(measure.rawValue, forKey: "measure") } }
-    /// "USD", "EUR" or "TRY".
+    /// "USD", "EUR" or "TRY"; until the user chooses, that of the Mac's region.
     public var currency: String { didSet { defaults.set(currency, forKey: "currency") } }
-    /// The daily price list, and exchange rates while a currency other than USD is chosen.
+    /// The daily price list, and exchange rates while a currency other than USD is shown.
     public var updatePrices: Bool { didSet { defaults.set(updatePrices, forKey: "updatePrices") } }
     /// Today's number beside the menu bar character.
     public var menuNumber: Bool { didSet { defaults.set(menuNumber, forKey: "menuNumber") } }
@@ -34,11 +34,12 @@ public final class LitePreferences {
     /// The first-run window was finished.
     public var setupDone: Bool { didSet { defaults.set(setupDone, forKey: "setupDone") } }
 
-    public init(defaults: UserDefaults = .standard) {
+    public init(defaults: UserDefaults = .standard, region: Locale.Region? = Locale.current.region) {
         self.defaults = defaults
         period = defaults.string(forKey: "period").flatMap { Snapshot.periodIDs.contains($0) ? $0 : nil } ?? "today"
         measure = defaults.string(forKey: "measure").flatMap(Measure.init) ?? .cost
-        currency = defaults.string(forKey: "currency").flatMap { CurrencyDisplay.codes.contains($0) ? $0 : nil } ?? "USD"
+        currency = defaults.string(forKey: "currency").flatMap { CurrencyDisplay.codes.contains($0) ? $0 : nil }
+            ?? CurrencyDisplay.usual(in: region)
         updatePrices = defaults.object(forKey: "updatePrices") as? Bool ?? true
         menuNumber = defaults.object(forKey: "menuNumber") as? Bool ?? true
         menuVerb = defaults.object(forKey: "menuVerb") as? Bool ?? true
@@ -57,7 +58,7 @@ public final class LitePreferences {
         CurrencyDisplay.resolve(code: currency, manual: nil, fx: fx)
     }
 
-    /// Flags for `burnrate-lite-core watch`; `providers` are the tools whose folder is open.
+    /// Flags for `tokenjutsu-core watch`; `providers` are the tools whose folder is open.
     public func coreFlags(providers: [String]) -> [String] {
         var flags: [String] = []
         if !updatePrices { flags.append("--offline") }

@@ -69,7 +69,7 @@ struct CeremonyCard: View {
             HStack {
                 Text(ceremony.date, format: .dateTime.day().month(.wide).year())
                 Spacer()
-                Text(verbatim: "Burnrate Lite")
+                Text(verbatim: "Tokenjutsu")
             }
             .font(.system(size: 14, weight: .medium)).foregroundStyle(Ink.second).padding(.horizontal, 24).frame(height: 50)
         }

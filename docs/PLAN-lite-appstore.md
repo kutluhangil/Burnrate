@@ -1,4 +1,6 @@
-# Burnrate Lite: Mac App Store sürümü
+# Tokenjutsu: Mac App Store sürümü
+
+2026-12-31'e kadar adı Burnrate Lite idi; klasör ve modül adlarında (`app/Lite`, `LiteUI`) “Lite” kaldı.
 
 Karar (2026-12-27): asıl Burnrate mağaza dışında, Developer ID imzalı ve Apple onaylı dağıtılır. Mağaza
 için aynı koddan ayrı, küçük bir uygulama çıkar. Asıl sürümden hiçbir özellik eksilmez.
@@ -43,8 +45,8 @@ nokta matrisi ve ayarlar penceresi kaldı.
   en uzun kombo, tıklayınca paylaşılacak resim. Dünün kazananı taç, geçen haftanınki (pazartesi-pazar) kemer takar. Bayraklara
   tıklayınca dünün töreni yeniden oynar. Arena her gün değişir (volkan, buz, uzay); gündüz güneş, gece ay.
 - **Limit bildirimi (2026-12-30):** isteğe bağlı, yerel; bir limitin %90'ı dolunca pencere başına bir kez.
-- **Masaüstü widget'ı (2026-12-30):** `BurnrateLiteWidget`; küçük ve geniş boy, puanlar, limitler ve sahne. Veriyi uygulamanın yazdığı
-  `widget.json`'dan alır (uygulama grubu `524A9HK5YP.io.github.kutluhangil.BurnrateLite`; grup yalnız takım imzalı derlemede çalışır).
+- **Masaüstü widget'ı (2026-12-30):** `TokenjutsuWidget`; küçük ve geniş boy, puanlar, limitler ve sahne. Veriyi uygulamanın yazdığı
+  `widget.json`'dan alır (uygulama grubu `524A9HK5YP.io.github.kutluhangil.Tokenjutsu`; grup yalnız takım imzalı derlemede çalışır).
 - **Haftalık kart (2026-12-31):** geçen haftanın ya da bu haftanın kazananı, günlerin bayrakları, araç başına token ve maliyet, en sert vuruş,
   patronun hâli; paylaş, kopyala, kaydet. Maliyet gizlenebilir.
 - **Seviye ve rozetler (2026-12-31):** seviye = √(toplam token / 2 milyon) + 1, en çok 99. Kuşaklar 5, 10, 15, 20, 30, 40 ve 50. seviyede; şampiyonun
@@ -72,18 +74,19 @@ nokta matrisi ve ayarlar penceresi kaldı.
   CPU ve bellek, uyanık tut, üç para birimi, örnek veri (inceleyici ve aracı olmayanlar için).
 - **Yok:** sıcaklık, fan, güç, SMART, süreç listesi, Docker, ağdan canlı kota, Claude status line hook'u, GitHub
   güncelleme denetimi, asıl uygulamanın maskotu ve araç logoları.
-- Olmayan özellikler derlemeye hiç girmez: ayrı çekirdek (`cmd/burnrate-lite-core`), ayrı paketler (`LiteUI`,
+- Olmayan özellikler derlemeye hiç girmez: ayrı çekirdek (`cmd/tokenjutsu-core`), ayrı paketler (`LiteUI`,
   `MacVitals`). `scripts/appstore-lite.sh` bunu bitmiş ikilide denetler.
 
 ## Durum
 
 - [x] Uygulama, izin ekranı, ayarlar, TR / EN, testler, simge, gizlilik bildirimi (`PrivacyInfo.xcprivacy`)
-- [x] Mağaza paketi: `scripts/appstore-lite.sh` → Apple Distribution imzalı `Burnrate Lite.pkg`
-- [x] Mağaza metinleri, inceleme notu, ekran görüntüleri (`docs/lite/`), gizlilik ve destek sayfaları (`site/public/lite/`)
+- [x] Mağaza paketi: `scripts/appstore-lite.sh` → Apple Distribution imzalı `Tokenjutsu.pkg`
+- [x] Mağaza metinleri, inceleme notu, ekran görüntüleri (`docs/lite/`), gizlilik ve destek sayfaları (`site/public/tokenjutsu/`)
 - [x] Yayın rehberi ve Sign in with Apple belgesiyle karşılaştırma (2026-12-30): yaş derecesi 13+ oldu (sürekli çizgi film şiddeti); hesap olmadığı
   için Sign in with Apple gerekmiyor; metin sınırları, ekran görüntüsü boyu, gizlilik ve destek sayfaları uygun
 - [x] Yayın denetimi (2026-12-31): bulgular, raporlar ve adımlar `docs/release-audit/`
-- [ ] Mağaza adı: aynı işi yapan bir "Burnrate" App Store'da (AR-01); ad kararı bekliyor
+- [x] Ad (2026-12-31): "Tokenjutsu: AI Limits & Usage"; paket kimliği, simge, metinler, site ve görseller değişti. Mağaza sayfası İngilizce, uygulama
+  Türkçe ve İngilizce; para birimi Mac'in bölgesine göre başlar, panel menüsünden dolar, euro ya da lira seçilir
 - [ ] App Store Connect kaydı, `scripts/appstore-lite.sh --upload`, incelemeye gönderme
 
 ## Riskler

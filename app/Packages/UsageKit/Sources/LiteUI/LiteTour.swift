@@ -47,7 +47,7 @@ public struct LiteTour: View {
 
     private var title: String {
         switch step {
-        case .welcome: L("Welcome to Burnrate Lite")
+        case .welcome: L("Welcome to Tokenjutsu")
         case .folders: L("Open your tools' folders")
         case .limits: L("Show Claude's real limits")
         case .screen: L("What the numbers mean")
@@ -92,7 +92,7 @@ public struct LiteTour: View {
             }
             .padding(12)
             .well()
-            note(L("Burnrate Lite reads token counts, model names, times and project folder names.") + " "
+            note(L("Tokenjutsu reads token counts, model names, times and project folder names.") + " "
                 + L("It never keeps your prompts or the replies, and nothing leaves your Mac."))
             Rule()
             OptionRow(title: L("Sample data"), detail: L("Made-up usage in place of your logs, to look around.")) {
@@ -132,6 +132,11 @@ public struct LiteTour: View {
                 }
             }
             sign(L("What your usage would cost at API prices. It is an estimate, not a bill.")) { PixelText(text: "$43.70", pixel: 2) }
+            HStack {
+                Text(L("Currency")).font(.system(size: 12.5)).foregroundStyle(Ink.text).accessibilityHidden(true)
+                Spacer()
+                CurrencyPicker(prefs: prefs).pickerStyle(.segmented).labelsHidden().fixedSize()
+            }
             sign(L("Click the coffee cup and your Mac stays awake until you click it again.")) { CupPicture(isOn: true, tick: 0) }
         }
     }

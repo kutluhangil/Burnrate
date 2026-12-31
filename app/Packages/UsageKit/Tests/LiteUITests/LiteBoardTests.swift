@@ -89,11 +89,38 @@ struct ToolCharacterTests {
 
 @MainActor
 struct LiteSettingsTests {
-    @Test func onlyOpenFoldersReachTheCore() throws {
-        let name = "burnrate-lite-tests-\(UUID().uuidString)"
+    /// A Mac in Turkey starts with lira and one in Germany with euros; what the user chose stays.
+    @Test(arguments: [("TR", "TRY"), ("DE", "EUR"), ("FR", "EUR"), ("US", "USD"), ("GB", "USD"), ("JP", "USD")])
+    func currencyFollowsTheRegionUntilChosen(region: String, code: String) throws {
+        let name = "tokenjutsu-tests-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
-        let prefs = LitePreferences(defaults: defaults)
+        let prefs = LitePreferences(defaults: defaults, region: Locale.Region(region))
+        #expect(prefs.currency == code)
+        #expect(prefs.coreFlags(providers: LiteTools.providers).contains("--no-fx") == (code == "USD"))
+        prefs.currency = "USD"
+        #expect(LitePreferences(defaults: defaults, region: Locale.Region(region)).currency == "USD")
+        #expect(CurrencyDisplay.usual(in: nil) == "USD")
+    }
+
+    @Test func languageIsTheAppsOwnAndCanGoBack() throws {
+        let name = "tokenjutsu-tests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        #expect(AppLanguage.chosen(defaults, domain: name) == .system)
+        AppLanguage.turkish.choose(defaults)
+        #expect(AppLanguage.chosen(defaults, domain: name) == .turkish)
+        defaults.set(["en-US"], forKey: "AppleLanguages")
+        #expect(AppLanguage.chosen(defaults, domain: name) == .english)
+        AppLanguage.system.choose(defaults)
+        #expect(AppLanguage.chosen(defaults, domain: name) == .system)
+    }
+
+    @Test func onlyOpenFoldersReachTheCore() throws {
+        let name = "tokenjutsu-tests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let prefs = LitePreferences(defaults: defaults, region: .unitedStates)
         #expect(prefs.coreFlags(providers: ["claude"]) == ["--no-fx", "--disable", "codex,antigravity,gemini,copilot"])
         prefs.plans["claude"] = "max-5x"
         #expect(prefs.coreFlags(providers: LiteTools.providers) == ["--no-fx", "--plan", "claude=max-5x"])

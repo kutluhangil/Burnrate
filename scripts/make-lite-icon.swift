@@ -1,4 +1,4 @@
-// Draws Burnrate Lite's icon: the app's mark in gold and grey dots, as in its settings window (`PixelArt.mark`).
+// Draws Tokenjutsu's icon: the app's mark, a throwing star that is also a coin, as in its settings window (`PixelArt.mark`).
 // Writes app/Lite/Resources/Assets.xcassets. Usage: swift scripts/make-lite-icon.swift [repo-root]
 import AppKit
 
@@ -8,17 +8,20 @@ let set = root.appendingPathComponent("app/Lite/Resources/Assets.xcassets/AppIco
 func gray(_ white: CGFloat, _ alpha: CGFloat = 1) -> CGColor { CGColor(srgbRed: white, green: white, blue: white, alpha: alpha) }
 let gold = CGColor(srgbRed: 0.90, green: 0.72, blue: 0.38, alpha: 1)
 
-let mark = ["Y.Y....", ".YYY...", "YYYGG..", ".YGGGG.", "GGGGGGG", ".GGGGG."]
-let grid = 16
-let left = 1, top = 2 // each dot of the mark is two by two dots of the grid
+let shade = CGColor(srgbRed: 0.69, green: 0.50, blue: 0.21, alpha: 1)
+
+let mark = ["....Y......", "....YS.....", "....YS.....", "...YYYSY...", "...SYYYYYYY", ".SSYY.YYSS.",
+            "YYYYYYYS...", "...YSYYY...", ".....SY....", ".....SY....", "......Y...."]
+let grid = 13
+let margin = (grid - mark.count) / 2
 
 /// The dot at a column and a row from the top.
 func ink(_ x: Int, _ y: Int) -> CGColor {
-    let column = (x - left) / 2, row = (y - top) / 2
-    guard x >= left, y >= top, row < mark.count, column < mark[row].count else { return gray(0.17) }
+    let column = x - margin, row = y - margin
+    guard mark.indices.contains(row), mark.indices.contains(column) else { return gray(0.17) }
     return switch Array(mark[row])[column] {
     case "Y": gold
-    case "G": gray(0.62)
+    case "S": shade
     default: gray(0.17)
     }
 }
@@ -39,12 +42,12 @@ func render(_ px: Int) -> Data {
     ctx.clip()
     let ramp = CGGradient(colorsSpace: nil, colors: [gray(0.2), gray(0.09)] as CFArray, locations: [0, 1])!
     ctx.drawLinearGradient(ramp, start: CGPoint(x: 0, y: body.maxY), end: CGPoint(x: 0, y: body.minY), options: [])
-    let margin = body.width * 0.105
-    let step = (body.width - margin * 2) / CGFloat(grid)
+    let edge = body.width * 0.105
+    let step = (body.width - edge * 2) / CGFloat(grid)
     for y in 0..<grid {
         for x in 0..<grid {
             ctx.setFillColor(ink(x, y))
-            ctx.fill(CGRect(x: body.minX + margin + (CGFloat(x) + 0.1) * step, y: body.maxY - margin - (CGFloat(y) + 0.9) * step,
+            ctx.fill(CGRect(x: body.minX + edge + (CGFloat(x) + 0.1) * step, y: body.maxY - edge - (CGFloat(y) + 0.9) * step,
                             width: step * 0.8, height: step * 0.8))
         }
     }

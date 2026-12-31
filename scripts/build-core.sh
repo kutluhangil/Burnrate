@@ -4,7 +4,7 @@
 #
 # Inside Xcode the output is the app's Contents/MacOS/burnrate-core, built for every arch
 # in $ARCHS and signed with the app's identity (ad-hoc "-" by default, hardened runtime).
-# With `lite` as the only argument it builds Burnrate Lite's core instead, which joins the app's sandbox.
+# With `lite` as the only argument it builds Tokenjutsu's core instead, which joins the app's sandbox.
 set -euo pipefail
 cd "$(dirname "$0")/../core"
 export PATH="$PATH:/opt/homebrew/bin:/usr/local/go/bin:/usr/local/bin:$HOME/go/bin"
@@ -14,8 +14,8 @@ NAME=burnrate-core
 SIGN=(--identifier io.github.kutluhangil.Burnrate.core)
 if [[ "${1:-}" == lite ]]; then
   shift
-  NAME=burnrate-lite-core
-  SIGN=(--identifier io.github.kutluhangil.BurnrateLite.core --entitlements "$PWD/../app/Lite/LiteCore.entitlements")
+  NAME=tokenjutsu-core
+  SIGN=(--identifier io.github.kutluhangil.Tokenjutsu.core --entitlements "$PWD/../app/Lite/LiteCore.entitlements")
 fi
 OUT="${1:-${TARGET_BUILD_DIR:?}/${EXECUTABLE_FOLDER_PATH:?}/$NAME}"
 shift || true

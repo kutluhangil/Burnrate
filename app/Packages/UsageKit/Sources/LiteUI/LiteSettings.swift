@@ -19,7 +19,7 @@ public struct LiteSettings: View {
             header
             section(L("Folders")) {
                 ForEach(ToolFolder.all) { FolderRow(folder: $0, folders: folders) }
-                note(L("Burnrate Lite reads token counts, model names, times and project folder names.") + " "
+                note(L("Tokenjutsu reads token counts, model names, times and project folder names.") + " "
                     + L("It never keeps your prompts or the replies, and nothing leaves your Mac.") + " "
                     + L("The limits file also holds your Claude account details; the app takes only the percentages and reset times."))
             }
@@ -32,12 +32,8 @@ public struct LiteSettings: View {
                     }
                     .pickerStyle(.segmented)
                 }
-                row(L("Currency")) {
-                    Picker(L("Currency"), selection: $prefs.currency) {
-                        ForEach(CurrencyDisplay.codes, id: \.self) { Text(verbatim: $0).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-                }
+                row(L("Currency")) { CurrencyPicker(prefs: prefs).pickerStyle(.segmented) }
+                LanguageRow()
                 toggle(L("Today's number in the menu bar"), $prefs.menuNumber)
                 toggle(L("Status words while a tool works"), $prefs.menuVerb)
                 row(L("Screen")) {
@@ -73,8 +69,8 @@ public struct LiteSettings: View {
 
     private var header: some View {
         HStack(alignment: .center, spacing: 14) {
-            PixelArtView(art: .mark, pixel: 6, gap: 1.2)
-            Text(L("Burnrate Lite Settings")).font(.system(size: 19, weight: .bold)).foregroundStyle(Ink.text)
+            PixelArtView(art: .mark, pixel: 4, gap: 0.8)
+            Text(L("Tokenjutsu Settings")).font(.system(size: 19, weight: .bold)).foregroundStyle(Ink.text)
         }
     }
 
@@ -82,7 +78,7 @@ public struct LiteSettings: View {
         VStack(alignment: .leading, spacing: 10) {
             note(L("Costs are estimates at public API prices, not a bill.") + " "
                 + L("Claude Code, Codex, Antigravity, Gemini and Copilot are trademarks of their owners.") + " "
-                + L("Burnrate Lite is independent of them."))
+                + L("Tokenjutsu is independent of them."))
             HStack(spacing: 14) {
                 Link(L("Privacy Policy"), destination: LiteLinks.privacy).foregroundStyle(Ink.rain)
                 Link(L("Support"), destination: LiteLinks.support).foregroundStyle(Ink.rain)
@@ -120,8 +116,8 @@ public struct LiteSettings: View {
 }
 
 public enum LiteLinks {
-    public static let privacy = URL(string: "https://burnrate.kutluhangil.dev/lite/privacy.html")!
-    public static let support = URL(string: "https://burnrate.kutluhangil.dev/lite/support.html")!
+    public static let privacy = URL(string: "https://burnrate.kutluhangil.dev/tokenjutsu/privacy.html")!
+    public static let support = URL(string: "https://burnrate.kutluhangil.dev/tokenjutsu/support.html")!
 }
 
 struct OptionRow<Control: View>: View {
@@ -190,10 +186,40 @@ struct WarningToggle: View {
     var body: some View {
         OptionRow(title: L("Warn me when a limit is nearly used up"),
                   detail: prefs.areNoticesRefused
-                      ? L("Notifications are off for Burnrate Lite. Allow them in System Settings, Notifications, and try again.")
+                      ? L("Notifications are off for Tokenjutsu. Allow them in System Settings, Notifications, and try again.")
                       : L("A notification at 90 percent, with the time left. Estimates do not warn.")) {
             Toggle(L("Warn me when a limit is nearly used up"), isOn: $prefs.warnLimits).toggleStyle(.switch)
         }
+    }
+}
+
+/// Dollars, euros or lira, each with its sign.
+struct CurrencyPicker: View {
+    @Bindable var prefs: LitePreferences
+
+    var body: some View {
+        Picker(L("Currency"), selection: $prefs.currency) {
+            ForEach(CurrencyDisplay.codes, id: \.self) { Text(verbatim: "\(CurrencyDisplay.symbol(of: $0)) \($0)").tag($0) }
+        }
+    }
+}
+
+/// The app's own language, kept where System Settings keeps it. The strings are loaded once, so a change shows
+/// after the app opens again.
+struct LanguageRow: View {
+    @State private var language = AppLanguage.chosen()
+    private let atLaunch = AppLanguage.atLaunch
+
+    var body: some View {
+        OptionRow(title: L("Language"), detail: language == atLaunch ? nil : L("Shows the next time you open the app.")) {
+            Picker(L("Language"), selection: $language) {
+                Text(L("Same as the Mac")).tag(AppLanguage.system)
+                Text(verbatim: "English").tag(AppLanguage.english)
+                Text(verbatim: "Türkçe").tag(AppLanguage.turkish)
+            }
+            .fixedSize()
+        }
+        .onChange(of: language) { language.choose() }
     }
 }
 
@@ -203,7 +229,7 @@ private struct LoginToggle: View {
 
     var body: some View {
         OptionRow(title: L("Open at login"), detail: status == .requiresApproval
-            ? L("Your Mac is holding this back. Allow Burnrate Lite in System Settings, General, Login Items.") : nil) {
+            ? L("Your Mac is holding this back. Allow Tokenjutsu in System Settings, General, Login Items.") : nil) {
             Toggle(L("Open at login"), isOn: Binding(get: { status == .enabled }, set: { on in
                 if on { try? SMAppService.mainApp.register() } else { try? SMAppService.mainApp.unregister() }
                 status = SMAppService.mainApp.status

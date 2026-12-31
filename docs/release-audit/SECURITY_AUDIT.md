@@ -1,6 +1,6 @@
 # Güvenlik denetimi
 
-Burnrate Lite 1.0.0 (1), `io.github.kutluhangil.BurnrateLite`. Denetim: 2026-12-31, macOS 27.3, Xcode 27.3 (27C47), Swift 6.4.4, Go 1.27.5. Ölçüt: OWASP MASVS başlıkları, macOS'a uyarlanarak.
+Tokenjutsu 1.0.0 (1), `io.github.kutluhangil.Tokenjutsu`. Denetim: 2026-12-31, macOS 27.3, Xcode 27.3 (27C47), Swift 6.4.4, Go 1.27.5. Ölçüt: OWASP MASVS başlıkları, macOS'a uyarlanarak.
 
 | Başlık | Sonuç | Kanıt |
 |---|---|---|

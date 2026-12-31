@@ -17,10 +17,11 @@ struct LiteFooter: View {
                 Button(L("Levels and badges…"), action: actions.openHonours)
                 Button(L("Week's card…"), action: actions.openWeek)
                 Divider()
+                CurrencyPicker(prefs: prefs).pickerStyle(.menu)
                 Button(L("Settings…"), action: actions.openSettings)
                 Button(L("How it works…"), action: actions.openTour)
                 Divider()
-                Button(L("Quit Burnrate Lite"), action: actions.quit)
+                Button(L("Quit Tokenjutsu"), action: actions.quit)
             } label: {
                 Image(systemName: "ellipsis").font(.system(size: 13, weight: .semibold)).foregroundStyle(Ink.second)
                     .frame(width: 28, height: 24).contentShape(Rectangle())

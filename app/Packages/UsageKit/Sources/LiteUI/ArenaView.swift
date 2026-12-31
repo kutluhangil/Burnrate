@@ -179,7 +179,7 @@ struct ArenaView: View {
 
     private func save(_ c: Ceremony) {
         guard let data = CeremonyCard.picture(c, locale: locale) else { return }
-        savePicture(data, "Burnrate \(LiteBoard.key(c.date, .current)).png")
+        savePicture(data, "Tokenjutsu \(LiteBoard.key(c.date, .current)).png")
     }
 
     // MARK: Drawing

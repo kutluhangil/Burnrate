@@ -14,12 +14,21 @@ public struct CurrencyDisplay: Sendable, Equatable {
         self.rate = rate
     }
 
-    public var symbol: String {
+    public var symbol: String { Self.symbol(of: code) }
+
+    public static func symbol(of code: String) -> String {
         switch code {
         case "EUR": "€"
         case "TRY": "₺"
         default: "$"
         }
+    }
+
+    /// The currency of a region, where it is one of `codes`; dollars elsewhere.
+    public static func usual(in region: Locale.Region?) -> String {
+        guard let code = region.flatMap({ Locale(components: .init(languageCode: .english, languageRegion: $0)).currency?.identifier }),
+              codes.contains(code) else { return "USD" }
+        return code
     }
 
     /// The display for `code`: a typed-in rate wins, then the downloaded one. Without either the

@@ -1,22 +1,12 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "About Burnrate Lite": {
+    "About Tokenjutsu": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Burnrate Lite Hakkında"
-          }
-        }
-      }
-    },
-    "Burnrate Lite Settings": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Burnrate Lite Ayarları"
+            "value": "Tokenjutsu Hakkında"
           }
         }
       }
@@ -51,12 +41,12 @@
         }
       }
     },
-    "Hide Burnrate Lite": {
+    "Hide Tokenjutsu": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Burnrate Lite'ı Gizle"
+            "value": "Tokenjutsu'yu Gizle"
           }
         }
       }
@@ -91,12 +81,12 @@
         }
       }
     },
-    "Quit Burnrate Lite": {
+    "Quit Tokenjutsu": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Burnrate Lite'tan Çık"
+            "value": "Tokenjutsu'dan Çık"
           }
         }
       }
@@ -121,6 +111,16 @@
         }
       }
     },
+    "Tokenjutsu Settings": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokenjutsu Ayarları"
+          }
+        }
+      }
+    },
     "Week's card": {
       "localizations": {
         "tr": {
@@ -141,12 +141,12 @@
         }
       }
     },
-    "Welcome to Burnrate Lite": {
+    "Welcome to Tokenjutsu": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Burnrate Lite'a hoş geldin"
+            "value": "Tokenjutsu'ya hoş geldin"
           }
         }
       }

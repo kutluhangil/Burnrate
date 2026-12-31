@@ -6,9 +6,15 @@ public struct HonoursView: View {
     let store: LiteStore
     let prefs: LitePreferences
 
-    public init(store: LiteStore, prefs: LitePreferences) {
+    /// Another time than now, for a picture.
+    private let clock: Date?
+
+    public init(store: LiteStore, prefs: LitePreferences) { self.init(store: store, prefs: prefs, clock: nil) }
+
+    init(store: LiteStore, prefs: LitePreferences, clock: Date?) {
         self.store = store
         self.prefs = prefs
+        self.clock = clock
     }
 
     public var body: some View {
@@ -22,7 +28,7 @@ public struct HonoursView: View {
             }
             Text(L("Every token counts towards a level. Levels bring belts, and level 10, 25 and 50 a new coat."))
                 .font(.system(size: 11)).foregroundStyle(Ink.second).fixedSize(horizontal: false, vertical: true)
-            if let boss = store.boss() { BossRow(boss: boss) }
+            if let boss = store.boss(at: clock ?? .now) { BossRow(boss: boss) }
             Rule()
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: 4), spacing: 12) {
                 ForEach(Badge.allCases, id: \.self) { BadgeCell(badge: $0, isEarned: honours.badges.contains($0)) }

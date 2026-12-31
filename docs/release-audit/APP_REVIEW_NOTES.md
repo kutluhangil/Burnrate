@@ -2,7 +2,7 @@
 
 Paste the text below into App Store Connect (limit: 4000 bytes). Source: `docs/lite/store.md`.
 
-Burnrate Lite is a menu bar app. No account or sign-in is needed.
+Tokenjutsu is a menu bar app. No account or sign-in is needed.
 
 To try it without any of the tools installed: launch the app, click Continue in the window that opens, turn on "Sample data" on its second page, then click Continue to the last page and Start. The panel opens under the pixel character in the menu bar. Everything shown is then made-up data, marked "Sample".
 
@@ -14,9 +14,9 @@ Folder access: the tools keep their logs in hidden folders in the home folder. T
 
 ~/.claude.json is optional and asked for on its own, the same way. Claude Code saves the user's subscription limits there. The app decodes only the limit percentages, their reset times and the time of the reading; nothing else in the file is kept, shown or sent.
 
-burnrate-lite-core is a helper inside the bundle that parses the logs. It runs only while the app runs and inherits its sandbox.
+tokenjutsu-core is a helper inside the bundle that parses the logs. It runs only while the app runs and inherits its sandbox.
 
-Network: one daily download of a public price list (models.dev) and, if euro or lira is chosen, exchange rates (frankfurter.dev). Nothing is sent about the user. It can be turned off in Settings.
+Network: one daily download of a public price list (models.dev) and, while costs are shown in euros or lira, exchange rates (frankfurter.dev). The currency starts as the one of the Mac's region and can be changed in the panel's menu. Nothing is sent about the user. It can be turned off in Settings.
 
 The desktop widget shows the score and the limits. The app writes them to a small file in the app group it shares with the widget; the widget reads nothing else and makes no network request. Notifications are local, off until the user turns them on in Settings, and sent only when a limit is 90 % used.
 

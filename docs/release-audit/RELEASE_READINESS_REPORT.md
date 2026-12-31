@@ -1,28 +1,27 @@
 # Yayına hazırlık raporu
 
-Burnrate Lite 1.0.0 (1), `io.github.kutluhangil.BurnrateLite`. Denetim: 2026-12-31, macOS 27.3, Xcode 27.3 (27C47), Swift 6.4.4, Go 1.27.5.
+Tokenjutsu 1.0.0 (1), `io.github.kutluhangil.Tokenjutsu` (denetim sırasında adı Burnrate Lite idi). Denetim: 2026-12-31, macOS 27.3, Xcode 27.3 (27C47), Swift 6.4.4, Go 1.27.5.
 
 ## Karar: CONDITIONAL GO
 
-Teknik olarak gönderilebilir: bilinen P0 yok, tek açık P1 mağaza adı (AR-01). Şu üçü tamamlanmadan gönderilmemeli:
+Teknik olarak gönderilebilir: bilinen P0 ve P1 yok. Şu ikisi tamamlanmadan gönderilmemeli:
 
-1. **Ad kararı (AR-01).** Mağazada aynı işi yapan bir “Burnrate” var.
-2. **Elle test.** `RELEASE_RUNBOOK.md` adım 3: gerçek klasör izni, bildirim izni, widget, uyku ve yeniden başlatma.
-3. **App Store Connect.** Uygulama kaydı, yaş derecesi, gizlilik yanıtları, AB tüccar durumu.
+1. **Elle test.** `RELEASE_RUNBOOK.md` adım 3: gerçek klasör izni, bildirim izni, widget, uyku ve yeniden başlatma.
+2. **App Store Connect.** Uygulama kaydı (adın boş olduğu burada kesinleşir), yaş derecesi, gizlilik yanıtları, AB tüccar durumu.
 
 Onay Apple'a bağlıdır; bu rapor onayı garanti etmez.
 
 ## Ürün
 
 macOS 26+ menü çubuğu uygulaması (SwiftUI + AppKit), WidgetKit eklentisi ve sandbox'ı devralan Go yardımcısı
-`burnrate-lite-core`. Hesap, sunucu, satın alma, reklam ve analiz yok.
+`tokenjutsu-core`. Hesap, sunucu, satın alma, reklam ve analiz yok.
 
 | Parça | Yer | Görev |
 |---|---|---|
 | Uygulama | `app/Lite/Sources` | Menü çubuğu, pencereler, bildirim, widget dosyası |
 | Arayüz | `app/Packages/UsageKit/Sources/LiteUI` | Panel, dövüş, ayarlar, tanıtım |
 | Ortak | `UsageCore`, `DotKit`, `MacVitals` | Çekirdekle konuşma, nokta yazı, CPU ve bellek |
-| Çekirdek | `core/cmd/burnrate-lite-core` | Logları okur, fiyatlar, toplamları saklar |
+| Çekirdek | `core/cmd/tokenjutsu-core` | Logları okur, fiyatlar, toplamları saklar |
 | Widget | `app/Lite/Widget` | Uygulama grubundaki `widget.json`'u gösterir |
 
 Akışlar: tanıtım → klasör izni → ilk okuma → panel. Yan akışlar: ayarlar, limit bildirimi, haftalık kart, widget, örnek veri.
@@ -41,7 +40,7 @@ Akışlar: tanıtım → klasör izni → ilk okuma → panel. Yan akışlar: ay
 | Database | PASS | `ledger.gob`: yedek, `fsync`, bozulma testleri | — |
 | UI/UX | PARTIAL | Pencere boyu testleri, TR ve EN | Gerçek 13 inç ekran |
 | Accessibility | PARTIAL | Etiketler, kontrast ≥ 4,5, Hareketi Azalt, titreme testi | VoiceOver ile elle gezinti |
-| App Review | FAIL | AR-01 | Ad kararı |
+| App Review | PASS | `APP_STORE_CHECKLIST.md`; AR-01 kapandı | Marka taraması yapılmadı |
 | Build | PASS | Release arşivi, evrensel (arm64 + x86_64) | — |
 | Signing | PASS | `codesign --verify --deep --strict`; pkg “3rd Party Mac Developer Installer” | — |
 | Testing | PARTIAL | `TEST_REPORT.md` | Otomatik arayüz testi yok |
@@ -52,7 +51,7 @@ Akışlar: tanıtım → klasör izni → ilk okuma → panel. Yan akışlar: ay
 
 | ID | Önem | Bulgu | Durum |
 |---|---|---|---|
-| AR-01 | P1 | Mağazada aynı işi yapan bir “Burnrate” var | AÇIK (ürün kararı) |
+| AR-01 | P1 | Mağazada aynı işi yapan bir “Burnrate” var | DÜZELTİLDİ |
 | UX-01 | P1 | Ayarlar penceresi 13 inç ekrana sığmıyordu | DÜZELTİLDİ |
 | DATA-01 | P1 | Bozuk kayıt dosyası sessizce sıfırlanıyordu | DÜZELTİLDİ |
 | STAB-01 | P1 | İlk sayılar ağı bekliyordu | DÜZELTİLDİ |
@@ -82,7 +81,7 @@ Akışlar: tanıtım → klasör izni → ilk okuma → panel. Yan akışlar: ay
 - **Finding ID:** AR-01
 - **Severity:** P1
 - **Category:** App Review
-- **Status:** AÇIK (ürün kararı)
+- **Status:** DÜZELTİLDİ
 - **Description:** “Burnrate: AI Usage & Limits” (Anton Razguliaev, `com.razguliev.tokencounter`) 2026-11-06'dan beri App Store'da, macOS dahil. Menü çubuğunda Claude limitlerini gösteriyor, CLI loglarından token sayıyor. Bizim ad 2026-12-08'de seçildi.
 - **Evidence:** iTunes Search/Lookup API, id 6814501061 (2026-12-31); `git log`: “Release 0.5.0: rename to Burnrate”, 2026-12-08
 - **File Path:** `docs/lite/store.md`
@@ -90,9 +89,9 @@ Akışlar: tanıtım → klasör izni → ilk okuma → panel. Yan akışlar: ay
 - **Impact:** Guideline 4.1(c) başka geliştiricinin ürün adını izinsiz kullanmayı yasaklar. Ret, sonradan kaldırma ya da marka şikâyeti gelebilir. “Lite” eki onun küçük sürümü izlenimi de verir.
 - **Reproduction Steps:** App Store'da “burnrate” ara.
 - **Recommended Fix:** Mağaza sürümüne ayrı bir ad seç.
-- **Applied Fix:** Yok: ad ürün kararıdır. `store.md`'ye uyarı eklendi.
-- **Verification:** —
-- **Remaining Risk:** Ad değişmeden gönderilirse ret riski yüksek.
+- **Applied Fix:** Kutluhan “Tokenjutsu: AI Limits & Usage” adını seçti; uygulama, paket kimliği, simge, metinler ve site değişti.
+- **Verification:** iTunes Search'te ABD ve Türkiye'de “Tokenjutsu” adlı uygulama yok (2026-12-31).
+- **Remaining Risk:** Adın boş olduğu ancak App Store Connect kaydı açılınca kesinleşir. Marka taraması yapılmadı.
 
 ### UX-01 · Ayarlar penceresi 13 inç ekrana sığmıyordu
 

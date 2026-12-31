@@ -5,96 +5,132 @@ import Testing
 @testable import LiteUI
 @testable import UsageCore
 
-/// The App Store screenshots (2880 × 1800), drawn from the real panel with the sample data. Runs
-/// only when BURNRATE_MEDIA_DIR is set; BURNRATE_MEDIA_LANG=tr renders Turkish:
-/// `BURNRATE_MEDIA_DIR=/tmp/lite swift test --filter LiteRenders`
+/// The App Store screenshots (2880 × 1800, English): the real panel with the sample data, in front of the
+/// scenes in `assets/lite-store/`. Runs only when BURNRATE_MEDIA_DIR is set:
+/// `BURNRATE_MEDIA_DIR=/tmp/lite swift test --filter rendersScreenshots`
 @MainActor
 struct LiteRenders {
     private struct Shot {
         let file: String
-        let title: [String: String]
-        let line: [String: String]
+        let title: String
+        let line: String
+        /// A picture in `assets/lite-store/`.
+        let scene: String
+        /// How much darker the side with the words is.
+        let shade: Double
+        /// A day of January 2027, each another arena.
+        let day: Int
         let hour: Int
         let thisHour: Double
+        var currency = "USD"
         var tokens = false
         var awake = false
         var period = "today"
         var screen = ScreenTint.color
         /// Seconds into the fight.
         var rehearsal = 0.0
+        var isLevels = false
+        var prices: [String] = []
     }
 
     private static let shots = [
-        Shot(file: "1-arena",
-             title: ["en": "Watch your\ntokens fight", "tr": "Tokenların\ndövüşüyor"],
-             line: ["en": "Every blow is real usage. The tool with the most tokens wins the day.",
-                    "tr": "Her vuruş gerçek kullanım. En çok token kullanan araç günü kazanır."],
-             hour: 10, thisHour: 1.2, rehearsal: 25),
-        Shot(file: "2-limits",
-             title: ["en": "Limits, spend\nand time", "tr": "Limit, harcama\nve süre"],
-             line: ["en": "Today, this week or everything in the logs, in dollars, euros or lira.",
-                    "tr": "Bugün, bu hafta ya da loglardaki her şey; dolar, euro ya da lira."],
-             hour: 15, thisHour: 7.1, period: "week", rehearsal: 34),
-        Shot(file: "3-phosphor",
-             title: ["en": "Pick your\nphosphor", "tr": "Fosforunu\nseç"],
-             line: ["en": "Colour, amber, green or ice. Click the cup and the Mac stays awake while agents work.",
-                    "tr": "Renkli, kehribar, yeşil ya da buz. Fincana tıkla, araçlar çalışırken Mac uyumasın."],
-             hour: 22, thisHour: 0, tokens: true, awake: true, screen: .green, rehearsal: 24),
+        Shot(file: "1-fight", title: "YOUR TOKENS\nFIGHT",
+             line: "Your AI coding tools battle for the day. Every blow is usage from your own logs.",
+             scene: "dojo", shade: 0.35, day: 14, hour: 9, thisHour: 1.2, rehearsal: 25),
+        Shot(file: "2-limits", title: "KNOW YOUR\nLIMITS",
+             line: "See how much of each 5-hour and 7-day limit is used, and when it resets.",
+             scene: "night", shade: 0.62, day: 15, hour: 15, thisHour: 7.1, period: "week", rehearsal: 34),
+        Shot(file: "3-cost", title: "SEE THE\nCOST",
+             line: "What your tokens would cost at public API prices, in dollars, euros or Turkish lira.",
+             scene: "market", shade: 0.6, day: 16, hour: 17, thisHour: 2, currency: "EUR", period: "month",
+             rehearsal: 12, prices: ["USD", "EUR", "TRY"]),
+        Shot(file: "4-levels", title: "LEVEL UP,\nBEAT THE BOSS",
+             line: "Belts, coats and twelve badges, and a new boss to bring down every week.",
+             scene: "volcano", shade: 0.1, day: 13, hour: 9, thisHour: 3, isLevels: true),
+        Shot(file: "5-awake", title: "KEEP YOUR\nMAC AWAKE",
+             line: "Click the cup before a long task. Amber, green and ice displays wait in Settings.",
+             scene: "roofs", shade: 0.1, day: 17, hour: 21, thisHour: 0, tokens: true, awake: true, screen: .green, rehearsal: 31),
     ]
 
     @Test func rendersScreenshots() throws {
-        let env = ProcessInfo.processInfo.environment
-        guard let dir = env["BURNRATE_MEDIA_DIR"] else { return }
-        let lang = env["BURNRATE_MEDIA_LANG"] ?? "en"
-        if lang != "en" { localizationOverride = Bundle.module.path(forResource: lang, ofType: "lproj").flatMap(Bundle.init(path:)) }
-        defer { localizationOverride = nil }
+        guard let dir = ProcessInfo.processInfo.environment["BURNRATE_MEDIA_DIR"] else { return }
         _ = NSApplication.shared
-        let name = "burnrate-lite-media"
+        localizationOverride = Bundle.module.path(forResource: "en", ofType: "lproj").flatMap(Bundle.init(path:))
+        defer { localizationOverride = nil }
+        let name = "tokenjutsu-media"
         let defaults = try #require(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
-        let folders = FolderAccess(defaults: defaults)
         try FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
 
-        for (day, shot) in Self.shots.enumerated() {
+        for shot in Self.shots {
             let prefs = LitePreferences(defaults: defaults)
             prefs.sampleData = true
             prefs.measure = shot.tokens ? .tokens : .cost
+            prefs.currency = shot.currency
             prefs.period = shot.period
             prefs.screen = shot.screen
             let awake = KeepAwake()
             awake.set(shot.awake)
             defer { awake.set(false) }
-            // Another day each, so another arena.
-            let date = Date.now.addingTimeInterval(Double(day) * 86400)
-            let clock = try #require(Calendar.current.date(bySettingHour: shot.hour, minute: 41, second: 0, of: date))
+            let time = DateComponents(year: 2027, month: 1, day: shot.day, hour: shot.hour, minute: 41)
+            let clock = try #require(Calendar.current.date(from: time))
             let store = LiteStore()
             store.rehearse(SampleData.events(at: clock, thisHour: shot.thisHour))
-            let panel = LitePanel(store: store, prefs: prefs, folders: folders, keepAwake: awake,
-                                  actions: Self.noActions,
-                                  clock: clock, rehearsal: shot.rehearsal)
-            let page = HStack(spacing: 70) {
-                VStack(alignment: .leading, spacing: 22) {
-                    Text(shot.title[lang] ?? "").font(.system(size: 58, weight: .bold)).foregroundStyle(.white)
-                    Text(shot.line[lang] ?? "").font(.system(size: 23)).foregroundStyle(Color(white: 0.68)).lineSpacing(5)
-                }
-                .frame(width: 640, alignment: .leading)
-                panel.fixedSize().scaleEffect(0.8).frame(width: 330, height: 860)
+            let window: AnyView = if shot.isLevels {
+                AnyView(HonoursView(store: store, prefs: prefs, clock: clock)
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous)))
+            } else {
+                AnyView(LitePanel(store: store, prefs: prefs, folders: FolderAccess(defaults: defaults), keepAwake: awake,
+                                  actions: Self.noActions, clock: clock, rehearsal: shot.rehearsal))
             }
-            .frame(width: 1440, height: 900)
-            .background(LinearGradient(colors: [Color(white: 0.1), Color(white: 0.02)], startPoint: .top, endPoint: .bottom))
-            .environment(\.locale, Locale(identifier: lang == "tr" ? "tr_TR" : "en_US"))
-            let renderer = ImageRenderer(content: page)
-            renderer.scale = 2
-            renderer.isOpaque = true
-            let image = try #require(renderer.cgImage)
-            let data = try #require(NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]))
-            try data.write(to: URL(fileURLWithPath: dir).appending(path: "\(lang)-\(shot.file).png"))
+            let cost = store.snapshot?.periods[shot.period]?.cost ?? 0
+            let prices = shot.prices.map {
+                Format.money(cost, in: .resolve(code: $0, manual: nil, fx: store.snapshot?.fx), locale: Locale(identifier: "en_US"))
+            }
+            try Self.write(try Self.page(shot, prices: prices, window: window), to: "\(dir)/\(shot.file).png")
         }
+    }
+
+    private static func page(_ shot: Shot, prices: [String], window: AnyView) throws -> some View {
+        let art = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appending(path: "../../../../../assets/lite-store")
+        let scene = try #require(NSImage(contentsOf: art.appending(path: "\(shot.scene).jpg")))
+        let size = NSHostingController(rootView: window.fixedSize()).view.fittingSize
+        let scale = min(790 / size.height, 1.4)
+        return HStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 34) {
+                VStack(alignment: .leading, spacing: 20) {
+                    ForEach(shot.title.split(separator: "\n"), id: \.self) { PixelText(text: String($0), pixel: 8) }
+                }
+                Text(verbatim: shot.line).font(.system(size: 27, weight: .medium)).foregroundStyle(Color(white: 0.92)).lineSpacing(6)
+                    .frame(width: 560, alignment: .leading)
+                if !prices.isEmpty {
+                    VStack(alignment: .leading, spacing: 18) {
+                        ForEach(prices, id: \.self) { PixelText(text: $0, pixel: 5.5, color: Ink.sun) }
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+            window.fixedSize().scaleEffect(scale).frame(width: size.width * scale, height: size.height * scale)
+                .shadow(color: .black.opacity(0.6), radius: 40, y: 18)
+        }
+        .padding(.leading, 90)
+        .padding(.trailing, 100)
+        .frame(width: 1440, height: 900)
+        .background {
+            ZStack {
+                Image(nsImage: scene).resizable().interpolation(.high).scaledToFill().frame(width: 1696, height: 954)
+                    .frame(width: 1440, height: 900, alignment: .trailing).clipped()
+                LinearGradient(colors: [.black.opacity(shot.shade), .black.opacity(shot.shade * 0.8), .clear],
+                               startPoint: .leading, endPoint: .trailing)
+            }
+        }
+        .environment(\.locale, Locale(identifier: "en_US"))
     }
 
     private static func write(_ view: some View, to path: String, scale: CGFloat = 2) throws {
         let renderer = ImageRenderer(content: view)
         renderer.scale = scale
+        renderer.isOpaque = true
         let image = try #require(renderer.cgImage)
         try #require(NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])).write(to: URL(fileURLWithPath: path))
     }
@@ -154,30 +190,33 @@ struct LiteRenders {
         try data.write(to: URL(fileURLWithPath: "\(dir)/ceremony.png"))
     }
 
-    /// The first run's steps: `BURNRATE_TOUR_DIR=/tmp/tour`, with BURNRATE_MEDIA_LANG as above.
+    /// The first run's steps and Settings: `BURNRATE_TOUR_DIR=/tmp/tour`, with BURNRATE_MEDIA_LANG as above.
     @Test func rendersTour() throws {
         let env = ProcessInfo.processInfo.environment
         guard let dir = env["BURNRATE_TOUR_DIR"] else { return }
         let lang = env["BURNRATE_MEDIA_LANG"] ?? "en"
         if lang != "en" { localizationOverride = Bundle.module.path(forResource: lang, ofType: "lproj").flatMap(Bundle.init(path:)) }
         defer { localizationOverride = nil }
-        let name = "burnrate-lite-tour"
+        let name = "tokenjutsu-tour"
         let defaults = try #require(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
         try FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
-        for step in LiteTour.Step.allCases {
-            let tour = LiteTour(prefs: LitePreferences(defaults: defaults), folders: FolderAccess(defaults: defaults),
-                                step: step, still: true) {}
-            // Its switches and pickers are AppKit's, which ImageRenderer leaves out.
-            let view = NSHostingView(rootView: tour.environment(\.locale, Locale(identifier: lang)))
+        // Their switches and pickers are AppKit's, which ImageRenderer leaves out.
+        func write(_ window: some View, _ file: String) throws {
+            let view = NSHostingView(rootView: window.environment(\.locale, Locale(identifier: lang)))
             view.appearance = NSAppearance(named: .darkAqua)
             view.frame = NSRect(origin: .zero, size: view.fittingSize)
             view.layoutSubtreeIfNeeded()
             let image = try #require(view.bitmapImageRepForCachingDisplay(in: view.bounds))
             view.cacheDisplay(in: view.bounds, to: image)
             try #require(image.representation(using: .png, properties: [:]))
-                .write(to: URL(fileURLWithPath: "\(dir)/\(lang)-\(step.rawValue + 1).png"))
+                .write(to: URL(fileURLWithPath: "\(dir)/\(lang)-\(file).png"))
         }
+        let prefs = LitePreferences(defaults: defaults), folders = FolderAccess(defaults: defaults)
+        for step in LiteTour.Step.allCases {
+            try write(LiteTour(prefs: prefs, folders: folders, step: step, still: true) {}, "\(step.rawValue + 1)")
+        }
+        try write(LiteSettings(prefs: prefs, folders: folders) {}, "settings")
     }
 
     private static let noActions = LiteActions(openSettings: {}, openTour: {}, openHonours: {}, openWeek: {},

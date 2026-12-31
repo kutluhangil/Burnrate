@@ -20,12 +20,12 @@ let package = Package(
         // The dot font both apps draw their numerals with.
         .target(name: "DotKit"),
         // What only the full app does: Docker, the Claude Code status line hook, the update check.
-        // Burnrate Lite must never link it.
+        // Tokenjutsu must never link it.
         .target(name: "UsageTools", dependencies: ["UsageCore"]),
         // Menu bar sprite, panel and settings of the full app.
         .target(name: "UsageUI", dependencies: ["UsageCore", "UsageTools", "DotKit", .product(name: "MacMonitor", package: "MacMonitor")],
                 resources: [.process("Resources")]),
-        // The dot-matrix panel of Burnrate Lite, the sandboxed App Store edition.
+        // The dot-matrix panel of Tokenjutsu, the sandboxed App Store edition.
         .target(name: "LiteUI", dependencies: ["UsageCore", "DotKit", .product(name: "MacVitals", package: "MacMonitor")],
                 resources: [.process("Resources")]),
         .testTarget(name: "UsageCoreTests", dependencies: ["UsageCore"]),

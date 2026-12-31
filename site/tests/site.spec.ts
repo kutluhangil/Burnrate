@@ -38,8 +38,8 @@ test("Mobile viewport has no horizontal overflow", async ({ page }) => {
   expect(overflow).toBe(false)
 })
 
-test("Burnrate Lite privacy and support pages carry both languages", async ({ page }) => {
-  for (const path of ["/lite/privacy.html", "/lite/support.html"]) {
+test("Tokenjutsu privacy and support pages carry both languages", async ({ page }) => {
+  for (const path of ["/tokenjutsu/privacy.html", "/tokenjutsu/support.html"]) {
     await page.goto(path)
     await expect(page.locator("h1")).toHaveCount(2)
     await expect(page.locator("#tr")).toContainText("destek@kutluhangil.dev")

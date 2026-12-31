@@ -9,7 +9,7 @@ struct PixelArt: Equatable, Sendable {
 
     /// Inks every picture shares. A character adds its own colour (A) and that colour's shade (B).
     static let inks: [Character: UInt32] = [
-        "K": 0x17181A, "E": 0x17181A, "W": 0xF2EEE6, "V": 0xF2EEE6, "Y": 0xDCB364, "G": 0x8E9196,
+        "K": 0x17181A, "E": 0x17181A, "W": 0xF2EEE6, "V": 0xF2EEE6, "Y": 0xDCB364, "S": 0xA87B34, "G": 0x8E9196,
         "D": 0x55585D, "C": 0x8FE3B4, "R": 0xE0705A,
         "P": 0x9AA8F5,
         "M": 0x86CEAB, "O": 0xE88A4A,
@@ -24,8 +24,9 @@ struct PixelArt: Equatable, Sendable {
         }
     }
 
-    /// The app's mark: gold and grey dots, as on its icon.
-    static let mark = PixelArt(rows: ["Y.Y....", ".YYY...", "YYYGG..", ".YGGGG.", "GGGGGGG", ".GGGGG.", "......."])
+    /// The app's mark, as on its icon: a throwing star that is also a coin with a square hole.
+    static let mark = PixelArt(rows: ["....Y......", "....YS.....", "....YS.....", "...YYYSY...", "...SYYYYYYY", ".SSYY.YYSS.",
+                                      "YYYYYYYS...", "...YSYYY...", ".....SY....", ".....SY....", "......Y...."])
 }
 
 extension Color {
