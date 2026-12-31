@@ -118,7 +118,7 @@ func readClaudeConfig(path string) (StatusLine, bool) {
 		return StatusLine{}, false
 	}
 	s := StatusLine{RateLimits: map[string]StatusWindow{}}
-	if file.Cached.FetchedAtMs <= 0 {
+	if file.Cached.FetchedAtMs <= 0 || file.Cached.FetchedAtMs/1000 > latest {
 		return s, true
 	}
 	s.At = time.UnixMilli(file.Cached.FetchedAtMs).UTC()

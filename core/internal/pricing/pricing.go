@@ -56,6 +56,20 @@ func (u Usage) Total() int64 {
 	return u.Input + u.Output + u.CacheRead + u.CacheWrite5m + u.CacheWrite1h
 }
 
+// mostTokens is far more than one record can hold. A larger count is a damaged one; a few of them
+// would overflow every sum they are part of.
+const mostTokens = 1_000_000_000_000
+
+// Plausible is false for a negative or impossibly large count.
+func (u Usage) Plausible() bool {
+	for _, n := range []int64{u.Input, u.Output, u.CacheRead, u.CacheWrite5m, u.CacheWrite1h, u.Reasoning} {
+		if n < 0 || n > mostTokens {
+			return false
+		}
+	}
+	return true
+}
+
 // Embedded returns the catalog compiled into the binary.
 func Embedded() *Catalog {
 	c, err := parseCatalog(embedded)

@@ -99,25 +99,62 @@ func New(loc *time.Location) *Ledger {
 // SetClock sets what "now" is for keeping recent usage (tests).
 func (l *Ledger) SetClock(now func() time.Time) { l.now = now }
 
-// Load reads a ledger from path. A missing, unreadable or outdated file gives an empty ledger;
-// rebuilt reports that, so the caller knows a full scan follows.
+// backupSuffix names the ledger before the last save, asideSuffix one that could not be used.
+const (
+	backupSuffix = ".bak"
+	asideSuffix  = ".unused"
+	tempPattern  = ".ledger-*"
+)
+
+// Load reads a ledger from path. A missing one gives an empty ledger. An unreadable or outdated one
+// is set aside, never written over: it may be all that is left of days whose logs are gone. The
+// backup then takes its place if it can. rebuilt reports an empty ledger, so the caller knows a
+// full scan follows.
 func Load(path string, loc *time.Location) (l *Ledger, rebuilt bool, err error) {
-	f, err := os.Open(path)
+	removeLeftovers(path)
+	stored, err := read(path)
 	if errors.Is(err, fs.ErrNotExist) {
 		return New(loc), true, nil
 	}
 	if err != nil {
-		return New(loc), true, err
-	}
-	defer f.Close()
-	var stored Ledger
-	if err := gob.NewDecoder(f).Decode(&stored); err != nil || stored.Version != Version {
-		return New(loc), true, nil
+		broken := err
+		_ = os.Rename(path, path+asideSuffix)
+		if stored, err = read(path + backupSuffix); err != nil {
+			return New(loc), true, fmt.Errorf("ledger: %w; starting over from the logs", broken)
+		}
+		err = fmt.Errorf("ledger: %w; using the backup", broken)
 	}
 	stored.loc = loc
 	stored.now = time.Now
 	stored.repairMaps()
-	return &stored, false, nil
+	return stored, false, err
+}
+
+func read(path string) (*Ledger, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	var l Ledger
+	if err := gob.NewDecoder(f).Decode(&l); err != nil {
+		return nil, err
+	}
+	if l.Version != Version {
+		return nil, fmt.Errorf("version %d instead of %d", l.Version, Version)
+	}
+	return &l, nil
+}
+
+// removeLeftovers deletes what a save killed halfway left behind. A young one may belong to another
+// process that is saving right now.
+func removeLeftovers(path string) {
+	left, _ := filepath.Glob(filepath.Join(filepath.Dir(path), tempPattern))
+	for _, p := range left {
+		if info, err := os.Stat(p); err == nil && time.Since(info.ModTime()) > time.Hour {
+			_ = os.Remove(p)
+		}
+	}
 }
 
 // repairMaps initializes nil maps left behind by encoding/gob (which omits empty maps).
@@ -176,12 +213,12 @@ func (l *Ledger) repairMaps() {
 	}
 }
 
-// Save writes the ledger atomically.
+// Save writes the ledger atomically and keeps the one before it as the backup.
 func (l *Ledger) Save(path string) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
-	tmp, err := os.CreateTemp(filepath.Dir(path), ".ledger-*")
+	tmp, err := os.CreateTemp(filepath.Dir(path), tempPattern)
 	if err != nil {
 		return err
 	}
@@ -190,8 +227,17 @@ func (l *Ledger) Save(path string) error {
 		tmp.Close()
 		return fmt.Errorf("ledger: encode: %w", err)
 	}
+	if err := tmp.Sync(); err != nil { // the rename must not reach the disk before the content
+		tmp.Close()
+		return err
+	}
 	if err := tmp.Close(); err != nil {
 		return err
+	}
+	// A link, so that path names a whole ledger at every moment. Without links there is no backup.
+	if _, err := os.Stat(path); err == nil {
+		_ = os.Remove(path + backupSuffix)
+		_ = os.Link(path, path+backupSuffix)
 	}
 	return os.Rename(tmp.Name(), path)
 }
@@ -208,6 +254,9 @@ func (l *Ledger) Apply(provider, path string, res sources.Result) {
 		project = prev.Project
 	}
 	for _, r := range res.Records {
+		if !r.Usage.Plausible() {
+			continue
+		}
 		if r.Key != 0 {
 			if _, dup := l.Seen[r.Key]; dup {
 				continue

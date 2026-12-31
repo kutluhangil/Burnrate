@@ -51,8 +51,9 @@ type Engine struct {
 	dirty bool
 }
 
-// Open loads the ledger and prices. Problems loading either are returned but never fatal:
-// the engine then starts from an empty ledger or the embedded catalog.
+// Open loads the ledger and the prices kept on disk; it never waits for the network (see Refresh).
+// Problems loading either are returned but never fatal: the engine then starts from the ledger's
+// backup, an empty ledger or the embedded catalog.
 func Open(opt Options) (*Engine, []error) {
 	if opt.Location == nil {
 		opt.Location = time.Local
@@ -75,33 +76,43 @@ func Open(opt Options) (*Engine, []error) {
 			e.dirty = true
 		}
 	}
-	if err := e.loadPrices(context.Background()); err != nil {
-		errs = append(errs, err)
-	}
-	if err := e.loadRates(context.Background()); err != nil {
-		errs = append(errs, err)
-	}
+	_ = e.loadPrices(context.Background(), false) // without a download there is nothing to fail
+	_ = e.loadRates(context.Background(), false)
 	return e, errs
 }
 
-func (e *Engine) loadPrices(parent context.Context) error {
+// Refresh downloads the prices and exchange rates that are over a day old, as far as the options
+// allow it. What was loaded before stays when a download fails.
+func (e *Engine) Refresh(ctx context.Context) (prices, rates error) {
+	return e.loadPrices(ctx, e.opt.Online), e.loadRates(ctx, e.opt.Online && e.opt.Rates)
+}
+
+func (e *Engine) loadPrices(parent context.Context, online bool) error {
 	ctx, cancel := context.WithTimeout(parent, 30*time.Second)
 	defer cancel()
-	cat, err := pricing.Load(ctx, e.opt.CacheDir, e.opt.Online)
+	cat, err := pricing.Load(ctx, e.opt.CacheDir, online)
 	e.mu.Lock()
 	e.cat = cat
 	e.mu.Unlock()
 	return err
 }
 
-func (e *Engine) loadRates(parent context.Context) error {
+func (e *Engine) loadRates(parent context.Context, online bool) error {
 	ctx, cancel := context.WithTimeout(parent, 20*time.Second)
 	defer cancel()
-	r, err := fx.Load(ctx, e.opt.CacheDir, e.opt.Online && e.opt.Rates)
+	r, err := fx.Load(ctx, e.opt.CacheDir, online)
 	e.mu.Lock()
 	e.fx = r
 	e.mu.Unlock()
 	return err
+}
+
+// outputPrice is the model's price per million output tokens, 0 when unknown.
+func (e *Engine) outputPrice(name string) float64 {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	price, _ := e.cat.Lookup(name)
+	return price.Output
 }
 
 // enabled returns the sources not turned off.

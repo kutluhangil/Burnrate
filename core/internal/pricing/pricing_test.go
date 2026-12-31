@@ -98,3 +98,11 @@ func TestLoadPrefersFreshCacheAndFallsBack(t *testing.T) {
 		t.Fatalf("stale cache ignored offline: %s", c.Source)
 	}
 }
+
+func TestACacheFromTheFutureIsNotFresh(t *testing.T) {
+	for age, want := range map[time.Duration]bool{time.Minute: true, -time.Minute: true, 25 * time.Hour: false, -72 * time.Hour: false} {
+		if got := isFresh(time.Now().Add(-age)); got != want {
+			t.Errorf("age %v: fresh %v, want %v", age, got, want)
+		}
+	}
+}

@@ -11,11 +11,13 @@ import (
 	"time"
 )
 
+// URL is the price list; a variable so tests can point it at a local server.
+var URL = "https://models.dev/api.json"
+
 const (
-	modelsDevURL = "https://models.dev/api.json"
-	cacheFile    = "pricing.json"
-	maxAge       = 24 * time.Hour
-	maxBody      = 64 << 20
+	cacheFile = "pricing.json"
+	maxAge    = 24 * time.Hour
+	maxBody   = 64 << 20
 )
 
 var firstParty = []string{"anthropic", "openai", "google"}
@@ -27,7 +29,7 @@ func Load(ctx context.Context, cacheDir string, online bool) (*Catalog, error) {
 	path := filepath.Join(cacheDir, cacheFile)
 	cached, cachedErr := readCache(path)
 	if cached != nil && cachedErr == nil {
-		if info, err := os.Stat(path); err == nil && time.Since(info.ModTime()) < maxAge {
+		if info, err := os.Stat(path); err == nil && isFresh(info.ModTime()) {
 			return cached, nil
 		}
 	}
@@ -71,10 +73,16 @@ func writeCache(path string, c *Catalog) error {
 	return os.Rename(tmp, path)
 }
 
+// isFresh is false for a time still to come too: a clock once set ahead must not stop the refresh.
+func isFresh(written time.Time) bool {
+	age := time.Since(written)
+	return age >= -time.Hour && age < maxAge
+}
+
 func download(ctx context.Context) (*Catalog, error) {
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, modelsDevURL, nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, URL, nil)
 	if err != nil {
 		return nil, err
 	}

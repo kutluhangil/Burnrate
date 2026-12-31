@@ -85,7 +85,7 @@ func codexWindowOf(w *codexWindow) Window {
 		id, label = "monthly", "Month"
 	}
 	win := Window{ID: id, Label: label, UsedPercent: percent(w.UsedPercent)}
-	if w.ResetAt > 0 {
+	if w.ResetAt > 0 && w.ResetAt < 253_402_300_800 { // later than year 9999 is no date JSON can carry
 		t := time.Unix(w.ResetAt, 0).UTC()
 		win.ResetsAt = &t
 	}

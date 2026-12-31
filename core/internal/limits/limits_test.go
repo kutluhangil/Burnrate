@@ -3,6 +3,7 @@ package limits
 import (
 	"bufio"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"testing"
@@ -370,5 +371,23 @@ func TestClaudeConfigLocation(t *testing.T) {
 		if got := claudeConfig("home"); got != c.want {
 			t.Errorf("%+v: got %s", c, got)
 		}
+	}
+}
+
+func TestDamagedDatesAndLengthsAreNoLimits(t *testing.T) {
+	if unix(math.MaxInt64) != nil || unix(latest+1) != nil || unix(latest) == nil {
+		t.Fatal("a reset past the year 9999 cannot be written as JSON")
+	}
+	line := `{"timestamp":"2026-12-01T00:00:00Z","payload":{"type":"token_count","rate_limits":{` +
+		`"primary":{"used_percent":5,"window_minutes":9223372036854775807,"resets_at":1},` +
+		`"secondary":{"used_percent":1e300,"window_minutes":300,"resets_at":9223372036854775807}}}}`
+	l, ok := lastCodexReading([]byte(line))
+	if !ok || len(l.Windows) != 1 || l.Windows[0].UsedPercent != 100 || l.Windows[0].ResetsAt != nil {
+		t.Fatalf("%+v", l)
+	}
+	path := filepath.Join(t.TempDir(), "c.json")
+	_ = os.WriteFile(path, []byte(`{"cachedUsageUtilization":{"fetchedAtMs":9223372036854775807,"utilization":{"five_hour":{"utilization":5}}}}`), 0o600)
+	if s, _ := readClaudeConfig(path); len(s.RateLimits) != 0 {
+		t.Fatalf("%+v", s)
 	}
 }

@@ -1,8 +1,13 @@
 # macOS
 .DS_Store
 
-# Secrets (never commit)
+# Secrets, signing keys and store profiles (never commit)
 *.env
+*.p8
+*.p12
+*.cer
+*.mobileprovision
+*.provisionprofile
 
 # Go
 core/bin/

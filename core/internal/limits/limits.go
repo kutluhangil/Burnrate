@@ -155,9 +155,15 @@ func Window(minutes int, used float64, resets *time.Time) model.LimitWindow {
 	return w
 }
 
-// unix turns epoch seconds into a time, nil for zero.
+// latest is the last second JSON can carry as a date (year 9999); a later reset is a damaged record.
+const latest = 253_402_300_799
+
+// longest is the longest window taken for a limit, in minutes: a year and a day.
+const longest = 366 * 24 * 60
+
+// unix turns epoch seconds into a time, nil for zero and for what is no date.
 func unix(sec int64) *time.Time {
-	if sec <= 0 {
+	if sec <= 0 || sec > latest {
 		return nil
 	}
 	t := time.Unix(sec, 0).UTC()

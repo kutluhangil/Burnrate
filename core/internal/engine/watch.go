@@ -22,7 +22,8 @@ const (
 	snapshotMin   = 5 * time.Second  // at most this often while logs grow
 	coldEvery     = 60 * time.Second // files untouched for IdleFor are checked this often
 	saveEvery     = 2 * time.Minute
-	pricesEvery   = 6 * time.Hour
+	refreshEvery  = 6 * time.Hour    // prices and rates; a download happens once a day at most
+	refreshRetry  = 10 * time.Minute // after a failed one, e.g. launched without a network
 	wholeReadMin  = 15 * time.Second // sources read whole (SQLite) are re-read at most this often
 )
 
@@ -52,17 +53,30 @@ func liveKey(fs *fileState, path string, res sources.Result) string {
 
 type watcher struct {
 	e       *Engine
-	enc     *json.Encoder
+	out     io.Writer
 	tracker *live.Tracker
 	files   map[string]*fileState
 	errors  map[string]string // last error reported per source
 }
 
 // Watch streams NDJSON events to out until ctx is done: a snapshot first (scanning), a full
-// snapshot when the initial scan ends, then activity, done, snapshot and error events.
+// snapshot when the initial scan ends, then activity, done, snapshot and error events. Prices and
+// rates are refreshed beside it, so a slow or missing network holds nothing up.
 func (e *Engine) Watch(ctx context.Context, out io.Writer) error {
-	w := &watcher{e: e, enc: json.NewEncoder(out), tracker: live.New(),
+	w := &watcher{e: e, out: out, tracker: live.New(),
 		files: map[string]*fileState{}, errors: map[string]string{}}
+
+	type refreshResult struct{ prices, rates error }
+	refreshCh := make(chan refreshResult, 1)
+	refreshing := false
+	refresh := func() {
+		refreshing = true
+		go func() {
+			prices, rates := e.Refresh(ctx)
+			refreshCh <- refreshResult{prices, rates}
+		}()
+	}
+	refresh()
 
 	first := e.Snapshot()
 	first.Scan = model.Scan{State: "scanning", Progress: 0}
@@ -91,15 +105,9 @@ func (e *Engine) Watch(ctx context.Context, out io.Writer) error {
 		go e.pollQuotas(ctx, quotas)
 	}
 
-	type refreshResult struct {
-		priceErr error
-		rateErr  error
-	}
-	refreshCh := make(chan refreshResult, 1)
-	refreshing := false
-
 	now := e.opt.Now()
-	lastRelist, lastSnap, lastSave, lastPrices := now, now, now, now
+	lastRelist, lastSnap, lastSave := now, now, now
+	var nextRefresh time.Time
 	snapDirty := false
 	t := time.NewTicker(tick)
 	defer t.Stop()
@@ -116,13 +124,13 @@ func (e *Engine) Watch(ctx context.Context, out io.Writer) error {
 			continue
 		case res := <-refreshCh:
 			refreshing = false
-			lastPrices = e.opt.Now()
+			nextRefresh = e.opt.Now().Add(refreshEvery)
 			snapDirty = true
-			if res.priceErr != nil {
-				w.report("pricing", res.priceErr.Error())
-			}
-			if res.rateErr != nil {
-				w.report("fx", res.rateErr.Error())
+			for source, err := range map[string]error{"pricing": res.prices, "fx": res.rates} {
+				if err != nil {
+					w.report(source, err.Error())
+					nextRefresh = e.opt.Now().Add(refreshRetry)
+				}
 			}
 			continue
 		case <-t.C:
@@ -142,11 +150,8 @@ func (e *Engine) Watch(ctx context.Context, out io.Writer) error {
 				return err
 			}
 		}
-		if !refreshing && now.Sub(lastPrices) >= pricesEvery {
-			refreshing = true
-			go func() {
-				refreshCh <- refreshResult{priceErr: e.loadPrices(ctx), rateErr: e.loadRates(ctx)}
-			}()
+		if !refreshing && !now.Before(nextRefresh) {
+			refresh()
 		}
 		if (snapDirty && now.Sub(lastSnap) >= snapshotMin) || now.Sub(lastSnap) >= snapshotEvery {
 			w.reportSources()
@@ -243,8 +248,7 @@ func (w *watcher) poll(now time.Time) (bool, error) {
 		d := w.tracker.Grew(key, fs.src.ID(), w.e.project(p), now, lastEvent, res.TurnEnd)
 		w.tracker.Describe(key, res.Branch, res.Client)
 		if name := latestModel(res.Records); name != "" {
-			price, _ := w.e.cat.Lookup(name)
-			w.tracker.Runs(key, name, price.Output)
+			w.tracker.Runs(key, name, w.e.outputPrice(name))
 		}
 		if fs.agent {
 			w.tracker.Agent(p, fs.src.ID(), now, !res.TurnEnd.IsZero() && !res.TurnEnd.Before(lastEvent))
@@ -311,7 +315,17 @@ func (w *watcher) report(source, msg string) {
 	_ = w.emit(model.Error{Type: "error", Source: source, Message: msg})
 }
 
-func (w *watcher) emit(v any) error { return w.enc.Encode(v) }
+// emit writes one event. An event that cannot be written as JSON is reported and left out: ending
+// the watch over it would end every later one the same way.
+func (w *watcher) emit(v any) error {
+	line, err := json.Marshal(v)
+	if err != nil {
+		w.report("event", err.Error())
+		return nil
+	}
+	_, err = w.out.Write(append(line, '\n'))
+	return err
+}
 
 func statFile(src sources.Source, path string) (int64, time.Time, error) {
 	if s, ok := src.(sources.Stater); ok {

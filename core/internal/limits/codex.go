@@ -145,7 +145,7 @@ func lastCodexReading(data []byte) (model.Limit, bool) {
 		rl := l.Payload.RateLimits
 		var windows []model.LimitWindow
 		for _, w := range []*codexWindow{rl.Primary, rl.Secondary} {
-			if w != nil && w.WindowMinutes > 0 {
+			if w != nil && w.WindowMinutes > 0 && w.WindowMinutes <= longest {
 				windows = append(windows, Window(w.WindowMinutes, w.UsedPercent, unix(w.ResetsAt)))
 			}
 		}

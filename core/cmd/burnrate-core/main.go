@@ -179,8 +179,11 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return 0
 	}
 
-	if err := e.ScanAll(); err != nil {
-		fmt.Fprintln(stderr, "burnrate-core:", err)
+	prices, rates := e.Refresh(context.Background())
+	for _, err := range []error{prices, rates, e.ScanAll()} {
+		if err != nil {
+			fmt.Fprintln(stderr, "burnrate-core:", err)
+		}
 	}
 	snap := e.Snapshot()
 	if cmd == "json" {

@@ -40,7 +40,7 @@ func Load(ctx context.Context, cacheDir string, online bool) (*Rates, error) {
 	path := filepath.Join(cacheDir, cacheFile)
 	cached, _ := read(path)
 	if cached != nil {
-		if info, err := os.Stat(path); err == nil && time.Since(info.ModTime()) < maxAge {
+		if info, err := os.Stat(path); err == nil && isFresh(info.ModTime()) {
 			return cached, nil
 		}
 	}
@@ -53,6 +53,12 @@ func Load(ctx context.Context, cacheDir string, online bool) (*Rates, error) {
 	}
 	_ = write(path, fresh)
 	return fresh, nil
+}
+
+// isFresh is false for a time still to come too: a clock once set ahead must not stop the refresh.
+func isFresh(written time.Time) bool {
+	age := time.Since(written)
+	return age >= -time.Hour && age < maxAge
 }
 
 func download(ctx context.Context) (*Rates, error) {

@@ -1,7 +1,10 @@
 package ledger
 
 import (
+	"math"
+	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 	"time"
 
@@ -199,5 +202,126 @@ func TestApplyKeepsTheProjectASessionStartedIn(t *testing.T) {
 	l.Apply("claude", "a.jsonl", sources.Result{Project: "elsewhere", Records: []sources.Record{rec(2, "2026-12-02T10:05:00Z", "m", 5)}})
 	if got := l.Files["a.jsonl"].Project; got != "~" {
 		t.Fatalf("project = %q, want the first one", got)
+	}
+}
+
+func usage(key uint64, tokens int64) sources.Result {
+	return sources.Result{Records: []sources.Record{{Key: key, At: time.Date(2026, 1, 5, 12, 0, 0, 0, time.UTC),
+		Model: "m", Usage: pricing.Usage{Input: tokens}}}}
+}
+
+func totalOf(l *Ledger) int64 {
+	var n int64
+	for _, d := range l.Days {
+		for _, pd := range d.Providers {
+			for _, t := range pd.Models {
+				n += t.Usage.Total()
+			}
+		}
+	}
+	return n
+}
+
+func TestADamagedLedgerFallsBackToTheOneBefore(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "ledger.gob")
+	l := New(time.UTC)
+	l.Apply("claude", "a", usage(1, 10))
+	if err := l.Save(path); err != nil {
+		t.Fatal(err)
+	}
+	l.Apply("claude", "a", usage(2, 5))
+	if err := l.Save(path); err != nil {
+		t.Fatal(err)
+	}
+	whole, _ := os.ReadFile(path)
+	if err := os.WriteFile(path, whole[:len(whole)/2], 0o600); err != nil {
+		t.Fatal(err)
+	}
+	got, rebuilt, err := Load(path, time.UTC)
+	if err == nil || rebuilt || totalOf(got) != 10 {
+		t.Fatalf("total %d, rebuilt %v, err %v; want the backup's 10 and a word about it", totalOf(got), rebuilt, err)
+	}
+	// What the damaged one had more is read from the logs again, and counted once.
+	got.Apply("claude", "a", usage(1, 10))
+	got.Apply("claude", "a", usage(2, 5))
+	if totalOf(got) != 15 {
+		t.Fatalf("total %d after reading again, want 15", totalOf(got))
+	}
+	if err := got.Save(path); err != nil {
+		t.Fatal(err)
+	}
+	if again, _, err := Load(path, time.UTC); err != nil || totalOf(again) != 15 {
+		t.Fatalf("total %d, err %v after the repair", totalOf(again), err)
+	}
+}
+
+func TestAnUnusableLedgerIsSetAside(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "ledger.gob")
+	other := New(time.UTC)
+	other.Version = Version + 1
+	other.Apply("claude", "a", usage(1, 10))
+	if err := other.Save(path); err != nil {
+		t.Fatal(err)
+	}
+	before, _ := os.ReadFile(path)
+	l, rebuilt, err := Load(path, time.UTC)
+	if err == nil || !rebuilt || totalOf(l) != 0 {
+		t.Fatalf("rebuilt %v, err %v", rebuilt, err)
+	}
+	if err := l.Save(path); err != nil {
+		t.Fatal(err)
+	}
+	if kept, _ := os.ReadFile(path + asideSuffix); string(kept) != string(before) {
+		t.Fatal("the ledger of the other version is gone")
+	}
+}
+
+func TestAFailedSaveKeepsTheLedger(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "ledger.gob")
+	l := New(time.UTC)
+	l.Apply("claude", "a", usage(1, 10))
+	if err := l.Save(path); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(dir, 0o500); err != nil {
+		t.Fatal(err)
+	}
+	err := l.Save(path)
+	_ = os.Chmod(dir, 0o700)
+	if runtime.GOOS != "windows" && os.Getuid() != 0 && err == nil {
+		t.Fatal("a folder that takes no file must fail the save")
+	}
+	if got, _, err := Load(path, time.UTC); err != nil || totalOf(got) != 10 {
+		t.Fatalf("total %d, err %v", totalOf(got), err)
+	}
+}
+
+func TestLeftoversOfAKilledSaveGo(t *testing.T) {
+	dir := t.TempDir()
+	old, young := filepath.Join(dir, ".ledger-1"), filepath.Join(dir, ".ledger-2")
+	for _, p := range []string{old, young} {
+		if err := os.WriteFile(p, []byte("x"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	past := time.Now().Add(-2 * time.Hour)
+	_ = os.Chtimes(old, past, past)
+	_, _, _ = Load(filepath.Join(dir, "ledger.gob"), time.UTC)
+	if _, err := os.Stat(old); err == nil {
+		t.Fatal("the old leftover is still there")
+	}
+	if _, err := os.Stat(young); err != nil {
+		t.Fatal("a save that may still run lost its file")
+	}
+}
+
+func TestImpossibleCountsAreLeftOut(t *testing.T) {
+	l := New(time.UTC)
+	for i, n := range []int64{math.MaxInt64, math.MaxInt64 - 1, -5, 7} {
+		l.Apply("claude", "a", usage(uint64(i+1), n))
+	}
+	if totalOf(l) != 7 {
+		t.Fatalf("total %d, want 7", totalOf(l))
 	}
 }
