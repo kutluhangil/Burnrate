@@ -2,6 +2,11 @@
 
 Screenshots: `screenshots/` (2880 × 1800, drawn from the real panel by `LiteRenders`). The names of
 the tools appear only where they say which logs the app reads; never in the name, subtitle or keywords.
+Every keyword has more than two characters, as App Store Connect asks; the list may take 100 bytes.
+
+**The name is not settled.** "Burnrate: AI Usage & Limits" by another developer has been on the Mac App
+Store since 2026-11-06 and does nearly the same job (guideline 4.1(c)); see
+`docs/release-audit/RELEASE_READINESS_REPORT.md`, finding AR-01.
 
 | Field | Value |
 |---|---|
@@ -27,7 +32,7 @@ the tools appear only where they say which logs the app reads; never in the name
 
 **Promotional text:** See how many tokens your AI coding tools use and what that would cost, with a pixel character at work in your menu bar.
 
-**Keywords:** tokens,cost,ai,coding,agent,usage,menu bar,developer,llm,tracker,monitor,spend,awake,terminal,cli
+**Keywords:** tokens,cost,coding,agent,usage,menu bar,developer,llm,tracker,monitor,spend,limits,terminal,cli
 
 **Description:**
 

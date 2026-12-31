@@ -38,15 +38,13 @@ extension ArenaPicture {
             let arm: BossFigure.Arm = blow.hasLanded ? .struck : .raised
             (pose.left, pose.right) = fight.time - blow.start < 1100 ? (arm, arm) : (.down, .down)
         }
-        if fight.time - raid.hurtAt < 70 {
-            pose.flash = 0.3
-            pose.sway = Int(fight.time / 45).isMultiple(of: 2) ? 1 : -1
-        }
+        if fight.time - raid.hurtAt < 70 { pose.sway = Int(fight.time / 45).isMultiple(of: 2) ? 1 : -1 }
+        if fight.time - raid.litAt < 70 { pose.flash = 0.3 }
         let fallen = fight.time - raid.gather - Fight.raidImpact
         if raid.isLast, fallen > 0 {
             (pose.left, pose.right) = (.raised, .raised)
             pose.sway = Int(fight.time / 60).isMultiple(of: 2) ? 1 : -1
-            pose.flash = Int(fight.time / 90).isMultiple(of: 3) ? 0.55 : 0
+            pose.flash = Int(fight.time / 100).isMultiple(of: 5) ? 0.55 : 0 // twice a second: its body is a quarter of the screen
             pose.sink = Int(pow(min(1, max(0, (fallen - 500) / (Fight.bossFall - 700))), 1.6) * 62)
         }
         return pose

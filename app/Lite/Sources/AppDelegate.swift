@@ -9,7 +9,7 @@ import UsageCore
 /// folders the user opened to it.
 @main
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private let prefs = LitePreferences()
     private let folders = FolderAccess()
     private let store = LiteStore(defaults: .standard)
@@ -46,12 +46,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                                   readClaudeLimits: { [weak self] in self?.readClaudeLimits() },
                                   savePicture: { [weak self] in self?.savePicture($0, name: $1) },
                                   quit: { NSApp.terminate(nil) })
+        NSApp.mainMenu = MainMenu.make(target: self, settings: #selector(openSettings), about: #selector(openAbout))
         item = StatusItem(store: store, prefs: prefs, folders: folders, keepAwake: keepAwake, actions: actions)
         if let binary = Bundle.main.url(forAuxiliaryExecutable: "burnrate-lite-core") {
             core = CoreClient(executable: binary) { [weak self] event in self?.store.handle(event) }
         }
         notifier = LimitNotifier(store: store, prefs: prefs) { [weak self] in self?.item?.openPanel() }
         feed = WidgetFeed(store: store, prefs: prefs)
+        NotificationCenter.default.addObserver(self, selector: #selector(timeZoneChanged), name: .NSSystemTimeZoneDidChange, object: nil)
         follow()
         if !prefs.setupDone { openTour() }
     }
@@ -97,6 +99,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    /// The core files usage under local days and reads the time zone once, when it starts.
+    @objc private func timeZoneChanged() {
+        if let running, !running.sample { start(running) }
+    }
+
     /// The panel floats above the system's open panel, so it steps aside while that asks.
     private func readClaudeLimits() {
         item?.closePanel()
@@ -119,7 +126,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    private func openSettings() {
+    @objc private func openAbout() { AboutPanel.show() }
+
+    @objc private func openSettings() {
         show(LiteSettings(prefs: prefs, folders: folders) { [weak self] in self?.closeWindow() },
              title: String(localized: "Burnrate Lite Settings"))
     }
@@ -145,7 +154,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func show(_ view: some View, title: String) {
         item?.closePanel()
         window?.close()
-        let host = NSHostingController(rootView: view)
+        // The window opens on the screen in use; its title bar takes no room of its own.
+        let room = (NSScreen.main?.visibleFrame.height ?? 800) - 16
+        let host = NSHostingController(rootView: FittedPage(maxHeight: room, page: view))
         host.sizingOptions = .preferredContentSize
         let window = NSWindow(contentViewController: host)
         window.title = title
@@ -155,14 +166,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         window.isMovableByWindowBackground = true
         window.appearance = NSAppearance(named: .darkAqua)
         window.isReleasedWhenClosed = false
+        window.delegate = self
         window.center()
         self.window = window
         NSApp.activate()
         window.makeKeyAndOrderFront(nil)
     }
 
-    private func closeWindow() {
-        window?.close()
+    private func closeWindow() { window?.close() }
+
+    /// A closed window goes with its content, which would otherwise keep moving unseen.
+    func windowWillClose(_ note: Notification) {
+        guard let closed = note.object as? NSWindow, closed === window else { return }
         window = nil
+        // After the click or key that closed it has run its course.
+        DispatchQueue.main.async { closed.contentViewController = nil }
     }
 }

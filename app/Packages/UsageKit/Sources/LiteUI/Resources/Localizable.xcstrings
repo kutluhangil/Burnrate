@@ -281,6 +281,16 @@
         }
       }
     },
+    "About": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hakkında"
+          }
+        }
+      }
+    },
     "All": {
       "localizations": {
         "tr": {
@@ -2327,6 +2337,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yapay zekâ kodlama araçların her gün dövüşür, en çok token harcayan günü kazanır."
+          }
+        }
+      }
+    },
+    "Your Mac is holding this back. Allow Burnrate Lite in System Settings, General, Login Items.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac'in buna izin vermiyor. Sistem Ayarları, Genel, Oturum Açma Öğeleri'nden Burnrate Lite'a izin ver."
           }
         }
       }

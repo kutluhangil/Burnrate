@@ -49,6 +49,9 @@ check_app() { # app bundle
   for file in "$app" "$widget"; do
     [[ -f "$file/Contents/Resources/PrivacyInfo.xcprivacy" ]] || fail "${file##*/}: the privacy manifest is missing"
   done
+  [[ -s "$app/Contents/Resources/core.txt" ]] || fail "the open source licences are missing"
+  # App Store Connect refuses files that still carry the mark of a download.
+  if xattr -lr "$app" | grep -q com.apple.quarantine; then fail "a file has the quarantine attribute"; fi
   [[ -z "$(find "$app" -iname '*logo*' -o -iname '*mascot*')" ]] || fail "another company's logo is in the bundle"
 }
 
@@ -65,6 +68,8 @@ if [[ "${1:-}" == --check ]]; then mkdir -p "$OUT"; check_app "$2"; echo "ok"; e
 echo "==> Building Burnrate Lite (Release, arm64 + x86_64)"
 rm -rf "$OUT" && mkdir -p "$OUT"
 python3 scripts/l10n.py --check
+python3 scripts/licenses.py --check
+(cd core && go run golang.org/x/vuln/cmd/govulncheck@latest ./cmd/burnrate-lite-core) || fail "a known vulnerability is in the core"
 (cd app && xcodegen generate --quiet)
 xcodebuild archive -project app/Burnrate.xcodeproj -scheme BurnrateLite -configuration Release \
   -derivedDataPath app/build/DerivedData -archivePath "$ARCHIVE" -destination 'generic/platform=macOS' \

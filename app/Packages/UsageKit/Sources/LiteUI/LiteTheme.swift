@@ -5,7 +5,7 @@ import SwiftUI
 enum Ink {
     static let text = Color(white: 0.97)
     static let second = Color(white: 0.64)
-    static let engraved = Color(white: 0.54)
+    static let engraved = Color(white: 0.6)
     static let well = Color(white: 0.105)
     static let unlit = Color(white: 0.155)
     static let sun = Color(red: 0.863, green: 0.702, blue: 0.392)

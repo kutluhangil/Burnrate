@@ -86,7 +86,7 @@ public struct LiteSettings: View {
             HStack(spacing: 14) {
                 Link(L("Privacy Policy"), destination: LiteLinks.privacy).foregroundStyle(Ink.rain)
                 Link(L("Support"), destination: LiteLinks.support).foregroundStyle(Ink.rain)
-                Text(verbatim: Self.version).foregroundStyle(Ink.engraved)
+                Button(L("About")) { AboutPanel.show() }.buttonStyle(.plain).foregroundStyle(Ink.rain)
                 Spacer()
                 Button(L("Done"), action: done).buttonStyle(SlabButton(prominent: true))
                     .keyboardShortcut(.defaultAction)
@@ -117,8 +117,6 @@ public struct LiteSettings: View {
     private func note(_ text: String) -> some View {
         Text(text).font(.system(size: 11)).foregroundStyle(Ink.second).fixedSize(horizontal: false, vertical: true)
     }
-
-    private static var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "" }
 }
 
 public enum LiteLinks {
@@ -201,14 +199,19 @@ struct WarningToggle: View {
 
 /// Off until the user turns it on; the system keeps the setting.
 private struct LoginToggle: View {
-    @State private var enabled = SMAppService.mainApp.status == .enabled
+    @State private var status = SMAppService.mainApp.status
 
     var body: some View {
-        OptionRow(title: L("Open at login")) {
-            Toggle(L("Open at login"), isOn: Binding(get: { enabled }, set: { on in
+        OptionRow(title: L("Open at login"), detail: status == .requiresApproval
+            ? L("Your Mac is holding this back. Allow Burnrate Lite in System Settings, General, Login Items.") : nil) {
+            Toggle(L("Open at login"), isOn: Binding(get: { status == .enabled }, set: { on in
                 if on { try? SMAppService.mainApp.register() } else { try? SMAppService.mainApp.unregister() }
-                enabled = SMAppService.mainApp.status == .enabled
+                status = SMAppService.mainApp.status
+                if on, status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
             }))
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            status = SMAppService.mainApp.status
         }
     }
 }

@@ -1,12 +1,62 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "About Burnrate Lite": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burnrate Lite Hakkında"
+          }
+        }
+      }
+    },
     "Burnrate Lite Settings": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Burnrate Lite Ayarları"
+          }
+        }
+      }
+    },
+    "Close": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapat"
+          }
+        }
+      }
+    },
+    "Copy": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopyala"
+          }
+        }
+      }
+    },
+    "Edit": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Düzenle"
+          }
+        }
+      }
+    },
+    "Hide Burnrate Lite": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burnrate Lite'ı Gizle"
           }
         }
       }
@@ -51,6 +101,16 @@
         }
       }
     },
+    "Select All": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tümünü Seç"
+          }
+        }
+      }
+    },
     "Settings…": {
       "localizations": {
         "tr": {
@@ -87,6 +147,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Burnrate Lite'a hoş geldin"
+          }
+        }
+      }
+    },
+    "Window": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pencere"
           }
         }
       }

@@ -11,6 +11,8 @@ final class LimitNotifier: NSObject, UNUserNotificationCenterDelegate {
     private let openPanel: () -> Void
     private let center = UNUserNotificationCenter.current()
     private var isOn = false
+    /// The system lets notices through; known once it answered.
+    private var isAllowed = false
 
     init(store: LiteStore, prefs: LitePreferences, openPanel: @escaping () -> Void) {
         self.store = store
@@ -27,18 +29,24 @@ final class LimitNotifier: NSObject, UNUserNotificationCenterDelegate {
                 isOn = prefs.warnLimits
                 if isOn { ask() }
             }
-            // Taken only while they can be shown: one missed while the option was off comes later.
-            if isOn, store.snapshot != nil { store.takeWarnings().forEach(post) }
+            if store.snapshot != nil { warn() }
         } onChange: { [weak self] in
             Task { @MainActor in self?.observe() }
         }
     }
 
+    /// Takes the warnings only while they can be shown: one missed while the option was off, or while
+    /// the system's question was open, comes later.
+    private func warn() {
+        if isOn, isAllowed { store.takeWarnings().forEach(post) }
+    }
+
     private func ask() {
         Task {
             let isGranted = (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
+            isAllowed = isGranted
             prefs.areNoticesRefused = !isGranted
-            if !isGranted { prefs.warnLimits = false }
+            if isGranted { warn() } else { prefs.warnLimits = false }
         }
     }
 

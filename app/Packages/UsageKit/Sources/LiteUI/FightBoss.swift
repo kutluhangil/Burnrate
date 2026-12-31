@@ -12,8 +12,16 @@ extension Fight {
         var isLast: Bool
         var blow: BossBlow?
         var nextBlow: Double
-        var hurtAt = -1e9
+        private(set) var hurtAt = -1e9
+        /// When its body last lit up. Blows land many times a second, its light may not: flashes that
+        /// fast over so much of the screen can harm people with photosensitive epilepsy.
+        private(set) var litAt = -1e9
         var hasLanded = false
+
+        mutating func hurt(at time: Double) {
+            hurtAt = time
+            if time - litAt >= 450 { litAt = time }
+        }
     }
 
     /// The boss hits back: a stamp that throws everyone off the floor, or a look that burns.
@@ -200,7 +208,7 @@ extension Fight {
         a.nextHit = time + 105 * (isWild(b) ? 0.7 : 1)
         b.assault = a
         swing(b, act)
-        raid?.hurtAt = time
+        raid?.hurt(at: time)
         stars.append(Star(x: x, y: y, size: a.count == a.script.count ? 9 : 5, start: time))
         for i in 0..<5 {
             spark(x, y, dice.roll(-70, 10) * b.face, dice.roll(-20, 70), i.isMultiple(of: 2) ? color(b.team) : 0xFFF3D0, 320, 90)
@@ -255,7 +263,7 @@ extension Fight {
                 spark(b.center.x + cos(a) * 12, b.center.y + sin(a) * 12, -cos(a) * 40, -sin(a) * 40, color(b.team), 280)
             }
         } else if !raiders.isEmpty {
-            raid?.hurtAt = time
+            raid?.hurt(at: time)
             shake = max(shake, 4)
         }
     }

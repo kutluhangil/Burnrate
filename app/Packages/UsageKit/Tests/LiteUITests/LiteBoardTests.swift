@@ -111,5 +111,9 @@ struct LiteSettingsTests {
         #expect(folders.problems["claude"] == .wrongFolder && folders.open.isEmpty)
         #expect(!ToolFolder.claudeLimits.matches(empty.appending(path: "settings.json")))
         #expect(ToolFolder.claudeLimits.matches(empty.appending(path: ".claude.json")))
+        // Behind a link the file may have another name.
+        let linked = empty.appending(path: "claude-state.json")
+        try Data(#"{"cachedUsageUtilization": {}}"#.utf8).write(to: linked)
+        #expect(ToolFolder.claudeLimits.matches(linked))
     }
 }

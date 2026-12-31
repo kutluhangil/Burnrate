@@ -43,4 +43,5 @@ package() {
     install -Dm644 "linux/data/icons/$s.png" "$pkgdir/usr/share/icons/hicolor/${s}x${s}/apps/$_id.png"
   done
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 licenses/core.txt "$pkgdir/usr/share/licenses/$pkgname/THIRD-PARTY"
 }

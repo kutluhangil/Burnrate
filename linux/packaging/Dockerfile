@@ -28,6 +28,7 @@ FROM base AS test
 ARG TARGETARCH
 COPY linux/ linux/
 COPY core/testdata/ core/testdata/
+COPY licenses/core.txt licenses/
 COPY --from=core /out/ /core-bin/
 ENV BURNRATE_CORE=/core-bin/burnrate-core-linux-${TARGETARCH}
 RUN cd linux && xvfb-run -a dbus-run-session -- python3 -m pytest -q tests

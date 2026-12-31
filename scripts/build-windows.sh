@@ -38,6 +38,7 @@ for arch in "${ARCHES[@]}"; do
     -ldflags "-s -w -H windowsgui -X main.version=$VERSION" -o "$stage/Burnrate.exe" .)
   rm -f "$ROOT/windows/rsrc_windows_$arch.syso"
   cp "$ROOT/LICENSE" "$stage/LICENSE.txt"
+  cp "$ROOT/licenses/windows.txt" "$stage/THIRD-PARTY.txt"
   cp "$TMP/icon.ico" "$TMP/$arch/icon.ico"
 
   zip_name="Burnrate-$VERSION-windows-$arch.zip"

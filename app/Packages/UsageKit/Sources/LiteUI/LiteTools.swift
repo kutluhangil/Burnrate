@@ -71,7 +71,9 @@ public struct ToolFolder: Identifiable, Sendable, Equatable {
     var title: String { isFile ? L("Claude Code limits") : name }
 
     func matches(_ url: URL) -> Bool {
-        isFile ? url.lastPathComponent == path
-            : landmarks.contains { FileManager.default.fileExists(atPath: url.appending(path: $0).path) }
+        guard isFile else { return landmarks.contains { FileManager.default.fileExists(atPath: url.appending(path: $0).path) } }
+        // The open panel follows a link, e.g. into a folder of dotfiles, where the file may have another name.
+        return url.lastPathComponent == path
+            || (try? Data(contentsOf: url, options: .mappedIfSafe))?.range(of: Data(#""cachedUsageUtilization""#.utf8)) != nil
     }
 }

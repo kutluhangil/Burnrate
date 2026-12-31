@@ -26,6 +26,7 @@ for s in 48 64 128 256 512; do
   mkdir -p "$stage/usr/share/icons/hicolor/${s}x${s}/apps"
   install -m 644 "$here/data/icons/$s.png" "$stage/usr/share/icons/hicolor/${s}x${s}/apps/$id.png"
 done
+install -m 644 "$here/../licenses/core.txt" "$stage/usr/share/doc/$pkg/THIRD-PARTY"
 cat > "$stage/usr/share/doc/$pkg/copyright" <<COPY
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: Burnrate

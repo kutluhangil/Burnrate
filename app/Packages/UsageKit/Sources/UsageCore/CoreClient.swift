@@ -2,7 +2,8 @@ import Foundation
 
 /// Runs `burnrate-core watch` as a child process and delivers its events on the main actor.
 /// The child gets a pipe on standard input and exits when it closes, so it never outlives the
-/// app. If it stops unexpectedly it is restarted with a growing delay (2 s … 60 s).
+/// app. If it stops unexpectedly it is restarted with a growing delay (2 s … 60 s), which starts over
+/// after a run of a minute.
 @MainActor
 public final class CoreClient {
     public typealias Handler = @MainActor (CoreEvent) -> Void
@@ -17,6 +18,7 @@ public final class CoreClient {
     /// Added to the app's own environment for the core, e.g. the folders a sandboxed app may read.
     public var environment: [String: String] = [:]
     private var restartDelay: TimeInterval = 2
+    private var launchedAt = ContinuousClock.now
     private var restartTask: Task<Void, Never>?
     private var stopping = false
 
@@ -67,14 +69,16 @@ public final class CoreClient {
             if chunk.isEmpty {
                 handle.readabilityHandler = nil
             }
-            Task { @MainActor in self?.consume(chunk, from: p) }
+            // Through the main queue, which keeps the order of the chunks.
+            DispatchQueue.main.async { MainActor.assumeIsolated { self?.consume(chunk, from: p) } }
         }
         p.terminationHandler = { [weak self] proc in
-            Task { @MainActor in self?.terminated(proc) }
+            DispatchQueue.main.async { MainActor.assumeIsolated { self?.terminated(proc) } }
         }
         do {
             try p.run()
             process = p
+            launchedAt = .now
             stdinPipe = input
             outPipe = out
         } catch {
@@ -94,7 +98,6 @@ public final class CoreClient {
             let line = buffer[buffer.startIndex..<nl]
             buffer.removeSubrange(buffer.startIndex...nl)
             if let event = CoreEvent.decode(Data(line)) {
-                restartDelay = 2
                 handler(event)
             }
         }
@@ -107,6 +110,8 @@ public final class CoreClient {
         stdinPipe = nil
         process = nil
         buffer.removeAll(keepingCapacity: false)
+        // A core that dies soon after each start must not be started every two seconds.
+        if launchedAt.duration(to: .now) > .seconds(60) { restartDelay = 2 }
         handler(.problem(CoreProblem(source: "core", message: "burnrate-core exited (\(proc.terminationStatus))")))
         scheduleRestart()
     }
