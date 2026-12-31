@@ -2,6 +2,7 @@ package limits
 
 import (
 	"bufio"
+	"encoding/json"
 	"fmt"
 	"math"
 	"os"
@@ -390,4 +391,26 @@ func TestDamagedDatesAndLengthsAreNoLimits(t *testing.T) {
 	if s, _ := readClaudeConfig(path); len(s.RateLimits) != 0 {
 		t.Fatalf("%+v", s)
 	}
+}
+
+// Whatever a tool's log or Claude Code's file holds, the snapshot must still be JSON.
+func FuzzReadings(f *testing.F) {
+	f.Add([]byte(`{"timestamp":"2026-12-01T00:00:00Z","payload":{"rate_limits":{"primary":{"used_percent":5,"window_minutes":300,"resets_at":1}}}}`))
+	f.Add([]byte(`{"cachedUsageUtilization":{"fetchedAtMs":1,"utilization":{"five_hour":{"utilization":5,"resets_at":"2026-12-01T00:00:00Z"}}}}`))
+	path := filepath.Join(f.TempDir(), "c.json")
+	f.Fuzz(func(t *testing.T, data []byte) {
+		if l, ok := lastCodexReading(data); ok {
+			if _, err := json.Marshal(l); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := os.WriteFile(path, data, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if s, ok := readClaudeConfig(path); ok {
+			if _, err := json.Marshal(s); err != nil {
+				t.Fatal(err)
+			}
+		}
+	})
 }

@@ -28,7 +28,9 @@ struct DockerTests {
     @Test func totalsCoverRunningContainersOnly() throws {
         let report = try Self.report()
         #expect(abs((report.cpuPercent ?? 0) - 114.18) < 0.001)
-        #expect(report.memoryBytes == 20_552_090 + 101_502_157 + 480 * 1024 * 1024)
+        // Unwrapped first: comparing the optional with a literal makes #expect read past it (Address Sanitizer).
+        let memory = try #require(report.memoryBytes)
+        #expect(memory == 20_552_090 + 101_502_157 + 480 * 1024 * 1024)
         #expect(report.diskBytes == 8_515_000_000 + 86_320_000)
     }
 

@@ -80,7 +80,8 @@ jobs:
         run: python3 scripts/l10n.py --check
       - name: Test UsageKit
         working-directory: app/Packages/UsageKit
-        run: swift test
+        # Not `swift test`: before Xcode 27 it leaves the string catalogs out, and the Turkish tests need them.
+        run: xcodebuild test -scheme UsageKit-Package -destination 'platform=macOS,arch=arm64'
       - name: Test MacMonitor
         working-directory: app/Packages/MacMonitor
         run: swift test

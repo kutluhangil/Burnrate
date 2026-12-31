@@ -38,7 +38,7 @@ on only in the one-time migrations (`core/internal/paths`, `UsageUI/LegacyDefaul
     `testdata/docker-v1.json`: written by the Go docker test, decoded by the Swift tests.
 - `app/`: XcodeGen (`project.yml`). Swift package `Packages/UsageKit`: `UsageCore` (models,
   formatting, `CoreClient`), `UsageTools` (Docker, status line hook, update check; full app only), `DotKit` (the dot
-  font), `UsageUI` (panel, dashboard window, sprites, settings, system alerts) and `LiteUI` (Burnrate Lite; its token fight: `Referee` reads the snapshots, `Standings` keeps score, `Fight*` moves, `Puppet` poses the characters, `Arena{Picture,Power,Juice}` paint, `FightMouse` answers clicks (never points or health); `WeekBoss`/`FightBoss`/`BossFigure` the weekly boss (its health is the week's tokens only), `Honours` levels and badges, `WeekReport`/`WeekCard` the shareable week, `LimitWarning` the 90 % notice, `WidgetBrief`/`WidgetFace` what `app/Lite/Widget` shows from the app group's `widget.json`; the first run is `LiteTour`, also "How it works…" in its menus).
+  font), `UsageUI` (panel, dashboard window, sprites, settings, system alerts) and `LiteUI` (Burnrate Lite; its token fight: `Referee` reads the snapshots, `Standings` keeps score, `Fight*` moves, `Puppet` poses the characters, `Arena{Picture,Power,Juice}` paint, `FightMouse` answers clicks (never points or health); `WeekBoss`/`FightBoss`/`BossFigure` the weekly boss (its health is the week's tokens only), `Honours` levels and badges, `WeekReport`/`WeekCard` the shareable week, `LimitWarning` the 90 % notice, `WidgetBrief`/`WidgetFace` what `app/Lite/Widget` shows from the app group's `widget.json`; the first run is `LiteTour`, also "How it works…" in its menus; `AboutPanel` shows the open source licences, `FittedPage` lets tall windows scroll on low screens).
   `Packages/MacMonitor`: `MacVitals` (CPU, memory, Keep Awake; public API, shared with Lite) and `MacMonitor`: read-only Mac readings (CPU, memory, disks, network, processes, GPU, SMC
   temperatures and fans, IOReport power, SMART, health score), the 7-day history and Keep Awake;
   sampled only on demand: dashboard and panel 2 s, menu bar temperature 10 s, alerts/history 5 min.
@@ -48,7 +48,9 @@ on only in the one-time migrations (`core/internal/paths`, `UsageUI/LegacyDefaul
 - `windows/`: its own Go module; the only third-party module is `github.com/wailsapp/wails/v3`
   (pinned). `frontend/` is embedded as is (no npm, no build step); `frontend/tr.json` serves the
   window and the tray. `build/` holds the manifest, version info and NSIS script.
-- `scripts/`: release, icon and string tooling.
+- `scripts/`: release, icon and string tooling. `licenses.py` writes `licenses/{core,windows}.txt`, the licence
+  texts every package ships; run it after changing a Go module (CI runs `--check`).
+- `docs/release-audit/`: the App Store readiness audit of Burnrate Lite (2026-12-31) and the release runbook.
 
 ## Commands
 | Task | Command |
@@ -101,6 +103,9 @@ on only in the one-time migrations (`core/internal/paths`, `UsageUI/LegacyDefaul
 - Overview's boxes follow `Preferences.panelOrder` / `hiddenTiles` (`PanelTile`), arranged in Settings › Layout; `showMac`/`showDocker`/`showProjects`/`showCoverage` are views of `hiddenTiles`. Docker starts hidden.
 - Keep Awake (macOS only) is the coffee cup in the panel header and the dashboard (`KeepAwakeButton`), one `KeepAwake` shared by both; off at launch, released on quit.
 - `PanelColumn` keeps header and tabs at the top, the footer at the bottom and scrolls the page past `panelMaxHeight`; `PanelWindow` pins the top edge and animates only the bottom edge when the page height changes (the opening plays once per click).
+- The ledger is the only copy of days whose logs are gone: save through `ledger.Save` (sync, `.bak`), and never
+  overwrite a file that cannot be read (it is set aside as `.unused`).
+- Nothing in the fight may flash more than three times a second over a quarter of the scene (`FlickerTests`, WCAG 2.3.1).
 - Unknown prices stay unknown: count the tokens, report them as unpriced, never price them as zero.
 - "All" means the available logs plus the ledger, never "lifetime".
 - Change the schema in `core/internal/model`, `UsageCore/Snapshot.swift`, `linux/burnrate/model.py`,

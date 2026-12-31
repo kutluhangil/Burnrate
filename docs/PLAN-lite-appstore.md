@@ -82,6 +82,8 @@ nokta matrisi ve ayarlar penceresi kaldı.
 - [x] Mağaza metinleri, inceleme notu, ekran görüntüleri (`docs/lite/`), gizlilik ve destek sayfaları (`site/public/lite/`)
 - [x] Yayın rehberi ve Sign in with Apple belgesiyle karşılaştırma (2026-12-30): yaş derecesi 13+ oldu (sürekli çizgi film şiddeti); hesap olmadığı
   için Sign in with Apple gerekmiyor; metin sınırları, ekran görüntüsü boyu, gizlilik ve destek sayfaları uygun
+- [x] Yayın denetimi (2026-12-31): bulgular, raporlar ve adımlar `docs/release-audit/`
+- [ ] Mağaza adı: aynı işi yapan bir "Burnrate" App Store'da (AR-01); ad kararı bekliyor
 - [ ] App Store Connect kaydı, `scripts/appstore-lite.sh --upload`, incelemeye gönderme
 
 ## Riskler

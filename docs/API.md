@@ -208,6 +208,9 @@ save the ledger and exit when the app goes away. Events are written one JSON obj
 a `snapshot` with `scan.state: "scanning"` first (progress updates follow during a first full
 scan), a `ready` snapshot, then `activity`, `done`, `snapshot` (at most every 5 s while logs grow,
 at least every 60 s) and `error` events. Disabled providers report `disabled` in `coverage.sources`.
+Prices and exchange rates are refreshed beside the scan, so a slow or missing network never holds a
+snapshot back; until a download succeeds the saved or built-in prices apply. An event that cannot be
+written as JSON is replaced by an `error` with `"source": "event"`.
 
 ## `activity`
 
