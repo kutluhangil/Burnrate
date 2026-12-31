@@ -261,6 +261,16 @@
         }
       }
     },
+    "A desktop widget with the score and the limits. Add it from Edit Widgets on the desktop.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puanı ve limitleri gösteren masaüstü araç takımı. Masaüstünde Araç Takımlarını Düzenle'den ekle."
+          }
+        }
+      }
+    },
     "A notification at 90 percent, with the time left. Estimates do not warn.": {
       "localizations": {
         "tr": {
@@ -407,6 +417,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Geri"
+          }
+        }
+      }
+    },
+    "Badges for good days, long streaks and hard blows.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İyi günler, uzun seriler ve sert vuruşlar için rozetler."
           }
         }
       }
@@ -1137,6 +1157,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Seviyeler ve rozetler…"
+          }
+        }
+      }
+    },
+    "Levels, badges and the week's card are under the ••• button of the panel.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seviyeler, rozetler ve haftanın kartı paneldeki ••• düğmesinin altında."
+          }
+        }
+      }
+    },
+    "Levels: every token counts. They bring coloured belts and new coats.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seviyeler: her token sayılır. Renkli kuşaklar ve yeni renkler getirir."
           }
         }
       }
@@ -1911,6 +1951,26 @@
         }
       }
     },
+    "The week's card: winner, hardest blow and cost in one picture, to share or save.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haftanın kartı: kazanan, en sert vuruş ve maliyet tek resimde; paylaş ya da kaydet."
+          }
+        }
+      }
+    },
+    "The weekly boss: all tools fight it together. It falls when you reach an average week's tokens.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haftalık patron: bütün araçlar ona birlikte saldırır. Ortalama bir haftanın token'ına ulaşınca devrilir."
+          }
+        }
+      }
+    },
     "The winners of the last seven days. Click them to see yesterday's ceremony again.": {
       "localizations": {
         "tr": {
@@ -2137,6 +2197,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Burnrate Lite'a hoş geldin"
+          }
+        }
+      }
+    },
+    "What grows with your work": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çalıştıkça büyüyenler"
           }
         }
       }

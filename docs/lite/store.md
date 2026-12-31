@@ -39,6 +39,10 @@ It reads the logs that Claude Code, Codex, Antigravity, Gemini CLI and Copilot C
 • Subscription limits of the last 5 hours and 7 days with their reset time, as your tools last recorded it, or an estimate from your plan for Claude
 • Your tools fight for the day: every blow is tokens they really used, sub-agents join in, and at midnight there is a winner
 • Six ultras, beams that clash, a rage near the limit; click a fighter to hit it or throw it across the arena
+• A weekly boss that all your tools fight together: it falls when you reach an average week's tokens
+• Levels with belts and new colours, and twelve badges
+• A card of the week to share, and a desktop widget with the score and the limits
+• A notification when a limit is nearly used up, if you want one
 • What each tool used and how long it was active
 • Four screens: colour, amber, green and ice
 • CPU and memory at a glance
@@ -72,6 +76,10 @@ Claude Code, Codex, Antigravity, Gemini CLI ve Copilot CLI'ın Mac'inde zaten tu
 • Araçlarının son kaydettiği hâliyle 5 saatlik ve 7 günlük abonelik limitleri ve sıfırlanma saatleri; istersen Claude için planından tahmin
 • Araçların gün için dövüşür: her vuruş gerçekten kullandıkları token, alt ajanlar da katılır, gece yarısı kazanan belli olur
 • Altı ultra, çarpışan ışınlar, limite yaklaşınca öfke; dövüşçüye tıklayıp vur ya da tutup fırlat
+• Bütün araçlarının birlikte dövüştüğü haftalık patron: ortalama bir haftanın token'ına ulaşınca devrilir
+• Kuşak ve yeni renk getiren seviyeler, on iki rozet
+• Paylaşılacak haftalık kart, puanı ve limitleri gösteren masaüstü araç takımı
+• İstersen bir limit dolmak üzereyken bildirim
 • Her aracın ne kullandığı ve ne kadar çalıştığı
 • Dört ekran: renkli, kehribar, yeşil ve buz
 • Bir bakışta CPU ve bellek
@@ -95,7 +103,7 @@ To try it with a real log: create the folder ~/.claude/projects/demo, put the li
 
 {"type":"assistant","timestamp":"2026-12-27T09:00:00.000Z","sessionId":"demo","cwd":"/tmp/demo","requestId":"r1","message":{"id":"m1","model":"claude-opus-5-5","stop_reason":"end_turn","usage":{"input_tokens":1000,"output_tokens":2000}}}
 
-Folder access: the tools keep their logs in hidden folders in the home folder. The app asks for each with the standard open panel, keeps a read-only security-scoped bookmark, and never writes there. The only file the app writes for the user is the picture of a day's winner, where they choose to save it in the standard save panel (hence the read-write entitlement for files the user selects). A folder is closed again with one click in Settings.
+Folder access: the tools keep their logs in hidden folders in the home folder. The app asks for each with the standard open panel, keeps a read-only security-scoped bookmark, and never writes there. The only file the app writes for the user is the picture of a day's or a week's winner, where they choose to save it in the standard save panel (hence the read-write entitlement for files the user selects). A folder is closed again with one click in Settings.
 
 ~/.claude.json is optional and asked for on its own, the same way. Claude Code saves the user's subscription limits there. The app decodes only the limit percentages, their reset times and the time of the reading; nothing else in the file is kept, shown or sent.
 
@@ -103,8 +111,10 @@ burnrate-lite-core is a helper inside the bundle that parses the logs. It runs o
 
 Network: one daily download of a public price list (models.dev) and, if euro or lira is chosen, exchange rates (frankfurter.dev). Nothing is sent about the user. It can be turned off in Settings.
 
+The desktop widget shows the score and the limits. The app writes them to a small file in the app group it shares with the widget; the widget reads nothing else and makes no network request. Notifications are local, off until the user turns them on in Settings, and sent only when a limit is 90 % used.
+
 "Open at login" is off until the user turns it on (SMAppService). Keep Awake uses a public power assertion that is off at launch and released on quit.
 
-The fight is an animation of the usage numbers, not a game with goals, purchases or chance. Clicking or dragging a fighter only animates it and changes no number.
+The fight, its levels, badges and weekly boss are a view of the usage numbers. There is nothing to buy or win, and nothing depends on chance. Clicking or dragging a fighter only animates it and changes no number.
 
 Tool names are used only to say whose log format is read. The app contains none of their logos or mascots; the pixel characters are original.

@@ -42,7 +42,18 @@ nokta matrisi ve ayarlar penceresi kaldı.
   sonra kızıl ay ve yükselen lav, puanlar yakınsa "SON RAUNT". Gece yarısı ya da ondan sonraki ilk açılışta tören: en sert vuruş,
   en uzun kombo, tıklayınca paylaşılacak resim. Dünün kazananı taç, geçen haftanınki (pazartesi-pazar) kemer takar. Bayraklara
   tıklayınca dünün töreni yeniden oynar. Arena her gün değişir (volkan, buz, uzay); gündüz güneş, gece ay.
-- **Saklanan:** yalnız son iki günün en sert vuruşu ve en uzun kombosu (`UserDefaults`); kazananlar her açılışta loglardan hesaplanır.
+- **Limit bildirimi (2026-12-30):** isteğe bağlı, yerel; bir limitin %90'ı dolunca pencere başına bir kez.
+- **Masaüstü widget'ı (2026-12-30):** `BurnrateLiteWidget`; küçük ve geniş boy, puanlar, limitler ve sahne. Veriyi uygulamanın yazdığı
+  `widget.json`'dan alır (uygulama grubu `524A9HK5YP.io.github.kutluhangil.BurnrateLite`; grup yalnız takım imzalı derlemede çalışır).
+- **Haftalık kart (2026-12-31):** geçen haftanın ya da bu haftanın kazananı, günlerin bayrakları, araç başına token ve maliyet, en sert vuruş,
+  patronun hâli; paylaş, kopyala, kaydet. Maliyet gizlenebilir.
+- **Seviye ve rozetler (2026-12-31):** seviye = √(toplam token / 2 milyon) + 1, en çok 99. Kuşaklar 5, 10, 15, 20, 30, 40 ve 50. seviyede; şampiyonun
+  altın kemeri önce gelir. Renkler gümüş (10), altın (25), prizma (50): yalnız gövde değişir, efektler aracın renginde kalır. On iki rozet; kazanılan
+  geri alınmaz. İlk açılışta eskiler sessizce yazılır, yenisi sahnede bantla duyurulur.
+- **Haftalık patron (2026-12-31):** canı, son dört kullanılan haftanın ortalama token'ı (en az 20 milyon, geçmiş yoksa 50 milyon). Üç dev haftayla sırayla
+  gelir. Sahnenin arkasında gölge olarak durur; panel açıldıktan 9 saniye sonra ve sonra yaklaşık 80 saniyede bir herkes birlikte saldırır, sonunda ortak
+  ışın atılır. Vuruşu kimsenin canını azaltmaz. Hedef dolunca bir kez yıkılır, pazartesi yenisi gelir.
+- **Saklanan (`UserDefaults`):** son 14 günün en sert vuruşu ve en uzun kombosu, seviyeler, rozetler, son devrilen patronun haftası; kazananlar her açılışta loglardan hesaplanır.
 - **Karakterler:** çalışan araç dövüşür, çalışmayan köşesinde uyur: tilki (Claude Code), robot (Codex),
   uçan daire (Antigravity), tavşan (Gemini CLI), penguen (Copilot CLI). En çok üç araç görünür, çalışan önce gelir.
   Karakterler özgündür: asıl uygulamanın maskotu ve araç logoları marka riski yüzünden Lite'a girmez.

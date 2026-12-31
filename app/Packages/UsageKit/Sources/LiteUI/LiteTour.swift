@@ -1,10 +1,10 @@
 import SwiftUI
 import UsageCore
 
-/// The first run in six short steps: what the app is, the folders to open, Claude's limits, the
-/// numbers on the screen, the signs in the fight and what the mouse does there. The menu shows it again.
+/// The first run in seven short steps: what the app is, the folders to open, Claude's limits, the numbers on
+/// the screen, the signs in the fight, what the mouse does there and what grows over time. The menu shows it again.
 public struct LiteTour: View {
-    enum Step: Int, CaseIterable { case welcome, folders, limits, screen, fight, play }
+    enum Step: Int, CaseIterable { case welcome, folders, limits, screen, fight, play, grow }
 
     @Bindable var prefs: LitePreferences
     let folders: FolderAccess
@@ -53,6 +53,7 @@ public struct LiteTour: View {
         case .screen: L("What the numbers mean")
         case .fight: L("What the fight shows")
         case .play: L("Join in if you like")
+        case .grow: L("What grows with your work")
         }
     }
 
@@ -66,6 +67,7 @@ public struct LiteTour: View {
         case .screen: L("From the top of the screen to the bottom.")
         case .fight: L("Every blow is real usage. The day ends at midnight, and the winner is announced.")
         case .play: L("The fight plays itself while you code. Your clicks only add to the fun: nobody loses health and nobody scores.")
+        case .grow: L("Levels, badges and the week's card are under the ••• button of the panel.")
         }
     }
 
@@ -77,6 +79,7 @@ public struct LiteTour: View {
         case .screen: screenPage
         case .fight: fightPage
         case .play: playPage
+        case .grow: growPage
         }
     }
 
@@ -159,6 +162,27 @@ public struct LiteTour: View {
             TourScene(still: still).frame(maxWidth: .infinity)
             note(L("Click a fighter to hit it, or pull it with the mouse and throw it. Try the sky and the moon too.") + " "
                 + L("The bar at the bottom fills with tokens; a full one brings an ultra."))
+        }
+    }
+
+    private var growPage: some View {
+        let golem = BossFigure.of(.golem)
+        return VStack(alignment: .leading, spacing: 12) {
+            sign(L("Levels: every token counts. They bring coloured belts and new coats.")) {
+                Portrait(corner: Corner(tool: "codex", isAwake: true, level: 30, coat: .gold))
+            }
+            sign(L("Badges for good days, long streaks and hard blows.")) {
+                HStack(spacing: 8) { ForEach([Badge.wildfire, .bossSlayer], id: \.self) { PixelArtView(art: $0.art, pixel: 3) } }
+            }
+            sign(L("The weekly boss: all tools fight it together. It falls when you reach an average week's tokens.")) {
+                PixelArtView(art: golem.face, inks: golem.colors, pixel: 1.6, gap: 0.2)
+            }
+            sign(L("The week's card: winner, hardest blow and cost in one picture, to share or save.")) {
+                PixelText(text: "CLAUDE", pixel: 2, color: LiteTools.color("claude"))
+            }
+            sign(L("A desktop widget with the score and the limits. Add it from Edit Widgets on the desktop.")) {
+                Image(systemName: "rectangle.on.rectangle").font(.system(size: 22)).foregroundStyle(Ink.second)
+            }
         }
     }
 

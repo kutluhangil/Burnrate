@@ -629,5 +629,12 @@
   "Weekly boss: %@": "Haftalık patron: %@",
   "All tools fight it together. Its size is what you used in an average week.": "Bütün araçlar ona birlikte saldırır. Büyüklüğü, ortalama bir haftada kullandığın token kadardır.",
   "Beaten. The next one comes on Monday.": "Yenildi. Yenisi pazartesi gelir.",
-  "%@ of %@ tokens this week": "Bu hafta %@ / %@ token"
+  "%@ of %@ tokens this week": "Bu hafta %@ / %@ token",
+  "What grows with your work": "Çalıştıkça büyüyenler",
+  "Levels, badges and the week's card are under the ••• button of the panel.": "Seviyeler, rozetler ve haftanın kartı paneldeki ••• düğmesinin altında.",
+  "Levels: every token counts. They bring coloured belts and new coats.": "Seviyeler: her token sayılır. Renkli kuşaklar ve yeni renkler getirir.",
+  "Badges for good days, long streaks and hard blows.": "İyi günler, uzun seriler ve sert vuruşlar için rozetler.",
+  "The weekly boss: all tools fight it together. It falls when you reach an average week's tokens.": "Haftalık patron: bütün araçlar ona birlikte saldırır. Ortalama bir haftanın token'ına ulaşınca devrilir.",
+  "The week's card: winner, hardest blow and cost in one picture, to share or save.": "Haftanın kartı: kazanan, en sert vuruş ve maliyet tek resimde; paylaş ya da kaydet.",
+  "A desktop widget with the score and the limits. Add it from Edit Widgets on the desktop.": "Puanı ve limitleri gösteren masaüstü araç takımı. Masaüstünde Araç Takımlarını Düzenle'den ekle."
 }
