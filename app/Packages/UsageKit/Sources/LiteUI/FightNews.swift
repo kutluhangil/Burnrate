@@ -10,7 +10,7 @@ extension Fight {
     }
 
     func stepNews() {
-        guard cry == nil, ultra == nil, party == nil, handover == nil, !news.isEmpty else { return }
+        guard cry == nil, ultra == nil, party == nil, handover == nil, raid == nil, !isBossDue, !news.isEmpty else { return }
         let next = news.removeFirst()
         cry = Cry(shout: next.shout, team: next.team, start: clock)
         if case .level = next.shout { promote(next.team) } else { gleam() }

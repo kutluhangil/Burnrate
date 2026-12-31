@@ -39,6 +39,9 @@ extension Badge {
         case .blackBelt:
             ["...........", "...........", "DDDDDDDDDDD", "KKKKKKKKKKK", "DDDDKKKDDDD", "...DKKKD...", "...KD.DK...", "..KKD.DKK..",
              "..KK...KK..", "..YY...YY..", "..........."]
+        case .bossSlayer:
+            ["..WWWWWWW..", ".WWWWWWWWW.", "WWWWWWWWWWW", "WDDDWWWDDDW", "WDRDWWWDRDW", "WDDDWDWDDDW", ".WWWDDDWWW.", "..WWWWWWW..",
+             "..WDWDWDW..", "..WWWWWWW..", "..........."]
         }
     }
 

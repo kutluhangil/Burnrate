@@ -30,6 +30,12 @@ struct Raster {
         for i in dots.indices { dots[i] = Self.mix(dots[i], rgb, alpha) }
     }
 
+    /// Part of the way to another picture.
+    mutating func blend(_ other: Raster, _ share: Double) {
+        guard share < 1 else { return dots = other.dots }
+        for i in dots.indices where dots[i] != other.dots[i] { dots[i] = Self.mix(dots[i], other.dots[i], share) }
+    }
+
     /// Towards a cold grey.
     mutating func drain(_ share: Double) {
         guard share > 0 else { return }

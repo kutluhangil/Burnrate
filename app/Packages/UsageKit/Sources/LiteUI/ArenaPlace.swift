@@ -125,7 +125,8 @@ struct ArenaPlace: Equatable {
         }
     }
 
-    private func rocks(_ r: inout Raster) {
+    /// The rocks and the floor.
+    func rocks(_ r: inout Raster) {
         let s = stone
         for rock in Fight.rocks {
             let left = Int(rock.left), right = Int(rock.right), top = Int(rock.top)

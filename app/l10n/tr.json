@@ -614,5 +614,20 @@
   "%@ tokens to level %@": "%2$@. seviyeye %1$@ token kaldı",
   "%@: from level %@": "%@: %@. seviyede açılır",
   "Earned": "Kazanıldı",
-  "Not yet": "Henüz değil"
+  "Not yet": "Henüz değil",
+  "Magma Golem": "Magma Devi",
+  "Frost Giant": "Buz Devi",
+  "Iron Titan": "Demir Titan",
+  "WEEKLY BOSS %@%%": "HAFTALIK PATRON %%%@",
+  "LAST STAND": "SON DİRENİŞ",
+  "TEAM ATTACK": "ORTAK SALDIRI",
+  "BOSS DOWN": "PATRON DEVRİLDİ",
+  "Boss slayer": "Patron avcısı",
+  "Beat a weekly boss": "Bir haftalık patronu yen",
+  "Weekly boss beaten": "Haftalık patron yenildi",
+  "Weekly boss: %@%% left": "Haftalık patron: %%%@ kaldı",
+  "Weekly boss: %@": "Haftalık patron: %@",
+  "All tools fight it together. Its size is what you used in an average week.": "Bütün araçlar ona birlikte saldırır. Büyüklüğü, ortalama bir haftada kullandığın token kadardır.",
+  "Beaten. The next one comes on Monday.": "Yenildi. Yenisi pazartesi gelir.",
+  "%@ of %@ tokens this week": "Bu hafta %@ / %@ token"
 }

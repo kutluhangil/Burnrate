@@ -94,7 +94,7 @@ public enum Coat: String, CaseIterable, Sendable, Codable {
 }
 
 enum Badge: String, CaseIterable, Codable {
-    case firstWin, warmUp, wildfire, billion, week, month, hatTrick, fullHouse, heavyHand, unstoppable, blackBelt
+    case firstWin, warmUp, wildfire, billion, week, month, hatTrick, fullHouse, heavyHand, unstoppable, blackBelt, bossSlayer
 
     var title: String {
         switch self {
@@ -109,6 +109,7 @@ enum Badge: String, CaseIterable, Codable {
         case .heavyHand: L("Heavy hand")
         case .unstoppable: L("Unstoppable")
         case .blackBelt: L("Black belt")
+        case .bossSlayer: L("Boss slayer")
         }
     }
 
@@ -126,6 +127,7 @@ enum Badge: String, CaseIterable, Codable {
         case .heavyHand: L("A blow of 1M tokens")
         case .unstoppable: L("25 blows without a break")
         case .blackBelt: L("Take a tool to level 50")
+        case .bossSlayer: L("Beat a weekly boss")
         }
     }
 }
@@ -156,6 +158,7 @@ struct Honours: Codable, Equatable {
             case .heavyHand: marks.contains { $0.hardest?.value ?? 0 >= 1_000_000 }
             case .unstoppable: marks.contains { $0.combo?.value ?? 0 >= 25 }
             case .blackBelt: levels.values.contains { $0 >= Rank.black.rawValue }
+            case .bossSlayer: WeekBoss(snapshot: snapshot, at: snapshot.generatedAt, calendar: calendar).isBeaten
             }
         }
     }

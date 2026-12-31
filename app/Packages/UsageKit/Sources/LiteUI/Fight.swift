@@ -34,12 +34,15 @@ final class Fight {
         /// A tool's name and its new level.
         case level(String, Int)
         case badge(Badge)
+        /// What is left of the week's boss, in percent.
+        case boss(Int)
+        case lastStand, together, bossDown
 
         /// Milliseconds on the screen; news is there to be read.
         var length: Double {
             switch self {
-            case .ultra, .clash, .rage: 1000
-            case .level, .badge: 2200
+            case .ultra, .clash, .rage, .together: 1000
+            case .level, .badge, .boss, .lastStand, .bossDown: 2200
             }
         }
     }
@@ -75,6 +78,14 @@ final class Fight {
     private(set) var leader: Int?
     /// Rows of lava over the floor in the day's last hour.
     private(set) var lava = 0.0
+    private(set) var boss: WeekBoss?
+    /// What its bar shows; it follows the real one slowly.
+    var bossHealth = 1.0
+    var raid: Raid?
+    /// The next raid, on the wall clock.
+    var nextRaid = 9000.0
+    /// It is beaten, and its end waits for a quiet moment.
+    var isBossDue = false
     var fighters: [Fighter] = []
     var shots: [Shot] = []
     var sparks: [Spark] = []
@@ -116,9 +127,9 @@ final class Fight {
 
     /// Whether anything moves; at rest a frame now and then is enough.
     var isBusy: Bool {
-        corners.contains(where: \.isAwake) || party != nil || handover != nil || ultra != nil || !shots.isEmpty || !sparks.isEmpty
-            || !rings.isEmpty || !numbers.isEmpty || !bolts.isEmpty || glass != nil || cry != nil || !news.isEmpty
-            || fighters.contains(where: isStirring)
+        corners.contains(where: \.isAwake) || party != nil || handover != nil || ultra != nil || raid != nil || isBossDue
+            || !shots.isEmpty || !sparks.isEmpty || !rings.isEmpty || !numbers.isEmpty || !bolts.isEmpty
+            || glass != nil || cry != nil || !news.isEmpty || fighters.contains(where: isStirring)
     }
 
     private func isStirring(_ b: Fighter) -> Bool {
@@ -133,7 +144,7 @@ final class Fight {
 
     // MARK: Who is in
 
-    func update(corners next: [Corner], leader: Int?, lava: Double) {
+    func update(corners next: [Corner], leader: Int?, lava: Double, boss: WeekBoss? = nil) {
         let isFirst = corners.map(\.tool) != next.map(\.tool)
         if isFirst {
             fighters = []
@@ -145,6 +156,8 @@ final class Fight {
         corners = next
         self.leader = leader
         self.lava = lava
+        if boss?.week != self.boss?.week { bossHealth = boss?.health ?? 1 }
+        self.boss = boss
         muster(isFirst: isFirst)
         angered.forEach(transform)
     }
@@ -188,6 +201,7 @@ final class Fight {
         let slow = handover != nil ? dt * 0.3 : clock < slowUntil ? dt * 0.35 : dt
         time += slow
         stepUltra()
+        stepRaid(slow)
         for b in fighters { step(b, isSlowed(b) ? slow * 0.22 : slow) }
         stepShots(slow)
         stepSparks(slow)

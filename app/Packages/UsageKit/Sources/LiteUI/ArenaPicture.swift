@@ -47,6 +47,7 @@ struct ArenaPicture {
     func frame(of fight: Fight) -> Raster {
         var r = backdrop
         let tick = Int(fight.clock / 125)
+        boss(&r, fight)
         cracks(&r, tick)
         scars(&r, fight)
         if place.ground == .ice { snowfall(&r, tick) }
@@ -57,6 +58,7 @@ struct ArenaPicture {
             if u.skill == .timeStop { stopped(&r, u, fight) { body(&$0, u.by, fight) } } else { power(&r, u, fight) }
         }
         if fight.lava > 0 { lava(&r, fight.lava, tick) }
+        raidLight(&r, fight)
         effects(&r, fight)
         if let h = fight.handover { flame(&r, h, fight) }
         if fight.party == nil { stores(&r, fight, tick) }

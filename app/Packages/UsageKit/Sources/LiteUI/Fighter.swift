@@ -88,6 +88,8 @@ final class Fighter {
     var nextBlow: Double
     var nextParry = 0.0
     var move: Move?
+    /// The same against the week's boss.
+    var assault: Fight.Assault?
     /// Tokens its tool used that it has not thrown yet.
     var owed: Int64 = 0
     var isGrounded = true

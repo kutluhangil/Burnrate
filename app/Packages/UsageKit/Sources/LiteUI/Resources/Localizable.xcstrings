@@ -61,6 +61,16 @@
         }
       }
     },
+    "%@ of %@ tokens this week": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu hafta %@ / %@ token"
+          }
+        }
+      }
+    },
     "%@ points": {
       "localizations": {
         "tr": {
@@ -281,6 +291,16 @@
         }
       }
     },
+    "All tools fight it together. Its size is what you used in an average week.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bütün araçlar ona birlikte saldırır. Büyüklüğü, ortalama bir haftada kullandığın token kadardır."
+          }
+        }
+      }
+    },
     "Allow": {
       "localizations": {
         "tr": {
@@ -371,12 +391,42 @@
         }
       }
     },
+    "BOSS DOWN": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PATRON DEVRİLDİ"
+          }
+        }
+      }
+    },
     "Back": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Geri"
+          }
+        }
+      }
+    },
+    "Beat a weekly boss": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir haftalık patronu yen"
+          }
+        }
+      }
+    },
+    "Beaten. The next one comes on Monday.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yenildi. Yenisi pazartesi gelir."
           }
         }
       }
@@ -407,6 +457,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mavi kuşak"
+          }
+        }
+      }
+    },
+    "Boss slayer": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patron avcısı"
           }
         }
       }
@@ -801,6 +861,16 @@
         }
       }
     },
+    "Frost Giant": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buz Devi"
+          }
+        }
+      }
+    },
     "Full house": {
       "localizations": {
         "tr": {
@@ -941,6 +1011,16 @@
         }
       }
     },
+    "Iron Titan": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demir Titan"
+          }
+        }
+      }
+    },
     "Iron month": {
       "localizations": {
         "tr": {
@@ -1007,6 +1087,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "SON RAUNT"
+          }
+        }
+      }
+    },
+    "LAST STAND": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SON DİRENİŞ"
           }
         }
       }
@@ -1087,6 +1177,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Etrafa bakman için logların yerine uydurma kullanım."
+          }
+        }
+      }
+    },
+    "Magma Golem": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magma Devi"
           }
         }
       }
@@ -1621,6 +1721,16 @@
         }
       }
     },
+    "TEAM ATTACK": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ORTAK SALDIRI"
+          }
+        }
+      }
+    },
     "TIME STOP": {
       "localizations": {
         "tr": {
@@ -1931,6 +2041,16 @@
         }
       }
     },
+    "WEEKLY BOSS %@%%": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HAFTALIK PATRON %%%@"
+          }
+        }
+      }
+    },
     "Warm-up": {
       "localizations": {
         "tr": {
@@ -1977,6 +2097,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Haftanın kartı…"
+          }
+        }
+      }
+    },
+    "Weekly boss beaten": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haftalık patron yenildi"
+          }
+        }
+      }
+    },
+    "Weekly boss: %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haftalık patron: %@"
+          }
+        }
+      }
+    },
+    "Weekly boss: %@%% left": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haftalık patron: %%%@ kaldı"
           }
         }
       }

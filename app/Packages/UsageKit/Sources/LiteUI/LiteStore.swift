@@ -22,6 +22,8 @@ public final class LiteStore {
     private var kept = Honours()
     /// The last day whose winner was celebrated.
     private var celebrated: String?
+    /// The last week whose boss was beaten; empty before the first one, nil before the first look.
+    @ObservationIgnored private var slain: String?
     private(set) var isSample = false
     @ObservationIgnored private var warnings: WarningLog
     @ObservationIgnored private let defaults: UserDefaults?
@@ -32,6 +34,7 @@ public final class LiteStore {
         let marks = defaults?.data(forKey: Key.marks).flatMap { try? JSONDecoder().decode([DayMarks].self, from: $0) }
         referee = Referee(marks: marks ?? [])
         celebrated = defaults?.string(forKey: Key.celebrated)
+        slain = defaults?.string(forKey: Key.slain)
         warnings = WarningLog(defaults: defaults)
         kept = defaults?.data(forKey: Key.honours).flatMap { try? JSONDecoder().decode(Honours.self, from: $0) } ?? Honours()
     }
@@ -40,6 +43,7 @@ public final class LiteStore {
         static let marks = "arenaMarks"
         static let celebrated = "arenaCelebrated"
         static let honours = "arenaHonours"
+        static let slain = "arenaBoss"
     }
 
     public func handle(_ event: CoreEvent) {
@@ -93,11 +97,27 @@ public final class LiteStore {
                 var origin = from
                 calls.removeAll { if case .lead(let first, _) = $0 { origin = first; return true } else { return false } }
                 if origin != to { calls.append(.lead(from: origin, to: to)) }
-            case .rise, .news: if !calls.contains(call) { calls.append(call) }
+            case .rise, .news, .bossDown: if !calls.contains(call) { calls.append(call) }
             }
         }
         if referee.marks != before { defaults?.set(try? JSONEncoder().encode(referee.marks), forKey: Key.marks) }
+        fell(s)
         honour(s)
+    }
+
+    /// The boss falls once a week. One that was beaten before anyone looked is only noted.
+    private func fell(_ s: Snapshot) {
+        let boss = WeekBoss(snapshot: s, at: s.generatedAt), before = slain, next = boss.isBeaten ? boss.week : before ?? ""
+        guard next != before else { return }
+        slain = next
+        defaults?.set(next, forKey: Key.slain)
+        if before != nil { calls.append(.bossDown) }
+    }
+
+    /// This week's boss, once there are numbers to give it a size.
+    func boss(at now: Date = .now) -> WeekBoss? {
+        guard let snapshot, !snapshot.daily.isEmpty else { return nil }
+        return WeekBoss(snapshot: snapshot, at: now)
     }
 
     private func honour(_ s: Snapshot) {

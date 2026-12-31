@@ -13,6 +13,7 @@ struct ArenaView: View {
     let corners: [Corner]
     let standings: Standings
     let store: LiteStore
+    private let boss: WeekBoss?
     let now: Date
     /// A picture instead of a fight: Reduce Motion, renders and tests.
     let still: Bool
@@ -38,13 +39,14 @@ struct ArenaView: View {
         self.standings = standings
         self.store = store
         self.now = now
+        boss = store.boss(at: now)
         self.still = still
         self.rehearsal = rehearsal
         self.isShow = isShow
         self.savePicture = savePicture
         _replay = replay
         let fight = rehearsal > 0 ? Fight(seed: 7, isShow: true) : Fight(isShow: isShow)
-        fight.update(corners: corners, leader: Self.leader(standings), lava: ArenaPlace.lava(at: now))
+        fight.update(corners: corners, leader: Self.leader(standings), lava: ArenaPlace.lava(at: now), boss: boss)
         for _ in 0..<Int(rehearsal * 25) { fight.step(40) }
         _fight = State(initialValue: fight)
         _picture = State(initialValue: ArenaPicture(place: ArenaPlace(at: now)))
@@ -70,7 +72,7 @@ struct ArenaView: View {
         .clipped()
         .onAppear(perform: enter)
         .onDisappear { store.isWatched = false }
-        .onChange(of: Course(corners, Self.leader(standings), now)) { follow() }
+        .onChange(of: Course(corners: corners, leader: Self.leader(standings), boss: boss, now: now)) { follow() }
         .onChange(of: store.calls) { answer() }
         .onChange(of: replay) { if let c = store.ceremony(standings) { celebrate(c) } }
         .task(id: pulse) { await run() }
@@ -78,8 +80,7 @@ struct ArenaView: View {
 
     /// A change of these must reach the fight.
     private struct Course: Equatable {
-        let corners: [Corner], leader: Int?, now: Date
-        init(_ corners: [Corner], _ leader: Int?, _ now: Date) { (self.corners, self.leader, self.now) = (corners, leader, now) }
+        let corners: [Corner], leader: Int?, boss: WeekBoss?, now: Date
     }
 
     // MARK: The fight's course
@@ -140,7 +141,7 @@ struct ArenaView: View {
         guard rehearsal == 0 else { return }
         let place = ArenaPlace(at: now)
         if place != picture.place { picture = ArenaPicture(place: place) }
-        fight.update(corners: corners, leader: Self.leader(standings), lava: ArenaPlace.lava(at: now))
+        fight.update(corners: corners, leader: Self.leader(standings), lava: ArenaPlace.lava(at: now), boss: boss)
         if let c = store.takeCeremony(standings) { celebrate(c) }
         if place.light == .redMoon, standings.isClose, roundAt == nil, ceremony == nil { roundAt = fight.clock }
         frame &+= 1
@@ -157,6 +158,7 @@ struct ArenaView: View {
             case .news(.level(let tool, let level)):
                 fight.announce(.level(LiteTools.shortName(tool), level), team: team(tool) ?? 0)
             case .news(.badge(let badge)): fight.announce(.badge(badge))
+            case .bossDown: fight.slay()
             }
         }
     }
@@ -283,8 +285,8 @@ extension Fight.Shout {
     /// The band's colour, if it is not the team's.
     var ink: UInt32? {
         switch self {
-        case .rage: 0xE0202A
-        case .badge: ArenaPicture.gold
+        case .rage, .boss, .lastStand: 0xE0202A
+        case .badge, .together, .bossDown: ArenaPicture.gold
         case .ultra, .clash, .level: nil
         }
     }
@@ -296,6 +298,10 @@ extension Fight.Shout {
         case .rage: L("RAGE")
         case .level(let tool, let level): L("\(tool.uppercased(with: Locale(identifier: "en_US"))) LEVEL \(String(level))")
         case .badge(let badge): L("BADGE: \(badge.title.uppercased(with: stringsLocale))")
+        case .boss(let left): L("WEEKLY BOSS \(String(left))%")
+        case .lastStand: L("LAST STAND")
+        case .together: L("TEAM ATTACK")
+        case .bossDown: L("BOSS DOWN")
         case .ultra(.inferno): L("INFERNO")
         case .ultra(.meteor): L("METEOR")
         case .ultra(.hyperBeam): L("HYPER BEAM")

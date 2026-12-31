@@ -114,6 +114,7 @@ struct WeekCard: View {
                 if let blow = report.hardest {
                     Text(L("Hardest blow: \(Format.tokens(blow.value, locale: locale)), \(LiteTools.shortName(blow.tool))"))
                 }
+                Text(report.boss.isBeaten ? L("Weekly boss beaten") : L("Weekly boss: \(String(report.boss.percent))% left"))
                 HStack(spacing: 7) {
                     PixelArtView(art: .mark, pixel: 2.4, gap: 0.4)
                     Text(verbatim: "Burnrate Lite").fontWeight(.semibold)

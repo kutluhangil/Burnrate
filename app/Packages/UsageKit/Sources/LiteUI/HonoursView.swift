@@ -22,6 +22,7 @@ public struct HonoursView: View {
             }
             Text(L("Every token counts towards a level. Levels bring belts, and level 10, 25 and 50 a new coat."))
                 .font(.system(size: 11)).foregroundStyle(Ink.second).fixedSize(horizontal: false, vertical: true)
+            if let boss = store.boss() { BossRow(boss: boss) }
             Rule()
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: 4), spacing: 12) {
                 ForEach(Badge.allCases, id: \.self) { BadgeCell(badge: $0, isEarned: honours.badges.contains($0)) }
@@ -113,6 +114,38 @@ private struct LevelRow: View {
         guard coat == .prism else { return AnyShapeStyle(Color(rgb: coat.dye()?.color ?? ToolCharacter.of(tool).color)) }
         let colors = stride(from: 0, to: 96, by: 16).compactMap { Coat.prism.dye($0)?.color }.map(Color.init(rgb:))
         return AnyShapeStyle(LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing))
+    }
+}
+
+/// The week's boss: its face, what is left of it and how the goal stands.
+private struct BossRow: View {
+    let boss: WeekBoss
+    @Environment(\.locale) private var locale
+    private static let dots = 40
+
+    var body: some View {
+        let figure = BossFigure.of(boss.kind)
+        HStack(spacing: 14) {
+            PixelArtView(art: figure.face, inks: figure.colors, pixel: 1.9, gap: 0.2)
+                .opacity(boss.isBeaten ? 0.35 : 1)
+            VStack(alignment: .leading, spacing: 7) {
+                Text(L("Weekly boss: \(boss.kind.title)")).font(.system(size: 13, weight: .semibold)).foregroundStyle(Ink.text)
+                DotBar(lit: boss.isBeaten ? 0 : max(1, Int(boss.health * Double(Self.dots))), color: Color(rgb: 0xE0564A), count: Self.dots,
+                       pitch: 7, dot: 5)
+                Text(state).font(.system(size: 11).monospacedDigit()).foregroundStyle(Ink.second)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 11)
+        .well()
+        .help(L("All tools fight it together. Its size is what you used in an average week."))
+        .accessibilityElement(children: .combine)
+    }
+
+    private var state: String {
+        guard !boss.isBeaten else { return L("Beaten. The next one comes on Monday.") }
+        return L("\(Format.tokens(boss.dealt, locale: locale)) of \(Format.tokens(boss.goal, locale: locale)) tokens this week")
     }
 }
 

@@ -22,6 +22,7 @@ struct WeekReport: Equatable {
     let days: [Standings.Winner]
     /// The hardest blow, as far as the app saw it.
     let hardest: DayMarks.Mark?
+    let boss: WeekBoss
 
     var winner: Side? { sides.first }
     var tokens: Int64 { sides.reduce(0) { $0 + $1.tokens } }
@@ -45,6 +46,7 @@ struct WeekReport: Equatable {
         monday = first
         sunday = dates.last ?? first
         days = winners
+        boss = WeekBoss(snapshot: snapshot, at: first, calendar: calendar)
         isOpen = back == 0
     }
 }

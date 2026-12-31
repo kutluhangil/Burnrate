@@ -19,6 +19,8 @@ struct Referee {
         case rise(String)
         case lead(from: String, to: String)
         case news(Honours.News)
+        /// The week's goal is reached.
+        case bossDown
     }
 
     private struct Reading { let day: String; let at: Date; let tokens: [String: Int64] }

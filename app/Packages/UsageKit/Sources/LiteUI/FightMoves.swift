@@ -231,11 +231,7 @@ extension Fight {
         foe.vx = way * (55 + force * 45)
         foe.vy = 45 + force * 28
         foe.health -= tokens > 0 ? 10 + 34 * min(1, Double(tokens) / 1.2e6) : force * 5
-        if tokens >= 1000 {
-            let near = numbers.count { time - $0.start < 500 && abs($0.x - foe.center.x) < 16 }
-            numbers.append(Number(x: foe.center.x, y: foe.y + 15 + Double(near) * 6, team: b.team, text: Self.short(tokens),
-                                  pixel: [1.7, 2.1, 3.4][power], start: time, length: 900 + force * 350))
-        }
+        tally(tokens, x: foe.center.x, y: foe.y + 15, team: b.team, power: power)
         guard foe.health <= 0 else {
             if foe.health < 30, !foe.hasSpentFury, corners[foe.team].isAwake { enrage(foe) }
             return
@@ -246,6 +242,14 @@ extension Fight {
         burst(foe.center.x, foe.center.y, 16, 0xE88A4A, 34)
         jolt(5, hold: 90)
         slowUntil = clock + 600
+    }
+
+    /// The tokens of a blow fly up, above those that already do.
+    func tally(_ tokens: Int64, x: Double, y: Double, team: Int, power: Int) {
+        guard tokens >= 1000 else { return }
+        let near = numbers.count { time - $0.start < 500 && abs($0.x - x) < 16 }
+        numbers.append(Number(x: x, y: y + Double(near) * 6, team: team, text: Self.short(tokens), pixel: [1.7, 2.1, 3.4][power],
+                              start: time, length: 900 + Double(power) * 350))
     }
 
     /// All but beaten, it gathers what is left and fights on faster.
@@ -317,9 +321,10 @@ extension Fight {
     /// Midnight: the winner in the middle, the others laid out at the sides.
     func celebrate(team winner: Int?) {
         party = Party(team: winner, until: clock + Self.partyLength)
-        (shots, numbers, ultra, pillar, handover) = ([], [], nil, nil, nil)
+        (shots, numbers, ultra, pillar, handover, raid) = ([], [], nil, nil, nil, nil)
         jolt(8)
         for b in fighters {
+            b.assault = nil
             (b.move, b.hurtAt, b.floatUntil, b.vx, b.vy, b.y, b.owed) = (nil, -1e9, 0, 0, 0, 0, 0)
             b.isGrounded = true
             b.health = 100

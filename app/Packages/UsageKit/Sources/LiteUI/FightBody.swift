@@ -3,7 +3,7 @@ import Foundation
 /// A fighter's own frame: what it does next, how it falls and where it goes between blows.
 extension Fight {
     func step(_ b: Fighter, _ dt: Double) {
-        let corner = corners[b.team], isAwake = corner.isAwake || b.owed > 0
+        let corner = corners[b.team], isAwake = isFighting(b)
         if let g = b.gesture, time > g.until { b.gesture = nil }
         guard !b.isHeld else { return }
         if b.revenge != nil { return stepRevenge(b, dt) }
@@ -22,7 +22,9 @@ extension Fight {
 
     /// Goes on with its move, throws the next blow or looks for trouble.
     private func act(_ b: Fighter, _ dt: Double) {
-        if let move = b.move {
+        if raid != nil {
+            assail(b, dt)
+        } else if let move = b.move {
             if move.kind != .ultra { perform(b, move) }
         } else if time > b.nextBlow, let tokens = takeBlow(b) {
             attack(b, tokens)
@@ -32,7 +34,7 @@ extension Fight {
     }
 
     /// What it throws next, if anything is due.
-    private func takeBlow(_ b: Fighter) -> Int64? {
+    func takeBlow(_ b: Fighter) -> Int64? {
         let rage = isWild(b) ? 0.5 : 1
         if b.owed > 0 {
             b.nextBlow = time + dice.roll(700, 1500) * rage

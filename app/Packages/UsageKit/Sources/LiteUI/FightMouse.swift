@@ -55,7 +55,9 @@ extension Fight {
     /// It drops what it was doing; tokens it was about to throw wait for the next blow.
     func letGo(_ b: Fighter) {
         if let move = b.move, move.kind != .ultra, !move.hasShot { b.owed += move.tokens }
+        b.owed += b.assault?.tokens ?? 0
         b.move = nil
+        b.assault = nil
         b.gesture = nil
     }
 
