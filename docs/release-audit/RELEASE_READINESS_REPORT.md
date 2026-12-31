@@ -431,7 +431,7 @@ Akışlar: tanıtım → klasör izni → ilk okuma → panel. Yan akışlar: ay
 - **Reproduction Steps:** Herhangi bir commit'in CI sonucuna bak.
 - **Recommended Fix:** Testleri `xcodebuild test` ile çalıştır.
 - **Applied Fix:** CI adımı değişti
-- **Verification:** Yerelde aynı komut: 132 test geçti; @CI@
+- **Verification:** Yerelde aynı komut: 132 test geçti; CI çalışması 52925246877: beş iş de başarılı
 - **Remaining Risk:** Yok
 
 ### TEST-01 · Bir test bellek denetçisinde düşüyordu
